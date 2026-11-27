@@ -63,6 +63,9 @@ in
           "${modulesPath}/installer/cd-dvd/iso-image.nix"
           inputs.anvesana.nixosModules.n1x
           inputs.anvesana.nixosModules.n1x-desktop
+          # anvesana's monitoring daemon on :9478, scraped by ghost001's metrics hub.
+          inputs.anvesana.nixosModules.anvesana-monitor
+          self.neusis.features.agnostic.anvesana-monitor
           self.neusis.features.agnostic.nix-settings
           self.neusis.features.agnostic.nix-pkgs
           inputs.agenix.nixosModules.default

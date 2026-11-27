@@ -37,6 +37,9 @@
           inputs.comin.darwinModules.comin
           self.darwinModules.auto-update
           self.neusis.features.agnostic.auto-update
+          # anvesana's monitoring daemon on :9478, scraped by ghost001's metrics hub.
+          inputs.anvesana.darwinModules.anvesana-monitor
+          self.neusis.features.agnostic.anvesana-monitor
         ];
         age.secrets.autoUpdateNotify.rekeyFile = ../secrets/common/auto-update-notify.age;
         neusis.services.auto-update.notify.environmentFile = config.age.secrets.autoUpdateNotify.path;
