@@ -395,6 +395,7 @@
             creds = [
               "authkey:${cfg.age.secrets.nityaServerTsAuthKey.path}"
               "delegate-key:${cfg.age.secrets.nityaDelegateKey.path}"
+              "google-client:${cfg.age.secrets.nityaGoogleClient.path}"
             ];
             tsKey = ../../secrets/anklab/leoankTsAuthKey.age;
             delegateKey = ../../secrets/ank/nityaDelegateKey.age;
