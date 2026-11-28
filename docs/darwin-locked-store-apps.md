@@ -52,3 +52,27 @@ A store bundle gets locked only when something runs it from the store. The kanat
 runs the Karabiner driver from a copy outside the store (2026-11-23). Home Manager copies
 GUI apps to `~/Applications/Home Manager Apps` and they run from there. Open apps from
 there, never through a `/nix/store/…` path.
+
+## Karabiner driver updates (kanata)
+
+What is left to do by hand, once per driver version (state on rogue, 2026-11-28):
+
+- **The last locked driver in the store.** `i22j7…-karabiner-dk-6.2.0` ran from the store
+  before the 2026-11-23 change, so it is locked. Store drivers that arrive later never run
+  from the store and the GC removes them unaided. When a kanata update replaces 6.2.0, the
+  log keeps saying `keeping /nix/store/i22j7…` while the collection goes ahead. Remove it
+  with step 4 above. Older locked drivers held by old system generations went on
+  2026-11-28.
+- **The old copy outside the store.** The copy under
+  `/Library/Application Support/Nix-Karabiner/<hash>/` runs, so it gets locked. At the next
+  driver update, activation deletes the old copy. That works for a `darwin-rebuild` run
+  from kitty with App Management on. comin's switch runs without that permission, so
+  macOS refuses and activation warns
+  `kanata: could not remove … (macOS App Management)`. Then remove the copy from kitty:
+  `sudo rm -rf "/Library/Application Support/Nix-Karabiner/<old hash>"`.
+
+`nix-env --delete-generations 15d` keeps the generation that was current 15 days ago, so a
+store path that only an old generation holds can survive it. Delete that generation by
+number (`--delete-generations 261`). `nix-store --delete` also refuses a path while the
+system generation that refers to it is still in the store, even when nothing roots either
+one. A plain `sudo nix-collect-garbage` from kitty removes them together.
