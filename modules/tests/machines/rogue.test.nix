@@ -417,6 +417,37 @@
           };
         };
 
+        # cargo-sweep trims ~/workspace's target/ dirs daily (rogue's disk filled, 2026-11-27).
+        test-cargo-sweep = {
+          expr =
+            let
+              a = home.launchd.agents.cargo-sweep;
+            in
+            {
+              inherit (a) enable;
+              args = lib.drop 1 a.config.ProgramArguments;
+              daily = map (i: { inherit (i) Hour Minute; }) a.config.StartCalendarInterval;
+              cargoOnPath = lib.hasInfix "-cargo-" a.config.EnvironmentVariables.PATH;
+            };
+          expected = {
+            enable = true;
+            args = [
+              "sweep"
+              "--recursive"
+              "--time"
+              "14"
+              "/Users/ank/workspace"
+            ];
+            daily = [
+              {
+                Hour = 13;
+                Minute = 0;
+              }
+            ];
+            cargoOnPath = true;
+          };
+        };
+
         # kanata runs the copy signed with the root-only system key (ADR-0022), so
         # Input Monitoring survives kanata rebuilds.
         test-kanata-runs-signed-copy = {
