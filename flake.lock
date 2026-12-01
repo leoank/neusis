@@ -52,11 +52,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795315732,
-        "narHash": "sha256-IRBwJHBI0r67j857xOeGlrOuB2Bud+7IjCekBRsah/g=",
+        "lastModified": 1796136943,
+        "narHash": "sha256-VGJQJ8yf73RNXbyROU/1hVn3Q6VO/lUuIJgJFY92dlM=",
         "owner": "leoank",
         "repo": "anvesana",
-        "rev": "75ec29312615fae92c1525d70f333338ba9e28ef",
+        "rev": "bd9e7ea279c34a474f4f052b5bfe47b1cecb92d3",
         "type": "github"
       },
       "original": {
@@ -385,6 +385,26 @@
       "original": {
         "owner": "numtide",
         "repo": "devshell",
+        "type": "github"
+      }
+    },
+    "disko": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796026689,
+        "narHash": "sha256-D95UsazXHYGv3cCKoiKAdkWttY+IewbtrCy1IB/b7rQ=",
+        "owner": "nix-community",
+        "repo": "disko",
+        "rev": "b4b178f363e2e301a6137d734414b1c0182690aa",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "disko",
         "type": "github"
       }
     },
@@ -1258,6 +1278,7 @@
         "comin": "comin",
         "darwin": "darwin",
         "deskflow-tap": "deskflow-tap",
+        "disko": "disko",
         "flake-file": "flake-file",
         "flake-parts": "flake-parts_3",
         "fresh-apps": "fresh-apps",

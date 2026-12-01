@@ -1,6 +1,7 @@
-# Invariants of the real `curiosity` host, a live disk whose secrets all hang on the host key
-# copied from SPARKDATA in the initrd: without it the boot stops rather than coming up with no
-# password and no secrets.
+# Invariants of the real `curiosity` host: installed next to Windows (btrfs on LUKS2 with a TPM
+# unlock, systemd-boot on the shared ESP) and, as `curiosity-live`, a live disk whose secrets
+# all hang on the host key copied from SPARKDATA in the initrd: without it the boot stops
+# rather than coming up with no password and no secrets.
 { self, ... }:
 {
   perSystem =
@@ -8,9 +9,14 @@
     let
       t = self.neusis.lib.tests;
       cfg = self.nixosConfigurations.curiosity.config;
+      # the live disk, as legacyPackages.curiosity-live builds it
+      live =
+        (self.nixosConfigurations.curiosity.extendModules {
+          modules = [ ../../machines/_curiosity/live.nix ];
+        }).config;
       home = self.homeConfigurations."ank@curiosity".config;
-      unit = cfg.boot.initrd.systemd.services.curiosity-host-key;
-      script = cfg.boot.initrd.systemd.contents."/etc/curiosity-host-key.sh".text;
+      unit = live.boot.initrd.systemd.services.curiosity-host-key;
+      script = live.boot.initrd.systemd.contents."/etc/curiosity-host-key.sh".text;
     in
     {
       tests.machine-curiosity = {
@@ -34,11 +40,13 @@
         };
 
         # A live disk joins tailscale as a new device each boot; its offline predecessor is
-        # deleted, not kept as curiosity-old-<timestamp>.
+        # deleted, not kept as curiosity-old-<timestamp>. The installed system keeps its state.
         test-tailscale-deletes-its-previous-boot = {
           expr = {
-            inherit (cfg.neusis.services.tailscale.profiles.runxi) forceHostName deleteOfflineConflicts;
-            shntnuDeletes = cfg.neusis.services.tailscale.profiles.shntnu.deleteOfflineConflicts;
+            inherit (cfg.neusis.services.tailscale.profiles.runxi) forceHostName;
+            deleteOfflineConflicts = live.neusis.services.tailscale.profiles.runxi.deleteOfflineConflicts;
+            shntnuDeletes = live.neusis.services.tailscale.profiles.shntnu.deleteOfflineConflicts;
+            installedDeletes = cfg.neusis.services.tailscale.profiles.runxi.deleteOfflineConflicts;
             default = cfg.neusis.services.tailscale.defaultProfile;
             # anklab_mesh's runxi key; the saarthi node joins leoank with anklab's leoank key
             meshKey = baseNameOf cfg.age.secrets.runxiTsAuthKey.rekeyFile;
@@ -54,6 +62,7 @@
             forceHostName = true;
             deleteOfflineConflicts = true;
             shntnuDeletes = true;
+            installedDeletes = false;
             default = "runxi";
             meshKey = "runxiTsAuthKey.age";
             saarthiKey = "leoankTsAuthKey.age";
@@ -69,7 +78,7 @@
             beforeActivation = builtins.elem "initrd-nixos-activation.service" unit.before;
             console = unit.serviceConfig.StandardOutput;
             # the emergency shell is reachable on the console
-            emergencyAccess = cfg.boot.initrd.systemd.emergencyAccess;
+            emergencyAccess = live.boot.initrd.systemd.emergencyAccess;
             failsWithoutDrive = lib.hasInfix ''[ -e /dev/disk/by-label/SPARKDATA ] || fail "SPARKDATA not found"'' script;
             failsWithoutKey = lib.hasInfix ''fail "no $k on SPARKDATA"'' script;
             escapeHatch = lib.hasInfix "curiosity.nohostkey" script;
@@ -93,8 +102,8 @@
         test-kernel-dev-on-the-image = {
           expr = map (p: p.outputName or "out") (
             builtins.filter (
-              p: (p.pname or "") == cfg.boot.kernelPackages.kernel.pname
-            ) cfg.system.extraDependencies
+              p: (p.pname or "") == live.boot.kernelPackages.kernel.pname
+            ) live.system.extraDependencies
           );
           expected = [ "dev" ];
         };
@@ -180,10 +189,12 @@
               failed = t.failedAssertions home;
               stateDir = home.services.sandhi.stateDir;
               tmpfiles = builtins.filter (lib.hasInfix "sandhi") cfg.systemd.tmpfiles.rules;
-              restore = lib.hasInfix "install -m 0600 \"$s\" /sysroot/var/lib/sandhi-ank/leoank/tailscaled.state" cfg.boot.initrd.systemd.contents."/etc/curiosity-host-key.sh".text;
-              saveOn = cfg.systemd.paths.sandhi-state-save.pathConfig.PathChanged;
-              saveTo = lib.hasInfix "dst=/mnt/sparkdata/config/curiosity/sandhi/leoank" cfg.systemd.services.sandhi-state-save.script;
-              saveAtBoot = cfg.systemd.services.sandhi-state-save.wantedBy;
+              restore = lib.hasInfix "install -m 0600 \"$s\" /sysroot/var/lib/sandhi-ank/leoank/tailscaled.state" script;
+              saveOn = live.systemd.paths.sandhi-state-save.pathConfig.PathChanged;
+              saveTo = lib.hasInfix "dst=/mnt/sparkdata/config/curiosity/sandhi/leoank" live.systemd.services.sandhi-state-save.script;
+              saveAtBoot = live.systemd.services.sandhi-state-save.wantedBy;
+              # installed: /var/lib is on the disk, nothing to save
+              installedSaves = cfg.systemd.services ? sandhi-state-save;
             };
           expected = {
             leoank = {
@@ -217,6 +228,145 @@
             saveOn = "/var/lib/sandhi-ank/leoank/tailscaled.state";
             saveTo = true;
             saveAtBoot = [ "multi-user.target" ];
+            installedSaves = false;
+          };
+        };
+
+        # Installed next to Windows (_curiosity/disko.nix): btrfs subvolumes on LUKS2 that the
+        # TPM unlocks, the ESP Windows shares at /efi with only the boot loader on it, NixOS's
+        # kernels on XBOOTLDR at /boot, zram and no disk swap (the N1X kernel cannot hibernate).
+        test-installed-disk-and-boot = {
+          expr = {
+            root = {
+              inherit (cfg.fileSystems."/") device fsType;
+              subvol = builtins.elem "subvol=@root" cfg.fileSystems."/".options;
+            };
+            subvolumes = lib.sort lib.lessThan (
+              lib.concatMap (o: lib.optional (lib.hasPrefix "subvol=" o) o) (
+                lib.concatMap (f: f.options) (
+                  lib.filter (f: f.device == "/dev/mapper/cryptroot") (lib.attrValues cfg.fileSystems)
+                )
+              )
+            );
+            luks = {
+              inherit (cfg.boot.initrd.luks.devices.cryptroot) device crypttabExtraOpts allowDiscards;
+            };
+            initrdSystemd = cfg.boot.initrd.systemd.enable;
+            esp = cfg.fileSystems."/efi".device;
+            boot = cfg.fileSystems."/boot".device;
+            loader = {
+              inherit (cfg.boot.loader.systemd-boot) enable xbootldrMountPoint;
+              inherit (cfg.boot.loader.efi) efiSysMountPoint canTouchEfiVariables;
+            };
+            zram = cfg.zramSwap.enable;
+            swapDevices = cfg.swapDevices;
+            # the TPM unlocks the disk, so the login screen guards the session
+            autoLogin = cfg.services.displayManager.autoLogin.enable;
+            failed = t.failedAssertions cfg;
+          };
+          expected = {
+            root = {
+              device = "/dev/mapper/cryptroot";
+              fsType = "btrfs";
+              subvol = true;
+            };
+            subvolumes = [
+              "subvol=@home"
+              "subvol=@log"
+              "subvol=@nix"
+              "subvol=@root"
+              "subvol=@swap"
+            ];
+            luks = {
+              device = "/dev/disk/by-partlabel/disk-nvme-root";
+              crypttabExtraOpts = [ "tpm2-device=auto" ];
+              allowDiscards = true;
+            };
+            initrdSystemd = true;
+            esp = "/dev/disk/by-partuuid/4756e714-769d-448d-8e8d-a34aec27080a";
+            boot = "/dev/disk/by-partlabel/disk-nvme-xbootldr";
+            loader = {
+              enable = true;
+              xbootldrMountPoint = "/boot";
+              efiSysMountPoint = "/efi";
+              canTouchEfiVariables = true;
+            };
+            zram = true;
+            swapDevices = [ ];
+            autoLogin = false;
+            failed = [ ];
+          };
+        };
+
+        # The Windows partitions keep the GUIDs, names, types and attributes they have on the
+        # disk, and the partition numbers match it, so disko's create step cannot retype or
+        # rename one of them (sgdisk falls back to setting these values on a partition that
+        # exists).
+        test-windows-partitions-as-on-disk = {
+          expr = lib.mapAttrs (_: p: {
+            inherit (p) uuid label type attributes;
+            number = p._index;
+          }) (lib.filterAttrs (n: _: builtins.elem n [ "esp" "msr" "windows" "winre" "bios-rvy" ]) cfg.disko.devices.disk.nvme.content.partitions);
+          expected = {
+            esp = {
+              uuid = "4756e714-769d-448d-8e8d-a34aec27080a";
+              label = "EFI system partition";
+              type = "EF00";
+              attributes = [ ];
+              number = 1;
+            };
+            msr = {
+              uuid = "1d1c182c-4b51-4776-9400-41cee53abcf2";
+              label = "Microsoft reserved partition";
+              type = "0C01";
+              attributes = [ ];
+              number = 2;
+            };
+            windows = {
+              uuid = "19870b72-8dfd-4af5-bc1a-5c649e1679a9";
+              label = "Basic data partition";
+              type = "0700";
+              attributes = [ ];
+              number = 3;
+            };
+            winre = {
+              uuid = "e34a5960-e9f7-45f9-9d3b-3144956cc6b7";
+              label = "Basic data partition";
+              type = "2700";
+              attributes = [ 0 63 ];
+              number = 4;
+            };
+            bios-rvy = {
+              uuid = "73a337fd-ab62-4e87-93c4-870397b0cc43";
+              label = "Basic data partition";
+              type = "2700";
+              attributes = [ 0 63 ];
+              number = 5;
+            };
+          };
+        };
+
+        # The live disk is the installed system made into an ISO: no disko mounts, no boot
+        # loader of its own, and no comin, which deploys the installed system and would switch
+        # the stick to a disk layout it does not have.
+        test-live-disk = {
+          expr = {
+            root = live.fileSystems."/".fsType;
+            luks = live.boot.initrd.luks.devices;
+            systemdBoot = live.boot.loader.systemd-boot.enable;
+            comin = live.services.comin.enable;
+            autoLogin = live.services.displayManager.autoLogin.enable;
+            installedComin = cfg.services.comin.enable;
+            failed = t.failedAssertions live;
+          };
+          expected = {
+            root = "tmpfs";
+            luks = { };
+            systemdBoot = false;
+            comin = false;
+            autoLogin = true;
+            installedComin = true;
+            failed = [ ];
           };
         };
       };

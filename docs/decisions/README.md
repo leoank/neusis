@@ -29,6 +29,7 @@ and never renumbered. ADR-0002 to ADR-0014 were backfilled on 2026-11-03 from
 | [ADR-0021](ADR-0021-concurrent-networks-through-sandhi.md) | Concurrent tailnets come from sandhi (DNS and proxy, both directions, own repo), not the tsmux proxy | accepted |
 | [ADR-0022](ADR-0022-stable-darwin-code-signing-from-agenix-keys.md) | darwin programs that need a privacy grant run a copy signed by a launchd job with rcodesign, from self-signed keys in agenix (a root-only key for system daemons, ank's for ank's programs) | accepted |
 | [ADR-0023](ADR-0023-curiosity-keeps-its-sandhi-identity-on-sparkdata.md) | curiosity keeps ank's sandhi identity on SPARKDATA, restored in the initrd and saved back whenever it changes | proposed |
+| [ADR-0024](ADR-0024-curiosity-installed-next-to-windows-btrfs-on-luks-with-tpm-unlock.md) | curiosity is installed next to Windows: btrfs on LUKS2 unlocked by the TPM, systemd-boot on the shared ESP, and the live disk kept as curiosity-live | proposed |
 
 Each record:
 
