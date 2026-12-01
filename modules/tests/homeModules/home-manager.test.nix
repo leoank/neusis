@@ -60,7 +60,6 @@
             "ank@curiosity"
             "ank@ghost001"
             "ank@rogue"
-            "kumarank@darwin001"
           ];
         };
       };

@@ -59,7 +59,6 @@
             buildUser = true;
             trusted = true;
             client = true;
-            # darwin001 is not a builder (see registry/builders/anklab.nix)
             machines = [
               "spirit"
               "oppy"
@@ -76,17 +75,6 @@
             ];
             failed = [ ];
           };
-        };
-
-        test-darwin001-offloads-to-rogue = {
-          expr = map (m: "${m.hostName}:${toString m.maxJobs}:${toString m.speedFactor}") (onHost "darwin001").nix.buildMachines;
-          expected = [
-            "spirit:12:10"
-            "oppy:12:10"
-            "rogue:8:2"
-            "curiosity:8:4"
-            "ghost001:2:1"
-          ];
         };
 
         test-unregistered-host-offers-every-builder = {

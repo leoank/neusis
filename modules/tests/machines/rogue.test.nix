@@ -117,8 +117,7 @@
             kanata = true;
             buildServer = true;
             # spirit/oppy from the registry; the linux-builder VM is no
-            # longer imported (memory) and darwin001 is deliberately not a
-            # builder for rogue
+            # longer imported (memory)
             buildsOffloadTo = [
               "spirit"
               "oppy"

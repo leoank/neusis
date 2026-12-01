@@ -4,7 +4,6 @@
 
 | Machine | OS | Username | tmux | zsh | hammerspoon | kitty | nvim |
 |---------|----|----------|------|-----|-------------|-------|------|
-| darwin001 | macOS | kumarank | yes | yes | yes | yes | yes |
 | rogue | macOS | ank | yes | yes | yes | yes | yes |
 | oppy | Linux | ank | no | yes | no | yes | yes |
 | karkinos | Linux | ank | no | yes | no | yes | yes |
@@ -15,7 +14,7 @@
 ## tmux
 
 Config: `homes/ank/configs/tmux.nix`
-Used on: darwin001, rogue
+Used on: rogue
 
 | Shortcut | Action |
 |----------|--------|
@@ -34,7 +33,7 @@ Plugins: resurrect (auto-save nvim sessions), continuum (auto-save every 10min, 
 ## Zsh (ank config with vi-mode)
 
 Config: `homes/ank/configs/zsh.nix`
-Used on: darwin001, rogue, oppy, karkinos
+Used on: rogue, oppy, karkinos
 
 | Shortcut / Command | Action |
 |---------------------|--------|
@@ -60,7 +59,7 @@ zsh-vi-mode is enabled. `KEYTIMEOUT=30`. `ZVM_VI_EDITOR=nvim`.
 ## Hammerspoon / PaperWM
 
 Config: `homes/ank/configs/hammerspoon/init.lua`
-Used on: darwin001, rogue
+Used on: rogue
 
 ### PaperWM Hotkeys
 
@@ -98,7 +97,7 @@ Modifier `alt+cmd` is the primary chord.
 ## Kanata (Home Row Mods)
 
 Config: `homes/ank/configs/custom.kbd`
-Used on: darwin001, rogue
+Used on: rogue
 
 Base layer function row: `brdn brup _ _ _ _ prev pp next mute vold volu`
 
@@ -134,7 +133,7 @@ Used on: all machines
 ## Neovim (kalamv2)
 
 Config: `pkgs/kalamv2/`
-Used on: darwin001, rogue, oppy, karkinos
+Used on: rogue, oppy, karkinos
 
 Leader key: `Space`
 

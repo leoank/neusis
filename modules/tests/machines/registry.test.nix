@@ -22,24 +22,17 @@
           };
           expected = {
             labs = [ "anklab" ];
-            darwin = [
-              "rogue"
-              "darwin001"
-            ];
+            darwin = [ "rogue" ];
             nixos = [
               "ghost001"
               "curiosity"
             ];
             declared = [
               "curiosity"
-              "darwin001"
               "ghost001"
               "rogue"
             ];
-            outputs = [
-              "darwin001"
-              "rogue"
-            ];
+            outputs = [ "rogue" ];
             nixosOutputs = [
               "curiosity"
               "ghost001"
@@ -51,7 +44,6 @@
           expr = {
             labs = builtins.attrNames r.users;
             anklab = names r.users.anklab.admins;
-            kumaranklab = names r.users.kumaranklab.admins;
             cslab = names r.users.cslab.admins;
             cslab_karkinos = names r.users.cslab_karkinos.admins;
             declared = builtins.attrNames self.neusis.users;
@@ -62,21 +54,16 @@
               "anklab"
               "cslab"
               "cslab_karkinos"
-              "kumaranklab"
             ];
             anklab = [ "ank" ];
-            kumaranklab = [ "kumarank" ];
             cslab = [ "ank" ];
             cslab_karkinos = [ "ank" ];
-            declared = [
-              "ank"
-              "kumarank"
-            ];
+            declared = [ "ank" ];
           };
         };
 
         # `all` is the per-role merge of every lab (cslab, cslab_karkinos,
-        # anklab, kumaranklab — in that order).
+        # anklab — in that order).
         test-all-merges-every-lab = {
           expr = lib.mapAttrs (_: names) r.users.all;
           expected = {
@@ -84,7 +71,6 @@
               "ank"
               "ank"
               "ank"
-              "kumarank"
             ];
             regulars = [ ];
             guests = [ ];
@@ -94,8 +80,7 @@
 
         # spirit and oppy are dedicated x86_64 Linux builders (not neusis-managed
         # machines); curiosity is the aarch64-linux builder, ahead of ghost001 (low
-        # priority); rogue is offered to its peers; darwin001 deliberately is not (Nix would prefer its slow
-        # slots over building on rogue).
+        # priority); rogue is offered to its peers.
         test-builders-are-the-linux-builders-plus-rogue = {
           expr = {
             order = map (b: b.hostName) r.builders.anklab;
@@ -113,7 +98,6 @@
               b:
               b.hostName == "rogue" && b.hostPubkey == self.neusis.machines.rogue.hostPubkey && b.systems == [ "aarch64-darwin" ]
             ) r.builders.anklab;
-            darwin001Absent = !(lib.any (b: b.hostName == "darwin001") r.builders.anklab);
             curiosity =
               let
                 b = lib.findFirst (b: b.hostName == "curiosity") null r.builders.anklab;
@@ -147,7 +131,6 @@
               vmCapable = true;
             });
             rogueMirrored = true;
-            darwin001Absent = true;
             curiosity = {
               sshUser = "nixremote";
               systems = [ "aarch64-linux" ];
@@ -168,7 +151,6 @@
         test-every-user-has-bundles-for-their-hosts = {
           expr = {
             ank = builtins.attrNames self.neusis.users.ank.neusisOS.machineToBundlesMap;
-            kumarank = builtins.attrNames self.neusis.users.kumarank.neusisOS.machineToBundlesMap;
           };
           expected = {
             ank = [
@@ -176,7 +158,6 @@
               "ghost001"
               "rogue"
             ];
-            kumarank = [ "darwin001" ];
           };
         };
       };

@@ -5,7 +5,6 @@ let
     cslab
     cslab_karkinos
     anklab
-    kumaranklab
   ];
 in
 {

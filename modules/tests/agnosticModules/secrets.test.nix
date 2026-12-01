@@ -1,6 +1,6 @@
 # Tests for flake.agnosticModules.secrets (agenix-rekey wiring) on both
 # platforms. The machine imports the platform-correct agenix modules, the
-# way rogue.nix / darwin001.nix do.
+# way rogue.nix does.
 { self, inputs, ... }:
 {
   perSystem =
