@@ -29,3 +29,17 @@ Ank asked to refactor `modules/users/ank/ank.nix` (759 lines) into manageable pa
   keep their drvPaths. The darwin systems differ only where the kanata module refers to
   `custom.kbd` and the signing certificate through the whole flake source (nix-diff), so any
   commit changes them; pre-existing, not from this split. T0 368/368 on both sets.
+- Then, as Ank asked: kanata's source-tree paths fixed (06af9ba); ank's files grouped into
+  shell/, dev/, services/, desktop/, mail/, keys/ (6316e64; outputs unchanged but for the
+  generated aerc config's comment naming mail.nix's new path).
+- Merged the per-host bundles: `ank.host` (host.nix: name, where secrets come from, whether
+  the saarthi hub runs here) set by hosts/{rogue,curiosity,ghost001}.nix; one saarthi-node,
+  sandhi and nitya-node bundle each, their home secrets in saarthi-node-secrets and
+  sandhi-secrets (an `age` definition cannot be made conditional on the option existing
+  without recursing on darwin, so they are separate bundles that only home-secret machines
+  get). curiosity's identity bundles folded into hosts/curiosity.nix. The map is
+  `everywhere ++ homeSecrets ++ [host …]`.
+- Check: every home has the same package set and files; only home.packages' order changed
+  (bundle import order), which changes home-manager-path and what derives from it. T0
+  368/368 on both sets.
+
