@@ -34,7 +34,7 @@ open items with the rest.
 - [x] yajna notebook for neusis (2026-11-03)
 - [ ] Worktree reorganisation: rework `main`, then start parallel work in fresh worktrees from it
 - [ ] Unattended deploys on rogue succeed end to end (activation failures of 10-30 and 11-01)
-- [ ] darwin001: the age secret that fails T1 (`path … darwin001 is not valid`), or its removal from the repo
+- [x] darwin001: the age secret that fails T1 (`path … darwin001 is not valid`), or its removal from the repo (removed with the kumarank user, 2026-12-01)
 - [x] Auto-updates on ghost001: comin on `deploy/stable` and `testing-ghost001`, enrolled through the testing branch
 - [ ] Auto-updates M7: attic binary cache, CI pushes and hosts substitute
 - [ ] Auto-updates M8: ntfy alerts
@@ -56,7 +56,7 @@ open items with the rest.
 - Can a host evaluate from comin's checkout with no master identity? (R2)
 - Do comin retention and `nix.gc.automatic` agree? (R6)
 - Does attic keep our own signatures on pushed paths, so hosts can trust only our key? (R8)
-- Should darwin001 be fixed or removed?
+- Should darwin001 be fixed or removed? Removed, with the kumarank user (Ank, 2026-12-01).
 - Why does oama keep asking ank for a keychain password on rogue? Not reproduced from an agent shell (read and refresh with no prompt, item ACL trusts /usr/bin/security, no keychain timeout); seen again at ~23:17Z right as a token refresh rewrote the item (agent:claude 2026-11-06 22:14 and 23:18 log lines); needs the dialog wording; cause found 2026-11-07: -U -T rewrites the access list on each refresh, fixed by oama-keychain-update.patch (agent:claude 2026-11-07 log)
 
 ## Design
