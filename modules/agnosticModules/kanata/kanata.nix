@@ -81,7 +81,9 @@
           ProgramArguments = [
             kanataBin
             "--cfg"
-            (toString (mkDarwinConfig name keyboard))
+            # Interpolated, not toString: a path from the flake would point into the whole
+            # source tree, so every commit would change the daemon; "${…}" copies the file alone.
+            "${mkDarwinConfig name keyboard}"
           ]
           ++ keyboard.extraArgs
           ++ lib.optionals (keyboard.port != null) [

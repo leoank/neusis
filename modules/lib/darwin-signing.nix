@@ -39,7 +39,7 @@
       stamp="$dest.source"
       program=${pkgs.lib.escapeShellArg program}
       key=${pkgs.lib.escapeShellArg keyFile}
-      cert=${pkgs.lib.escapeShellArg (toString certFile)}
+      cert=${pkgs.lib.escapeShellArg "${certFile}"}
       warn() { echo "neusis-sign ${identifier}: $*" >&2; }
 
       if [ -x "$dest" ] && [ "$(cat "$stamp" 2>/dev/null)" = "$program signed" ]; then

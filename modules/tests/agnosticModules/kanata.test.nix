@@ -55,6 +55,9 @@
             daemons = ourDaemons darwin;
             label = darwin.launchd.daemons.kanata-default.serviceConfig.Label;
             cfgFile = lib.last (daemonArgs darwin "kanata-default");
+            # the config file's own store path, not a path into the flake's source tree,
+            # which would change the daemon with every commit
+            cfgOutsideSource = !lib.hasInfix "-source/" (lib.last (daemonArgs darwin "kanata-default"));
             binary = builtins.head (daemonArgs darwin "kanata-default");
             activator = darwin.launchd.user.agents ? activate_karabiner_system_ext;
             stagesDriver = lib.hasInfix "/Applications/.Nix-Karabiner" darwin.system.activationScripts.preActivation.text;
@@ -82,7 +85,8 @@
               "kanata-logtrim"
             ];
             label = "org.nixos.kanata-default";
-            cfgFile = toString ../../agnosticModules/kanata/custom.kbd;
+            cfgFile = "${../../agnosticModules/kanata/custom.kbd}";
+            cfgOutsideSource = true;
             binary = "/run/current-system/sw/bin/kanata";
             activator = true;
             stagesDriver = true;
@@ -116,7 +120,7 @@
               "--port"
               "6666"
             ];
-            externalCfg = toString ../_fixtures/placeholder.age;
+            externalCfg = "${../_fixtures/placeholder.age}";
           };
         };
 
