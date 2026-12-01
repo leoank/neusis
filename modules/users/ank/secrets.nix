@@ -13,7 +13,7 @@
 
       neusis.service.secrets = {
         enable = true;
-        # ank's own key; a machine with a user key of its own sets it (secrets-curiosity).
+        # ank's own key; a machine with a user key of its own sets it (hosts/curiosity.nix).
         userPubkey = lib.mkDefault "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFH40XzfXPtcTwJ8FHxHXCaEteylFOwtuw5TaY5CZ5NS ank@leoank.me";
         masterIdentities = [
           {

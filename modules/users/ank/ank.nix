@@ -17,59 +17,64 @@
       # curiosity's user key (machines/curiosity.nix), so ank logs in from there.
       ../../secrets/ank/curiosityUserKey.pub
     ];
-    # Mapping hm feature bundles to machines
-    machineToBundlesMap = {
-      rogue = [
-        self.neusis.features.agnostic.nix-pkgs
-        self.neusis.features.hm.mac-app-util
-        self.neusis.users.ank.hmBundles.kalam-ide
-        self.neusis.users.ank.hmBundles.neusis-cli
-        self.neusis.users.ank.hmBundles.yajna
-        self.neusis.users.ank.hmBundles.terminal-life
-        self.neusis.users.ank.hmBundles.agent-harness
-        self.neusis.users.ank.hmBundles.saarthi-node
-        self.neusis.users.ank.hmBundles.sandhi-rogue
-        self.neusis.users.ank.hmBundles.nitya-node-rogue
-        self.neusis.users.ank.hmBundles.darwin-tools
-        self.neusis.users.ank.hmBundles.theming
-        self.neusis.users.ank.hmBundles.browsers
-        self.neusis.users.ank.hmBundles.casks
-        self.neusis.users.ank.hmBundles.secrets
-        self.neusis.users.ank.hmBundles.mail
-        self.neusis.users.ank.hmBundles.tailnet-admin
-        self.neusis.users.ank.hmBundles.cargo-sweep
-        ./_packages.nix
-      ];
-      # Headless cloud host: shell/editor/CLI bundles only — no GUI, casks
-      # or personal tokens (the `secrets` bundle needs ank's private key).
-      # (no `yajna` for now: 0.7.1 fails to build for aarch64-linux)
-      ghost001 = [
-        self.neusis.features.agnostic.nix-pkgs
-        self.neusis.users.ank.hmBundles.kalam-ide
-        self.neusis.users.ank.hmBundles.neusis-cli
-        self.neusis.users.ank.hmBundles.terminal-life
-        # Claude Code and the hooks for the saarthi node's sessions.
-        self.neusis.users.ank.hmBundles.agent-harness
-        self.neusis.users.ank.hmBundles.saarthi-node-ghost001
-        self.neusis.users.ank.hmBundles.sandhi-ghost001
-        self.neusis.users.ank.hmBundles.server
-      ];
-      # N1X laptop live disk (GNOME): the workstation bundles for sessions on the machine. Its
-      # home secrets decrypt with curiosity's own user key (secrets-curiosity), not ank's.
-      curiosity = [
-        self.neusis.features.agnostic.nix-pkgs
-        self.neusis.users.ank.hmBundles.kalam-ide
-        self.neusis.users.ank.hmBundles.neusis-cli
-        self.neusis.users.ank.hmBundles.yajna
-        self.neusis.users.ank.hmBundles.terminal-life
-        self.neusis.users.ank.hmBundles.secrets-curiosity
-        self.neusis.users.ank.hmBundles.git-signing-curiosity
-        self.neusis.users.ank.hmBundles.gh-curiosity
-        self.neusis.users.ank.hmBundles.github-ssh-curiosity
-        self.neusis.users.ank.hmBundles.agent-harness
-        self.neusis.users.ank.hmBundles.saarthi-node-curiosity
-        self.neusis.users.ank.hmBundles.sandhi-curiosity
-      ];
-    };
+    # Mapping hm feature bundles to machines: what every machine of ank's gets, then each
+    # machine's additions and its host bundle (hosts/<host>.nix), which names the machine for
+    # the services and holds what only that machine has.
+    machineToBundlesMap =
+      let
+        b = self.neusis.users.ank.hmBundles;
+        everywhere = [
+          self.neusis.features.agnostic.nix-pkgs
+          b.kalam-ide
+          b.neusis-cli
+          b.terminal-life
+          # Claude Code, and the hooks for the saarthi node's sessions.
+          b.agent-harness
+          b.saarthi-node
+          b.sandhi
+        ];
+        # ank's home secrets (agenix in his home) and his services' keys among them, on the
+        # machines that decrypt them: with his own key, or the machine's user key.
+        homeSecrets = [
+          b.secrets
+          b.saarthi-node-secrets
+          b.sandhi-secrets
+        ];
+      in
+      {
+        rogue =
+          everywhere
+          ++ homeSecrets
+          ++ [
+            b.host-rogue
+            self.neusis.features.hm.mac-app-util
+            b.yajna
+            b.nitya-node
+            b.darwin-tools
+            b.theming
+            b.browsers
+            b.casks
+            b.mail
+            b.tailnet-admin
+            b.cargo-sweep
+            ./_packages.nix
+          ];
+        # Headless cloud host: no GUI, casks or home secrets (the `secrets` bundle needs ank's
+        # private key; its services' keys are ghost001's own secrets), and a lean home.
+        # (no `yajna` for now: 0.7.1 fails to build for aarch64-linux)
+        ghost001 = everywhere ++ [
+          b.host-ghost001
+          b.server
+        ];
+        # N1X laptop (GNOME): the workstation bundles for sessions on the machine. Its home
+        # secrets decrypt with curiosity's own user key (hosts/curiosity.nix), not ank's.
+        curiosity =
+          everywhere
+          ++ homeSecrets
+          ++ [
+            b.host-curiosity
+            b.yajna
+          ];
+      };
   };
 }

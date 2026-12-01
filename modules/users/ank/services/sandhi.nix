@@ -11,7 +11,7 @@
 # On leoank each dutavas is `sandhi-<host>`, so an old device keeping the bare host name
 # never takes it from it: `ssh sandhi-ghost001.leoank`. The system tailnet (runxi on all
 # three today) is not a sandhi backend: those peers stay reachable as before.
-{ self, ... }:
+{ ... }:
 {
   flake-file.inputs.sandhi = {
     url = "github:leoank/sandhi";
@@ -20,14 +20,23 @@
     inputs.yajna.follows = "yajna";
   };
 
-  # What every machine shares; the machine's bundle below adds its name and its key.
+  # One bundle for every machine; the host bundle (host.nix) gives the name (`sandhi-<host>` on
+  # leoank) and where the leoank key comes from: a home secret (the `secrets` bundle), at a
+  # fixed path since launchd does not expand agenix's default per-user temporary directory,
+  # or, on ghost001, which has no home secrets, a system secret owned by ank
+  # (machines/ghost001.nix), decrypted at activation, before the lingering user services.
   flake.neusis.users.ank.hmBundles.sandhi =
     {
       config,
       inputs,
       lib,
+      pkgs,
       ...
     }:
+    let
+      h = config.ank.host;
+      home = h.secrets == "home";
+    in
     {
       imports = [ inputs.sandhi.homeModules.sandhi ];
 
@@ -42,8 +51,17 @@
               to = "127.0.0.1:22";
             }
           ];
-          tailnet = { };
+          tailnet = {
+            hostname = "sandhi-${h.name}";
+            authKeyFile =
+              if home then config.age.secrets.sandhiLeoankTsAuthKey.path else "/run/agenix/sandhiLeoankTsAuthKey";
+          };
         };
+      };
+      # On Linux the agenix user unit decrypts the key, which a first join needs; start after it.
+      systemd.user.services.sandhi.Unit = lib.mkIf (home && pkgs.stdenv.isLinux) {
+        Wants = [ "agenix.service" ];
+        After = [ "agenix.service" ];
       };
 
       # The binary by its store path: ssh may run from a GUI app without the profile on PATH.
@@ -54,55 +72,25 @@
       programs.ssh.includes = [ "config.d/sandhi" ];
     };
 
-  # rogue: the leoank key as a home secret (the `secrets` bundle), at a fixed path since
-  # launchd does not expand agenix's default per-user temporary directory.
-  flake.neusis.users.ank.hmBundles.sandhi-rogue =
-    { config, ... }:
+  # The leoank key as a home secret (with the `secrets` bundle, where the home has them;
+  # ghost001's is its system secret).
+  flake.neusis.users.ank.hmBundles.sandhi-secrets =
     {
-      imports = [ self.neusis.users.ank.hmBundles.sandhi ];
-      age.secrets.sandhiLeoankTsAuthKey = {
-        rekeyFile = ../../../secrets/anklab/leoankTsAuthKey.age;
-        path = "${config.home.homeDirectory}/.config/sandhi/leoank-authkey";
-      };
-      services.sandhi.backends.leoank.tailnet = {
-        hostname = "sandhi-rogue";
-        authKeyFile = config.age.secrets.sandhiLeoankTsAuthKey.path;
-      };
-    };
-
-  # ghost001: no home secrets there; the key is a system secret owned by ank
-  # (machines/ghost001.nix), decrypted at activation, before the lingering user services.
-  flake.neusis.users.ank.hmBundles.sandhi-ghost001 = {
-    imports = [ self.neusis.users.ank.hmBundles.sandhi ];
-    services.sandhi.backends.leoank.tailnet = {
-      hostname = "sandhi-ghost001";
-      authKeyFile = "/run/agenix/sandhiLeoankTsAuthKey";
-    };
-  };
-
-  # curiosity: the live disk loses everything at reboot, so the dutavas's state is saved on
-  # SPARKDATA and restored at boot by machines/curiosity.nix (ADR-0023); otherwise every boot
-  # joined a new device and the name went to `sandhi-curiosity-<n>`. The key is a home secret
-  # (secrets-curiosity), decrypted by the agenix user unit, which a first join needs: start
-  # after it.
-  flake.neusis.users.ank.hmBundles.sandhi-curiosity =
-    { config, ... }:
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    let
+      h = config.ank.host;
+      home = h.secrets == "home";
+    in
     {
-      imports = [ self.neusis.users.ank.hmBundles.sandhi ];
-      age.secrets.sandhiLeoankTsAuthKey = {
-        rekeyFile = ../../../secrets/anklab/leoankTsAuthKey.age;
-        path = "${config.home.homeDirectory}/.config/sandhi/leoank-authkey";
-      };
-      # The state where machines/curiosity.nix restores it from SPARKDATA at boot and saves
-      # it back (ADR-0023); not ephemeral, or the tailnet would delete the saved device.
-      services.sandhi.stateDir = "/var/lib/sandhi-ank";
-      services.sandhi.backends.leoank.tailnet = {
-        hostname = "sandhi-curiosity";
-        authKeyFile = config.age.secrets.sandhiLeoankTsAuthKey.path;
-      };
-      systemd.user.services.sandhi.Unit = {
-        Wants = [ "agenix.service" ];
-        After = [ "agenix.service" ];
+      age.secrets = lib.mkIf home {
+        sandhiLeoankTsAuthKey = {
+          rekeyFile = ../../../secrets/anklab/leoankTsAuthKey.age;
+          path = "${config.home.homeDirectory}/.config/sandhi/leoank-authkey";
+        };
       };
     };
 }

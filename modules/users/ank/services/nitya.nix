@@ -6,9 +6,9 @@
 # once with a code from `nitya-admin enroll-code --account ank` on ghost001.
 { ... }:
 {
-  # rogue: the leoank key as a home secret (the `secrets` bundle), at a fixed path since
-  # launchd does not expand agenix's default per-user temporary directory.
-  flake.neusis.users.ank.hmBundles.nitya-node-rogue =
+  # The leoank key as a home secret (the `secrets` bundle), at a fixed path since launchd does
+  # not expand agenix's default per-user temporary directory; `nitya-node-<host>` on leoank.
+  flake.neusis.users.ank.hmBundles.nitya-node =
     { config, inputs, ... }:
     {
       imports = [ inputs.nitya.homeModules.node ];
@@ -18,7 +18,7 @@
       };
       services.nitya-node = {
         enable = true;
-        hostname = "nitya-node-rogue";
+        hostname = "nitya-node-${config.ank.host.name}";
         authKeyFile = config.age.secrets.nityaNodeTsAuthKey.path;
       };
     };

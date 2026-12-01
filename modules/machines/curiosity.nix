@@ -17,7 +17,7 @@
 # ank's own key (the master identity) stays off this machine. curiosity has a user key of its
 # own instead (curiosityUserKey, ank's ~/.ssh/id_ed25519 here): a system secret owned by ank,
 # decrypted with the host key, that decrypts ank's home-manager secrets (users/ank:
-# secrets-curiosity) and logs in to his other machines (it is in his registry sshKeys).
+# hosts/curiosity.nix) and logs in to his other machines (it is in his registry sshKeys).
 # Install: docs/curiosity-install.md. After changing secrets or this host's key:
 # `agenix rekey` on a machine with the master identity.
 { self, ... }:
@@ -145,7 +145,7 @@ in
           "Z /var/lib/sandhi-ank - ank users -"
         ];
         # ank's user key here, the one system secret his home needs: ~/.ssh/id_ed25519 links to it
-        # (users/ank: secrets-curiosity), so it decrypts his home-manager secrets (GitHub, atuin and
+        # (users/ank/hosts/curiosity.nix), so it decrypts his home-manager secrets (GitHub, atuin and
         # saarthi tokens, the signing and GitHub keys) and logs him in to his other machines.
         age.secrets.curiosityUserKey = {
           rekeyFile = ../secrets/ank/curiosityUserKey.age;
