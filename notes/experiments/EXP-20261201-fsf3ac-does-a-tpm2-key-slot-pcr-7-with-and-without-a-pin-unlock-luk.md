@@ -1,0 +1,55 @@
+---
+id: EXP-20261201-fsf3ac
+type: experiment
+schema_version: 1
+title: Does a TPM2 key slot (PCR 7, with and without a PIN) unlock LUKS2 on curiosity, and is PCR 7 stable across reboots and Windows boots?
+project: PRJ-0001
+status: planned           # planned | active | paused | concluded | abandoned
+review: pending
+outcome: null             # null | positive | negative | inconclusive | infra
+influenced_by: []
+created: 2026-12-01
+author: agent:claude
+protocols: []
+materials: []
+tags: []
+---
+
+## Question
+The installed curiosity (ADR-0024) unlocks its LUKS2 root with the TPM: crypttab
+`tpm2-device=auto` in the systemd initrd, with a passphrase key slot as fallback. Before the
+install rests on it: does `systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7` work on this
+machine (N1X, MSI BIOS G2621NMS.111, systemd 260), with and without `--tpm2-with-pin`, and does
+PCR 7 stay the same across reboots and after Windows has run? Secure Boot is off
+(`SecureBoot=0`, read 2026-12-01), so PCR 7 alone measures nothing an attacker's own USB
+boot would change; the PIN is what protects the key.
+
+## Hypothesis and predictions
+H1: the TPM 2.0 (`tpm0`, kernel tpm_crb) seals and unseals a LUKS2 key bound to PCR 7, with
+and without a PIN. If true, enroll and unlock both succeed on a loop-file LUKS2 volume from
+the live USB. If false, enroll or unlock fails (no usable TPM, a firmware TPM that refuses
+the policy, a missing PCR bank).
+H2: PCR 7 (sha256) is the same in every live boot and after a Windows boot. If false, the
+TPM slot would fail after Windows runs, and the unlock would need other PCRs or none.
+
+## Plan
+1. Boot curiosity-live, as root run `notes/runs/RUN-20261201-fsmbej/run.sh enroll`: makes a 64 MiB LUKS2 file
+   in /tmp, adds a TPM2 slot on PCR 7 (and one with a PIN on a second file), unlocks each
+   with `systemd-cryptsetup attach … tpm2-device=auto`, and saves the PCR 0-7 values.
+2. Reboot into Windows, then back into the live USB; run `run.sh pcrs` and compare PCR 7
+   with step 1's values.
+3. Reboot into the live USB again and compare once more.
+
+## Success criteria
+- H1 holds: both TPM slots unlock their volume, and a wrong PIN does not.
+- H2 holds: PCR 7 is the same in all three readings.
+If both hold, the install enrolls a TPM2+PIN slot on PCR 7 (docs/curiosity-install.md).
+
+## Runs
+One line per run after its link, what was tried and what it showed; `yajna validate`
+rejects a bare link here. Metric runs also land in results.tsv.
+- [[RUN-20261201-fsmbej]] enroll and unlock loop-file LUKS2 volumes with TPM2 slots on PCR 7, then PCR 7 across a Windows boot and a reboot (planned)
+- [[RUN-20261201-fsmbej]] compute run, not yet described
+
+## Conclusion
+Written when status becomes `concluded`; an agent's draft waits for a human to approve it.
