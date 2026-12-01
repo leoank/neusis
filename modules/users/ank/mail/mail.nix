@@ -44,7 +44,7 @@
       config = lib.mkMerge [
         {
           age.secrets = lib.genAttrs [ "mailGmail" "mailMigadu" "mailMrclmb" ] (name: {
-            rekeyFile = ../../secrets/ank/${name}.age;
+            rekeyFile = ../../../secrets/ank/${name}.age;
             path = "${config.home.homeDirectory}/.config/mail/${name}";
           });
 

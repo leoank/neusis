@@ -137,7 +137,7 @@ in
           fsType = "exfat";
           options = [ "nofail" "x-systemd.automount" "uid=0" "gid=0" "fmask=0077" "dmask=0077" ];
         };
-        # ank's sandhi identity on leoank (users/ank/sandhi.nix: sandhi-curiosity, ADR-0023),
+        # ank's sandhi identity on leoank (users/ank/services/sandhi.nix: sandhi-curiosity, ADR-0023),
         # kept in /var/lib/sandhi-ank; tmpfiles (sysinit, before any user session) gives it to
         # ank. The live disk restores it from SPARKDATA and saves it back (_curiosity/live.nix).
         systemd.tmpfiles.rules = [
@@ -168,7 +168,7 @@ in
         # rogue's wallpaper (ank's theming bundle; stylix's gnome target is off, so set it here).
         services.desktopManager.gnome.extraGSettingsOverrides =
           let
-            wallpaper = "file://${../users/ank/_assets/wallpaper.jpg}";
+            wallpaper = "file://${../users/ank/desktop/_assets/wallpaper.jpg}";
           in
           ''
             [org.gnome.desktop.background]

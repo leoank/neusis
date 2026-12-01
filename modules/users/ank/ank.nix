@@ -1,6 +1,7 @@
 # ank: who he is for neusisOS (name, shell, ssh keys) and which home bundles each machine
-# gets. The bundles live beside this file, one file per topic (terminal-life.nix,
-# agent-harness.nix, secrets.nix, saarthi.nix, sandhi.nix, …).
+# gets. The bundles live beside this file, grouped by topic: shell/ (terminal, git, zsh),
+# dev/ (agents, yajna, neusis tools, cargo-sweep), services/ (saarthi, sandhi, nitya,
+# tailnet admin), desktop/, mail/, secrets.nix and server.nix; keys/ holds his ssh keys.
 { self, ... }:
 {
   # Configuring user for neusisOS
@@ -10,9 +11,9 @@
     shell = "zsh";
     # These keys will be used for configuring - git, ssh, secrets ...
     sshKeys = [
-      ./id_rsa.pub
-      ./id_ed25519.pub
-      ./id2_ed25519.pub
+      ./keys/id_rsa.pub
+      ./keys/id_ed25519.pub
+      ./keys/id2_ed25519.pub
       # curiosity's user key (machines/curiosity.nix), so ank logs in from there.
       ../../secrets/ank/curiosityUserKey.pub
     ];

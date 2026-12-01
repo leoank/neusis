@@ -15,7 +15,7 @@ in
     {
       principal = "ank@leoank.me";
       # the key supercharged-git signs with (~/.ssh/id_ed25519)
-      key = keyOf ../../users/ank/id_ed25519.pub;
+      key = keyOf ../../users/ank/keys/id_ed25519.pub;
     }
     {
       # The GitHub App "Neusis auto updates ci bot" commits lock bumps as

@@ -227,7 +227,7 @@
         };
 
         # binds.conf is aerc's vendored default plus ank's keys: aerc reads no defaults once
-        # the file exists. A new aerc fails `version` until users/ank/aerc-binds.conf is
+        # the file exists. A new aerc fails `version` until users/ank/mail/aerc-binds.conf is
         # refreshed from its share/aerc/binds.conf.
         test-aerc-binds-keep-the-defaults = {
           expr =
@@ -471,7 +471,7 @@
           };
         };
 
-        # nitya's node (users/ank/nitya.nix, nitya ADR-0016): `nitya-node` on PATH with
+        # nitya's node (users/ank/services/nitya.nix, nitya ADR-0016): `nitya-node` on PATH with
         # rogue's settings, the leoank key at a fixed path, the hourly audit check.
         test-nitya-node = {
           expr =
@@ -502,7 +502,7 @@
           };
         };
 
-        # sandhi (users/ank/sandhi.nix, ADR-0021): rogue on leoank as `sandhi-rogue`
+        # sandhi (users/ank/services/sandhi.nix, ADR-0021): rogue on leoank as `sandhi-rogue`
         # whatever its system tailnet, sshd published inward, `*.leoank` through
         # `sandhi connect` in ~/.ssh/config.d/sandhi, which rogue's hand-written
         # ~/.ssh/config includes by hand (home-manager does not manage it here).

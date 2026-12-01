@@ -163,7 +163,7 @@
           };
         };
 
-        # sandhi (users/ank/sandhi.nix, ADR-0021): curiosity on leoank as `sandhi-curiosity`;
+        # sandhi (users/ank/services/sandhi.nix, ADR-0021): curiosity on leoank as `sandhi-curiosity`;
         # it starts after the agenix user unit decrypts the key a first join needs, and the
         # home-manager ssh config includes the `*.leoank` block. Its identity outlives the
         # live disk's reboots on SPARKDATA (ADR-0023): not ephemeral, kept in

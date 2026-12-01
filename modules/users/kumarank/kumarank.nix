@@ -13,9 +13,9 @@
     fullName = "Ankur Kumar";
     shell = "zsh";
     sshKeys = [
-      ../ank/id_rsa.pub
-      ../ank/id_ed25519.pub
-      ../ank/id2_ed25519.pub
+      ../ank/keys/id_rsa.pub
+      ../ank/keys/id_ed25519.pub
+      ../ank/keys/id2_ed25519.pub
     ];
     machineToBundlesMap = {
       darwin001 = [

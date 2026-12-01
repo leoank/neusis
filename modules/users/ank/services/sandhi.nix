@@ -16,7 +16,7 @@
   flake-file.inputs.sandhi = {
     url = "github:leoank/sandhi";
     inputs.nixpkgs.follows = "nixpkgs-unstable";
-    # The notebook CLI of its dev shell and checks; ours (users/ank/ank.nix).
+    # The notebook CLI of its dev shell and checks; ours (users/ank/dev/yajna.nix).
     inputs.yajna.follows = "yajna";
   };
 
@@ -61,7 +61,7 @@
     {
       imports = [ self.neusis.users.ank.hmBundles.sandhi ];
       age.secrets.sandhiLeoankTsAuthKey = {
-        rekeyFile = ../../secrets/anklab/leoankTsAuthKey.age;
+        rekeyFile = ../../../secrets/anklab/leoankTsAuthKey.age;
         path = "${config.home.homeDirectory}/.config/sandhi/leoank-authkey";
       };
       services.sandhi.backends.leoank.tailnet = {
@@ -90,7 +90,7 @@
     {
       imports = [ self.neusis.users.ank.hmBundles.sandhi ];
       age.secrets.sandhiLeoankTsAuthKey = {
-        rekeyFile = ../../secrets/anklab/leoankTsAuthKey.age;
+        rekeyFile = ../../../secrets/anklab/leoankTsAuthKey.age;
         path = "${config.home.homeDirectory}/.config/sandhi/leoank-authkey";
       };
       # The state where machines/curiosity.nix restores it from SPARKDATA at boot and saves

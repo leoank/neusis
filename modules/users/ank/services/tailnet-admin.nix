@@ -130,7 +130,7 @@
             (
               k:
               lib.nameValuePair "${p}Ts${k}" {
-                rekeyFile = ../../secrets/anklab + "/${p}Ts${k}.age";
+                rekeyFile = ../../../secrets/anklab + "/${p}Ts${k}.age";
                 path = "${dir}/${p}Ts${k}";
               }
             )

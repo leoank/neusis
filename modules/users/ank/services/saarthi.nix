@@ -20,7 +20,7 @@
       # `$(getconf DARWIN_USER_TEMP_DIR)`, which a quoted launchd argument would
       # not expand (same reason the oci* secrets above pin a path).
       age.secrets.saarthiRogueNodeToken = {
-        rekeyFile = ../../secrets/ank/saarthiRogueNodeToken.age;
+        rekeyFile = ../../../secrets/ank/saarthiRogueNodeToken.age;
         path = "${config.home.homeDirectory}/.config/saarthi/node-token";
       };
       # The Claude login of sandboxed sessions that run under none of the hub's
@@ -29,7 +29,7 @@
       # requests (saarthi ADR-0038, ADR-0050). Under a hub token the hub adds its own
       # and this file is not read (saarthi ADR-0051).
       age.secrets.saarthiSandboxClaudeToken = {
-        rekeyFile = ../../secrets/ank/saarthiSandboxClaudeToken.age;
+        rekeyFile = ../../../secrets/ank/saarthiSandboxClaudeToken.age;
         path = "${config.home.homeDirectory}/.config/saarthi/sandbox-claude-token";
       };
       # The node's own identity on ank's leoank tailnet, where the hub has one too
@@ -37,13 +37,13 @@
       # The auth key is anklab's leoank one, used for the first join and if the tailnet
       # logs the identity out; the identity's state is kept in ~/.local/state/saarthi/tailnet.
       age.secrets.saarthiNodeTailnetKey = {
-        rekeyFile = ../../secrets/anklab/leoankTsAuthKey.age;
+        rekeyFile = ../../../secrets/anklab/leoankTsAuthKey.age;
         path = "${config.home.homeDirectory}/.config/saarthi/tailnet-authkey";
       };
       # `saarthi ctl` and `saarthi tui` on this machine: the hub and this client's token
       # (`rogue-ctl` in the hub's saarthiClientTokens), read from ctl.toml.
       age.secrets.saarthiRogueClientToken = {
-        rekeyFile = ../../secrets/ank/saarthiRogueClientToken.age;
+        rekeyFile = ../../../secrets/ank/saarthiRogueClientToken.age;
         path = "${config.home.homeDirectory}/.config/saarthi/client-token";
       };
       xdg.configFile."saarthi/ctl.toml".text = ''
@@ -151,12 +151,12 @@
 
       # Home-manager secrets (secrets-curiosity); the hub's node tokens file has the same
       # token under `curiosity`, and `curiosity-ctl` is in its client tokens.
-      age.secrets.saarthiCuriosityNodeToken.rekeyFile = ../../secrets/ank/saarthiCuriosityNodeToken.age;
-      age.secrets.saarthiCuriosityClientToken.rekeyFile = ../../secrets/ank/saarthiCuriosityClientToken.age;
+      age.secrets.saarthiCuriosityNodeToken.rekeyFile = ../../../secrets/ank/saarthiCuriosityNodeToken.age;
+      age.secrets.saarthiCuriosityClientToken.rekeyFile = ../../../secrets/ank/saarthiCuriosityClientToken.age;
       # The node's own identity on ank's leoank tailnet, where the hub has one too
       # (saarthi-hub, ADR-0048), whatever network this laptop is on; anklab's leoank key is
       # for the first join and if the identity is logged out.
-      age.secrets.saarthiNodeTailnetKey.rekeyFile = ../../secrets/anklab/leoankTsAuthKey.age;
+      age.secrets.saarthiNodeTailnetKey.rekeyFile = ../../../secrets/anklab/leoankTsAuthKey.age;
 
       services.saarthi-node = {
         enable = true;

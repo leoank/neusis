@@ -125,7 +125,7 @@
           rekeyFile = ../secrets/ank/saarthiGhost001ClientToken.age;
           owner = "ank";
         };
-        # ank's sandhi on leoank (users/ank/sandhi.nix: sandhi-ghost001): anklab's leoank
+        # ank's sandhi on leoank (users/ank/services/sandhi.nix: sandhi-ghost001): anklab's leoank
         # key, for the dutavas's first join and if the tailnet logs it out.
         age.secrets.sandhiLeoankTsAuthKey = {
           rekeyFile = ../secrets/anklab/leoankTsAuthKey.age;

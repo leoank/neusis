@@ -13,7 +13,7 @@
     {
       imports = [ inputs.nitya.homeModules.node ];
       age.secrets.nityaNodeTsAuthKey = {
-        rekeyFile = ../../secrets/anklab/leoankTsAuthKey.age;
+        rekeyFile = ../../../secrets/anklab/leoankTsAuthKey.age;
         path = "${config.home.homeDirectory}/.config/nitya/leoank-authkey";
       };
       services.nitya-node = {

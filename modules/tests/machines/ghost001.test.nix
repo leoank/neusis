@@ -407,7 +407,7 @@
           };
         };
 
-        # sandhi (users/ank/sandhi.nix, ADR-0021): ghost001 on leoank as `sandhi-ghost001`,
+        # sandhi (users/ank/services/sandhi.nix, ADR-0021): ghost001 on leoank as `sandhi-ghost001`,
         # sshd published inward; its leoank key is a system secret owned by ank (no home
         # secrets here), and the user service runs with nobody logged in (linger).
         test-sandhi = {
