@@ -52,11 +52,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796136943,
-        "narHash": "sha256-VGJQJ8yf73RNXbyROU/1hVn3Q6VO/lUuIJgJFY92dlM=",
+        "lastModified": 1796147104,
+        "narHash": "sha256-/h5yZMRHvTS5EJqIAQdqXbzad8YXxh+rmDliG5nw1D4=",
         "owner": "leoank",
         "repo": "anvesana",
-        "rev": "bd9e7ea279c34a474f4f052b5bfe47b1cecb92d3",
+        "rev": "88ff45f7fba1270f816298478d320665ebe59251",
         "type": "github"
       },
       "original": {
@@ -169,11 +169,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1795894120,
-        "narHash": "sha256-DodUcSjmtIKAj+1tfGcEhhMfPlOJvkBO2B9RXyg6BrQ=",
+        "lastModified": 1796147230,
+        "narHash": "sha256-/NSeY86iNbPc3mBCgr+egDb1Nm48Coz4Uyy+hHyIodo=",
         "ref": "refs/heads/main",
-        "rev": "cd39b36f929b59b7b3d671657a1518d96f8ee79b",
-        "revCount": 163,
+        "rev": "96fd38e7edd9664b87f1eadc89783d087a299c8a",
+        "revCount": 171,
         "type": "git",
         "url": "https://codeberg.org/wvhulle/bootvine"
       },
@@ -185,11 +185,11 @@
     "brew-api": {
       "flake": false,
       "locked": {
-        "lastModified": 1796008173,
-        "narHash": "sha256-GJPiJeMkm/TFE45SUFb45fEN2U2PGUy79msBc9NTn10=",
+        "lastModified": 1796102895,
+        "narHash": "sha256-5Qt01Jo8z0gYRdYQTKExeKvSuuQaAK7bsx6pwyHBzA8=",
         "owner": "BatteredBunny",
         "repo": "brew-api",
-        "rev": "b5bc5a843b5f197880251e89075d73470473f004",
+        "rev": "d36838347c5adfa4810facd71d11bf3c1e129c37",
         "type": "github"
       },
       "original": {
@@ -250,23 +250,18 @@
         "systems": [
           "llm-agents",
           "systems"
-        ],
-        "treefmt-nix": [
-          "llm-agents",
-          "treefmt-nix"
         ]
       },
       "locked": {
-        "lastModified": 1795172407,
-        "narHash": "sha256-fSkAj71qq1cD7k6+zb8oJbd77feGRO++WX50XOcHBM0=",
+        "lastModified": 1796115573,
+        "narHash": "sha256-WsJzXRbsQNd/p5IKTpVQ0iNlmpqLNLBGm0MOUcigFgE=",
         "owner": "Mic92",
         "repo": "bun2nix",
-        "rev": "b8243c1e7ccacfe66210311884708687c883ae47",
+        "rev": "3dd3c3385f34f20f597bb284916f5691c17e6cc5",
         "type": "github"
       },
       "original": {
         "owner": "Mic92",
-        "ref": "llm-agents",
         "repo": "bun2nix",
         "type": "github"
       }
@@ -276,7 +271,7 @@
         "flake-parts": "flake-parts_5",
         "nixpkgs": "nixpkgs_3",
         "systems": "systems_3",
-        "treefmt-nix": "treefmt-nix_5"
+        "treefmt-nix": "treefmt-nix_4"
       },
       "locked": {
         "lastModified": 1782994178,
@@ -740,11 +735,11 @@
         "treefmt-nix": "treefmt-nix_3"
       },
       "locked": {
-        "lastModified": 1796032286,
-        "narHash": "sha256-Kej2il8mjIxoemsfwJM9/B7CesfWfhB0cvUwkgjxZs4=",
+        "lastModified": 1796146327,
+        "narHash": "sha256-7hjFpEg7uElRfXnc9JGuCI/IVjNqg36ZD+lyD46eoWg=",
         "owner": "leoank",
         "repo": "fresh-apps.nix",
-        "rev": "5ed88e8f9574e7a5caa5755f7cb1ba3a7253ec36",
+        "rev": "2872cd45887206c653efd00680793e4bdca9fc97",
         "type": "github"
       },
       "original": {
@@ -815,11 +810,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795325060,
-        "narHash": "sha256-XYoMPsqRFZ6jOaYI1KAAu8fzqif4tkCX8mhEKrViDXQ=",
+        "lastModified": 1796054176,
+        "narHash": "sha256-x/SIRUpSU0EhjeubHPUexVVUCHiPXn2sgLF+W106x8M=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "6480d7d8533b88c78cc6dcda395ab89cd546e450",
+        "rev": "8427ce843886296bcba163ed3c6ed4368a676362",
         "type": "github"
       },
       "original": {
@@ -832,11 +827,11 @@
     "homebrew-cask": {
       "flake": false,
       "locked": {
-        "lastModified": 1796040664,
-        "narHash": "sha256-cKMd9A+cKqrDqLjUTSFsreEv/xt9ObxP8+1bkBkF3TM=",
+        "lastModified": 1796158931,
+        "narHash": "sha256-SlBH2JoM5aDFuLdjB01SPEq56MvrikYdDekoId2E5TE=",
         "owner": "homebrew",
         "repo": "homebrew-cask",
-        "rev": "442d88bea75a6d4bd2c0c7f3e81c7af1f9dea58a",
+        "rev": "e82044e02049d2b3c4f8bc32dafa01056033f921",
         "type": "github"
       },
       "original": {
@@ -848,11 +843,11 @@
     "homebrew-core": {
       "flake": false,
       "locked": {
-        "lastModified": 1796044021,
-        "narHash": "sha256-a6U9S842lydYAHO03bjaSAWis4qIyqH67vc1kTdVUe8=",
+        "lastModified": 1796154943,
+        "narHash": "sha256-n/Xf72JDfMaN0sVIhphy6HLXcVUR2iVULseEJ5sUcBI=",
         "owner": "homebrew",
         "repo": "homebrew-core",
-        "rev": "fc101915d8b248f00dc613f423815fe5aef71e1e",
+        "rev": "821148295aacd439daa4229e6facaefd137b2832",
         "type": "github"
       },
       "original": {
@@ -928,15 +923,14 @@
         "nixpkgs": [
           "nixpkgs-unstable"
         ],
-        "systems": "systems_2",
-        "treefmt-nix": "treefmt-nix_4"
+        "systems": "systems_2"
       },
       "locked": {
-        "lastModified": 1796023183,
-        "narHash": "sha256-ztHGYLB6srW8YYeEIFwNIkO5GxJb9gZnSoTh1c2t6d4=",
+        "lastModified": 1796121528,
+        "narHash": "sha256-dE6W3rHyIkn/oT5z7aujEVHrGqbpWGHxXKN9x2GoFXk=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "e9bd83900ed60d13f70c85a69de5d7e39d2fe2bd",
+        "rev": "557a17f7b72887c309f03487a8085bbf349127ba",
         "type": "github"
       },
       "original": {
@@ -952,7 +946,7 @@
         "flake-utils": "flake-utils",
         "nixpkgs": "nixpkgs_5",
         "systems": "systems_4",
-        "treefmt-nix": "treefmt-nix_6"
+        "treefmt-nix": "treefmt-nix_5"
       },
       "locked": {
         "lastModified": 1783182903,
@@ -1189,11 +1183,11 @@
         "systems": "systems_5"
       },
       "locked": {
-        "lastModified": 1794351795,
-        "narHash": "sha256-UHEzSMFI/2M3e+tvFT+D3kHp0aAeAjb9AjVL1CEaZ3I=",
+        "lastModified": 1796144574,
+        "narHash": "sha256-RDehDrqedSMJjqhJigiXvE24gCAcqrRLrt5C7Fo1+T8=",
         "owner": "nix-community",
         "repo": "nixvim",
-        "rev": "1523bd93bd60b4a667510664e7863d8fe56eb128",
+        "rev": "92130fd4864bfb8d53d42ba4277aa52efa8138b0",
         "type": "github"
       },
       "original": {
@@ -1680,27 +1674,6 @@
     },
     "treefmt-nix_4": {
       "inputs": {
-        "nixpkgs": [
-          "llm-agents",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1795894162,
-        "narHash": "sha256-gd/ELBtxxNGVD6f4pGBsQw3E/Yd6u0qfbZHT2E7NGvQ=",
-        "owner": "numtide",
-        "repo": "treefmt-nix",
-        "rev": "36bb2486e0426bb2b4bee60f62378aa45f8a74e2",
-        "type": "github"
-      },
-      "original": {
-        "owner": "numtide",
-        "repo": "treefmt-nix",
-        "type": "github"
-      }
-    },
-    "treefmt-nix_5": {
-      "inputs": {
         "nixpkgs": "nixpkgs_4"
       },
       "locked": {
@@ -1717,7 +1690,7 @@
         "type": "github"
       }
     },
-    "treefmt-nix_6": {
+    "treefmt-nix_5": {
       "inputs": {
         "nixpkgs": "nixpkgs_6"
       },
