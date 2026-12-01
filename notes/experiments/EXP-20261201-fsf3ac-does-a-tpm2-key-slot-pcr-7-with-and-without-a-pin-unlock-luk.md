@@ -33,12 +33,15 @@ H2: PCR 7 (sha256) is the same in every live boot and after a Windows boot. If f
 TPM slot would fail after Windows runs, and the unlock would need other PCRs or none.
 
 ## Plan
-1. Boot curiosity-live, as root run `notes/runs/RUN-20261201-fsmbej/run.sh enroll`: makes a 64 MiB LUKS2 file
+Runs on the installed system, before the TPM slot is enrolled on the real disk
+(docs/curiosity-install.md step 6; Ank, 2026-12-01). The install does not depend on the TPM:
+the passphrase slot stays either way.
+1. On the installed curiosity, as root run `notes/runs/RUN-20261201-fsmbej/run.sh enroll`: makes a 64 MiB LUKS2 file
    in /tmp, adds a TPM2 slot on PCR 7 (and one with a PIN on a second file), unlocks each
    with `systemd-cryptsetup attach … tpm2-device=auto`, and saves the PCR 0-7 values.
-2. Reboot into Windows, then back into the live USB; run `run.sh pcrs` and compare PCR 7
-   with step 1's values.
-3. Reboot into the live USB again and compare once more.
+2. Boot Windows from the systemd-boot menu, then back into NixOS; run `run.sh pcrs` and
+   compare PCR 7 with step 1's values.
+3. Reboot into NixOS again and compare once more.
 
 ## Success criteria
 - H1 holds: both TPM slots unlock their volume, and a wrong PIN does not.

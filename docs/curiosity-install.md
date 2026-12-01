@@ -78,8 +78,9 @@ If the entry is missing:
 Unmount (`umount -R /mnt; cryptsetup close cryptroot`), take the stick out, reboot.
 
 ## 6. First boot: the TPM key slot
-The first boot asks for the LUKS passphrase. Then enroll the TPM, if EXP-20261201-fsf3ac
-showed it works, and a recovery key:
+The first boot asks for the LUKS passphrase. Run EXP-20261201-fsf3ac first (its
+`notes/runs/RUN-20261201-fsmbej/run.sh`, as root: `enroll`, then `pcrs` after a Windows boot
+and after a reboot). If it holds, enroll the TPM; either way add a recovery key:
 ```
 sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 --tpm2-with-pin=yes /dev/disk/by-partlabel/disk-nvme-root
 sudo systemd-cryptenroll --recovery-key /dev/disk/by-partlabel/disk-nvme-root   # store it off the machine
@@ -87,6 +88,9 @@ sudo systemd-cryptenroll --recovery-key /dev/disk/by-partlabel/disk-nvme-root   
 Secure Boot is off on curiosity, so PCR 7 alone does not stop someone booting their own OS
 from getting the TPM to release the key; the PIN does (the TPM limits guesses). Without
 `--tpm2-with-pin` the disk unlocks with no input at all.
+
+The fingerprint reader (EXP-20261201-gn4g57) is tried on the installed system too:
+`notes/runs/RUN-20261201-gn4gxj/run.sh` as root.
 
 ## 7. Windows
 - Start it once from the systemd-boot menu. BitLocker may ask for the recovery key, because

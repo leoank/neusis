@@ -9,7 +9,7 @@ session_id: 78c332c9-69f2-4270-a6d0-72b7488dc262
 host: rogue
 started: 2026-12-01T14:09+00:00
 finished: null
-created_entities: [EXP-20261201-fsf3ac, RUN-20261201-fsmbej]
+created_entities: [EXP-20261201-fsf3ac, RUN-20261201-fsmbej, EXP-20261201-gn4g57, RUN-20261201-gn4gxj]
 edited_entities: []
 outcome: pending          # done | failed | aborted | pending
 created: 2026-12-01

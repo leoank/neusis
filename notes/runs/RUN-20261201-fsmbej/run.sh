@@ -2,7 +2,8 @@
 # EXP-20261201-fsf3ac: does a TPM2 key slot on PCR 7 (with and without a PIN) unlock LUKS2 on
 # curiosity, and does PCR 7 stay the same across reboots and Windows boots?
 #
-# Run as root on curiosity-live, with SPARKDATA plugged in (the readings live there so they
+# Run as root on curiosity (installed, before the TPM slot goes on the real disk; or live), with
+# SPARKDATA plugged in (the readings live there so they
 # survive the reboots), in a shell that has cryptsetup:
 #   nix shell nixpkgs#cryptsetup -c bash run.sh enroll   # step 1: enroll, unlock, read PCRs
 #   nix shell nixpkgs#cryptsetup -c bash run.sh pcrs     # steps 2, 3: read PCRs, compare PCR 7
