@@ -4,9 +4,9 @@ type: experiment
 schema_version: 1
 title: Can curiosity build closures for a store at /ssd/kumar/nix/store and lgspark1 substitute them from our own cache, without root, and what does a nixpkgs bump cost?
 project: PRJ-0001
-status: active            # planned | active | paused | concluded | abandoned
+status: abandoned         # planned | active | paused | concluded | abandoned
 review: pending
-outcome: null             # null | positive | negative | inconclusive | infra
+outcome: inconclusive     # null | positive | negative | inconclusive | infra
 influenced_by: [EXP-20261202-jvnbcp]
 created: 2026-12-02
 author: agent:claude-neusis-lgspark-nix
@@ -61,7 +61,21 @@ record why; if H2 fails (paths differ), find what in the evaluation depends on t
 ## Runs
 One line per run after its link, what was tried and what it showed; `yajna validate`
 rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261202-k46qd1]] curiosity builds hello, the Python dev shell and the home-manager config for `/ssd/kumar/nix/store`; lgspark1 substitutes them from a `file://` cache (planned)
+- [[RUN-20261202-k46qd1]] hello built on curiosity for `/ssd/kumar/nix/store` in 49 min and substituted and run natively on lgspark1; the dev shell and home-manager builds stopped at tzdata's `now.ck` test on curiosity
 
 ## Conclusion
 Written when status becomes `concluded`; an agent's draft waits for a human to approve it.
+
+Abandoned on 2026-12-02 by Ank's decision: curiosity is not to become the build machine; the
+sparks themselves are to build. What it showed before it stopped ([[RUN-20261202-k46qd1]]):
+- H1 held for `hello`: an unprivileged chroot store on curiosity with the store dir
+  `/ssd/kumar/nix/store` builds a closure from the bootstrap tools, sandboxed (229 derivations,
+  49 min, most of it the stdenv bootstrap).
+- H2 held for `hello`: lgspark1 evaluates the same flake to the same paths (0 to build),
+  substitutes from a signed `file://` cache and runs the result natively, with no root.
+- Useful beyond S3: a fixed-output source can be taken from cache.nixos.org into a store with
+  another store dir, because its path depends only on the store dir, name and hash; `nix store
+  add` of the same content lands at the expected path. That sidesteps flaky upstreams (savannah
+  answered 502/504 all evening), and any spark store outside `/nix/store` can use it.
+- H3 (cost per nixpkgs bump) was not measured: the dev shell and home-manager builds stopped
+  at nixpkgs' tzdata test (`now.ck`) on curiosity.
