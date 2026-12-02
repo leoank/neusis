@@ -84,6 +84,9 @@ in
           enable = true;
           xbootldrMountPoint = "/boot";
           configurationLimit = 10;
+          # The firmware's own console mode is the panel's full resolution, where systemd-boot's
+          # 8x16 font is tiny; mode 0 is the standard 80x25, drawn much larger.
+          consoleMode = "0";
         };
         boot.loader.efi = {
           efiSysMountPoint = "/efi";
@@ -94,6 +97,33 @@ in
         boot.initrd.systemd.enable = true;
         # Swap in RAM; the @swap subvolume waits for a kernel with hibernation.
         zramSwap.enable = true;
+        # Fingerprint sign-in: GDM (its gdm-fingerprint login next to the password one), the
+        # lock screen, sudo and polkit, through fprintd; not the disk, whose TPM PIN is asked in
+        # the initrd. The sensor, a Goodix 27c6:6090 (match-on-chip), is driven by libfprint's
+        # goodixmoc only from upstream master (work item 783; nixpkgs' 1.94.10 lacks it), so
+        # fprintd is built against master until a release has it. Windows Hello's prints live
+        # beside Linux's on the chip without either seeing the other (EXP-20261201-gn4g57).
+        # A fingerprint login leaves GNOME's keyring locked: sign in with the password once per
+        # boot, and use the finger for the lock screen and sudo.
+        services.fprintd = {
+          enable = true;
+          package = pkgs.fprintd.override {
+            libfprint = pkgs.libfprint.overrideAttrs {
+              version = "1.94.10-unstable-2026-11-19";
+              src = pkgs.fetchFromGitLab {
+                domain = "gitlab.freedesktop.org";
+                owner = "libfprint";
+                repo = "libfprint";
+                rev = "0d4cdd5f15760ba2eee89a4d3af7ff0eb1dc8a57";
+                hash = "sha256-7plndLfAVT1F0ATi7w5n51PI+JVipAuSTo6JDb9JAig=";
+              };
+              # nixpkgs' patches only add device IDs to 1.94.10
+              patches = [ ];
+              doCheck = false;
+            };
+          };
+        };
+
         services.btrfs.autoScrub = {
           enable = true;
           fileSystems = [ "/" ];

@@ -383,6 +383,34 @@
           };
         };
 
+        # Fingerprint sign-in through fprintd built on libfprint master (the Goodix 27c6:6090 is
+        # only there): GDM's gdm-fingerprint login, sudo and polkit; GDM's password login stays
+        # password-only. And systemd-boot's menu in the large 80x25 text mode.
+        test-fingerprint-and-boot-menu = {
+          expr = {
+            fprintd = cfg.services.fprintd.enable;
+            libfprint =
+              let
+                lp = lib.findFirst (
+                  p: (p.pname or "") == "libfprint"
+                ) null cfg.services.fprintd.package.buildInputs;
+              in
+              lp.version;
+            gdmFingerprint = cfg.security.pam.services ? gdm-fingerprint;
+            sudo = cfg.security.pam.services.sudo.fprintAuth;
+            polkit = cfg.security.pam.services.polkit-1.fprintAuth;
+            consoleMode = cfg.boot.loader.systemd-boot.consoleMode;
+          };
+          expected = {
+            fprintd = true;
+            libfprint = "1.94.10-unstable-2026-11-19";
+            gdmFingerprint = true;
+            sudo = true;
+            polkit = true;
+            consoleMode = "0";
+          };
+        };
+
         # The live disk is the installed system made into an ISO: no disko mounts, no boot
         # loader of its own, and no comin, which deploys the installed system and would switch
         # the stick to a disk layout it does not have.
