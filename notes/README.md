@@ -87,3 +87,4 @@ rejects a bare link here. Newest last.
 - [[EXP-20261202-pfp5z8]] flakes run in SLURM jobs: AlmaLinux nodes allow user namespaces, so nix-user-chroot gives a real /nix with the build sandbox, store per job in SLURM_TMPDIR
 - [[EXP-20261202-psew1a]] CUDA from the CUDA cache runs in SLURM GPU jobs under nix-user-chroot: PyTorch at 12.5 TFLOP/s on an RTX 2080 Ti
 - [[EXP-20261202-rabxdn]] the Ceph file cache as lab default: concurrent pushes and SLURM jobs fine; a file cache needs whole closures, pruning must remove whole closures, a mistyped path becomes an empty cache
+- [[EXP-20261202-sq8s2g]] How fast are the lab machines' links (spark to spark, to hex/hal/max and cluster nodes, to the public caches, to Ceph), and can a spark serve a port the others reach?
