@@ -56,6 +56,7 @@ Then:
 - [ ] Ask Scientific Computing for the smallest change the experiments justify, in order of preference: users in `nix-users` with the daemon restarted (report §6); `/nix` owned by us on each spark (single-user install); an AppArmor profile that grants `userns` to nix-user-chroot only
 
 ## Notes
+- The working guide for agents is `docs/lmb/compute.md`: what runs where, how to launch jobs, the traps. Keep it current as experiments conclude.
 - Sparks (2026-12-02, checked from bbaum-pc-5): lgspark1, lgspark4 and lgspark5 answer;
   lgspark2 is down (no reply on the LAN either). Their addresses are in rogue's ssh config and
   bbaum-pc-5's routes, not here. rogue reaches them through bbaum-pc-5 (Windows, not managed
