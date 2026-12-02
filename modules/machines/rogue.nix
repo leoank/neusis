@@ -13,7 +13,12 @@
     modulesSpecialArgs = { inherit (self) inputs outputs; };
     userRegistries = [ self.neusis.registry.users.anklab ];
     module =
-      { config, inputs, outputs, ... }:
+      {
+        config,
+        inputs,
+        outputs,
+        ...
+      }:
       {
         imports = [
           self.neusis.features.darwin.defaults
@@ -60,6 +65,9 @@
           owner = "ank";
           passwordFile = config.home-manager.users.ank.age.secrets.mailMrclmb.path;
           mountPoint = "/Volumes/lmb/cephfs";
+          # The share goes through bbaum-pc-5's subnet route; when a stall there makes macOS drop
+          # it ("connection interrupted"), it comes back within a minute instead of five.
+          interval = 60;
         };
         programs.zsh.enable = true;
         neusis.services.secrets = {
