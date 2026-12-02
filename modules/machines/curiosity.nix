@@ -122,7 +122,12 @@ in
         # network the laptop joins.
         services.openssh = {
           enable = true;
-          hostKeys = [ { path = "/etc/ssh/ssh_host_ed25519_key"; type = "ed25519"; } ];
+          hostKeys = [
+            {
+              path = "/etc/ssh/ssh_host_ed25519_key";
+              type = "ed25519";
+            }
+          ];
           settings = {
             PasswordAuthentication = false;
             KbdInteractiveAuthentication = false;
@@ -135,7 +140,14 @@ in
         fileSystems."/mnt/sparkdata" = {
           device = sparkdata;
           fsType = "exfat";
-          options = [ "nofail" "x-systemd.automount" "uid=0" "gid=0" "fmask=0077" "dmask=0077" ];
+          options = [
+            "nofail"
+            "x-systemd.automount"
+            "uid=0"
+            "gid=0"
+            "fmask=0077"
+            "dmask=0077"
+          ];
         };
         # ank's sandhi identity on leoank (users/ank/services/sandhi.nix: sandhi-curiosity, ADR-0023),
         # kept in /var/lib/sandhi-ank; tmpfiles (sysinit, before any user session) gives it to
@@ -184,6 +196,12 @@ in
         # password that failed to decrypt at boot (an ISO older than its secrets) stays locked even
         # after a deploy that decrypts it.
         users.mutableUsers = false;
+        # root gets ank's password (the same agenix secret), for systemd's emergency and rescue
+        # shells at the console: with root locked, a boot that stops in stage 2 (a failed mount,
+        # say the ESP Windows shares) only says "the root account is locked". sshd takes no
+        # passwords, so it is a console login only. The initrd's emergency shell stays off; a
+        # stage-1 failure is the live disk's to repair.
+        users.users.root.hashedPasswordFile = config.age.secrets.commonInitialHashedPassword.path;
 
         # ---------------------------------------------------------------- neusis services
         age.secrets.autoUpdateNotify.rekeyFile = ../secrets/common/auto-update-notify.age;

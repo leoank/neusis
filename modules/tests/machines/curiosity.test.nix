@@ -25,7 +25,9 @@
         test-saarthi-node = {
           expr =
             let
-              line = lib.concatStringsSep " " (lib.toList home.systemd.user.services.saarthi-node.Service.ExecStart);
+              line = lib.concatStringsSep " " (
+                lib.toList home.systemd.user.services.saarthi-node.Service.ExecStart
+              );
             in
             {
               hub = lib.hasInfix "--hub http://saarthi-hub:7700" line;
@@ -153,12 +155,21 @@
         test-password-from-the-host-key-secret = {
           expr = {
             mutable = cfg.users.mutableUsers;
-            passwordFile = cfg.users.users.ank.hashedPasswordFile == cfg.age.secrets.commonInitialHashedPassword.path;
+            passwordFile =
+              cfg.users.users.ank.hashedPasswordFile == cfg.age.secrets.commonInitialHashedPassword.path;
+            # root too, for the stage-2 emergency shell at the console; sshd takes no passwords
+            rootPasswordFile =
+              cfg.users.users.root.hashedPasswordFile == cfg.age.secrets.commonInitialHashedPassword.path;
+            sshPasswords = cfg.services.openssh.settings.PasswordAuthentication;
+            initrdEmergency = cfg.boot.initrd.systemd.emergencyAccess;
             failed = t.failedAssertions cfg;
           };
           expected = {
             mutable = false;
             passwordFile = true;
+            rootPasswordFile = true;
+            sshPasswords = false;
+            initrdEmergency = false;
             failed = [ ];
           };
         };
@@ -185,7 +196,8 @@
               sshInclude = home.home.file.".ssh/config.d/sandhi".text;
               key = home.age.secrets.sandhiLeoankTsAuthKey.rekeyFile;
               after = u.After;
-              sshIncludes = home.programs.ssh.enable && builtins.elem "config.d/sandhi" home.programs.ssh.includes;
+              sshIncludes =
+                home.programs.ssh.enable && builtins.elem "config.d/sandhi" home.programs.ssh.includes;
               failed = t.failedAssertions home;
               stateDir = home.services.sandhi.stateDir;
               tmpfiles = builtins.filter (lib.hasInfix "sandhi") cfg.systemd.tmpfiles.rules;
@@ -303,10 +315,29 @@
         # rename one of them (sgdisk falls back to setting these values on a partition that
         # exists).
         test-windows-partitions-as-on-disk = {
-          expr = lib.mapAttrs (_: p: {
-            inherit (p) uuid label type attributes;
-            number = p._index;
-          }) (lib.filterAttrs (n: _: builtins.elem n [ "esp" "msr" "windows" "winre" "bios-rvy" ]) cfg.disko.devices.disk.nvme.content.partitions);
+          expr =
+            lib.mapAttrs
+              (_: p: {
+                inherit (p)
+                  uuid
+                  label
+                  type
+                  attributes
+                  ;
+                number = p._index;
+              })
+              (
+                lib.filterAttrs (
+                  n: _:
+                  builtins.elem n [
+                    "esp"
+                    "msr"
+                    "windows"
+                    "winre"
+                    "bios-rvy"
+                  ]
+                ) cfg.disko.devices.disk.nvme.content.partitions
+              );
           expected = {
             esp = {
               uuid = "4756e714-769d-448d-8e8d-a34aec27080a";
@@ -333,14 +364,20 @@
               uuid = "e34a5960-e9f7-45f9-9d3b-3144956cc6b7";
               label = "Basic data partition";
               type = "2700";
-              attributes = [ 0 63 ];
+              attributes = [
+                0
+                63
+              ];
               number = 4;
             };
             bios-rvy = {
               uuid = "73a337fd-ab62-4e87-93c4-870397b0cc43";
               label = "Basic data partition";
               type = "2700";
-              attributes = [ 0 63 ];
+              attributes = [
+                0
+                63
+              ];
               number = 5;
             };
           };
