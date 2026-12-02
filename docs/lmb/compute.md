@@ -3,8 +3,8 @@
 How to run Nix-based projects on the MRC LMB scientific computing machines (the DGX Spark
 `lgspark*` boxes and the SLURM cluster), without root, and the traps found on the way. Every
 claim here was tested; the experiment that rests it is named in brackets (`notes/experiments/`,
-phase PHS-20261202-jt9nf7). Status: **draft of 2026-12-02**; the cache between machines and GPU
-are still being settled (see the end).
+phase PHS-20261202-jt9nf7). Status: **draft of 2026-12-02**; which cache the machines share is
+still being settled (see "Sharing builds between machines").
 
 Never write internal addresses (IPs, the lab's internal DNS domain, server names of the NFS
 and SMB services) into notes, logs or docs; refer to hosts by their short names.
