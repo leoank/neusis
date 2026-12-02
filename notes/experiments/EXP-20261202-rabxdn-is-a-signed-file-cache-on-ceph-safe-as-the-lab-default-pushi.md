@@ -4,9 +4,9 @@ type: experiment
 schema_version: 1
 title: "Is a signed file cache on Ceph safe as the lab default: pushing only what upstream lacks, two writers at once, pruning, SLURM jobs on both ends, and a missing mount?"
 project: PRJ-0001
-status: active            #
+status: concluded         #
 review: pending
-outcome: null             # null | positive | negative | inconclusive | infra
+outcome: positive         # null | positive | negative | inconclusive | infra
 influenced_by: [EXP-20261202-paxk6w]
 created: 2026-12-02
 author: agent:claude-neusis-lgspark-nix
@@ -68,7 +68,37 @@ SLURM jobs use the same cache. Any false prediction changes the recipe before it
 ## Runs
 One line per run after its link, what was tried and what it showed; `yajna validate`
 rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261202-rae3w2]] the five follow-ups against a scratch cache (planned)
+- [[RUN-20261202-rae3w2]] the five follow-ups against a scratch cache, three attempts (two script bugs): H2, H4 hold; H1 false (a file cache needs the whole closure); H3 false as stated (a pruned reference makes its dependents rebuild); H5 half (a writable parent gets an empty cache)
 
 ## Conclusion
-Written when status becomes `concluded`; an agent's draft waits for a human to approve it.
+Draft (agent, 2026-12-02), for Ank to approve. The Ceph file cache holds up as the lab default,
+with three changes to the recipe that this run forced.
+
+H1 is false: a file binary cache refuses a path unless it already holds every reference
+(`cannot add … because the reference …glibc… is not valid`), and no store setting turns that off.
+So the push is the plain `nix copy` of the whole closure, upstream paths included. Each path is
+stored once however many closures share it, so the cost is one mirror of the upstream paths the
+lab actually uses (11 MB for hello; for a CUDA/PyTorch closure, several GB per nixpkgs bump).
+Skipping upstream paths needs a server that does not check references, as attic does.
+
+H2 holds: two sparks pushing the same five paths in the same few milliseconds, with different
+contents, left a consistent cache (each narinfo names one NAR that matches it; the loser's NAR
+is an orphan), verified and fetched from a third spark.
+
+H3, as stated, is false: deleting the narinfo of a path that another cached path refers to does
+not just cost that path. A consumer then rebuilds the dependent too, although its narinfo is
+still there, and the dry run wrongly promises a fetch. `nix store verify --all` does not notice.
+So pruning must remove whole closures: delete a narinfo only together with every narinfo whose
+References name it (repeat until nothing changes), then sweep NARs that no narinfo names. The
+orphan sweep itself was safe here; a sweep running while someone pushes could delete a NAR whose
+narinfo is not written yet, so it should skip NARs younger than a day (not tested).
+
+H4 holds: SLURM jobs push (signed with the key in the shared home) and fetch on other nodes, and
+x86_64 and aarch64 paths share one cache.
+
+H5 holds where Ceph is not mounted (one warning per command, nothing created), but a
+`file://` path under a writable parent that holds no cache gets an empty one created. So the
+substituter line must name the real cache dir exactly, and a wipe of the cache is undone silently
+by the next nix command.
+
+Not tested: pushes from many jobs at once at scale, and cache size over time.

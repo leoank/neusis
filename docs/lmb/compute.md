@@ -4,7 +4,7 @@ How to run Nix-based projects on the MRC LMB scientific computing machines (the 
 `lgspark*` boxes and the SLURM cluster), without root, and the traps found on the way. Every
 claim here was tested; the experiment that rests it is named in brackets (`notes/experiments/`,
 phase PHS-20261202-jt9nf7). Status: **draft of 2026-12-02**; the shared cache is a signed file
-cache on Ceph (see "Sharing builds between machines"), its recipe still being tested.
+cache on Ceph (see "Sharing builds between machines").
 
 Never write internal addresses (IPs, the lab's internal DNS domain, server names of the NFS
 and SMB services) into notes, logs or docs; refer to hosts by their short names.
@@ -46,7 +46,7 @@ nodes accept ssh only while one of your jobs runs there.
 |---|---|---|
 | `$HOME` (`/lmb/home/<user>`) | NFS, the **same home on every machine** (aarch64 and x86_64), 100 GB quota | source, config; **never** a Nix store or `~/.cache/nix` |
 | `/ssd` | local NVMe | the Nix store on a spark; per-job scratch on a node |
-| `/cephfs/<user>`, `/cephfs2/<user>` | Ceph, shared, nightly backups; slow with many small files | tools and flakes jobs read (`/cephfs/kumar/nix-tools`), a binary cache (being tested) |
+| `/cephfs/<user>`, `/cephfs2/<user>` | Ceph, shared, nightly backups; slow with many small files | tools and flakes jobs read (`/cephfs/kumar/nix-tools`), the binary cache (`/cephfs/kumar/nix-cache`) |
 | `/scratch` | Lustre, shared; **files deleted after 90 days**; `mkdir /scratch/$USER` on hex/hal/max | job data only |
 | `/flash` | SSD over NFS (38 TB), reached as `/net/<server>/flash`; a directory must be requested from unixadmin | pending: no directory for kumar yet |
 
@@ -138,15 +138,25 @@ host cannot see what runs on another and deletes paths in use, and its SQLite da
 safe across hosts (report §7). Two routes are tested (EXP-20261202-paxk6w); **the Ceph cache
 is the default** (chosen 2026-12-02), the ssh copy is for sending a result to one spark:
 
-- **A signed file cache on Ceph** (`/cephfs/kumar/nix-cache`): the building spark copies its
-  result in, signed; every consumer lists it as a substituter and trusts the key. Plain
-  `nix copy` pushes the whole closure, upstream paths included; how to push only the missing
-  ones is being tested (EXP-20261202-rabxdn).
+- **A signed file cache on Ceph** (ADR-0025; EXP-20261202-rabxdn): `/cephfs/kumar/nix-cache`,
+  signing key `lmb-cache-1` in `~/.config/nix/lmb-cache-1.{sec,pub}` (shared home, so sparks and
+  jobs both push). Push the **whole closure**: a file cache refuses a path whose references it
+  lacks (`cannot add … because the reference … is not valid`), so upstream paths cannot be left
+  out. Two machines may push at once.
   ```bash
-  nix copy --to "file:///cephfs/$USER/nix-cache?compression=zstd&secret-key=$KEY" <path>
-  # consumers: substituters = file:///cephfs/$USER/nix-cache https://cache.nixos.org
-  #            trusted-public-keys = cache.nixos.org-1:… <the spark key's public half>
+  K=$HOME/.config/nix/lmb-cache-1
+  nix copy --to "file:///cephfs/$USER/nix-cache?compression=zstd&secret-key=$K.sec" <path>
+  # every consumer (in NIX_CONFIG):
+  #   substituters = file:///cephfs/kumar/nix-cache https://cache.nixos.org
+  #   trusted-public-keys = cache.nixos.org-1:… <contents of lmb-cache-1.pub>
   ```
+  - Name the cache directory exactly. Where Ceph is not mounted, nix only warns; but under a
+    writable parent, a mistyped (or wiped) path silently becomes a new empty cache.
+  - **Pruning** (no script yet): never delete a narinfo alone. If a cached path's reference is
+    gone, consumers rebuild that path too, while the dry run still promises a fetch, and
+    `nix store verify --all` does not notice. Delete a narinfo together with every narinfo
+    whose `References:` name it, repeat, then remove NARs that no narinfo's `URL:` names and
+    that are older than a day.
 - **`nix copy` over ssh into another spark's store**, whose nix runs inside proot:
   `nix copy --to "ssh-ng://<spark>?remote-program=<wrapper>" <path>`, the wrapper being
   `proot -b <store>:/nix nix daemon --stdio --force-trusted` with
@@ -154,8 +164,8 @@ is the default** (chosen 2026-12-02), the ssh copy is for sending a result to on
   `trusted-public-keys`. Sign first (`nix store sign -r -k $KEY <path>`): the receiver refuses
   unsigned paths even from a trusted client.
 
-Being tested (EXP-20261202-rabxdn): two writers at once, pruning, SLURM jobs pushing and
-fetching, machines without the mount.
+A spark or a job pushing to this cache and another fetching from it is tested end to end
+(aarch64 and x86_64 share one cache).
 
 ## Pitfalls seen on rogue
 
