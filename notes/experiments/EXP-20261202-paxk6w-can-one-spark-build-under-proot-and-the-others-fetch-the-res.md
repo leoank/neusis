@@ -57,15 +57,18 @@ spark keeping its own store.
 
 H1 holds: a path built under proot on lgspark4 and copied into a signed `file://` cache on Ceph
 was fetched by lgspark5 instead of built (nothing to build, one path of 75 KiB to fetch), arrived
-with lgspark4's `spark-cache-1` signature and ran. Only what cache.nixos.org lacks lands on Ceph
-(11 files, 11 MB for this closure), so Ceph's weakness with many small files does not bite.
+with lgspark4's `spark-cache-1` signature and ran. But `nix copy` pushed the whole runtime
+closure, not just the lab path: glibc, libgcc, libidn2 and libunistring too (5 narinfos and 5
+NARs, 11 MB), all of which cache.nixos.org serves (corrected 2026-12-02; an earlier draft said
+only what upstream lacks lands on Ceph). Pushing only the missing paths is tested in
+[[EXP-20261202-rabxdn]].
 
 H2 holds too: `nix copy --to ssh-ng://<spark>?remote-program=<wrapper>` lands a path in another
 spark's store, where the wrapper runs `nix daemon --stdio --force-trusted` inside proot. It
 needs `daemon-trust-override` among the experimental features, and the path must carry a
 signature the receiver trusts; nothing about proot or the daemon protocol got in the way.
 
-What this means for the choice (Ank's to make): the Ceph cache is the default way builds move,
+What this means for the choice (Ank chose the Ceph cache as default, 2026-12-02): the Ceph cache is the default way builds move,
 since every spark and every SLURM job reads Ceph and nothing needs to be up but the filesystem;
 the ssh copy is for pushing a result to one particular spark without going through Ceph (and is
 how a remote-builder setup would hand results back). Both rest on one signing key, which here

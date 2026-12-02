@@ -3,8 +3,8 @@
 How to run Nix-based projects on the MRC LMB scientific computing machines (the DGX Spark
 `lgspark*` boxes and the SLURM cluster), without root, and the traps found on the way. Every
 claim here was tested; the experiment that rests it is named in brackets (`notes/experiments/`,
-phase PHS-20261202-jt9nf7). Status: **draft of 2026-12-02**; which cache the machines share is
-still being settled (see "Sharing builds between machines").
+phase PHS-20261202-jt9nf7). Status: **draft of 2026-12-02**; the shared cache is a signed file
+cache on Ceph (see "Sharing builds between machines"), its recipe still being tested.
 
 Never write internal addresses (IPs, the lab's internal DNS domain, server names of the NFS
 and SMB services) into notes, logs or docs; refer to hosts by their short names.
@@ -135,12 +135,13 @@ user, 7-day wall clock; the `ml` partition (A100) is for machine learning only.
 One local store per machine, each with its own database and GC; builds travel between them as
 files. **Do not share one store between machines** (on NFS, Ceph or `/flash`): Nix's GC on one
 host cannot see what runs on another and deletes paths in use, and its SQLite database is not
-safe across hosts (report §7). Two routes are tested (EXP-20261202-paxk6w); which one becomes
-the standard is still open:
+safe across hosts (report §7). Two routes are tested (EXP-20261202-paxk6w); **the Ceph cache
+is the default** (chosen 2026-12-02), the ssh copy is for sending a result to one spark:
 
 - **A signed file cache on Ceph** (`/cephfs/kumar/nix-cache`): the building spark copies its
-  result in, signed; every consumer lists it as a substituter and trusts the key. Only what
-  cache.nixos.org lacks lands there.
+  result in, signed; every consumer lists it as a substituter and trusts the key. Plain
+  `nix copy` pushes the whole closure, upstream paths included; how to push only the missing
+  ones is being tested (EXP-20261202-rabxdn).
   ```bash
   nix copy --to "file:///cephfs/$USER/nix-cache?compression=zstd&secret-key=$KEY" <path>
   # consumers: substituters = file:///cephfs/$USER/nix-cache https://cache.nixos.org
@@ -153,7 +154,8 @@ the standard is still open:
   `trusted-public-keys`. Sign first (`nix store sign -r -k $KEY <path>`): the receiver refuses
   unsigned paths even from a trusted client.
 
-Not tested yet: concurrent writers to the Ceph cache, its GC, and a SLURM job reading it.
+Being tested (EXP-20261202-rabxdn): two writers at once, pruning, SLURM jobs pushing and
+fetching, machines without the mount.
 
 ## Pitfalls seen on rogue
 
