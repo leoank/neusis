@@ -22,8 +22,7 @@ The names are what the config mounts by (`disk-nvme-…`), so type them exactly:
 ```
 sgdisk -n 6:0:+1G -t 6:EA00 -c 6:disk-nvme-xbootldr $DISK
 sgdisk -n 7:0:0   -t 7:8309 -c 7:disk-nvme-root     $DISK
-partprobe $DISK; udevadm settle
-sgdisk -p $DISK          # p6 and p7 between p3 and p4; p1-p5 unchanged
+sgdisk -p $DISK          # p6 and p7 between p3 and p4; p1-p5 unchanged (sgdisk has the kernel reread the table)
 ```
 
 ## 2. Filesystems
@@ -38,6 +37,17 @@ umount /mnt
 ```
 
 ## 3. Mount as the config does
+With `cryptroot` still open from step 2, disko mounts the layout under /mnt (mount only; it
+never partitions or formats):
+```
+nix run github:nix-community/disko -- --mode mount --flake github:leoank/neusis#curiosity
+```
+disko opens LUKS only when `cryptroot` is not open yet, and then reads the passphrase from the
+layout's `passwordFile` (/tmp/curiosity-luks-passphrase): reopen it by hand first
+(`cryptsetup open --allow-discards /dev/disk/by-partlabel/disk-nvme-root cryptroot`). Never
+`--mode destroy` or `disko-install`, which wipe the whole disk.
+
+By hand, the same:
 ```
 o=compress=zstd,noatime
 mount -o subvol=@root,$o /dev/mapper/cryptroot /mnt
@@ -49,8 +59,6 @@ mount -o subvol=@swap,noatime /dev/mapper/cryptroot /mnt/swap
 mount -o umask=0077 /dev/disk/by-partlabel/disk-nvme-xbootldr /mnt/boot
 mount -o umask=0077 /dev/disk/by-partuuid/4756e714-769d-448d-8e8d-a34aec27080a /mnt/efi
 ```
-(`nix run github:nix-community/disko -- --mode mount --flake github:leoank/neusis#curiosity`
-does the same; never `--mode destroy` or `disko-install`, which wipe the whole disk.)
 
 ## 4. The host key and the sandhi identity
 The installed system keeps them on the encrypted disk; this is the last time they come from
