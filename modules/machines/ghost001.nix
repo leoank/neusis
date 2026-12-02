@@ -61,6 +61,14 @@
           self.nixosModules.auto-update
           self.neusis.features.agnostic.auto-update
           self.nixosModules.disk-alert
+          # The fleet's metrics hub (ADR-0026): anvesana's monitor on this host too, vmagent
+          # scraping every node into VictoriaMetrics, Grafana on the tailnet, and a keep-list
+          # forwarded to Grafana Cloud. Needs the secrets grafanaAdminPassword and
+          # grafanaCloudPrometheusToken under modules/secrets/ank/ (see the features).
+          inputs.anvesana.nixosModules.anvesana-monitor
+          self.neusis.features.agnostic.anvesana-monitor
+          self.neusis.features.nixos.metrics-hub
+          self.neusis.features.nixos.metrics-hub-grafana-cloud
         ];
 
         age.secrets.autoUpdateNotify.rekeyFile = ../secrets/common/auto-update-notify.age;
