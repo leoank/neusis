@@ -55,6 +55,8 @@ case ${1:?mode} in
     p=$(grep -E '^/nix/store/' "$out/$(hostname -s).build-ssh.log" | tail -1)
     # the receiving end: nix's daemon protocol on stdio, inside proot over that host's store
     export NIX_SSHOPTS="-o StrictHostKeyChecking=accept-new -o BatchMode=yes"
+    # the receiver accepts only signed paths (attempt 2): sign with the spark key it trusts
+    t sign-ssh "${px[@]}" "$NIX" store sign -r -k "$K.sec" "$p"
     t copy-ssh "${px[@]}" "$NIX" copy --to "ssh-ng://$h?remote-program=$E/bin/nix-daemon-proot" "$p"
     echo "$p" >"$out/ssh-path"
     ;;
@@ -63,7 +65,8 @@ case ${1:?mode} in
     cat >"$E/bin/nix-daemon-proot" <<EOS
 #!/usr/bin/env bash
 export XDG_CACHE_HOME=$R/cache NIX_USER_CONF_FILES=$R/etc/nix.conf PROOT_TMP_DIR=$R
-export NIX_CONFIG=\$'experimental-features = nix-command flakes\nsandbox = false\nstore = local'
+# --force-trusted needs daemon-trust-override (attempt 1 failed without it)
+export NIX_CONFIG=\$'experimental-features = nix-command flakes daemon-trust-override\nsandbox = false\nstore = local\ntrusted-public-keys = cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= ${pub}'
 exec $P -b $R:/nix $NIX daemon --stdio --force-trusted
 EOS
     chmod +x "$E/bin/nix-daemon-proot"; rec daemon-wrapper ok - - "$E/bin/nix-daemon-proot"

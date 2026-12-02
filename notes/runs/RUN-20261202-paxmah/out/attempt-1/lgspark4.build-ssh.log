@@ -1,0 +1,4 @@
+this derivation will be built:
+  /nix/store/c44g2qxdcvj7vnn715cch7sbwxl4cbzp-hello-lab-ssh-2.12.3.drv
+building '/nix/store/c44g2qxdcvj7vnn715cch7sbwxl4cbzp-hello-lab-ssh-2.12.3.drv'...
+/nix/store/3q61pgi5h5gib06s5ycshpmky724scbg-hello-lab-ssh-2.12.3

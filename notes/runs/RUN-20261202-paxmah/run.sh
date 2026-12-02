@@ -10,12 +10,15 @@ out=${YAJNA_RUN_DIR:-$here}/out; mkdir -p "$out"
 B=${BUILDER:-lgspark4} V=${RECEIVER:-lgspark5} E=/ssd/kumar/proot-exp
 s() { ssh -o BatchMode=yes -o ConnectTimeout=10 "$@"; }
 for h in "$B" "$V"; do
-  s "$h" "mkdir -p $E/lab && rm -rf $E/cache-out"
+  s "$h" "mkdir -p $E/lab && rm -rf $E/cache-out/*.tsv"
   rsync --chmod=u+w "$here/lab/flake.nix" "$here/lab/flake.lock" "$h:$E/lab/"
   rsync --chmod=u+wx "$here/cache.sh" "$h:$E/cache.sh"
 done
+# ONLY=ssh reruns just the ssh route (attempt 2), keeping the Ceph results already in out/
+if [ "${ONLY:-}" != ssh ]; then
 s "$B" "$E/cache.sh push"
 s "$V" "$E/cache.sh fetch"
+fi
 s "$V" "$E/cache.sh daemon-wrapper"
 s "$B" "$E/cache.sh build-ssh"
 s -A "$B" "$E/cache.sh copy-ssh $V"

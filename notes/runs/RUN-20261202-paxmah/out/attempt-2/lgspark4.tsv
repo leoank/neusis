@@ -1,0 +1,2 @@
+lgspark4	build-ssh	ok	0	/nix/store/3q61pgi5h5gib06s5ycshpmky724scbg-hello-lab-ssh-2.12.3
+lgspark4	copy-ssh	fail(1)	1	error: cannot add path '/nix/store/3q61pgi5h5gib06s5ycshpmky724scbg-hello-lab-ssh-2.12.3' 
