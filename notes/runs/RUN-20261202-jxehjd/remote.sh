@@ -20,23 +20,23 @@ for v in "${variants[@]}"; do
   export NIX_CONFIG=$'experimental-features = nix-command flakes\nsandbox = false\nmax-jobs = auto\naccept-flake-config = false'
   export PROOT_TMP_DIR=$R
   # every command runs inside proot with the variant's store at /nix
-  in_proot() { "$P" -b "$R:/nix" "$@"; }
+  in_proot=("$P" -b "$R:/nix")   # an array, not a function: timeout runs only real commands
   t() { # t <name> <cmd...>: run, time, record
     local name=$1; shift; local log=$out/$v.$name.log s=$SECONDS
     if timeout 3600 "$@" >"$log" 2>&1; then st=ok; else st="fail($?)"; fi
     printf '%s\t%s\t%s\t%s\n' "$v" "$name" "$st" $((SECONDS - s)) | tee -a "$tsv"
   }
-  echo "== $v: $("$P" --version 2>&1 | grep -m1 -iE 'proot|v[0-9]')" | tee "$out/$v.version.log"
+  echo "== $v: $("$P" --version 2>&1 | grep -m1 -E '[0-9]+\.[0-9]+')" | tee "$out/$v.version.log"
 
-  t hello        in_proot "$NIX" shell "$NP#hello" -c hello
-  t test-x       in_proot "$NIX" shell "$NP#bash" "$NP#coreutils" -c bash -c \
+  t hello        "${in_proot[@]}" "$NIX" shell "$NP#hello" -c hello
+  t test-x       "${in_proot[@]}" "$NIX" shell "$NP#bash" "$NP#coreutils" -c bash -c \
                    'p=$(readlink -f "$(command -v ls)"); stat -c "%A %n" "$p"; test -x "$p" && [ -x "$p" ] && echo "test -x: OK"'
-  t file-magic   in_proot "$NIX" shell "$NP#file" -c sh -c 'file /bin/sh | tee /dev/stderr | grep -qv "cannot open"'
-  t pydev        in_proot "$NIX" develop "path:$E/flakes/pydev-test" -c python -c \
+  t file-magic   "${in_proot[@]}" "$NIX" shell "$NP#file" -c sh -c 'file /bin/sh | tee /dev/stderr | grep -qv "cannot open"'
+  t pydev        "${in_proot[@]}" "$NIX" develop "path:$E/flakes/pydev-test" -c python -c \
                    'import numpy, scipy, pandas, matplotlib; print("numpy", numpy.__version__)'
-  t hm-build     in_proot "$NIX" build --no-link --print-out-paths \
+  t hm-build     "${in_proot[@]}" "$NIX" build --no-link --print-out-paths \
                    "path:$E/flakes/hm-test#homeConfigurations.test.activationPackage"
-  t hello-rebuild in_proot "$NIX" build --no-link --rebuild "$NP#hello"
+  t hello-rebuild "${in_proot[@]}" "$NIX" build --no-link --rebuild "$NP#hello"
   printf '%s\tstore-size\t%s\t-\n' "$v" "$(du -sh "$R/store" 2>/dev/null | cut -f1)" | tee -a "$tsv"
 done
 touch "$out/DONE"
