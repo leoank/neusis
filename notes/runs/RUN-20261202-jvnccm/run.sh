@@ -23,6 +23,16 @@ unshare -Ur true 2>&1 && echo "unshare -Ur: ok" || echo "unshare -Ur: FAILED"
 sec "AppArmor profiles that grant userns (by attachment path)"
 grep -lE '^\s*userns\b' /etc/apparmor.d/* 2>/dev/null | while read -r f; do
   printf '%s: %s\n' "$(basename "$f")" "$(grep -m1 -oE '^profile [^{]+' "$f")"; done
+sec "AppArmor userns profiles whose program is installed"
+grep -lE '^\s*userns\b' /etc/apparmor.d/* 2>/dev/null | while read -r f; do
+  path=$(grep -m1 -oE '^profile [^ ]+ ("[^"]+"|[^ {]+)' "$f" | sed -E 's/^profile [^ ]+ //; s/"//g')
+  case "$path" in /*@*|*/) continue;; esac
+  [ -e "$path" ] && ls -l "$path"; done
+dpkg -l 2>/dev/null | grep -iE '^ii +(charliecloud|lxc|podman|buildah|toybox|rootlesskit)' | awk '{print $2, $3}'
+sec "local directories in detail"
+findmnt -T /ssd -no TARGET,SOURCE,FSTYPE,OPTIONS; findmnt -T /raid -no TARGET,SOURCE,FSTYPE; findmnt -T /scratch -no TARGET,SOURCE,FSTYPE
+ls -la /ssd | head; ls -la /var/tmp | head -5
+cat /etc/tmpfiles.d/*.conf 2>/dev/null | grep -vE '^\s*(#|$)' | head
 sec "setuid helpers: apptainer / singularity / fusermount / newuidmap"
 for b in apptainer singularity fusermount fusermount3 newuidmap bwrap proot podman enroot; do
   p=$(command -v $b) && ls -l "$p" || echo "$b: not found"; done
