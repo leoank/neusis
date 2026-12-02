@@ -51,7 +51,7 @@ for t in "${targets[@]}"; do
   bi=$(installable "$t" "$S/flakes"); li=$(installable "$t" "$L/flakes")
   # 1. builder: how much must be built, then build it, timed
   sshb "nix build --store '$BSTORE' $BOPTS --dry-run '$bi'" >"$out/$t.builder-dry.log" 2>&1 || true
-  n=$(grep -oE '[0-9]+ derivations? will be built|these [0-9]+ derivations' "$out/$t.builder-dry.log" | grep -oE '[0-9]+' | head -1)
+  n=$(grep -oE '[0-9]+ derivations? will be built|these [0-9]+ derivations' "$out/$t.builder-dry.log" | grep -oE '[0-9]+' | head -1 || true)
   # 1b. seed the fixed-output sources from cache.nixos.org instead of their upstreams
   #     (savannah answered 502/504 on 2026-12-02, as in the report's §3): fetch each into the
   #     builder's /nix/store, add the same content to the chroot store, check the path matches
@@ -72,6 +72,8 @@ for t in "${targets[@]}"; do
   rec "$t" builder-build "$st" $((SECONDS - s)) "${n:-0} derivations to build"
   [ "$st" = ok ] || continue
   paths=$(grep -E "^$STORE/" "$out/$t.builder-build.log" | tr '\n' ' ')
+  # keep the tail of the build log only: a full bootstrap log is ~50 MB, over the notebook's git limit
+  tail -n 300 "$out/$t.builder-build.log" >"$out/$t.builder-build.tail" && mv -f "$out/$t.builder-build.tail" "$out/$t.builder-build.log"
   # 2. builder: signed file:// cache with the lgspark store dir
   s=$SECONDS
   sshb "nix copy $BOPTS --from '$BSTORE' --to 'file://$S/cache?store=$STORE&compression=zstd&secret-key=$S/key.sec' $paths" >"$out/$t.copy.log" 2>&1 && st=ok || st=fail
@@ -82,8 +84,8 @@ for t in "${targets[@]}"; do
   rec "$t" relay "$st" $((SECONDS - s)) ""
   # 4. lgspark1: dry run (expect nothing to build), substitute, run natively
   sshh "$LENV; \$N build --dry-run '$li'" >"$out/$t.spark-dry.log" 2>&1 || true
-  nb=$(grep -oE '[0-9]+ derivations? will be built|these [0-9]+ derivations' "$out/$t.spark-dry.log" | grep -oE '[0-9]+' | head -1)
-  nf=$(grep -oE '[0-9]+ paths? will be fetched|these [0-9]+ paths' "$out/$t.spark-dry.log" | grep -oE '[0-9]+' | tail -1)
+  nb=$(grep -oE 'these [0-9]+ derivations? will be built' "$out/$t.spark-dry.log" | grep -oE '[0-9]+' | head -1 || true)
+  nf=$(grep -oE 'these [0-9]+ paths? will be fetched' "$out/$t.spark-dry.log" | grep -oE '[0-9]+' | head -1 || true)
   rec "$t" spark-dry - - "${nb:-0} to build, ${nf:-0} to fetch"
   s=$SECONDS
   case $t in
