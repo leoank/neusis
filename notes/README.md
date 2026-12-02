@@ -93,3 +93,4 @@ rejects a bare link here. Newest last.
 - [[EXP-20261202-k46pnt]] Can curiosity build closures for a store at /ssd/kumar/nix/store and lgspark1 substitute them from our own cache, without root, and what does a nixpkgs bump cost?
 - [[EXP-20261202-kw4ca5]] What deletes home agenix secrets from rogue's $TMPDIR (agenix.d), on what rule, and why did some survive?
 - [[EXP-20261202-mnrzmy]] What is /flash on the sparks and the other scientific computing machines, and can it hold a Nix store, its database and caches?
+- [[EXP-20261202-mvs0hr]] Can a launchd agent on rogue mount the lab's Ceph SMB share with the password from the login keychain, unattended, and come back after the tailnet drops?
