@@ -86,3 +86,4 @@ rejects a bare link here. Newest last.
 - [[EXP-20261124-g1ym5w]] why does agenix's darwin job rerun every ~10 s and wedge after a killed run, and does KeepAlive {SuccessfulExit=false} plus a wrapper clearing unfinished generations fix both? Yes: upstream's `Crashed = false` reruns it; the fixed job runs once per load and the wrapper heals a killed run (concluded positive, draft for ank)
 - [[EXP-20261201-fsf3ac]] Does a TPM2 key slot (PCR 7, with and without a PIN) unlock LUKS2 on curiosity, and is PCR 7 stable across reboots and Windows boots?
 - [[EXP-20261201-gn4g57]] Does libfprint master (goodixmoc) enroll and verify a finger on curiosity's Goodix 27c6:6090, and does Windows Hello keep working afterwards?
+- [[EXP-20261202-gzgcaw]] Does neusis.deskflow work headless: rogue as a launchd server, curiosity as a GNOME Wayland client, TLS pinned, layouts switched at runtime?
