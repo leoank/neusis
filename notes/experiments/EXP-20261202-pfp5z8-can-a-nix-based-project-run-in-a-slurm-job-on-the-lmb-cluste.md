@@ -49,6 +49,7 @@ H1-H3 answered from the probes, and a way to run a flake in a job named (or the 
 One line per run after its link, what was tried and what it showed; `yajna validate`
 rejects a bare link here. Metric runs also land in results.tsv.
 - [[RUN-20261202-pfp5j1]] read-only probe of hex, hal and max, kumar's SLURM association, and one 1-CPU 2-minute job probing a node (running)
+- [[RUN-20261202-pgkws3]] a SLURM job on a cpu node: nix-user-chroot over a store on the node's /ssd, sandbox on; hello, the Python dev shell and a from-source rebuild (running)
 
 ## Conclusion
 Written when status becomes `concluded`; an agent's draft waits for a human to approve it.
