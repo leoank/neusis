@@ -25,10 +25,11 @@ dl cache.nixos.org https://cache.nixos.org/nar/0kb7hn8bmhzkz24gwfa5xrlz8cnzl3rz8
 dl cache.nixos-cuda.org 'https://cache.nixos-cuda.org/nar/0lri23yy8jl1r0l2zk66wr49f5xdzimkpspfj6d5fnk9al92wbjw.nar?hash=ffymvvplsvz5lpbfp31kbmjrm35pyzr5'
 if [ "$CE" = 1 ]; then
   d=/cephfs2/$USER/nettest; mkdir -p "$d"; f=$d/$h-${SLURM_JOB_ID:-x}.bin
-  w=$(dd if=/dev/zero of="$f" bs=4M count=1024 oflag=direct conv=fsync 2>&1 | tail -1)
-  rd=$(dd if="$f" of=/dev/null bs=4M iflag=direct 2>&1 | tail -1)
-  r "cephfs2 write 4 GiB direct" "$(grep -oE '[0-9.]+ [GM]B/s' <<<"$w")"
-  r "cephfs2 read 4 GiB direct" "$(grep -oE '[0-9.]+ [GM]B/s' <<<"$rd")"
+  # 1 GiB, at most 120 s each (attempt 1: 4 GiB at 10 MB/s took minutes per host)
+  w=$(timeout 120 dd if=/dev/zero of="$f" bs=4M count=256 oflag=direct conv=fsync 2>&1 | tail -1)
+  rd=$(timeout 120 dd if="$f" of=/dev/null bs=4M iflag=direct 2>&1 | tail -1)
+  r "cephfs2 write 1 GiB direct" "$(grep -oE '[0-9.]+ [GkM]B/s' <<<"$w" || echo "timed out")"
+  r "cephfs2 read 1 GiB direct" "$(grep -oE '[0-9.]+ [GkM]B/s' <<<"$rd" || echo "timed out")"
   rm -f "$f"; rmdir "$d" 2>/dev/null
 fi
 if [ -z "${SLURM_JOB_ID:-}" ]; then

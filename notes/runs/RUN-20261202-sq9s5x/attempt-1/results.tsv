@@ -1,0 +1,12 @@
+host	step	value
+lgspark4	link enP7s7	10000 Mb/s
+lgspark4	download cache.nixos.org	104 MB in 60.0 s = 1.7 MB/s
+lgspark4	download cache.nixos-cuda.org	18 MB in 60.0 s = 0.3 MB/s
+lgspark4	cephfs2 write 4 GiB direct	9.9 MB/s
+lgspark4	cephfs2 read 4 GiB direct	38.4 MB/s
+lgspark4	linger	Linger=no 
+lgspark4	crontab -l	exit 1 no crontab for kumar
+lgspark5	link enP7s7	10000 Mb/s
+lgspark5	iperf3 fwd (to lgspark4: this host sends)	FAILED: /ssd/kumar/nettest/probe.sh: line 16: /ssd/kumar/nettest/iperf3: No such file or
+lgspark5	iperf3 rev (to lgspark4: this host receives)	FAILED: /ssd/kumar/nettest/probe.sh: line 16: /ssd/kumar/nettest/iperf3: No such file or
+lgspark5	download cache.nixos.org	262 MB in 17.6 s = 14.9 MB/s

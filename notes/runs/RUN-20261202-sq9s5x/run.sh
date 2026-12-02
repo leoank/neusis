@@ -9,7 +9,8 @@ set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 out=${YAJNA_RUN_DIR:-$here}; tsv=$out/results.tsv
 s() { ssh -o BatchMode=yes -o ConnectTimeout=10 "$@"; }
-b() { nix build --no-link --print-out-paths "path:$here/bins#packages.$1.iperf3"; }
+# the package has a -man output too; keep only the binary's (attempt 1 glued both into one path)
+b() { nix build --no-link --print-out-paths "path:$here/bins#packages.$1.iperf3" | grep -v -- '-man$'; }
 ia=$(b aarch64-linux)/bin/iperf3 ix=$(b x86_64-linux)/bin/iperf3
 SV=lgspark4 E=/ssd/kumar/nettest T=/cephfs/kumar/nix-tools/nettest
 for h in lgspark4 lgspark5 lgspark1; do
