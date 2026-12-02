@@ -82,12 +82,21 @@ p "$E/bin/nix" develop path:./my-flake -c python …
 - `sandbox = false`: there is no sandbox without user namespaces.
 - Cost: dev shells and home-manager evaluate and build at normal speed on local disk (a
   home-manager generation in 20 s, `hello` from source in 28 s, identical on lgspark1, 4 and 5);
-  the same flake gives the same store paths on every spark.
+  the same flake gives the same store paths on every spark. ptrace taxes process starts, not
+  compiling: a configure-heavy build takes 2.3x as long as natively, a `make -j20` 1.4x
+  (EXP-20261202-paxkzz).
+- Builds run without a sandbox, so they are not bit-identical to Hydra's: `nix build --rebuild`
+  of a cached path can fail with "may not be deterministic" although the build succeeded.
 - **CUDA**: add `cache.nixos-cuda.org` (key `cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M=`;
   the old cuda-maintainers cachix answers 401) and bind only the driver's libraries:
   link `/usr/lib/aarch64-linux-gnu/lib{cuda,nvidia-*}.so*` into a directory and add
   `-b <dir>:/run/opengl-driver/lib` to proot. nixpkgs' default CUDA capabilities include 12.1
-  (GB10). (Results: EXP-20261202-paxkzz.)
+  (GB10). Tested (EXP-20261202-paxkzz): saxpy, and PyTorch 2.15 (CUDA 13.5, driver 580) at
+  18.6 TFLOP/s on an 8192x8192 matmul; only two Python env wrappers were built. Downloads from
+  the CUDA cache were erratic (2.5 GiB took two hours once, 5.8 GiB three minutes another time),
+  so push a CUDA closure to the Ceph cache once it is on a spark. A template is
+  `notes/runs/RUN-20261202-paxmsn/remote.sh` (but call deviceQuery at
+  `<out>/1_Utilities/deviceQuery/deviceQuery`).
 
 ## Nix in a SLURM job: nix-user-chroot
 
