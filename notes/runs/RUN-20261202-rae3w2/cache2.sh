@@ -51,7 +51,8 @@ push() { # push <attr>: only the closure paths cache.nixos.org does not have
   local a=$1 p all up miss s=$SECONDS
   p=$(outpath "$a") || { rec "push-$a" "fail(not built)" - -; return; }
   all=$(nix_ path-info -r "$p")
-  up=$(nix_ path-info --store https://cache.nixos.org $all 2>/dev/null || true)
+  # one query per path: a batch fails whole when any path is missing (attempt 2 saw "upstream has 0")
+  up=$(for q in $all; do nix_ path-info --store https://cache.nixos.org "$q" 2>/dev/null; done)
   miss=$(comm -23 <(tr ' ' '\n' <<<"$all" | sort) <(sort <<<"$up"))
   echo "$miss" >"$out/$id.push-$a.paths"
   if nix_ copy --no-recursive --to "file://$C?compression=zstd&secret-key=$K.sec" $miss \

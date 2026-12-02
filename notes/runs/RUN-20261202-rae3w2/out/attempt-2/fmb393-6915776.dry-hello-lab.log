@@ -1,0 +1,7 @@
+copying path '/nix/store/sxb2ijsbdhi8s1lvc6ph692nm84vms3y-source' from 'https://cache.nixos.org'...
+these 5 paths will be fetched (10.8 MiB download, 36.7 MiB unpacked):
+  /nix/store/pqyiidz5mi73wv5f91d48s9plcqyj5bz-glibc-2.44-57
+  /nix/store/m71617rbfiiaj1qwqv1n53clzyysii5k-hello-lab-1796249472-2.12.3
+  /nix/store/00fs4zz9c0jjcvs62wg39b91dydz7zqb-libidn2-2.3.8
+  /nix/store/bx7jdvkba26sy20ryr4l617qqmzj9hff-libunistring-1.4.2
+  /nix/store/pkkjnyk4z46n18fkyqwlg24p272apb69-xgcc-16.2.0-libgcc

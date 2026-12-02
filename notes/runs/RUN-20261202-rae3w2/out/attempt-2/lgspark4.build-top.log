@@ -1,0 +1,6 @@
+these 2 derivations will be built:
+  /nix/store/h109wafi7115x9wjs2qb53xi9gdaaqma-lab-dep-1796249472.drv
+  /nix/store/sdjmqphq2n3qbb7azmvg90h5q4qswh9j-lab-top-1796249472.drv
+building '/nix/store/h109wafi7115x9wjs2qb53xi9gdaaqma-lab-dep-1796249472.drv'...
+building '/nix/store/sdjmqphq2n3qbb7azmvg90h5q4qswh9j-lab-top-1796249472.drv'...
+/nix/store/p63sc67rd35ba36shvdids2rd973id38-lab-top-1796249472
