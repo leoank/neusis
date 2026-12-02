@@ -4,12 +4,14 @@
 # /nix/store, no ptrace), the build sandbox on. Tools and flakes come from Ceph ($T).
 set -uo pipefail
 T=/cephfs/$USER/nix-tools
-S=/ssd/$USER/nix-root                      # node-local store, made fresh for the measurement
+# node-local store: on the nodes /ssd is root's and each job gets its own /ssd/<user>-<jobid>
+# (SLURM_TMPDIR), gone after the job, so every job starts from an empty store
+S=${SLURM_TMPDIR:-${TMPDIR:-/tmp}}/nix-root
 o=$T/out-${SLURM_JOB_ID:-manual}; mkdir -p "$o"; tsv=$o/results.tsv
 printf 'step\tstatus\tseconds\tdetail\n' >"$tsv"
 rec() { printf '%s\t%s\t%s\t%s\n' "$@" | tee -a "$tsv"; }
 echo "node $(hostname -s), job ${SLURM_JOB_ID:-}, cpus ${SLURM_CPUS_ON_NODE:-?}" >"$o/node.txt"
-chmod -R u+w "$S" 2>/dev/null; rm -rf "$S"; mkdir -p "$S" "$S/.cache"
+mkdir -p "$S" "$S/.cache" || { echo "cannot create $S" >&2; exit 1; }
 export XDG_CACHE_HOME=$S/.cache NIX_USER_CONF_FILES=$S/.nix.conf
 export NIX_CONFIG=$'experimental-features = nix-command flakes\nsandbox = true\nmax-jobs = auto\nstore = local'
 in=("$T/nix-user-chroot" "$S")
