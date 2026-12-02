@@ -37,12 +37,14 @@ BOPTS="--extra-experimental-features 'nix-command flakes' --option substituters 
 
 # --- lgspark1: the static nix from EXP-20261202-jvnbjz, a config that knows only our cache
 nx=$(nix build --no-link --print-out-paths "path:$flakes/bins#packages.aarch64-linux.nix" | grep -v -- '-man$')
-sshh "mkdir -p $L/bin $L/cache $L/xdg-cache $L/flakes"
+# the store and state dirs must exist and the store be named: otherwise nix (2.35) silently
+# falls back to a chroot store in ~/.local/share/nix/root, on NFS (EXP-20261202-jvnbjz, attempt 2)
+sshh "mkdir -p $L/bin $L/cache $L/xdg-cache $L/flakes $STORE /ssd/kumar/nix/var/nix /ssd/kumar/nix/var/log/nix"
 rsync -L --chmod=u+w "$nx/bin/nix" "$H:$L/bin/nix"
 rsync -r --chmod=u+w "$flakes/pydev-test" "$flakes/hm-test" "$H:$L/flakes/"
 LENV="export NIX_STORE_DIR=$STORE NIX_STATE_DIR=/ssd/kumar/nix/var/nix NIX_LOG_DIR=/ssd/kumar/nix/var/log/nix \
   XDG_CACHE_HOME=$L/xdg-cache NIX_USER_CONF_FILES=$L/nix.conf
-  export NIX_CONFIG=\$'experimental-features = nix-command flakes\nsandbox = false\nmax-jobs = auto\nsubstituters = file://$L/cache\ntrusted-public-keys = $(cat "$out/key.pub")\nrequire-sigs = true'
+  export NIX_CONFIG=\$'experimental-features = nix-command flakes\nsandbox = false\nmax-jobs = auto\nsubstituters = file://$L/cache\ntrusted-public-keys = $(cat "$out/key.pub")\nrequire-sigs = true\nstore = local'
   touch $L/nix.conf; N=$L/bin/nix"
 
 for t in "${targets[@]}"; do

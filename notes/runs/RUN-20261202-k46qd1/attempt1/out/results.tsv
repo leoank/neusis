@@ -1,0 +1,2 @@
+target	step	status	seconds	detail
+hello	builder-build	fail	89	229 derivations to build

@@ -1,0 +1,301 @@
+# truncated to its last 300 lines (the full 55643-line, 7980 KiB log was over the notebook's 5 MB git limit); the run was stopped and restarted, see the run page
+xgcc>     fi; \
+xgcc>     echo "${sfx};${multi_dir}"; \
+xgcc>   done; \
+xgcc> else \
+xgcc>   echo ";"; \
+xgcc> fi > tmp-fixinc_list
+xgcc> echo GCC_CFLAGS = '-O2 -I/ssd/kumar/nix/store/cj3krrybm9iprqa565jk1h72s4q211zz-bootstrap-stage0-glibc-bootstrap-tools/include -B/ssd/kumar/nix/store/cj3krrybm9iprqa565jk1h72s4q211zz-bootstrap-stage0-glibc-bootstrap-tools/lib/ -idirafter /ssd/kumar/nix/store/cj3krrybm9iprqa565jk1h72s4q211zz-bootstrap-stage0-glibc-bootstrap-tools/include -idirafter /ssd/kumar/nix/store/j39jjq7jm7wj0jfx58aa3cbx9hr7yr5m-bootstrap-tools/lib/gcc/aarch64-unknown-linux-gnu/15.2.0/include-fixed -Wl,-rpath,/ssd/kumar/nix/store/lv2l736g4x7bdlcw4ncf7y9pxc7g9xb1-xgcc-16.2.0-lib/lib -Wl,-L/ssd/kumar/nix/store/cj3krrybm9iprqa565jk1h72s4q211zz-bootstrap-stage0-glibc-bootstrap-tools/lib -Wl,-rpath -Wl,/ssd/kumar/nix/store/cj3krrybm9iprqa565jk1h72s4q211zz-bootstrap-stage0-glibc-bootstrap-tools/lib -Wl,-dynamic-linker=/ssd/kumar/nix/store/cj3krrybm9iprqa565jk1h72s4q211zz-bootstrap-stage0-glibc-bootstrap-tools/lib/ld-linux-aarch64.so.1 -DIN_GCC   -W -Wall -Wno-error=narrowing -Wwrite-strings -Wcast-qual -Wstrict-prototypes -Wmissing-prototypes -Wold-style-definition  -isystem ./include ' >> tmp-libgcc.mvars
+xgcc> echo INHIBIT_LIBC_CFLAGS = '' >> tmp-libgcc.mvars
+xgcc> /ssd/kumar/nix/store/j39jjq7jm7wj0jfx58aa3cbx9hr7yr5m-bootstrap-tools/bin/bash ../../gcc-16.2.0/gcc/../move-if-change tmp-fixinc_list fixinc_list
+xgcc> mv tmp-libgcc.mvars libgcc.mvars
+xgcc> echo timestamp > s-fixinc_list
+xgcc> rm -rf libbackend.a
+xgcc> ar  rcT libbackend.a  gimple-match-1.o  gimple-match-2.o  gimple-match-3.o  gimple-match-4.o  gimple-match-5.o  gimple-match-6.o  gimple-match-7.o  gimple-match-8.o  gimple-match-9.o  gimple-match-10.o gimple-match-exports.o  generic-match-1.o  generic-match-2.o  generic-match-3.o  generic-match-4.o  generic-match-5.o  generic-match-6.o  generic-match-7.o  generic-match-8.o  generic-match-9.o  generic-match-10.o insn-attrtab.o insn-automata.o insn-dfatab.o  insn-emit-1.o  insn-emit-2.o  insn-emit-3.o  insn-emit-4.o  insn-emit-5.o  insn-emit-6.o  insn-emit-7.o  insn-emit-8.o  insn-emit-9.o  insn-emit-10.o insn-extract.o insn-latencytab.o insn-modes.o insn-opinit.o insn-output.o insn-peep.o insn-preds.o  insn-recog-1.o  insn-recog-2.o  insn-recog-3.o  insn-recog-4.o  insn-recog-5.o  insn-recog-6.o  insn-recog-7.o  insn-recog-8.o  insn-recog-9.o  insn-recog-10.o insn-enums.o ggc-page.o adjust-alignment.o alias.o alloc-pool.o asm-toplevel.o auto-inc-dec.o auto-profile.o bb-reorder.o bitmap.o builtins.o caller-save.o calls.o ccmp.o cfg.o cfganal.o cfgbuild.o cfgcleanup.o cfgexpand.o cfghooks.o cfgloop.o cfgloopanal.o cfgloopmanip.o cfgrtl.o ctfc.o ctfout.o btfout.o symtab.o symtab-thunks.o symtab-clones.o cgraph.o cgraphbuild.o cgraphunit.o cgraphclones.o combine.o combine-stack-adj.o compare-elim.o context.o convert.o coroutine-passes.o coverage.o cppbuiltin.o cppdefault.o cprop.o cse.o cselib.o data-streamer.o data-streamer-in.o data-streamer-out.o dbgcnt.o dce.o ddg.o debug.o hierarchical_discriminator.o dep-fusion.o df-core.o df-problems.o df-scan.o dfp.o digraph.o dojump.o dominance.o domwalk.o double-int.o dse.o dumpfile.o dwarf2asm.o dwarf2cfi.o dwarf2codeview.o dwarf2ctf.o dwarf2out.o early-remat.o emit-rtl.o et-forest.o except.o explow.o expmed.o expr.o ext-dce.o fibonacci_heap.o file-prefix-map.o final.o fixed-value.o fold-const.o fold-const-call.o fold-mem-offsets.o function.o function-abi.o function-tests.o fwprop.o gcc-attribute-urlifier.o gcc-rich-location.o gcc-urlifier.o gcse.o gcse-common.o ggc-common.o ggc-tests.o gimple.o gimple-array-bounds.o gimple-builder.o gimple-expr.o gimple-if-to-switch.o gimple-iterator.o gimple-fold.o gimple-harden-conditionals.o gimple-harden-control-flow.o gimple-laddress.o gimple-loop-interchange.o gimple-loop-jam.o gimple-loop-versioning.o gimple-low.o gimple-lower-bitint.o gimple-predicate-analysis.o gimple-pretty-print.o gimple-range.o gimple-range-cache.o gimple-range-edge.o gimple-range-fold.o gimple-range-gori.o gimple-range-infer.o gimple-range-op.o gimple-range-phi.o gimple-range-trace.o gimple-ssa-backprop.o gimple-ssa-isolate-paths.o gimple-ssa-nonnull-compare.o gimple-ssa-sccopy.o gimple-ssa-split-paths.o gimple-ssa-store-merging.o gimple-ssa-strength-reduction.o gimple-ssa-sprintf.o gimple-ssa-warn-access.o gimple-ssa-warn-alloca.o gimple-ssa-warn-restrict.o gimple-streamer-in.o gimple-streamer-out.o gimple-walk.o gimple-warn-recursion.o gimplify.o gimplify-me.o godump.o graph.o graphds.o graphite.o graphite-isl-ast-to-gimple.o graphite-dependences.o graphite-optimize-isl.o graphite-poly.o graphite-scop-detection.o graphite-sese-to-poly.o gtype-desc.o haifa-sched.o hash-map-tests.o hash-set-tests.o hw-doloop.o hwint.o ifcvt.o ree.o inchash.o incpath.o init-regs.o internal-fn.o ipa-locality-cloning.o ipa-cp.o ipa-sra.o ipa-devirt.o ipa-fnsummary.o ipa-polymorphic-call.o ipa-split.o ipa-inline.o ipa-comdats.o ipa-free-lang-data.o ipa-visibility.o ipa-inline-analysis.o ipa-inline-transform.o ipa-modref.o ipa-modref-tree.o ipa-predicate.o ipa-profile.o ipa-prop.o ipa-param-manipulation.o ipa-pure-const.o ipa-icf.o ipa-icf-gimple.o ipa-reference.o ipa-ref.o ipa-utils.o ipa-strub.o ipa.o ira.o pair-fusion.o ira-build.o ira-costs.o ira-conflicts.o ira-color.o ira-emit.o ira-lives.o jump.o langhooks.o late-combine.o lcm.o lists.o loop-doloop.o loop-init.o loop-invariant.o loop-iv.o loop-unroll.o lower-subreg.o lra.o lra-assigns.o lra-coalesce.o lra-constraints.o lra-eliminations.o lra-lives.o lra-remat.o lra-spills.o lto-cgraph.o lto-streamer.o lto-streamer-in.o lto-streamer-out.o lto-section-in.o lto-section-out.o lto-opts.o lto-compress.o mcf.o mode-switching.o modulo-sched.o diagnostic-context-rich-location.o multiple_target.o omp-offload.o omp-expand.o omp-general.o omp-low.o omp-oacc-kernels-decompose.o omp-oacc-neuter-broadcast.o omp-simd-clone.o opt-problem.o optabs.o optabs-libfuncs.o optabs-query.o optabs-tree.o optinfo.o optinfo-emit-json.o options-save.o options-urls.o opts-global.o ordered-hash-map-tests.o passes.o prime-paths.o path-coverage.o plugin.o pointer-query.o postreload-gcse.o postreload.o predict.o print-rtl.o print-rtl-function.o print-tree.o profile.o profile-count.o range.o range-op.o range-op-float.o range-op-ptr.o read-md.o read-rtl.o read-rtl-function.o real.o realmpfr.o recog.o reg-stack.o regcprop.o reginfo.o regrename.o regstat.o reload.o reload1.o reorg.o resource.o rtl-error.o rtl-ssa/accesses.o rtl-ssa/blocks.o rtl-ssa/changes.o rtl-ssa/functions.o rtl-ssa/insns.o rtl-ssa/movement.o rtl-tests.o rtl.o rtlhash.o rtlanal.o rtlhooks.o rtx-vector-builder.o run-rtl-passes.o sched-deps.o sched-ebb.o sched-rgn.o sel-sched-ir.o sel-sched-dump.o sel-sched.o selftest-rtl.o selftest-run-tests.o sese.o shrink-wrap.o simplify-rtx.o sparseset.o spellcheck.o spellcheck-tree.o splay-tree-utils.o sreal.o stack-ptr-mod.o statistics.o stmt.o stor-layout.o avoid-store-forwarding.o store-motion.o streamer-hooks.o stringpool.o substring-locations.o target-globals.o targhooks.o timevar.o toplev.o tracer.o trans-mem.o tree-affine.o asan.o tsan.o ubsan.o sanopt.o sancov.o simple-diagnostic-path.o tree-assume.o tree-call-cdce.o tree-cfg.o tree-cfgcleanup.o tree-chrec.o tree-complex.o tree-data-ref.o tree-dfa.o tree-diagnostic.o tree-diagnostic-cfg.o tree-diagnostic-client-data-hooks.o tree-dump.o tree-eh.o tree-emutls.o tree-if-conv.o tree-inline.o tree-into-ssa.o tree-iterator.o tree-logical-location.o tree-loop-distribution.o crc-verification.o gimple-crc-optimization.o sym-exec/sym-exec-expression.o sym-exec/sym-exec-state.o sym-exec/sym-exec-condition.o tree-nested.o tree-nrv.o tree-object-size.o tree-outof-ssa.o tree-parloops.o tree-phinodes.o tree-predcom.o tree-pretty-print.o tree-profile.o tree-scalar-evolution.o tree-sra.o tree-switch-conversion.o tree-ssa-address.o tree-ssa-alias.o tree-ssa-ccp.o tree-ssa-coalesce.o tree-ssa-copy.o tree-ssa-dce.o tree-ssa-dom.o tree-ssa-dse.o tree-ssa-forwprop.o tree-ssa-ifcombine.o tree-ssa-live.o tree-ssa-loop-ch.o tree-ssa-loop-im.o tree-ssa-loop-ivcanon.o tree-ssa-loop-ivopts.o tree-ssa-loop-manip.o tree-ssa-loop-niter.o tree-ssa-loop-prefetch.o tree-ssa-loop-split.o tree-ssa-loop-unswitch.o tree-ssa-loop.o tree-ssa-math-opts.o tree-ssa-operands.o gimple-range-path.o tree-ssa-phiopt.o tree-ssa-phiprop.o tree-ssa-pre.o tree-ssa-propagate.o tree-ssa-reassoc.o tree-ssa-sccvn.o tree-ssa-scopedtables.o tree-ssa-sink.o tree-ssa-strlen.o tree-ssa-structalias.o pta-andersen.o gimple-ssa-pta-constraints.o tree-ssa-tail-merge.o tree-ssa-ter.o tree-ssa-threadbackward.o tree-ssa-threadedge.o tree-ssa-threadupdate.o tree-ssa-uncprop.o tree-ssa-uninit.o tree-ssa.o tree-ssanames.o tree-stdarg.o tree-streamer.o tree-streamer-in.o tree-streamer-out.o tree-tailcall.o tree-vect-generic.o gimple-isel.o tree-vect-patterns.o tree-vect-data-refs.o tree-vect-stmts.o tree-vect-loop.o tree-vect-loop-manip.o tree-vect-slp.o tree-vect-slp-patterns.o tree-vectorizer.o tree-vector-builder.o tree-vrp.o tree.o tristate.o typed-splay-tree.o valtrack.o value-pointer-equiv.o value-query.o value-range.o value-range-pretty-print.o value-range-storage.o value-relation.o value-prof.o var-tracking.o varasm.o varpool.o vec-perm-indices.o vmsdbgout.o vr-values.o vtable-verify.o warning-control.o web.o wide-int.o wide-int-print.o attr-callback.o aarch64.o analyzer/access-diagram.o analyzer/ana-state-to-diagnostic-state.o analyzer/analysis-plan.o analyzer/analyzer.o analyzer/analyzer-language.o analyzer/analyzer-logging.o analyzer/analyzer-pass.o analyzer/analyzer-selftests.o analyzer/bar-chart.o analyzer/bounds-checking.o analyzer/call-details.o analyzer/call-info.o analyzer/call-string.o analyzer/call-summary.o analyzer/checker-event.o analyzer/checker-path.o analyzer/complexity.o analyzer/constraint-manager.o analyzer/diagnostic-manager.o analyzer/engine.o analyzer/feasible-graph.o analyzer/function-set.o analyzer/infinite-loop.o analyzer/infinite-recursion.o analyzer/kf.o analyzer/kf-analyzer.o analyzer/kf-lang-cp.o analyzer/known-function-manager.o analyzer/ops.o analyzer/pending-diagnostic.o analyzer/program-point.o analyzer/program-state.o analyzer/ranges.o analyzer/record-layout.o analyzer/region.o analyzer/region-model.o analyzer/region-model-asm.o analyzer/region-model-manager.o analyzer/region-model-reachability.o analyzer/sm.o analyzer/sm-file.o analyzer/sm-fd.o analyzer/sm-malloc.o analyzer/sm-pattern-test.o analyzer/sm-sensitive.o analyzer/sm-signal.o analyzer/sm-taint.o analyzer/state-purge.o analyzer/store.o analyzer/supergraph.o analyzer/supergraph-fixup-locations.o analyzer/supergraph-simplify.o analyzer/supergraph-sorting.o analyzer/svalue.o analyzer/symbol.o analyzer/trimmed-graph.o analyzer/varargs.o aarch64-builtins.o aarch-common.o aarch64-elf-metadata.o aarch64-sve-builtins.o aarch64-sve-builtins-shapes.o aarch64-sve-builtins-base.o aarch64-sve-builtins-sve2.o aarch64-sve-builtins-sme.o cortex-a57-fma-steering.o aarch64-speculation.o aarch-bti-insert.o aarch64-early-ra.o aarch64-ldp-fusion.o aarch64-sched-dispatch.o aarch64-json-tunings-printer.o aarch64-json-tunings-parser.o aarch64-narrow-gp-writes.o linux.o host-linux.o
+xgcc> if [ -f ../stage_final ] \
+xgcc>    && cmp -s ../stage_current ../stage_final; then \
+xgcc>   cp ../prev-gcc/cc1-checksum.cc cc1-checksum.cc; \
+xgcc> else \
+xgcc>   build/genchecksum c/c-lang.o c-family/stub-objc.o attribs.o c/c-errors.o c/c-decl.o c/c-typeck.o c/c-convert.o c/c-aux-info.o c/c-objc-common.o c/c-parser.o c/c-fold.o c/gimple-parser.o c-family/c-common.o c-family/c-cppbuiltin.o c-family/c-dump.o c-family/c-format.o c-family/c-gimplify.o c-family/c-indentation.o c-family/c-lex.o c-family/c-omp.o c-family/c-opts.o c-family/c-pch.o c-family/c-ppoutput.o c-family/c-pragma.o c-family/c-pretty-print.o c-family/c-semantics.o c-family/c-ada-spec.o c-family/c-ubsan.o c-family/known-headers.o c-family/c-attribs.o c-family/c-warn.o c-family/c-spellcheck.o c-family/c-type-mismatch.o aarch64-c.o glibc-c.o simple-diagnostic-path.o diagnostics/lazy-paths.o libbackend.a main.o libcommon-target.a libcommon.a ../libcpp/libcpp.a ../libdecnumber/libdecnumber.a libcommon.a ../libcpp/libcpp.a ../libiberty/libiberty.a  ../libdecnumber/libdecnumber.a ../libbacktrace/.libs/libbacktrace.a  \
+xgcc>                      checksum-options > cc1-checksum.cc.tmp &&             \
+xgcc>   ../../gcc-16.2.0/gcc/../move-if-change cc1-checksum.cc.tmp cc1-checksum.cc; \
+xgcc> fi
+xgcc> g++  -fno-PIE -c  -DIN_GCC_FRONTEND -g -O2     -DIN_GCC    -fno-exceptions -fno-rtti -fasynchronous-unwind-tables -W -Wall -Wno-error=narrowing -Wwrite-strings -Wcast-qual -Wmissing-format-attribute -Wconditionally-supported -Woverloaded-virtual -pedantic -Wno-long-long -Wno-variadic-macros -Wno-overlength-strings  -DHAVE_CONFIG_H -fno-PIE -I. -I. -I../../gcc-16.2.0/gcc -I../../gcc-16.2.0/gcc/. -I../../gcc-16.2.0/gcc/../include  -I../../gcc-16.2.0/gcc/../libcpp/include -I../../gcc-16.2.0/gcc/../libcody -I/ssd/kumar/nix/store/f1cdc7gd233b3dkymw0g0637zps3nawv-gmp-6.3.0-dev/include -I/ssd/kumar/nix/store/899x4gl25szw88ahxhrck31qwa7nqb31-mpfr-4.2.2-dev/include -I/ssd/kumar/nix/store/33kh9f9jzpciyx5v1km236yhsyip1g9r-libmpc-1.4.1/include  -I../../gcc-16.2.0/gcc/../libdecnumber -I../../gcc-16.2.0/gcc/../libdecnumber/bid -I../libdecnumber -I../../gcc-16.2.0/gcc/../libbacktrace -I/ssd/kumar/nix/store/gw6f9281pvdrmdmy4jh68gzz8z78kxmq-isl-0.20/include  -o cc1-checksum.o -MT cc1-checksum.o -MMD -MP -MF ./.deps/cc1-checksum.TPo cc1-checksum.cc
+xgcc> g++ -no-pie   -g -O2     -DIN_GCC    -fno-exceptions -fno-rtti -fasynchronous-unwind-tables -W -Wall -Wno-error=narrowing -Wwrite-strings -Wcast-qual -Wmissing-format-attribute -Wconditionally-supported -Woverloaded-virtual -pedantic -Wno-long-long -Wno-variadic-macros -Wno-overlength-strings  -DHAVE_CONFIG_H -no-pie  -o cc1 c/c-lang.o c-family/stub-objc.o attribs.o c/c-errors.o c/c-decl.o c/c-typeck.o c/c-convert.o c/c-aux-info.o c/c-objc-common.o c/c-parser.o c/c-fold.o c/gimple-parser.o c-family/c-common.o c-family/c-cppbuiltin.o c-family/c-dump.o c-family/c-format.o c-family/c-gimplify.o c-family/c-indentation.o c-family/c-lex.o c-family/c-omp.o c-family/c-opts.o c-family/c-pch.o c-family/c-ppoutput.o c-family/c-pragma.o c-family/c-pretty-print.o c-family/c-semantics.o c-family/c-ada-spec.o c-family/c-ubsan.o c-family/known-headers.o c-family/c-attribs.o c-family/c-warn.o c-family/c-spellcheck.o c-family/c-type-mismatch.o aarch64-c.o glibc-c.o \
+xgcc>   cc1-checksum.o simple-diagnostic-path.o diagnostics/lazy-paths.o libbackend.a main.o libcommon-target.a libcommon.a ../libcpp/libcpp.a ../libdecnumber/libdecnumber.a libcommon.a ../libcpp/libcpp.a   ../libbacktrace/.libs/libbacktrace.a ../libiberty/libiberty.a ../libdecnumber/libdecnumber.a  -L/ssd/kumar/nix/store/gw6f9281pvdrmdmy4jh68gzz8z78kxmq-isl-0.20/lib -lisl -L/ssd/kumar/nix/store/09pz286c21z3i1r9g92z61sjnm7yl3sz-gmp-6.3.0/lib -L/ssd/kumar/nix/store/vq52qawyr9p1z45cf4w74vf76jyn3lxm-mpfr-4.2.2/lib -L/ssd/kumar/nix/store/33kh9f9jzpciyx5v1km236yhsyip1g9r-libmpc-1.4.1/lib -lmpc -lmpfr -lgmp -rdynamic  -lz
+xgcc> echo | /build/build/./gcc/xgcc -B/build/build/./gcc/  -nostdinc -E -dM - | \
+xgcc>   sed -n -e 's/^#define \([^_][a-zA-Z0-9_]*\).*/\1/p' \
+xgcc>    -e 's/^#define \(_[^_A-Z][a-zA-Z0-9_]*\).*/\1/p' | \
+xgcc>   sort -u > tmp-macro_list
+xgcc> /ssd/kumar/nix/store/j39jjq7jm7wj0jfx58aa3cbx9hr7yr5m-bootstrap-tools/bin/bash ../../gcc-16.2.0/gcc/../move-if-change tmp-macro_list macro_list
+xgcc> echo timestamp > s-macro_list
+xgcc> rm -rf include-fixed; mkdir include-fixed
+xgcc> chmod a+rx include-fixed
+xgcc> if [ -d ../prev-gcc ]; then \
+xgcc>   cd ../prev-gcc && \
+xgcc>   make real-install-headers-tar DESTDIR=`pwd`/../gcc/ \
+xgcc>     libsubdir=. ; \
+xgcc> else \
+xgcc>   set -e; for ml in `cat fixinc_list`; do \
+xgcc>     sysroot_headers_suffix=`echo ${ml} | sed -e 's/;.*$//'`; \
+xgcc>     multi_dir=`echo ${ml} | sed -e 's/^[^;]*;//'`; \
+xgcc>     fix_dir=include-fixed${multi_dir}; \
+xgcc>     if ! false && test ! -d `echo /ssd/kumar/nix/store/cj3krrybm9iprqa565jk1h72s4q211zz-bootstrap-stage0-glibc-bootstrap-tools${sysroot_headers_suffix}/include | sed -e :a -e 's,[^/]*/\.\.\/,,' -e ta`; then \
+xgcc>       echo "The directory (BUILD_SYSTEM_HEADER_DIR) that should contain system headers does not exist:" >&2 ; \
+xgcc>       echo "  `echo /ssd/kumar/nix/store/cj3krrybm9iprqa565jk1h72s4q211zz-bootstrap-stage0-glibc-bootstrap-tools${sysroot_headers_suffix}/include | sed -e :a -e 's,[^/]*/\.\.\/,,' -e ta`" >&2 ; \
+xgcc>       case linux-gnu in \
+xgcc>         darwin*) \
+xgcc>           echo "(on Darwin this usually means you need to pass the --with-sysroot= flag to point to a valid MacOS SDK)" >&2; \
+xgcc>           ;; \
+xgcc>       esac; \
+xgcc>       tooldir_sysinc=`echo "/ssd/kumar/nix/store/n019cryvc4wpn7v2xvis7j42akq72n00-xgcc-16.2.0/lib/gcc/aarch64-unknown-linux-gnu/16.2.0/../../../../aarch64-unknown-linux-gnu/sys-include" | sed -e :a -e "s,[^/]*/\.\.\/,," -e ta`; \
+xgcc>       if test "x`echo /ssd/kumar/nix/store/cj3krrybm9iprqa565jk1h72s4q211zz-bootstrap-stage0-glibc-bootstrap-tools${sysroot_headers_suffix}/include | sed -e :a -e 's,[^/]*/\.\.\/,,' -e ta`" = "x${tooldir_sysinc}"; \
+xgcc>       then sleep 1; else exit 1; fi; \
+xgcc>     fi; \
+xgcc>     /ssd/kumar/nix/store/j39jjq7jm7wj0jfx58aa3cbx9hr7yr5m-bootstrap-tools/bin/bash ../../gcc-16.2.0/gcc/../mkinstalldirs ${fix_dir}; \
+xgcc>     chmod a+rx ${fix_dir} || true; \
+xgcc>     (TARGET_MACHINE='aarch64-unknown-linux-gnu'; srcdir=`cd ../../gcc-16.2.0/gcc; ${PWDCMD-pwd}`; \
+xgcc>       SHELL='/ssd/kumar/nix/store/j39jjq7jm7wj0jfx58aa3cbx9hr7yr5m-bootstrap-tools/bin/bash'; MACRO_LIST=`${PWDCMD-pwd}`/macro_list ; \
+xgcc>       gcc_dir=`${PWDCMD-pwd}` ; \
+xgcc>       export TARGET_MACHINE srcdir SHELL MACRO_LIST && \
+xgcc>       cd ../build-aarch64-unknown-linux-gnu/fixincludes && \
+xgcc>       /ssd/kumar/nix/store/j39jjq7jm7wj0jfx58aa3cbx9hr7yr5m-bootstrap-tools/bin/bash ./fixinc.sh "${gcc_dir}/${fix_dir}" \
+xgcc>         `echo /ssd/kumar/nix/store/cj3krrybm9iprqa565jk1h72s4q211zz-bootstrap-stage0-glibc-bootstrap-tools${sysroot_headers_suffix}/include | sed -e :a -e 's,[^/]*/\.\.\/,,' -e ta`  ); \
+xgcc>   done; \
+xgcc> fi
+xgcc> Fixing headers into /build/build/gcc/include-fixed for aarch64-unknown-linux-gnu target
+xgcc> Forbidden identifiers: linux unix
+xgcc> Finding directories and links to directories
+xgcc>  Searching /ssd/kumar/nix/store/cj3krrybm9iprqa565jk1h72s4q211zz-bootstrap-stage0-glibc-bootstrap-tools/include/.
+xgcc> Making symbolic directory links
+xgcc> Fixing directory /ssd/kumar/nix/store/cj3krrybm9iprqa565jk1h72s4q211zz-bootstrap-stage0-glibc-bootstrap-tools/include into /build/build/gcc/include-fixed
+xgcc> Applying machine_name             to bits/sched.h
+xgcc> Applying machine_name             to bits/statx.h
+xgcc> Applying machine_name             to bits/unistd_ext.h
+xgcc> Applying io_quotes_use            to drm/amdgpu_drm.h
+xgcc> Applying io_quotes_use            to drm/drm.h
+xgcc> Applying io_quotes_use            to drm/etnaviv_drm.h
+xgcc> Applying io_quotes_use            to drm/exynos_drm.h
+xgcc> Applying io_quotes_use            to drm/habanalabs_accel.h
+xgcc> Applying io_quotes_use            to drm/i915_drm.h
+xgcc> Applying io_quotes_use            to drm/lima_drm.h
+xgcc> Applying io_quotes_use            to drm/msm_drm.h
+xgcc> Applying io_quotes_use            to drm/nouveau_drm.h
+xgcc> Applying io_quotes_use            to drm/omap_drm.h
+xgcc> Applying io_quotes_use            to drm/panfrost_drm.h
+xgcc> Applying io_quotes_use            to drm/pvr_drm.h
+xgcc> Applying io_quotes_use            to drm/qaic_accel.h
+xgcc> Applying io_quotes_use            to drm/radeon_drm.h
+xgcc> Applying io_quotes_use            to drm/rocket_accel.h
+xgcc> Applying io_quotes_use            to drm/tegra_drm.h
+xgcc> Applying io_quotes_use            to drm/v3d_drm.h
+xgcc> Applying io_quotes_use            to drm/vc4_drm.h
+xgcc> Applying io_quotes_use            to drm/vgem_drm.h
+xgcc> Applying io_quotes_use            to drm/xe_drm.h
+xgcc> Applying io_quotes_use            to fwctl/fwctl.h
+xgcc> Applying io_quotes_use            to linux/agpgart.h
+xgcc> Applying io_quotes_use            to linux/aspeed-lpc-ctrl.h
+xgcc> Applying io_quotes_use            to linux/aspeed-p2a-ctrl.h
+xgcc> Applying io_quotes_use            to linux/atmbr2684.h
+xgcc> Applying io_quotes_use            to linux/auto_fs.h
+xgcc> Applying io_quotes_use            to linux/blk-crypto.h
+xgcc> Applying io_quotes_use            to linux/blkdev.h
+xgcc> Applying io_quotes_use            to linux/blkpg.h
+xgcc> Applying io_quotes_use            to linux/blkzoned.h
+xgcc> Applying io_quotes_use            to linux/bt-bmc.h
+xgcc> Applying io_quotes_use            to linux/btrfs.h
+xgcc> Applying io_quotes_use            to linux/cachefiles.h
+xgcc> Applying io_quotes_use            to linux/cciss_ioctl.h
+xgcc> Applying io_quotes_use            to linux/comedi.h
+xgcc> Applying io_quotes_use            to linux/counter.h
+xgcc> Applying io_quotes_use            to linux/cxl_mem.h
+xgcc> Applying io_quotes_use            to linux/dm-ioctl.h
+xgcc> Applying io_quotes_use            to linux/dma-buf.h
+xgcc> Applying io_quotes_use            to linux/dma-heap.h
+xgcc> Applying io_quotes_use            to linux/eventpoll.h
+xgcc> Applying io_quotes_use            to linux/f2fs.h
+xgcc> Applying io_quotes_use            to linux/fd.h
+xgcc> Applying io_quotes_use            to linux/fpga-dfl.h
+xgcc> Applying io_quotes_use            to linux/fs.h
+xgcc> Applying io_quotes_use            to linux/fuse.h
+xgcc> Applying io_quotes_use            to linux/genwqe/genwqe_card.h
+xgcc> Applying io_quotes_use            to linux/gpio.h
+xgcc> Applying io_quotes_use            to linux/hsi/cs-protocol.h
+xgcc> Applying io_quotes_use            to linux/hsi/hsi_char.h
+xgcc> Applying io_quotes_use            to linux/i2o-dev.h
+xgcc> Applying io_quotes_use            to linux/if_pppox.h
+xgcc> Applying io_quotes_use            to linux/iommufd.h
+xgcc> Applying io_quotes_use            to linux/ipmi.h
+xgcc> Applying io_quotes_use            to linux/ipmi_bmc.h
+xgcc> Applying io_quotes_use            to linux/isst_if.h
+xgcc> Applying io_quotes_use            to linux/kfd_ioctl.h
+xgcc> Applying io_quotes_use            to linux/kvm.h
+xgcc> Applying io_quotes_use            to linux/loadpin.h
+xgcc> Applying io_quotes_use            to linux/misc/bcm_vk.h
+xgcc> Applying io_quotes_use            to linux/mmc/ioctl.h
+xgcc> Applying io_quotes_use            to linux/mmtimer.h
+xgcc> Applying io_quotes_use            to linux/mshv.h
+xgcc> Applying io_quotes_use            to linux/nbd.h
+xgcc> Applying io_quotes_use            to linux/ndctl.h
+xgcc> Applying io_quotes_use            to linux/nitro_enclaves.h
+xgcc> Applying io_quotes_use            to linux/nsfs.h
+xgcc> Applying io_quotes_use            to linux/nsm.h
+xgcc> Applying io_quotes_use            to linux/omapfb.h
+xgcc> Applying io_quotes_def            to linux/pci_regs.h
+xgcc> Applying io_quotes_use            to linux/pfrut.h
+xgcc> Applying io_quotes_use            to linux/phantom.h
+xgcc> Applying io_quotes_use            to linux/pidfd.h
+xgcc> Applying io_quotes_use            to linux/pktcdvd.h
+xgcc> Applying io_quotes_use            to linux/ppdev.h
+xgcc> Applying io_quotes_def            to linux/ppp-comp.h
+xgcc> Applying io_quotes_use            to linux/psp-dbc.h
+xgcc> Applying io_quotes_use            to linux/psp-sev.h
+xgcc> Applying io_quotes_use            to linux/psp-sfs.h
+xgcc> Applying io_quotes_use            to linux/ptp_clock.h
+xgcc> Applying io_quotes_use            to linux/pwm.h
+xgcc> Applying io_quotes_use            to linux/raid/md_u.h
+xgcc> Applying io_quotes_use            to linux/random.h
+xgcc> Applying io_quotes_use            to linux/remoteproc_cdev.h
+xgcc> Applying io_quotes_use            to linux/rfkill.h
+xgcc> Applying io_quotes_use            to linux/rio_cm_cdev.h
+xgcc> Applying io_quotes_use            to linux/rpmsg.h
+xgcc> Applying io_quotes_use            to linux/seccomp.h
+xgcc> Applying io_quotes_use            to linux/sev-guest.h
+xgcc> Applying io_quotes_use            to linux/sockios.h
+xgcc> Applying io_quotes_def            to linux/soundcard.h
+xgcc> Applying io_quotes_use            to linux/spi/spidev.h
+xgcc> Applying io_quotes_use            to linux/surface_aggregator/cdev.h
+xgcc> Applying io_quotes_use            to linux/surface_aggregator/dtx.h
+xgcc> Applying io_quotes_use            to linux/suspend_ioctls.h
+xgcc> Applying io_quotes_use            to linux/sync_file.h
+xgcc> Applying io_quotes_use            to linux/synclink.h
+xgcc> Applying io_quotes_use            to linux/tee.h
+xgcc> Applying io_quotes_use            to linux/tps6594_pfsm.h
+xgcc> Applying io_quotes_use            to linux/uinput.h
+xgcc> Applying io_quotes_use            to linux/usb/tmc.h
+xgcc> Applying io_quotes_use            to linux/user_events.h
+xgcc> Applying io_quotes_use            to linux/userfaultfd.h
+xgcc> Applying io_quotes_use            to linux/vduse.h
+xgcc> Applying io_quotes_def            to linux/version.h
+xgcc> Applying io_quotes_use            to linux/vfio.h
+xgcc> Applying io_quotes_use            to linux/vhost.h
+xgcc> Applying io_quotes_use            to linux/vm_sockets.h
+xgcc> Applying io_quotes_use            to linux/vtpm_proxy.h
+xgcc> Applying io_quotes_use            to linux/watchdog.h
+xgcc> Applying io_quotes_use            to linux/wmi.h
+xgcc> Applying sun_malloc               to malloc.h
+xgcc> Applying hpux8_bogus_inlines      to math.h
+xgcc> Applying io_quotes_use            to misc/amd-apml.h
+xgcc> Applying io_quotes_use            to misc/mrvl_cn10k_dpi.h
+xgcc> Applying io_quotes_use            to misc/ocxl.h
+xgcc> Applying io_quotes_use            to misc/xilinx_sdfec.h
+xgcc> Applying glibc_stdint             to stdint.h
+xgcc> Applying sysv68_string            to string.h
+xgcc> Applying io_quotes_use            to sys/epoll.h
+xgcc> Applying io_quotes_use            to sys/mount.h
+xgcc> Applying machine_name             to sys/mount.h
+xgcc> Applying io_quotes_use            to sys/pidfd.h
+xgcc> Applying io_quotes_use            to sys/raw.h
+xgcc> Applying machine_name             to sys/rseq.h
+xgcc> Cleaning up unneeded directories:
+xgcc> fixincludes is done
+xgcc> echo timestamp > stmp-fixinc
+xgcc> if [ -d include ] ; then true; else mkdir include; chmod a+rx include; fi
+xgcc> if [ -d include-fixed ] ; then true; else mkdir include-fixed; chmod a+rx include-fixed; fi
+xgcc> for file in .. ../../gcc-16.2.0/gcc/ginclude/float.h ../../gcc-16.2.0/gcc/ginclude/iso646.h ../../gcc-16.2.0/gcc/ginclude/stdarg.h ../../gcc-16.2.0/gcc/ginclude/stdbool.h ../../gcc-16.2.0/gcc/ginclude/stddef.h ../../gcc-16.2.0/gcc/ginclude/varargs.h ../../gcc-16.2.0/gcc/ginclude/stdfix.h ../../gcc-16.2.0/gcc/ginclude/stdnoreturn.h ../../gcc-16.2.0/gcc/ginclude/stdalign.h ../../gcc-16.2.0/gcc/ginclude/stdatomic.h ../../gcc-16.2.0/gcc/ginclude/stdckdint.h ../../gcc-16.2.0/gcc/ginclude/stdcountof.h ../../gcc-16.2.0/gcc/config/aarch64/arm_fp16.h ../../gcc-16.2.0/gcc/config/aarch64/arm_neon.h ../../gcc-16.2.0/gcc/config/aarch64/arm_bf16.h ../../gcc-16.2.0/gcc/config/aarch64/arm_acle.h ../../gcc-16.2.0/gcc/config/aarch64/arm_sve.h ../../gcc-16.2.0/gcc/config/aarch64/arm_sme.h ../../gcc-16.2.0/gcc/config/aarch64/arm_neon_sve_bridge.h ../../gcc-16.2.0/gcc/config/aarch64/arm_private_fp8.h ../../gcc-16.2.0/gcc/config/aarch64/arm_private_neon_types.h; do \
+xgcc>   if [ X$file != X.. ]; then \
+xgcc>     case $file in \
+xgcc>       "../../gcc-16.2.0/gcc"*/././*) \
+xgcc>   realfile=`echo $file | sed -e 's|^.*/\./\./||'`; \
+xgcc>   case $realfile in \
+xgcc>     */*) \
+xgcc>       realdir=`echo $realfile | sed -e 's|/[^/]*$||'`; \
+xgcc>       /ssd/kumar/nix/store/j39jjq7jm7wj0jfx58aa3cbx9hr7yr5m-bootstrap-tools/bin/bash ../../gcc-16.2.0/gcc/../install-sh -d include/$realdir;; \
+xgcc>   esac;; \
+xgcc>       *) \
+xgcc>   realfile=`echo $file | sed -e 's|.*/\([^/]*\)$|\1|'`;; \
+xgcc>     esac; \
+xgcc>     echo timestamp > include/$realfile; \
+xgcc>     rm -f include/$realfile; \
+xgcc>     cp $file include/$realfile; \
+xgcc>     chmod a+r include/$realfile; \
+xgcc>   fi; \
+xgcc> done
+xgcc> for file in .. ; do \
+xgcc>   if [ X$file != X.. ]; then \
+xgcc>             mv include/$file include/x_$file; \
+xgcc>             echo "#include_next <$file>" >include/$file; \
+xgcc>             cat include/x_$file >>include/$file; \
+xgcc>             rm -f include/x_$file; \
+xgcc>     chmod a+r include/$file; \
+xgcc>   fi; \
+xgcc> done
+xgcc> for file in .. ; do \
+xgcc>   if [ X$file != X.. ]; then \
+xgcc>     echo "#include_next <$file>" >>include/$file; \
+xgcc>     chmod a+r include/$file; \
+xgcc>   fi; \
+xgcc> done
+xgcc> rm -f include/stdint.h
+xgcc> if [ wrap = wrap ]; then \
+xgcc>   rm -f include/stdint-gcc.h; \
+xgcc>   cp ../../gcc-16.2.0/gcc/ginclude/stdint-gcc.h include/stdint-gcc.h; \
+xgcc>   chmod a+r include/stdint-gcc.h; \
+xgcc>   cp ../../gcc-16.2.0/gcc/ginclude/stdint-wrap.h include/stdint.h; \
+xgcc>   chmod a+r include/stdint.h; \
+xgcc> elif [ wrap = provide ]; then \
+xgcc>   cp ../../gcc-16.2.0/gcc/ginclude/stdint-gcc.h include/stdint.h; \
+xgcc>   chmod a+r include/stdint.h; \
+xgcc> fi
+xgcc> set -e; for ml in `cat fixinc_list`; do \
+xgcc>   sysroot_headers_suffix=`echo ${ml} | sed -e 's/;.*$//'`; \
+xgcc>   multi_dir=`echo ${ml} | sed -e 's/^[^;]*;//'`; \
+xgcc>   include_dir=include${multi_dir}; \
+xgcc>   if true ; then \
+xgcc>     cat ../../gcc-16.2.0/gcc/limitx.h ../../gcc-16.2.0/gcc/glimits.h ../../gcc-16.2.0/gcc/limity.h > tmp-xlimits.h; \
+xgcc>   else \
+xgcc>     cat ../../gcc-16.2.0/gcc/glimits.h > tmp-xlimits.h; \
+xgcc>   fi; \
+xgcc>   /ssd/kumar/nix/store/j39jjq7jm7wj0jfx58aa3cbx9hr7yr5m-bootstrap-tools/bin/bash ../../gcc-16.2.0/gcc/../mkinstalldirs ${include_dir}; \
+xgcc>   chmod a+rx ${include_dir} || true; \
+xgcc>   /ssd/kumar/nix/store/j39jjq7jm7wj0jfx58aa3cbx9hr7yr5m-bootstrap-tools/bin/bash ../../gcc-16.2.0/gcc/../move-if-change \
+xgcc>     tmp-xlimits.h  tmp-limits.h; \
+xgcc>   rm -f ${include_dir}/limits.h; \
+xgcc>   cp -p tmp-limits.h ${include_dir}/limits.h; \
+xgcc>   chmod a+r ${include_dir}/limits.h; \
+xgcc>   cp ../../gcc-16.2.0/gcc/gsyslimits.h ${include_dir}/syslimits.h; \
+xgcc> done
+xgcc> if [ xstmp-fixinc != x ]; then \
+xgcc>   rm -f include-fixed/README; \
+xgcc>   cp ../../gcc-16.2.0/gcc/../fixincludes/README-fixinc include-fixed/README; \
+xgcc>   chmod a+r include-fixed/README; \
+xgcc> fi;
+xgcc> echo timestamp > stmp-int-hdrs
+xgcc> LC_ALL=C GCC_COLORS= /build/build/./gcc/xgcc -B/build/build/./gcc/  -xc -nostdinc /dev/null -S -o /dev/null -fself-test=../../gcc-16.2.0/gcc/testsuite/selftests
+xgcc> cc1: note: self-tests are not enabled in this build
+xgcc> echo timestamp > s-selftest-c
+xgcc> if [ -f ../stage_final ] \
+xgcc>    && cmp -s ../stage_current ../stage_final; then \
+xgcc>    cp ../prev-gcc/cc1plus-checksum.cc cc1plus-checksum.cc; \
+xgcc> else \
+xgcc>   build/genchecksum cp/cp-lang.o c-family/stub-objc.o cp/call.o cp/class.o cp/constexpr.o cp/constraint.o cp/coroutines.o cp/cp-gimplify.o cp/cp-objcp-common.o cp/cp-ubsan.o cp/cvt.o cp/contracts.o cp/cxx-pretty-print.o cp/decl.o cp/decl2.o cp/dump.o cp/error.o cp/except.o cp/expr.o cp/friend.o cp/init.o cp/lambda.o cp/lex.o cp/logic.o cp/mangle.o cp/mapper-client.o cp/mapper-resolver.o cp/method.o cp/module.o cp/name-lookup.o cp/optimize.o cp/parser.o cp/pt.o cp/ptree.o cp/reflect.o cp/rtti.o cp/search.o cp/semantics.o cp/tree.o cp/typeck.o cp/typeck2.o cp/vtable-class-hierarchy.o attribs.o c-family/c-common.o c-family/c-cppbuiltin.o c-family/c-dump.o c-family/c-format.o c-family/c-gimplify.o c-family/c-indentation.o c-family/c-lex.o c-family/c-omp.o c-family/c-opts.o c-family/c-pch.o c-family/c-ppoutput.o c-family/c-pragma.o c-family/c-pretty-print.o c-family/c-semantics.o c-family/c-ada-spec.o c-family/c-ubsan.o c-family/known-headers.o c-family/c-attribs.o c-family/c-warn.o c-family/c-spellcheck.o c-family/c-type-mismatch.o aarch64-c.o glibc-c.o simple-diagnostic-path.o diagnostics/lazy-paths.o libbackend.a main.o libcommon-target.a libcommon.a ../libcpp/libcpp.a ../libdecnumber/libdecnumber.a ../libcody/libcody.a libcommon.a ../libcpp/libcpp.a ../libiberty/libiberty.a  ../libdecnumber/libdecnumber.a ../libbacktrace/.libs/libbacktrace.a  \
+xgcc>                      checksum-options > cc1plus-checksum.cc.tmp &&           \
+xgcc>   ../../gcc-16.2.0/gcc/../move-if-change cc1plus-checksum.cc.tmp cc1plus-checksum.cc; \
+xgcc> fi
+xgcc> g++  -fno-PIE -c  -DIN_GCC_FRONTEND -g -O2     -DIN_GCC    -fno-exceptions -fno-rtti -fasynchronous-unwind-tables -W -Wall -Wno-error=narrowing -Wwrite-strings -Wcast-qual -Wmissing-format-attribute -Wconditionally-supported -Woverloaded-virtual -pedantic -Wno-long-long -Wno-variadic-macros -Wno-overlength-strings  -DHAVE_CONFIG_H -fno-PIE -I. -I. -I../../gcc-16.2.0/gcc -I../../gcc-16.2.0/gcc/. -I../../gcc-16.2.0/gcc/../include  -I../../gcc-16.2.0/gcc/../libcpp/include -I../../gcc-16.2.0/gcc/../libcody -I/ssd/kumar/nix/store/f1cdc7gd233b3dkymw0g0637zps3nawv-gmp-6.3.0-dev/include -I/ssd/kumar/nix/store/899x4gl25szw88ahxhrck31qwa7nqb31-mpfr-4.2.2-dev/include -I/ssd/kumar/nix/store/33kh9f9jzpciyx5v1km236yhsyip1g9r-libmpc-1.4.1/include  -I../../gcc-16.2.0/gcc/../libdecnumber -I../../gcc-16.2.0/gcc/../libdecnumber/bid -I../libdecnumber -I../../gcc-16.2.0/gcc/../libbacktrace -I/ssd/kumar/nix/store/gw6f9281pvdrmdmy4jh68gzz8z78kxmq-isl-0.20/include  -o cc1plus-checksum.o -MT cc1plus-checksum.o -MMD -MP -MF ./.deps/cc1plus-checksum.TPo cc1plus-checksum.cc
+xgcc> g++ -no-pie   -g -O2     -DIN_GCC    -fno-exceptions -fno-rtti -fasynchronous-unwind-tables -W -Wall -Wno-error=narrowing -Wwrite-strings -Wcast-qual -Wmissing-format-attribute -Wconditionally-supported -Woverloaded-virtual -pedantic -Wno-long-long -Wno-variadic-macros -Wno-overlength-strings  -DHAVE_CONFIG_H -no-pie  -o cc1plus \
+xgcc>       cp/cp-lang.o c-family/stub-objc.o cp/call.o cp/class.o cp/constexpr.o cp/constraint.o cp/coroutines.o cp/cp-gimplify.o cp/cp-objcp-common.o cp/cp-ubsan.o cp/cvt.o cp/contracts.o cp/cxx-pretty-print.o cp/decl.o cp/decl2.o cp/dump.o cp/error.o cp/except.o cp/expr.o cp/friend.o cp/init.o cp/lambda.o cp/lex.o cp/logic.o cp/mangle.o cp/mapper-client.o cp/mapper-resolver.o cp/method.o cp/module.o cp/name-lookup.o cp/optimize.o cp/parser.o cp/pt.o cp/ptree.o cp/reflect.o cp/rtti.o cp/search.o cp/semantics.o cp/tree.o cp/typeck.o cp/typeck2.o cp/vtable-class-hierarchy.o attribs.o c-family/c-common.o c-family/c-cppbuiltin.o c-family/c-dump.o c-family/c-format.o c-family/c-gimplify.o c-family/c-indentation.o c-family/c-lex.o c-family/c-omp.o c-family/c-opts.o c-family/c-pch.o c-family/c-ppoutput.o c-family/c-pragma.o c-family/c-pretty-print.o c-family/c-semantics.o c-family/c-ada-spec.o c-family/c-ubsan.o c-family/known-headers.o c-family/c-attribs.o c-family/c-warn.o c-family/c-spellcheck.o c-family/c-type-mismatch.o aarch64-c.o glibc-c.o cc1plus-checksum.o simple-diagnostic-path.o diagnostics/lazy-paths.o libbackend.a main.o libcommon-target.a libcommon.a ../libcpp/libcpp.a ../libdecnumber/libdecnumber.a ../libcody/libcody.a \
+xgcc>   libcommon.a ../libcpp/libcpp.a   ../libbacktrace/.libs/libbacktrace.a ../libiberty/libiberty.a ../libdecnumber/libdecnumber.a  -L/ssd/kumar/nix/store/gw6f9281pvdrmdmy4jh68gzz8z78kxmq-isl-0.20/lib -lisl -L/ssd/kumar/nix/store/09pz286c21z3i1r9g92z61sjnm7yl3sz-gmp-6.3.0/lib -L/ssd/kumar/nix/store/vq52qawyr9p1z45cf4w74vf76jyn3lxm-mpfr-4.2.2/lib -L/ssd/kumar/nix/store/33kh9f9jzpciyx5v1km236yhsyip1g9r-libmpc-1.4.1/lib -lmpc -lmpfr -lgmp -rdynamic  -lz
+xgcc> LC_ALL=C GCC_COLORS= /build/build/./gcc/xgcc -B/build/build/./gcc/  -xc++ -nostdinc /dev/null -S -o /dev/null -fself-test=../../gcc-16.2.0/gcc/testsuite/selftests
+xgcc> cc1plus: note: self-tests are not enabled in this build
+xgcc> echo timestamp > s-selftest-c++
+xgcc> rm gcc.pod
+xgcc> make[2]: Leaving directory '/build/build/gcc'
+xgcc> Checking multilib configuration for libgcc...
+xgcc> mkdir -p -- aarch64-unknown-linux-gnu/libgcc
+xgcc> Configuring in aarch64-unknown-linux-gnu/libgcc
+xgcc> make[2]: Entering directory '/build/build/c++tools'
+xgcc> g++ -g -O2 -fno-exceptions -fno-rtti -I../../gcc-16.2.0/c++tools/../libcody -I../../gcc-16.2.0/c++tools/../include -I../../gcc-16.2.0/c++tools/../gcc -I. -I../gcc \
+xgcc>   -MMD -MP -MF server.d -c -o server.o ../../gcc-16.2.0/c++tools/server.cc
+xgcc> g++ -g -O2 -fno-exceptions -fno-rtti -I../../gcc-16.2.0/c++tools/../libcody -I../../gcc-16.2.0/c++tools/../include -I../../gcc-16.2.0/c++tools/../gcc -I. -I../gcc \
+xgcc>   -MMD -MP -MF resolver.d -c -o resolver.o ../../gcc-16.2.0/c++tools/resolver.cc
