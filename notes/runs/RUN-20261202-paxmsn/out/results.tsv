@@ -1,0 +1,15 @@
+step	status	seconds	detail
+native-hello	ok	7	Makefile:170: warning: ignoring prerequisites on suffix rule definition
+proot-hello	ok	16	Makefile:170: warning: ignoring prerequisites on suffix rule definition
+native-zstd	ok	5	zstd build completed
+proot-zstd	ok	7	zstd build completed
+nix-zstd-fetch	ok	0	copying path '/nix/store/64yd8hz4y469c9h7dh9blbrvmfpwaykb-zstd-1.5.7-man' from 'https://cache.nixos.
+nix-zstd-rebuild	fail(1)	27	error: derivation '/nix/store/84l19s72j03q61b9fp0wgrbyfnrdg0q3-zstd-1.5.7.drv' may not be determinis
+dry-samples	-	-	0 to build; these 35 paths will be fetched (2.5 GiB download, 2.8 GiB unpacked)
+dry-saxpy	-	-	0 to build; these 17 paths will be fetched (863.1 MiB download, 910.0 MiB unpacked)
+dry-torch	-	-	2 to build; these 134 paths will be fetched (5.8 GiB download, 7.2 GiB unpacked)
+cuda-samples-fetch	ok	6926	copying path '/nix/store/bd9pazj1ayxrbwc6ljgyf2vmsc8xgcyy-cuda13.5-cuda-samples-13.0' from 'https://
+deviceQuery	fail(1)	0	error: unable to execute 'deviceQuery': No such file or directory
+saxpy	ok	1	Max error: 0.000000
+torch-fetch	ok	157	building '/nix/store/0154ddf9yixx934yaby26gbryrys0vb5-python3-3.14.10-env.drv'...
+torch-cuda	ok	3	matmul 8192^2 x20: 1.18s, 18.6 TFLOP/s

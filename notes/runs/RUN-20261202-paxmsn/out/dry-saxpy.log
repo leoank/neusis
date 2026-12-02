@@ -1,0 +1,18 @@
+these 17 paths will be fetched (863.1 MiB download, 910.0 MiB unpacked):
+  /nix/store/wjkdyjlln35fjmjnvnlpr0ig0vjmfa62-auto-fix-elf-files
+  /nix/store/nz1gnaa1ix1wdcw02pm2g1bflini4va7-cuda13.5-cccl-13.3.5.0.6
+  /nix/store/n7sic7grivh3s8ip0df0mrpli292cni1-cuda13.5-cuda_crt-13.5.37
+  /nix/store/xc4y33n91449fk19nai5vzl2b13s958r-cuda13.5-cuda_cudart-13.5.37
+  /nix/store/icjc6njx3h4jjjkbiznfzb6pvgax82q5-cuda13.5-cuda_nvrtc-13.5.37-lib
+  /nix/store/2y1z7qg6y9xll69pizrflhi24cg5v0n8-cuda13.5-libcublas-13.10.1.6-lib
+  /nix/store/g2lkdq3m3cm78hmswhh43wjdj73wq50k-cuda13.5-saxpy-0-unstable-2023-07-11
+  /nix/store/yrbri4x3gr62qi41p5dkk9jd78nr3gyn-gcc-16.2.0-lib
+  /nix/store/fm9w5f5y98hsly0m0mvc621mly66a3bp-gcc-16.2.0-libgcc
+  /nix/store/8xzqd2lyks76lb4j6rzagd3mv6w5bi1f-getRunpathEntries
+  /nix/store/kv7zvami754wva4ddszyy5p5dnzxa9jd-glibc-2.44-57
+  /nix/store/ff5lpyx99xslyhmqlcl060kskzinywby-isDeclaredArray
+  /nix/store/v1lijk0crhbwxi5i1d72lmgnf8pgb0ry-libidn2-2.3.8
+  /nix/store/syczbi87rk78b7gyyzaza1dlxvvkjxfw-libunistring-1.4.2
+  /nix/store/06vv1xkkvplq5jsbdl7kwacs2ll47myl-patchelf-0.15.2
+  /nix/store/sl8hz4cmldcs1gsyb1rg1yyjb90cw606-removeStubsFromRunpathHook
+  /nix/store/sxlxhkzkb61a3rfyyzl6pj5xngq05g8c-xgcc-16.2.0-libgcc

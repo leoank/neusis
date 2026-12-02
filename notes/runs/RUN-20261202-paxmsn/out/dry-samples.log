@@ -1,0 +1,37 @@
+copying path '/nix/store/59pnz1gpkii5dk7yqicznp9b4rxcnp63-source' from 'https://cache.nixos.org'...
+these 35 paths will be fetched (2.5 GiB download, 2.8 GiB unpacked):
+  /nix/store/wjkdyjlln35fjmjnvnlpr0ig0vjmfa62-auto-fix-elf-files
+  /nix/store/nz1gnaa1ix1wdcw02pm2g1bflini4va7-cuda13.5-cccl-13.3.5.0.6
+  /nix/store/bd9pazj1ayxrbwc6ljgyf2vmsc8xgcyy-cuda13.5-cuda-samples-13.0
+  /nix/store/n7sic7grivh3s8ip0df0mrpli292cni1-cuda13.5-cuda_crt-13.5.37
+  /nix/store/xc4y33n91449fk19nai5vzl2b13s958r-cuda13.5-cuda_cudart-13.5.37
+  /nix/store/lyjlmqpr9ai5l9zvccblpyzb2jk08819-cuda13.5-cuda_culibos-13.5.25
+  /nix/store/icjc6njx3h4jjjkbiznfzb6pvgax82q5-cuda13.5-cuda_nvrtc-13.5.37-lib
+  /nix/store/2y1z7qg6y9xll69pizrflhi24cg5v0n8-cuda13.5-libcublas-13.10.1.6-lib
+  /nix/store/p98vbrmhfidb1i3f0l4dj4gym54p677j-cuda13.5-libcufft-12.5.0.14-lib
+  /nix/store/q0cyag0bgkvq70fs328rydqd388803zd-cuda13.5-libcurand-10.4.5.25-include
+  /nix/store/w2cqcbwzd81lg7glaasqf4jz32csdrw8-cuda13.5-libcurand-10.4.5.25-lib
+  /nix/store/0gdvajq9mcakaxjjrfzjnp6w6fj4c3n6-cuda13.5-libcusolver-12.4.1.2-lib
+  /nix/store/jc87y0wzs7cmgdxnn8qf6f2gmzv87jq1-cuda13.5-libcusparse-12.9.4.2-lib
+  /nix/store/92klh33xkiviav00cfjp5m4ha5c4kk2z-cuda13.5-libnpp-13.2.0.93-lib
+  /nix/store/6g8cyfhb9ygnqn754xzznvgy6n2mqk05-cuda13.5-libnvjitlink-13.5.37-lib
+  /nix/store/ly4lxgb89x41x3zs5yvhxyrldy5ix0nz-cuda13.5-libnvjpeg-13.3.2.43-lib
+  /nix/store/l5lz375sflqdb93wakv27j5d0lrx6flh-gcc-16.2.0
+  /nix/store/yrbri4x3gr62qi41p5dkk9jd78nr3gyn-gcc-16.2.0-lib
+  /nix/store/fm9w5f5y98hsly0m0mvc621mly66a3bp-gcc-16.2.0-libgcc
+  /nix/store/8xzqd2lyks76lb4j6rzagd3mv6w5bi1f-getRunpathEntries
+  /nix/store/kv7zvami754wva4ddszyy5p5dnzxa9jd-glibc-2.44-57
+  /nix/store/lghzfk4sx3di4pg0nl4vjy8p8x384s95-glibc-2.44-57-bin
+  /nix/store/q6pi8lvqamds2zd34lsfppjnivrxdql2-glibc-2.44-57-dev
+  /nix/store/brw61gf8y19n01011w286s3b21a2p7gd-gmp-6.3.0
+  /nix/store/ff5lpyx99xslyhmqlcl060kskzinywby-isDeclaredArray
+  /nix/store/ps3kyyqjciwscxhvqc06szq0rnnnn42z-isl-0.20
+  /nix/store/v1lijk0crhbwxi5i1d72lmgnf8pgb0ry-libidn2-2.3.8
+  /nix/store/swnlg2h2pzgwhnmj2ldrkx5czm6saj73-libmpc-1.4.1
+  /nix/store/syczbi87rk78b7gyyzaza1dlxvvkjxfw-libunistring-1.4.2
+  /nix/store/qa93hl8d181lkf8r2g2qp9b83yr00w2g-linux-headers-7.3
+  /nix/store/47g3hm4yf4fmdk6akgdmv9ddp6xvljz0-mpfr-4.2.2
+  /nix/store/06vv1xkkvplq5jsbdl7kwacs2ll47myl-patchelf-0.15.2
+  /nix/store/sl8hz4cmldcs1gsyb1rg1yyjb90cw606-removeStubsFromRunpathHook
+  /nix/store/sxlxhkzkb61a3rfyyzl6pj5xngq05g8c-xgcc-16.2.0-libgcc
+  /nix/store/0cj03jz30pbn4spjb75vxjba5b8q47cs-zlib-1.4
