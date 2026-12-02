@@ -1,0 +1,11 @@
+host	key	value
+lgspark1	fstype	none
+lgspark1	writable	no
+lgspark4	fstype	none
+lgspark4	writable	no
+lgspark5	fstype	none
+lgspark5	writable	no
+hex	fstype	none
+hex	writable	no
+hal	fstype	none
+hal	writable	no
