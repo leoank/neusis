@@ -4,9 +4,9 @@ type: experiment
 schema_version: 1
 title: How fast are the lab machines' links (spark to spark, to hex/hal/max and cluster nodes, to the public caches, to Ceph), and can a spark serve a port the others reach?
 project: PRJ-0001
-status: active            # planned | active | paused | concluded | abandoned
+status: concluded         # planned | active | paused | concluded | abandoned
 review: pending
-outcome: null             # null | positive | negative | inconclusive | infra
+outcome: positive         # null | positive | negative | inconclusive | infra
 influenced_by: [EXP-20261202-rabxdn, EXP-20261202-paxkzz]
 created: 2026-12-02
 author: agent:claude-neusis-lgspark-nix
@@ -61,7 +61,38 @@ experiment, and tell whether the Ceph cache should move to `/cephfs2`.
 ## Runs
 One line per run after its link, what was tried and what it showed; `yajna validate`
 rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261202-sq9s5x]] link speeds, iperf3 to lgspark4 from sparks, submit hosts and a cluster node, public cache downloads, Ceph throughput (planned)
+- [[RUN-20261202-sq9s5x]] link speeds, iperf3 to lgspark4 from sparks, submit hosts and a cluster node, public cache downloads, Ceph throughput: LAN at line rate everywhere, public downloads erratic per connection, Ceph ~30-50 MB/s per stream (attempt 1 kept: a broken iperf3 path)
 
 ## Conclusion
-Written when status becomes `concluded`; an agent's draft waits for a human to approve it.
+Draft (agent, 2026-12-02), for Ank to approve.
+
+H1 holds: inside the lab every path to a spark runs at the spark's line rate, 9.2-9.4 Gbit/s
+from lgspark5, hex, hal, max and a cluster node (hex and hal have 100 GbE, nodes 25 GbE; the
+spark's 10 GbE is the limit). lgspark1's link negotiated only 5 Gbit/s and gives 4.7: worth
+reporting to the admins (a cable or port).
+
+H2 holds: a spark serves an unprivileged port to the other sparks, the submit hosts and the
+cluster nodes; nothing firewalls it. A server on a spark reaches every machine that needs it.
+
+H3 is false as stated: downloads from the public caches are erratic per connection, not per
+host. The same host fetched 218 MB/s from cache.nixos.org and 0.2 MB/s from cache.nixos-cuda.org
+minutes apart (hal), or the reverse (hex, max); lgspark4 was slow on both, at 1.4 and 0.3 MB/s,
+which is the two-hour CUDA fetch of [[EXP-20261202-paxkzz]]. Where it works, it is fast (55-310
+MB/s). The cause (the lab's way out, the CDNs) is not known from here. Either way a lab cache
+avoids the lottery for whatever it holds.
+
+H4 is false: Ceph gave 27-51 MB/s per single stream with direct I/O, from a spark, hex and a node
+alike, i.e. 20 times slower than a spark's link. Buffered and parallel transfers may do better
+(not measured), but a file cache on Ceph is bounded by this, while a server on a spark's local
+NVMe is bounded by the 10 GbE link.
+
+H5 holds: no lingering (user services stop with the last session), and user crontabs are
+allowed, so a server on a spark could be restarted by an `@reboot` entry without root; whether a
+detached process survives the end of its ssh session is tested with attic
+([[EXP-20261202-t0spmm]]).
+
+Policy: nothing on the Scientific Computing pages forbids a user process that listens on a port;
+SC itself runs RStudio Server on hex and hal. hex/hal/max are shared, with fair use of 8 cores
+(24 on max); the sparks are workstations without stated limits, and `/cephfs` is to be avoided
+in favour of `/cephfs2`. So a cache server on a spark is within the written policy; it is still
+polite to tell the admins (Ivan) about a long-running service.
