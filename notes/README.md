@@ -98,3 +98,4 @@ rejects a bare link here. Newest last.
 - [[EXP-20261202-paxkzz]] Under proot-termux on a spark, how much slower is a heavy compile, and do CUDA programs (deviceQuery, saxpy, PyTorch) run on the GB10 from cache.nixos-cuda.org?
 - [[EXP-20261202-paxk6w]] Can one spark build under proot and the others fetch the result from a signed cache on Ceph, or over ssh straight into their stores?
 - [[EXP-20261202-pfp5z8]] flakes run in SLURM jobs: AlmaLinux nodes allow user namespaces, so nix-user-chroot gives a real /nix with the build sandbox, store per job in SLURM_TMPDIR
+- [[EXP-20261202-psew1a]] Do CUDA programs from cache.nixos-cuda.org run in a SLURM GPU job on the lab cluster, under nix-user-chroot with the node's driver?
