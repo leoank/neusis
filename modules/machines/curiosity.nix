@@ -133,6 +133,11 @@ in
         };
         services.fstrim.enable = true;
 
+        # ACPI thermal zones 1 and 2 decay steadily and rise with load: they are not
+        # temperatures, and zone 2 stays within any plausible range (anvesana
+        # EXP-20261202-rff1ca), so the monitor leaves them out by name.
+        services.anvesana-monitor.ignoreZones = [ "thermal_zone1" "thermal_zone2" ];
+
         # The firmware hides SSPM (NVDA8400) from _OSI("Windows 2022"); without it the USB and I2C
         # controllers do not probe. acpi_osi brings it back with no vendor tables involved.
         # `quiet` keeps kernel messages off the console under bootvine (below).
