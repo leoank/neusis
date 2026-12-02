@@ -72,6 +72,8 @@ in
           inputs.comin.nixosModules.comin
           self.nixosModules.auto-update
           self.neusis.features.agnostic.auto-update
+          # the lab's Ceph share through its SMB gateway
+          self.nixosModules.smb-mount
           inputs.bootvine.nixosModules.default
         ];
 
@@ -238,6 +240,19 @@ in
         users.users.root.hashedPasswordFile = config.age.secrets.commonInitialHashedPassword.path;
 
         # ---------------------------------------------------------------- neusis services
+        # LMB Ceph at /mnt/lmb/cephfs, mounted on first access. The password is the LMB account's
+        # (the same file rogue's mail uses), as a system secret here: root reads it to write the
+        # cifs credentials file.
+        age.secrets.lmbPassword.rekeyFile = ../secrets/ank/mailMrclmb.age;
+        neusis.services.smb-mount.mounts.lmb-cephfs = {
+          server = "cephfs.lmb.internal";
+          share = "cephfs";
+          path = "kumar";
+          user = "kumar";
+          owner = "ank";
+          passwordFile = config.age.secrets.lmbPassword.path;
+          mountPoint = "/mnt/lmb/cephfs";
+        };
         age.secrets.autoUpdateNotify.rekeyFile = ../secrets/common/auto-update-notify.age;
         neusis.services.auto-update.notify.environmentFile = config.age.secrets.autoUpdateNotify.path;
         # comin here also deploys heads signed on curiosity (pushed to testing-curiosity); added to
