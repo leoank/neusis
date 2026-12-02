@@ -1,0 +1,4 @@
+fmb381-6915784	dry-hello-lab	-	-	this derivation will be built;these 47 paths will be fetched (128.4 MiB download, 413.6 MiB unpacked);
+fmb381-6915784	fetch-hello-lab	ok	15	/nix/store/a5yyhqgwsy8d5ah2n3i6bq2yc116cmhc-hello-lab-1796249657-2.12.3
+fmb381-6915784	from-hello-lab	-	-	ceph 0, upstream 47, built 1
+fmb381-6915784	sigs-hello-lab	ok	0	/nix/store/a5yyhqgwsy8d5ah2n3i6bq2yc116cmhc-hello-lab-1796249657-2.12.3	ultimate

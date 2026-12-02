@@ -1,0 +1,4 @@
+this path will be fetched (74.8 KiB download, 287.7 KiB unpacked):
+  /nix/store/k2p2sbr5r3ax0pflymayknkvmf3cgfdn-hello-lab-ceph-2.12.3
+copying path '/nix/store/k2p2sbr5r3ax0pflymayknkvmf3cgfdn-hello-lab-ceph-2.12.3' from 'file:///cephfs/kumar/nix-cache'...
+/nix/store/k2p2sbr5r3ax0pflymayknkvmf3cgfdn-hello-lab-ceph-2.12.3

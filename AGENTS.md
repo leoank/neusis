@@ -40,7 +40,8 @@ templates/         `nix flake init -t .#<name>` project templates (exposed by mo
 scripts/           standalone helper scripts (anywhere.py: nixos-anywhere + age secrets bootstrap)
 examples/          consumer-repo examples (external-flake, flake-parts-consumer)
 docs/              overview, architecture.md, decisions/ (ADRs), per-module tutorials, specs,
-                   porting.md (frozen log); cloud/tutorial.md is the OCI runbook
+                   porting.md (frozen log); cloud/tutorial.md is the OCI runbook; lmb/compute.md is how to
+                   run Nix on the LMB sparks and SLURM cluster (read it before working there)
 notes/             the yajna notebook (yajna.toml at the root): project page README.md (PRJ-0001),
                    log/, agents/, experiments and runs
 old_modules/       the complete pre-refactor (v1) tree, archived verbatim — see its README

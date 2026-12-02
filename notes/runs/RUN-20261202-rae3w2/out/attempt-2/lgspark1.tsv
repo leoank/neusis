@@ -1,0 +1,30 @@
+lgspark1	verify	ok	11	checking '/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57'...
+lgspark1	files	-	-	10 narinfo, 14 NAR files, 10 NARs named; 587M
+lgspark1	dry-big1	-	-	this path will be fetched (64.0 MiB download, 64.0 MiB unpacked);
+lgspark1	fetch-big1	ok	0	/nix/store/3611c6ywz0fxgvm2swf1gqn0rp1gz6sz-lab-big1-1796249472
+lgspark1	from-big1	-	-	ceph 1, upstream 0, built 0
+lgspark1	sigs-big1	ok	0	/nix/store/3611c6ywz0fxgvm2swf1gqn0rp1gz6sz-lab-big1-1796249472	lmb-cache-1:MP/C4Sz1hk6QWoRZLtD4nbnV
+lgspark1	dry-big2	-	-	this path will be fetched (64.0 MiB download, 64.0 MiB unpacked);
+lgspark1	fetch-big2	ok	0	/nix/store/4kw628zxak0i5hzmw8f8zm8l43liyahd-lab-big2-1796249472
+lgspark1	from-big2	-	-	ceph 1, upstream 0, built 0
+lgspark1	sigs-big2	ok	0	/nix/store/4kw628zxak0i5hzmw8f8zm8l43liyahd-lab-big2-1796249472	lmb-cache-1:UZwu+WbR1LIRxkNg0Y28Ppy9
+lgspark1	dry-big3	-	-	this path will be fetched (64.0 MiB download, 64.0 MiB unpacked);
+lgspark1	fetch-big3	ok	0	/nix/store/v4ffdfa7pnhq3gbmlr9i9hhnjs9iprc5-lab-big3-1796249472
+lgspark1	from-big3	-	-	ceph 1, upstream 0, built 0
+lgspark1	sigs-big3	ok	0	/nix/store/v4ffdfa7pnhq3gbmlr9i9hhnjs9iprc5-lab-big3-1796249472	lmb-cache-1:kQrj0BjQZ25C3vaAp7qGnYIY
+lgspark1	dry-big4	-	-	this path will be fetched (64.0 MiB download, 64.0 MiB unpacked);
+lgspark1	fetch-big4	ok	1	/nix/store/xkhaj0k5vwaifimv2ynqx54x0cfwq5cb-lab-big4-1796249472
+lgspark1	from-big4	-	-	ceph 1, upstream 0, built 0
+lgspark1	sigs-big4	ok	0	/nix/store/xkhaj0k5vwaifimv2ynqx54x0cfwq5cb-lab-big4-1796249472	lmb-cache-1:WyycbYo99wVi6vwaYNt7gVv8
+lgspark1	dry-big5	-	-	this path will be fetched (64.0 MiB download, 64.0 MiB unpacked);
+lgspark1	fetch-big5	ok	0	/nix/store/yaikxhqwnk2krk3a123qpvzi7j5cwzjw-lab-big5-1796249472
+lgspark1	from-big5	-	-	ceph 1, upstream 0, built 0
+lgspark1	sigs-big5	ok	0	/nix/store/yaikxhqwnk2krk3a123qpvzi7j5cwzjw-lab-big5-1796249472	lmb-cache-1:9s2KoOhJifLY2JKoZvXblfIw
+lgspark1	verify	ok	0	checking '/nix/store/yaikxhqwnk2krk3a123qpvzi7j5cwzjw-lab-big5-1796249472'...
+lgspark1	files	-	-	11 narinfo, 11 NAR files, 11 NARs named; 331M
+lgspark1	missing-nix-cache	ok	1	  /nix/store/jd333m4k80p9prfj5c7d273pk30nakf2-hello-lab-1796249472-2.12.3.drv
+lgspark1	missing-dir-nix-cache	-	-	warning: creating directory "/nonexistent/nix-cache/nar": Permission denied ; dir now absent
+lgspark1	missing-nix-cache-typo	ok	0	  /nix/store/jd333m4k80p9prfj5c7d273pk30nakf2-hello-lab-1796249472-2.12.3.drv
+lgspark1	missing-dir-nix-cache-typo	-	-	; dir now EXISTS
+lgspark1	verify	ok	2	checking '/nix/store/yaikxhqwnk2krk3a123qpvzi7j5cwzjw-lab-big5-1796249472'...
+lgspark1	files	-	-	16 narinfo, 16 NAR files, 16 NARs named; 342M

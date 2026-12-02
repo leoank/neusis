@@ -1,0 +1,5 @@
+lgspark4	build-ceph	ok	28	/nix/store/k2p2sbr5r3ax0pflymayknkvmf3cgfdn-hello-lab-ceph-2.12.3
+lgspark4	push-ceph	ok	0	copying path '/nix/store/vr8lx1cjz6zw4xhmb4k405v6cqrkslnk-libunistring-1.4.2' to 'file:///
+lgspark4	cache-size	-	-	11M, 11 files
+lgspark4	build-ssh	ok	28	/nix/store/3q61pgi5h5gib06s5ycshpmky724scbg-hello-lab-ssh-2.12.3
+lgspark4	copy-ssh	fail(1)	5	error: cannot open connection to remote store 'ssh-ng://lgspark5': error: Nix daemon disco

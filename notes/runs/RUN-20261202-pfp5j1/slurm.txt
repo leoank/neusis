@@ -1,0 +1,11 @@
+PARTITION AVAIL  TIMELIMIT   NODES(A/I/O/T) NODELIST
+cpu*         up   infinite     41/77/12/130 fmb[360-489]
+sgroup       up   infinite          0/0/1/1 lg26
+gpu          up   infinite       18/11/9/38 fmg[01-38]
+agpu         up   infinite        28/0/2/30 fmg[39-68]
+ml           up   infinite          3/1/0/4 fmg[101-104]
+backup       up   infinite        0/0/16/16 fmb[344-359]
+
+   cluster        lmb            cpu_qos,gpu_qos,gro+ 
+
+             JOBID PARTITION     NAME     USER ST       TIME  NODES NODELIST(REASON)

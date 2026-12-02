@@ -1,0 +1,4 @@
+lgspark5	daemon-wrapper	ok	-	-
+/ssd/kumar/proot-exp/bin/nix-daemon-proot				
+lgspark5	valid-ssh	ok	0	/nix/store/3q61pgi5h5gib06s5ycshpmky724scbg-hello-lab-ssh-2.12.3	spark-cache-1:xvdIljYwxjk
+lgspark5	run-ssh	ok	0	built on  for the ssh route

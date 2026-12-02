@@ -1,0 +1,2 @@
+drwxrwxrwt 2 root root 4096 Oct 28 11:16 /ssd
+/ssd/kumar ok

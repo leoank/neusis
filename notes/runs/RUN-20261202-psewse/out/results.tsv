@@ -1,0 +1,8 @@
+step	status	seconds	detail
+dry-samples	-	-	0 to build
+dry-saxpy	-	-	0 to build
+dry-torch	-	-	2 to build
+deviceQuery	fail(1)	34	error: unable to execute 'deviceQuery': No such file or directory
+saxpy	ok	1	Max error: 0.000000
+torch-cuda	ok	38	matmul 8192^2 x20: 1.76s, 12.5 TFLOP/s
+store-size	-	-	8.6G

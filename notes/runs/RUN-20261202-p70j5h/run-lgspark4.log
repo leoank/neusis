@@ -1,0 +1,9 @@
+started on lgspark4; waiting for /ssd/kumar/proot-exp/out/DONE
+variant  test           status  seconds
+termux   hello          ok      7
+termux   test-x         ok      0
+termux   file-magic     ok      1
+termux   pydev          ok      28
+termux   hm-build       ok      20
+termux   hello-rebuild  ok      28
+termux   store-size     2.6G    -

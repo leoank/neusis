@@ -1,0 +1,8 @@
+lgspark5	dry-ceph	-	-	
+lgspark5	fetch-ceph	ok	1	/nix/store/k2p2sbr5r3ax0pflymayknkvmf3cgfdn-hello-lab-ceph-2.12.3
+lgspark5	run-ceph	ok	0	built on  for the ceph route
+lgspark5	sigs-ceph	ok	0	/nix/store/k2p2sbr5r3ax0pflymayknkvmf3cgfdn-hello-lab-ceph-2.12.3	spark-cache-1:+sMHh4OKNQ
+lgspark5	daemon-wrapper	ok	-	-
+/ssd/kumar/proot-exp/bin/nix-daemon-proot				
+lgspark5	valid-ssh	fail(1)	0	error: path '/nix/store/3q61pgi5h5gib06s5ycshpmky724scbg-hello-lab-ssh-2.12.3' is not vali
+lgspark5	run-ssh	fail(1)	0	cat: /nix/store/3q61pgi5h5gib06s5ycshpmky724scbg-hello-lab-ssh-2.12.3/share/built-on: No s

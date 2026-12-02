@@ -49,6 +49,7 @@ open items with the rest.
 - [ ] Stable signing 1: darwin binaries signed at activation with `rcodesign` from agenix-held self-signed keys (root-only key for kanata, a home key for saarthi's node and kitty), so macOS keeps their grants across rebuilds; an ADR first ([[EXP-20261123-gmpz81]] showed the requirement stays the same)
 - [ ] Stable signing 2: a kanata rebuild on rogue keeps Input Monitoring without touching System Settings
 - [ ] agenix on darwin: the job runs once per load and recovers from a killed run (`keepalive.nix` + `wrapper.nix` from [[EXP-20261124-g1ym5w]] as a neusis module), checked by a switch of rogue
+- [ ] [[PHS-20261202-jt9nf7]] Nix on lgspark1 without root or user namespaces: binary cache, flakes and home-manager in an NFS home shared by the cluster; experiments first, then an admin request
 
 ## Open questions
 - Does TCC keep a real grant (Input Monitoring, Local Network, App Management) for a binary re-signed by rcodesign after a rebuild, and does rcodesign sign kitty.app's nested frameworks cleanly? ([[EXP-20261123-gmpz81]] checked only the requirement)
@@ -88,3 +89,15 @@ rejects a bare link here. Newest last.
 - [[EXP-20261201-gn4g57]] Does libfprint master (goodixmoc) enroll and verify a finger on curiosity's Goodix 27c6:6090, and does Windows Hello keep working afterwards?
 - [[EXP-20261202-gzgcaw]] Does neusis.deskflow work headless: rogue as a launchd server, curiosity as a GNOME Wayland client, TLS pinned, layouts switched at runtime?
 - [[EXP-20261202-ns5adb]] Can curiosity boot NixOS through lanzaboote with its own Secure Boot keys next to Microsoft's, and does Windows Hello work again with Secure Boot on?
+- [[EXP-20261202-jvnbcp]] What does lgspark1 offer an unprivileged user to put a Nix store at /nix/store, and where can a persistent local store live?
+- [[EXP-20261202-jvnbjz]] proot on lgspark1 with the store on local disk: only the termux fork passes (dev shell, home-manager, from-source build); upstream 5.4.0/5.5.0 break `test -x`
+- [[EXP-20261202-k46pnt]] abandoned (curiosity is not to be the build machine): hello built there for a store dir of our own and ran natively on lgspark1; fixed-output sources can be seeded from cache.nixos.org
+- [[EXP-20261202-kw4ca5]] What deletes home agenix secrets from rogue's $TMPDIR (agenix.d), on what rule, and why did some survive?
+- [[EXP-20261202-mnrzmy]] What is /flash on the sparks and the other scientific computing machines, and can it hold a Nix store, its database and caches?
+- [[EXP-20261202-mvs0hr]] Can a launchd agent on rogue mount the lab's Ceph SMB share with the password from the login keychain, unattended, and come back after the tailnet drops?
+- [[EXP-20261202-p70j2j]] proot-termux works on lgspark4 and lgspark5 as on lgspark1, with the same store paths on all three
+- [[EXP-20261202-paxkzz]] Under proot-termux on a spark, how much slower is a heavy compile, and do CUDA programs (deviceQuery, saxpy, PyTorch) run on the GB10 from cache.nixos-cuda.org?
+- [[EXP-20261202-paxk6w]] Can one spark build under proot and the others fetch the result from a signed cache on Ceph, or over ssh straight into their stores?
+- [[EXP-20261202-pfp5z8]] flakes run in SLURM jobs: AlmaLinux nodes allow user namespaces, so nix-user-chroot gives a real /nix with the build sandbox, store per job in SLURM_TMPDIR
+- [[EXP-20261202-psew1a]] CUDA from the CUDA cache runs in SLURM GPU jobs under nix-user-chroot: PyTorch at 12.5 TFLOP/s on an RTX 2080 Ti
+- [[EXP-20261202-rabxdn]] the Ceph file cache as lab default: concurrent pushes and SLURM jobs fine; a file cache needs whole closures, pruning must remove whole closures, a mistyped path becomes an empty cache

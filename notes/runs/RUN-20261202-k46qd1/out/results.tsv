@@ -1,0 +1,15 @@
+target	step	status	seconds	detail
+hello	seed-fods	-	13	87 seeded, 0 present, 0 failed of 87
+hello	builder-build	ok	2934	229 derivations to build
+hello	cache-copy	ok	0	cache 11M
+hello	relay	ok	4	
+hello	seed-fods	-	8	87 seeded, 0 present, 0 failed of 87
+hello	builder-build	ok	1	0 derivations to build
+hello	cache-copy	ok	0	cache 11M
+hello	relay	ok	5	
+hello	spark-dry	-	-	0 to build, 5 to fetch
+hello	spark-run	ok	1	Hello, world!
+pydev	seed-fods	-	767	810 seeded, 0 present, 0 failed of 810
+pydev	builder-build	fail	32	1396 derivations to build
+hm	seed-fods	-	350	1209 seeded, 0 present, 0 failed of 1209
+hm	builder-build	fail	16	1741 derivations to build

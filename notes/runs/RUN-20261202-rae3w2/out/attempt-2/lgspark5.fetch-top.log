@@ -1,0 +1,7 @@
+this path will be fetched (0.2 KiB download, 0.5 KiB unpacked):
+  /nix/store/p63sc67rd35ba36shvdids2rd973id38-lab-top-1796249472
+don't know how to build these paths:
+  /nix/store/cb4dcifps4kixa1622rn4vwj6sm59r79-lab-dep-1796249472
+building '/nix/store/h109wafi7115x9wjs2qb53xi9gdaaqma-lab-dep-1796249472.drv'...
+building '/nix/store/sdjmqphq2n3qbb7azmvg90h5q4qswh9j-lab-top-1796249472.drv'...
+/nix/store/p63sc67rd35ba36shvdids2rd973id38-lab-top-1796249472

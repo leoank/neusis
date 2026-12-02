@@ -1,0 +1,127 @@
+creating pkgconfig
+CC obj/conf_36a0d0013239c27eb7d70dbb94725511/dynamic/debug.o
+CC obj/conf_36a0d0013239c27eb7d70dbb94725511/dynamic/entropy_common.o
+CC obj/conf_36a0d0013239c27eb7d70dbb94725511/dynamic/error_private.o
+CC obj/conf_36a0d0013239c27eb7d70dbb94725511/dynamic/fse_decompress.o
+CC obj/conf_36a0d0013239c27eb7d70dbb94725511/dynamic/pool.o
+CC obj/conf_36a0d0013239c27eb7d70dbb94725511/dynamic/threading.o
+CC obj/conf_36a0d0013239c27eb7d70dbb94725511/dynamic/xxhash.o
+CC obj/conf_36a0d0013239c27eb7d70dbb94725511/dynamic/zstd_common.o
+CC obj/conf_36a0d0013239c27eb7d70dbb94725511/dynamic/zstd_v05.o
+CC obj/conf_36a0d0013239c27eb7d70dbb94725511/dynamic/zstd_v06.o
+CC obj/conf_36a0d0013239c27eb7d70dbb94725511/dynamic/zstd_v07.o
+CC obj/conf_36a0d0013239c27eb7d70dbb94725511/dynamic/fse_compress.o
+CC obj/conf_36a0d0013239c27eb7d70dbb94725511/dynamic/hist.o
+CC obj/conf_36a0d0013239c27eb7d70dbb94725511/dynamic/huf_compress.o
+CC obj/conf_36a0d0013239c27eb7d70dbb94725511/dynamic/zstd_compress.o
+CC obj/conf_36a0d0013239c27eb7d70dbb94725511/dynamic/zstd_compress_literals.o
+CC obj/conf_36a0d0013239c27eb7d70dbb94725511/dynamic/zstd_compress_sequences.o
+CC obj/conf_36a0d0013239c27eb7d70dbb94725511/dynamic/zstd_compress_superblock.o
+CC obj/conf_36a0d0013239c27eb7d70dbb94725511/dynamic/zstd_double_fast.o
+CC obj/conf_7f12e91d7f51b5b2904e6eddc65ac906/static/debug.o
+CC obj/conf_7f12e91d7f51b5b2904e6eddc65ac906/static/entropy_common.o
+CC obj/conf_7f12e91d7f51b5b2904e6eddc65ac906/static/error_private.o
+CC obj/conf_7f12e91d7f51b5b2904e6eddc65ac906/static/fse_decompress.o
+CC obj/conf_36a0d0013239c27eb7d70dbb94725511/dynamic/zstd_fast.o
+CC obj/conf_7f12e91d7f51b5b2904e6eddc65ac906/static/pool.o
+CC obj/conf_7f12e91d7f51b5b2904e6eddc65ac906/static/threading.o
+CC obj/conf_36a0d0013239c27eb7d70dbb94725511/dynamic/zstd_lazy.o
+CC obj/conf_7f12e91d7f51b5b2904e6eddc65ac906/static/xxhash.o
+CC obj/conf_7f12e91d7f51b5b2904e6eddc65ac906/static/zstd_common.o
+CC obj/conf_36a0d0013239c27eb7d70dbb94725511/dynamic/zstd_ldm.o
+CC obj/conf_36a0d0013239c27eb7d70dbb94725511/dynamic/zstd_opt.o
+CC obj/conf_7f12e91d7f51b5b2904e6eddc65ac906/static/zstd_v05.o
+CC obj/conf_7f12e91d7f51b5b2904e6eddc65ac906/static/zstd_v06.o
+CC obj/conf_36a0d0013239c27eb7d70dbb94725511/dynamic/zstd_preSplit.o
+CC obj/conf_36a0d0013239c27eb7d70dbb94725511/dynamic/zstdmt_compress.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/debug.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/entropy_common.o
+CC obj/conf_36a0d0013239c27eb7d70dbb94725511/dynamic/huf_decompress.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/error_private.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/fse_decompress.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/pool.o
+CC obj/conf_7f12e91d7f51b5b2904e6eddc65ac906/static/zstd_v07.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/threading.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/xxhash.o
+CC obj/conf_36a0d0013239c27eb7d70dbb94725511/dynamic/zstd_ddict.o
+CC obj/conf_7f12e91d7f51b5b2904e6eddc65ac906/static/fse_compress.o
+CC obj/conf_7f12e91d7f51b5b2904e6eddc65ac906/static/hist.o
+CC obj/conf_36a0d0013239c27eb7d70dbb94725511/dynamic/zstd_decompress.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/zstd_common.o
+CC obj/conf_7f12e91d7f51b5b2904e6eddc65ac906/static/huf_compress.o
+CC obj/conf_7f12e91d7f51b5b2904e6eddc65ac906/static/zstd_compress.o
+CC obj/conf_7f12e91d7f51b5b2904e6eddc65ac906/static/zstd_compress_literals.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/fse_compress.o
+CC obj/conf_7f12e91d7f51b5b2904e6eddc65ac906/static/zstd_compress_sequences.o
+CC obj/conf_7f12e91d7f51b5b2904e6eddc65ac906/static/zstd_compress_superblock.o
+CC obj/conf_36a0d0013239c27eb7d70dbb94725511/dynamic/zstd_decompress_block.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/hist.o
+AS obj/conf_36a0d0013239c27eb7d70dbb94725511/dynamic/huf_decompress_amd64.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/huf_compress.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/zstd_compress.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/zstd_compress_literals.o
+CC obj/conf_36a0d0013239c27eb7d70dbb94725511/dynamic/cover.o
+CC obj/conf_36a0d0013239c27eb7d70dbb94725511/dynamic/divsufsort.o
+CC obj/conf_36a0d0013239c27eb7d70dbb94725511/dynamic/fastcover.o
+CC obj/conf_7f12e91d7f51b5b2904e6eddc65ac906/static/zstd_double_fast.o
+CC obj/conf_7f12e91d7f51b5b2904e6eddc65ac906/static/zstd_fast.o
+CC obj/conf_36a0d0013239c27eb7d70dbb94725511/dynamic/zdict.o
+CC obj/conf_7f12e91d7f51b5b2904e6eddc65ac906/static/zstd_lazy.o
+CC obj/conf_7f12e91d7f51b5b2904e6eddc65ac906/static/zstd_ldm.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/zstd_compress_sequences.o
+CC obj/conf_7f12e91d7f51b5b2904e6eddc65ac906/static/zstd_opt.o
+CC obj/conf_7f12e91d7f51b5b2904e6eddc65ac906/static/zstd_preSplit.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/zstd_compress_superblock.o
+CC obj/conf_7f12e91d7f51b5b2904e6eddc65ac906/static/zstdmt_compress.o
+CC obj/conf_7f12e91d7f51b5b2904e6eddc65ac906/static/huf_decompress.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/zstd_double_fast.o
+CC obj/conf_7f12e91d7f51b5b2904e6eddc65ac906/static/zstd_ddict.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/zstd_fast.o
+CC obj/conf_7f12e91d7f51b5b2904e6eddc65ac906/static/zstd_decompress.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/zstd_lazy.o
+CC obj/conf_7f12e91d7f51b5b2904e6eddc65ac906/static/zstd_decompress_block.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/zstd_ldm.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/zstd_opt.o
+AS obj/conf_7f12e91d7f51b5b2904e6eddc65ac906/static/huf_decompress_amd64.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/zstd_preSplit.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/zstdmt_compress.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/huf_decompress.o
+AS obj/conf_20daa47e8058f816896e54abab38685b/huf_decompress_amd64.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/zstd_ddict.o
+CC obj/conf_7f12e91d7f51b5b2904e6eddc65ac906/static/cover.o
+CC obj/conf_7f12e91d7f51b5b2904e6eddc65ac906/static/divsufsort.o
+CC obj/conf_7f12e91d7f51b5b2904e6eddc65ac906/static/fastcover.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/zstd_decompress.o
+CC obj/conf_7f12e91d7f51b5b2904e6eddc65ac906/static/zdict.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/zstd_decompress_block.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/cover.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/divsufsort.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/fastcover.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/zdict.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/zstd_v05.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/zstd_v06.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/zstd_v07.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/benchfn.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/benchzstd.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/datagen.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/dibio.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/fileio.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/fileio_asyncio.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/lorem.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/timefn.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/util.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/zstdcli.o
+CC obj/conf_20daa47e8058f816896e54abab38685b/zstdcli_trace.o
+compiling multi-threaded dynamic library 1.5.7
+/usr/bin/ld: warning: -z cet-report=error ignored
+/usr/bin/ld: warning: -z cet-report=error ignored
+creating versioned links
+compiling single-threaded static library 1.5.7
+release build completed
+==> building with threading support
+==> building zstd with .gz compression support
+==> building zstd with .xz/.lzma compression support
+==> no liblz4, building zstd without .lz4 support
+LINK obj/conf_20daa47e8058f816896e54abab38685b/zstd
+/usr/bin/ld: warning: -z cet-report=error ignored
+zstd build completed

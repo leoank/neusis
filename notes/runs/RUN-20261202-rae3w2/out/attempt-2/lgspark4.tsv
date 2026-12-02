@@ -1,0 +1,19 @@
+lgspark4	key	exists	-	lmb-cache-1:hxpHL+wXNnQWKhiR2IX3zUNTywcFTSgc38G5vVlG6tU=
+lgspark4	wipe	ok	-	/cephfs/kumar/nix-cache-exp
+lgspark4	build-hello-lab	ok	28	/nix/store/h2lim9rnhffxlqkxylf21i09nsrkw3z6-hello-lab-1796249472-2.12.3
+lgspark4	push-hello-lab	ok	0	closure 5, upstream has 0, pushed 5: copying path '/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-gl
+lgspark4	build-big1	ok	1	/nix/store/3611c6ywz0fxgvm2swf1gqn0rp1gz6sz-lab-big1-1796249472
+lgspark4	build-big2	ok	1	/nix/store/4kw628zxak0i5hzmw8f8zm8l43liyahd-lab-big2-1796249472
+lgspark4	build-big3	ok	1	/nix/store/v4ffdfa7pnhq3gbmlr9i9hhnjs9iprc5-lab-big3-1796249472
+lgspark4	build-big4	ok	1	/nix/store/xkhaj0k5vwaifimv2ynqx54x0cfwq5cb-lab-big4-1796249472
+lgspark4	build-big5	ok	0	/nix/store/yaikxhqwnk2krk3a123qpvzi7j5cwzjw-lab-big5-1796249472
+lgspark4	sync-start	-	-	1796249529.073196112
+lgspark4	push-big1	ok	0	closure 1, upstream has 0, pushed 1: copying path '/nix/store/3611c6ywz0fxgvm2swf1gqn0rp1gz6sz-la
+lgspark4	push-big2	ok	1	closure 1, upstream has 0, pushed 1: copying path '/nix/store/4kw628zxak0i5hzmw8f8zm8l43liyahd-la
+lgspark4	push-big3	ok	0	closure 1, upstream has 0, pushed 1: copying path '/nix/store/v4ffdfa7pnhq3gbmlr9i9hhnjs9iprc5-la
+lgspark4	push-big4	ok	1	closure 1, upstream has 0, pushed 1: copying path '/nix/store/xkhaj0k5vwaifimv2ynqx54x0cfwq5cb-la
+lgspark4	push-big5	ok	0	closure 1, upstream has 0, pushed 1: 
+lgspark4	build-top	ok	1	/nix/store/p63sc67rd35ba36shvdids2rd973id38-lab-top-1796249472
+lgspark4	push-top	ok	0	closure 2, upstream has 0, pushed 2: copying path '/nix/store/p63sc67rd35ba36shvdids2rd973id38-la
+lgspark4	prune-dep	ok	-	deleted cb4dcifps4kixa1622rn4vwj6sm59r79.narinfo
+lgspark4	sweep	ok	-	removed 5 NAR files no narinfo names

@@ -20,6 +20,7 @@
             "hm-system-init"
             "kanata"
             "secrets"
+            "smb-mount"
             "tailscale"
           ];
         };

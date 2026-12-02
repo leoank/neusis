@@ -1,0 +1,4 @@
+host	hm-generation	python-env
+lgspark1	/nix/store/c62r7j04d5z61fa1ixn37q1qy9cgjv7v-home-manager-generation	/nix/store/fndq8y1k4abx0l7hv6d98dxbpsxx2h6g-python3-3.14.8-env
+lgspark4	/nix/store/c62r7j04d5z61fa1ixn37q1qy9cgjv7v-home-manager-generation	/nix/store/fndq8y1k4abx0l7hv6d98dxbpsxx2h6g-python3-3.14.8-env
+lgspark5	/nix/store/c62r7j04d5z61fa1ixn37q1qy9cgjv7v-home-manager-generation	/nix/store/fndq8y1k4abx0l7hv6d98dxbpsxx2h6g-python3-3.14.8-env

@@ -1,0 +1,7 @@
+step	status	seconds	detail
+nix-root	ok	0	/nix is ours
+sandbox	ok	1	true
+hello	ok	58	Hello, world!
+pydev	ok	13	numpy 2.5.3
+rebuild	ok	14	checking outputs of '/nix/store/9xqckz64rmps2vcjbmzjlg3nc2nw2103-hello-2.12.3.drv'...
+store-size	-	-	2.0G

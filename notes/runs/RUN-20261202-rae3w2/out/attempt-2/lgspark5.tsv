@@ -1,0 +1,19 @@
+lgspark5	dry-hello-lab	-	-	this path will be fetched (74.8 KiB download, 287.5 KiB unpacked);
+lgspark5	fetch-hello-lab	ok	1	/nix/store/h2lim9rnhffxlqkxylf21i09nsrkw3z6-hello-lab-1796249472-2.12.3
+lgspark5	from-hello-lab	-	-	ceph 1, upstream 0, built 0
+lgspark5	sigs-hello-lab	ok	0	/nix/store/h2lim9rnhffxlqkxylf21i09nsrkw3z6-hello-lab-1796249472-2.12.3	lmb-cache-1:9mQLMhS/hGCM+yg8
+lgspark5	build-big1	ok	1	/nix/store/3611c6ywz0fxgvm2swf1gqn0rp1gz6sz-lab-big1-1796249472
+lgspark5	build-big2	ok	1	/nix/store/4kw628zxak0i5hzmw8f8zm8l43liyahd-lab-big2-1796249472
+lgspark5	build-big3	ok	1	/nix/store/v4ffdfa7pnhq3gbmlr9i9hhnjs9iprc5-lab-big3-1796249472
+lgspark5	build-big4	ok	1	/nix/store/xkhaj0k5vwaifimv2ynqx54x0cfwq5cb-lab-big4-1796249472
+lgspark5	build-big5	ok	0	/nix/store/yaikxhqwnk2krk3a123qpvzi7j5cwzjw-lab-big5-1796249472
+lgspark5	sync-start	-	-	1796249529.068435733
+lgspark5	push-big1	ok	0	closure 1, upstream has 0, pushed 1: copying path '/nix/store/3611c6ywz0fxgvm2swf1gqn0rp1gz6sz-la
+lgspark5	push-big2	ok	0	closure 1, upstream has 0, pushed 1: copying path '/nix/store/4kw628zxak0i5hzmw8f8zm8l43liyahd-la
+lgspark5	push-big3	ok	1	closure 1, upstream has 0, pushed 1: copying path '/nix/store/v4ffdfa7pnhq3gbmlr9i9hhnjs9iprc5-la
+lgspark5	push-big4	ok	0	closure 1, upstream has 0, pushed 1: copying path '/nix/store/xkhaj0k5vwaifimv2ynqx54x0cfwq5cb-la
+lgspark5	push-big5	ok	1	closure 1, upstream has 0, pushed 1: copying path '/nix/store/yaikxhqwnk2krk3a123qpvzi7j5cwzjw-la
+lgspark5	dry-top	-	-	this path will be fetched (0.2 KiB download, 0.5 KiB unpacked);
+lgspark5	fetch-top	ok	0	/nix/store/p63sc67rd35ba36shvdids2rd973id38-lab-top-1796249472
+lgspark5	from-top	-	-	ceph 0, upstream 0, built 2
+lgspark5	sigs-top	ok	0	/nix/store/p63sc67rd35ba36shvdids2rd973id38-lab-top-1796249472	ultimate

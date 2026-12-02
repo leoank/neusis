@@ -1,0 +1,2 @@
+ssh: connect to host lgspark2 port 22: Operation timed out
+ssh to lgspark2 failed (exit 255)
