@@ -63,9 +63,11 @@ mount -o umask=0077 /dev/disk/by-partuuid/4756e714-769d-448d-8e8d-a34aec27080a /
 ## 4. The host key and the sandhi identity
 The installed system keeps them on the encrypted disk; this is the last time they come from
 SPARKDATA (ADR-0024). agenix needs the host key during the install's activation. The live
-system's /mnt/sparkdata is hidden under the new root on /mnt, so mount the drive again
-outside it, read-only:
+system's /mnt/sparkdata is hidden under the new root on /mnt, and exFAT will not mount the
+same drive twice: release that mount (systemd owns it, as an automount), then mount the drive
+outside /mnt, read-only:
 ```
+systemctl stop mnt-sparkdata.automount mnt-sparkdata.mount   # or: umount /dev/sda1
 mkdir -p /run/sd
 mount -t exfat -o ro /dev/disk/by-label/SPARKDATA /run/sd
 install -d -m 0755 /mnt/etc/ssh
