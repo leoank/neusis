@@ -1,0 +1,21 @@
+---
+id: REV-20261202-jv6te8
+type: review
+schema_version: 1
+title: "Nix on lgspark1 without root or user namespaces: store and shared-home experiments"
+project: PRJ-0001
+target:
+  kind: branch               # branch | range | page | run | experiment | phase
+  ref: neusis/lgspark-nix
+base: 80f008c1bef22f6b16c4506f220c1b0cacfd542e
+head: 4f75c54844b72c1f6431c9339366f33bb3ecb721
+paths: []
+about: [PHS-20261202-jt9nf7, EXP-20261202-jvnbcp, EXP-20261202-jvnbjz]
+status: open              # open | changes_requested | approved | merged | closed
+created: 2026-12-02
+author: agent:claude-neusis-lgspark-nix
+---
+
+## Summary
+
+## Threads

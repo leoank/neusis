@@ -1,0 +1,33 @@
+---
+id: AGS-20261202-jt9nxk
+type: agent_session
+schema_version: 1
+title: "lgspark1: Nix without root or user namespaces — store experiments, then shared-home experiments, written up as a phase; regenerate the repo's yajna skill"
+model: claude-opus-5-5
+harness: claude-code
+session_id: dd19f2b9-9049-468a-90f4-cca36fb4e07c
+host: rogue
+started: 2026-12-02T17:07+00:00
+finished: null
+created_entities: [PHS-20261202-jt9nf7, EXP-20261202-jvnbcp, EXP-20261202-jvnbjz, RUN-20261202-jvnccm, REV-20261202-jv6te8]
+edited_entities: []
+outcome: pending          # done | failed | aborted | pending
+created: 2026-12-02
+author: agent:claude-neusis-lgspark-nix
+---
+
+## Task
+Brainstormed with Ank how to use Nix on lgspark1 without root or user namespaces (binary
+cache, flakes, home-manager, an NFS home shared across the cluster), from the 2026-10-30
+report and the NixOS wiki's no-root section. Ank asked to regenerate the repo's yajna skill,
+write the ideas up as a new phase ([[PHS-20261202-jt9nf7]]), and run the store experiments
+first, then the shared-home ones, before asking the admin for anything. Review
+[[REV-20261202-jv6te8]].
+
+## What happened
+- Another agent works in `main`, so this work is in `yajna worktree PRJ-0001 lgspark-nix`
+  (branch `neusis/lgspark-nix`); Ank allowed commits on the branch, the merge is theirs.
+- The yajna input was already at upstream HEAD (0.48.0, bumped in 41ccebf); only the skill
+  was stale and was regenerated (4f75c54).
+- proot PR #338 (faccessat2, the bug the wiki names) was merged in 2022 and is in 5.4.0, the
+  version that failed in the report, so S1 compares versions instead of assuming a fix.

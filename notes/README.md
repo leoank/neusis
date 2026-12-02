@@ -49,6 +49,7 @@ open items with the rest.
 - [ ] Stable signing 1: darwin binaries signed at activation with `rcodesign` from agenix-held self-signed keys (root-only key for kanata, a home key for saarthi's node and kitty), so macOS keeps their grants across rebuilds; an ADR first ([[EXP-20261123-gmpz81]] showed the requirement stays the same)
 - [ ] Stable signing 2: a kanata rebuild on rogue keeps Input Monitoring without touching System Settings
 - [ ] agenix on darwin: the job runs once per load and recovers from a killed run (`keepalive.nix` + `wrapper.nix` from [[EXP-20261124-g1ym5w]] as a neusis module), checked by a switch of rogue
+- [ ] [[PHS-20261202-jt9nf7]] Nix on lgspark1 without root or user namespaces: binary cache, flakes and home-manager in an NFS home shared by the cluster; experiments first, then an admin request
 
 ## Open questions
 - Does TCC keep a real grant (Input Monitoring, Local Network, App Management) for a binary re-signed by rcodesign after a rebuild, and does rcodesign sign kitty.app's nested frameworks cleanly? ([[EXP-20261123-gmpz81]] checked only the requirement)
@@ -87,3 +88,5 @@ rejects a bare link here. Newest last.
 - [[EXP-20261201-fsf3ac]] Does a TPM2 key slot (PCR 7, with and without a PIN) unlock LUKS2 on curiosity, and is PCR 7 stable across reboots and Windows boots?
 - [[EXP-20261201-gn4g57]] Does libfprint master (goodixmoc) enroll and verify a finger on curiosity's Goodix 27c6:6090, and does Windows Hello keep working afterwards?
 - [[EXP-20261202-gzgcaw]] Does neusis.deskflow work headless: rogue as a launchd server, curiosity as a GNOME Wayland client, TLS pinned, layouts switched at runtime?
+- [[EXP-20261202-jvnbcp]] What does lgspark1 offer an unprivileged user to put a Nix store at /nix/store, and where can a persistent local store live?
+- [[EXP-20261202-jvnbjz]] Does a current proot (5.5.0, termux fork) with the store on local disk run dev shells and build home-manager on lgspark1, and how slow is it?
