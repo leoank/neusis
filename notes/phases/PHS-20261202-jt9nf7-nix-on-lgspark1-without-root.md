@@ -41,7 +41,7 @@ Store (first):
 - [ ] S4 Speculative, only if S1-S3 fail: a store dir of exactly ten characters (`/var/tmp/s`), filled from cache.nixos.org by rewriting each NAR byte for byte (`/nix/store/<h1>` to `/var/tmp/s/<h2>`, the same length)
 - [ ] S5 GPU: CUDA from nixpkgs finds the host's `libcuda` in the chosen environment (nix-gl-host, or a bind to `/run/opengl-driver/lib`)
 - [ ] S7 The sparks as build machines: builds under proot-termux on a spark (S1b measures the cost), sharing results between sparks (`nix copy` over ssh, or one spark serving a cache), and rogue offloading aarch64-linux builds to a spark through an ssh store whose remote program is nix inside proot
-- [ ] S6 Two sparks: the same flake gives the same paths on lgspark2 and substitutes there; never one store on NFS shared by two hosts (SQLite WAL; `use-sqlite-wal = false` at the least)
+- [ ] S6 Several sparks ([[EXP-20261202-p70j2j]]): the same flake gives the same paths on lgspark2 and substitutes there; never one store on NFS shared by two hosts (SQLite WAL; `use-sqlite-wal = false` at the least)
 
 Shared NFS home (after the store):
 - [ ] H1 A hand-written `~/.bashrc` stub, never owned by home-manager, that enters the Nix environment only on an aarch64 spark and does nothing on every other machine of the cluster; `exec zsh` for interactive shells there instead of `chsh`
