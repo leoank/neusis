@@ -9,7 +9,7 @@ session_id: dd19f2b9-9049-468a-90f4-cca36fb4e07c
 host: rogue
 started: 2026-12-02T17:07+00:00
 finished: null
-created_entities: [PHS-20261202-jt9nf7, EXP-20261202-jvnbcp, EXP-20261202-jvnbjz, RUN-20261202-jvnccm, REV-20261202-jv6te8, RUN-20261202-jxehjd]
+created_entities: [PHS-20261202-jt9nf7, EXP-20261202-jvnbcp, EXP-20261202-jvnbjz, RUN-20261202-jvnccm, REV-20261202-jv6te8, RUN-20261202-jxehjd, EXP-20261202-k46pnt, RUN-20261202-k46qd1]
 edited_entities: []
 outcome: pending          # done | failed | aborted | pending
 created: 2026-12-02
