@@ -4,9 +4,9 @@ type: experiment
 schema_version: 1
 title: Does a current proot (5.5.0, termux fork) with the store on local disk run dev shells and build home-manager on lgspark1, and how slow is it?
 project: PRJ-0001
-status: active            # planned | active | paused | concluded | abandoned
+status: concluded           # planned | active | paused | concluded | abandoned
 review: pending
-outcome: null             # null | positive | negative | inconclusive | infra
+outcome: positive            # null | positive | negative | inconclusive | infra
 influenced_by: [EXP-20261202-jvnbcp]
 created: 2026-12-02
 author: agent:claude-neusis-lgspark-nix
@@ -63,7 +63,28 @@ or check fails, and S3 (a store dir of our own) becomes the main line.
 ## Runs
 One line per run after its link, what was tried and what it showed; `yajna validate`
 rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261202-jxehjd]] four proot variants with fresh stores on `/ssd`: substitute, `test -x`, `file`, Python dev shell, home-manager build, from-source rebuild (running)
+- [[RUN-20261202-jxehjd]] four proot variants with fresh stores on `/ssd`: upstream 5.4.0 (with or without seccomp) and 5.5.0 fail `test -x`, the dev shell, home-manager and a rebuild; the termux fork passes all six
 
 ## Conclusion
 Written when status becomes `concluded`; an agent's draft waits for a human to approve it.
+
+proot works on lgspark1, but only the termux fork ([[RUN-20261202-jxehjd]]). With the store on
+local disk, upstream proot 5.4.0 and 5.5.0 still report an executable file as not executable,
+and that one bug breaks `makeWrapper` (so the home-manager build), the Python dev shell and
+`configure`. Upstream 5.5.0 (October 2026) has not fixed it, and `PROOT_NO_SECCOMP=1` changes
+nothing.
+- H1 held: the report's failures came from proot, not from NFS.
+- H2 was false: turning off seccomp does not help.
+- H3 held for the termux fork only (`c0b2d09`, built without its 32-bit ARM loader): every
+  test passed. A dev shell that imports numpy, a home-manager generation, and a from-source
+  `hello` rebuild all ran under proot without root or user namespaces, using cache.nixos.org.
+- H4: on local disk the times are fit for use. The dev shell took 5 min in a fresh store,
+  most of it downloading. The home-manager generation took 20 s on top of that, because it
+  shares much of the closure, against 11 min of evaluation alone on NFS in the report. hello
+  rebuilt from source in 28 s.
+
+For the project: proot-termux with a store on `/ssd/kumar` bound to `/nix` is the best no-root
+option so far, because it uses the real binary caches. Open questions before relying on it:
+whether long builds and GPU (CUDA) programs behave under ptrace, how much slower heavy
+compilation is, how a login shell enters it (H1 of the shared-home work), and whether it
+works the same on lgspark4/5. Not to repeat: upstream proot, any version or seccomp setting.

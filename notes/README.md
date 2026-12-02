@@ -89,5 +89,5 @@ rejects a bare link here. Newest last.
 - [[EXP-20261201-gn4g57]] Does libfprint master (goodixmoc) enroll and verify a finger on curiosity's Goodix 27c6:6090, and does Windows Hello keep working afterwards?
 - [[EXP-20261202-gzgcaw]] Does neusis.deskflow work headless: rogue as a launchd server, curiosity as a GNOME Wayland client, TLS pinned, layouts switched at runtime?
 - [[EXP-20261202-jvnbcp]] What does lgspark1 offer an unprivileged user to put a Nix store at /nix/store, and where can a persistent local store live?
-- [[EXP-20261202-jvnbjz]] Does a current proot (5.5.0, termux fork) with the store on local disk run dev shells and build home-manager on lgspark1, and how slow is it?
+- [[EXP-20261202-jvnbjz]] proot on lgspark1 with the store on local disk: only the termux fork passes (dev shell, home-manager, from-source build); upstream 5.4.0/5.5.0 break `test -x`
 - [[EXP-20261202-k46pnt]] Can curiosity build closures for a store at /ssd/kumar/nix/store and lgspark1 substitute them from our own cache, without root, and what does a nixpkgs bump cost?
