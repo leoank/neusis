@@ -43,8 +43,9 @@ of the report; a from-source `hello` rebuild under proot takes several times its
 ## Plan
 1. `bins/flake.nix` (in the run directory) pins nixpkgs to the test flakes' rev and gives:
    Alpine's `proot-static` 5.4.0-r2 (what nix-portable ships), proot 5.5.0 and termux
-   `c0b2d09` as glibc builds with their libraries, and a static nix 2.34.9.
-   (`pkgsStatic.proot` does not build at that rev: static talloc fails its large-file check.)
+   `c0b2d09` as glibc builds with their libraries (termux without its 32-bit ARM loader), and
+   `nixStatic` 2.35.6 from nixos-unstable `c555305`. (At the pinned rev `pkgsStatic.proot`
+   fails in static talloc's large-file check, and the musl nix in `SYS_close_range`.)
 2. `notes/runs/RUN-20261202-jxehjd/run.sh` copies them, the report's `pydev-test` and
    `hm-test` flakes (same locks) and `remote.sh` to `/ssd/kumar/proot-exp` on lgspark1 and runs,
    for each variant (5.4.0, 5.4.0 with `PROOT_NO_SECCOMP=1`, 5.5.0, termux) in a fresh
