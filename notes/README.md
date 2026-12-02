@@ -23,33 +23,19 @@ Until 2026-11-03 the engineering record was `docs/porting.md`; it is frozen as h
 and this notebook, `docs/architecture.md` and `docs/decisions/` carry on from there.
 
 ## Progress
-What is planned and how far it has got, as a checklist: one item per milestone, ticked
-when it lands. Add items as plans change; keep the done ones. `yajna tasks` lists the
-open items with the rest.
-- [x] Dendritic port: the v1 tree archived to `old_modules/`, the flake-parts tree live under `modules/` (2026-10-06)
-- [x] nixpkgs / nix-darwin / home-manager 26.05 (2026-10-06)
-- [x] Test ladder T0–T3: nix-unit suite, flake checks, NixOS VM tests, CI (2026-10-06)
-- [x] Cloud machines with terranix, M1–M8: ghost001 live on OCI (2026-10-24)
-- [x] Auto-updates M1–M5: signed, gated pull updates with comin; rogue is the canary (2026-10-30)
-- [x] yajna notebook for neusis (2026-11-03)
-- [ ] Worktree reorganisation: rework `main`, then start parallel work in fresh worktrees from it
-- [ ] Unattended deploys on rogue succeed end to end (activation failures of 10-30 and 11-01)
-- [x] darwin001: the age secret that fails T1 (`path … darwin001 is not valid`), or its removal from the repo (removed with the kumarank user, 2026-12-01)
-- [x] Auto-updates on ghost001: comin on `deploy/stable` and `testing-ghost001`, enrolled through the testing branch
-- [ ] Auto-updates M7: attic binary cache, CI pushes and hosts substitute
-- [ ] Auto-updates M8: ntfy alerts
-- [x] kalam-zero 1: `_flavors/zero`, `packages.kalam-zero` and the portable `kalam-zero-init`, checked for store paths and loaded headless (ADR-0016) (since c7b40fa)
-- [x] kalam-zero 2: built-in fallbacks for the plugin shortcuts (pickers, grep, netrw, sessions, diagnostics, LSP, OSC 52, statusline), each exercised headless (since c7b40fa)
-- [x] kalam-zero 3: CI runs the headless test on Neovim 0.8, 0.9, 0.10 and 0.11 release builds ([[EXP-20261103-g9kpxs]]) (since a47b91b)
-- [x] kalam-zero 4: inline mini's editing set, mini.pick and mini.clue into init.lua, active on 0.10+ (ADR-0018, replaces the bundle) (since 84ac318)
-- [x] kalam-zero 5: the rolling `kalam-zero` GitHub release and `docs/kalam/zero.md` (since f5e33ee)
-- [ ] Mail 1: `hmBundles.mail` on rogue: four accounts synced by mbsync, indexed by notmuch, read in aerc, with `homeModules.mail-sync` and the password secrets (ADR-0019)
-- [ ] Mail 2: real passwords in the secrets, Cambridge signed in through oama ([[EXP-20261106-2s4hg4]]), all four accounts syncing on rogue
-- [ ] Mail 3: agents read mail through notmuch and draft or send replies
-- [ ] Stable signing 1: darwin binaries signed at activation with `rcodesign` from agenix-held self-signed keys (root-only key for kanata, a home key for saarthi's node and kitty), so macOS keeps their grants across rebuilds; an ADR first ([[EXP-20261123-gmpz81]] showed the requirement stays the same)
-- [ ] Stable signing 2: a kanata rebuild on rogue keeps Input Monitoring without touching System Settings
-- [ ] agenix on darwin: the job runs once per load and recovers from a killed run (`keepalive.nix` + `wrapper.nix` from [[EXP-20261124-g1ym5w]] as a neusis module), checked by a switch of rogue
+What is planned and how far it has got, one line per phase; the work is the checklist on
+each phase's page (`notes/phases/`), ticked as it lands. A new piece of work goes on its
+phase, a new direction becomes a phase (`yajna new phase`). `yajna tasks` lists the open
+items with the rest.
+- [ ] [[PHS-20261202-s785pj]] Foundations
+- [x] [[PHS-20261202-s787mz]] Cloud machines
+- [ ] [[PHS-20261202-s787gz]] Auto-updates
+- [x] [[PHS-20261202-s789hz]] kalam-zero
+- [ ] [[PHS-20261202-s789na]] Mail
+- [ ] [[PHS-20261202-s78a0m]] Darwin signing and agenix
 - [ ] [[PHS-20261202-jt9nf7]] Nix on lgspark1 without root or user namespaces: binary cache, flakes and home-manager in an NFS home shared by the cluster; experiments first, then an admin request
+- [x] [[PHS-20261202-s78bb9]] curiosity
+- [ ] [[PHS-20261202-s78cs6]] Fleet metrics
 
 ## Open questions
 - Does TCC keep a real grant (Input Monitoring, Local Network, App Management) for a binary re-signed by rcodesign after a rebuild, and does rcodesign sign kitty.app's nested frameworks cleanly? ([[EXP-20261123-gmpz81]] checked only the requirement)
