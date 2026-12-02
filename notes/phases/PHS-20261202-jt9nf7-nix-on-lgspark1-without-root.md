@@ -58,8 +58,10 @@ Then:
   lgspark2 is down (no reply on the LAN either). Their addresses are in rogue's ssh config and
   bbaum-pc-5's routes, not here. rogue reaches them through bbaum-pc-5 (Windows, not managed
   by neusis), which advertises a /32 per spark next to its three /24s with
-  `~\tailscale\ts-routes.ps1 -Add <host>` (only adds or removes, pings first). Since
-  2026-12-02 the runxi tailnet policy grants `tag:ank-neusis` one prefix covering the sparks
-  and auto-approves it and the three /24s, so a new spark needs no policy edit. lgspark4 and
+  `~\tailscale\ts-routes.ps1 -Add <host>` (only adds or removes, pings first). The runxi
+  tailnet policy grants `tag:ank-neusis` exactly the routes bbaum-pc-5 advertises, listed
+  between `// neusis-ts-routes bbaum-pc-5 begin/end` markers, with no autoApprovers: after
+  `ts-routes.ps1 -Add`, `neusis-ts-routes runxi bbaum-pc-5 --apply` on rogue writes the list and
+  enables the routes (2026-12-02; covering prefixes were tried the same day and dropped). lgspark4 and
   lgspark5 (reachable, no `/nix` at all, `/ssd` present) are the second and third hosts for
   S6 and the shared-home experiments.
