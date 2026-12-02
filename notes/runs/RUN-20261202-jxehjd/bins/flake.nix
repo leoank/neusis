@@ -36,7 +36,8 @@
           chmod u+w $out/lib/*
           interp=$(basename $(patchelf --print-interpreter $out/bin/proot))
           patchelf --set-interpreter ${dir}/lib/$interp --set-rpath ${dir}/lib $out/bin/proot
-          for l in $out/lib/*; do patchelf --set-rpath ${dir}/lib "$l" 2>/dev/null || true; done
+          # the libraries stay unpatched: patchelf on the static-pie ld.so and on libc breaks
+          # them (proot segfaulted at once), and proot's RUNPATH already finds libtalloc
         '';
     in {
       packages.aarch64-linux = {
