@@ -1,0 +1,17 @@
+lgspark5	dry-hello-lab	-	-	this derivation will be built;
+lgspark5	fetch-hello-lab	fail(127)	0	timeout: failed to run command ‘nix_’: No such file or directory
+lgspark5	from-hello-lab	-	-	ceph 0, upstream 0, built 0
+lgspark5	build-big1	fail(127)	0	timeout: failed to run command ‘nix_’: No such file or directory
+lgspark5	build-big2	fail(127)	0	timeout: failed to run command ‘nix_’: No such file or directory
+lgspark5	build-big3	fail(127)	0	timeout: failed to run command ‘nix_’: No such file or directory
+lgspark5	build-big4	fail(127)	0	timeout: failed to run command ‘nix_’: No such file or directory
+lgspark5	build-big5	fail(127)	0	timeout: failed to run command ‘nix_’: No such file or directory
+lgspark5	sync-start	-	-	1796249432.004003854
+lgspark5	push-big1	fail(not built)	-	-
+lgspark5	push-big2	fail(not built)	-	-
+lgspark5	push-big3	fail(not built)	-	-
+lgspark5	push-big4	fail(not built)	-	-
+lgspark5	push-big5	fail(not built)	-	-
+lgspark5	dry-top	-	-	these 2 derivations will be built;
+lgspark5	fetch-top	fail(127)	0	timeout: failed to run command ‘nix_’: No such file or directory
+lgspark5	from-top	-	-	ceph 0, upstream 0, built 0

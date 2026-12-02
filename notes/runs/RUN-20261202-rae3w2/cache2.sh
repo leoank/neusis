@@ -12,6 +12,7 @@
 #   cache2.sh missing <dir>       a nix command with file://<dir> as a substituter (H5)
 # Appends to out/<host>.tsv beside this script.
 set -uo pipefail
+shopt -s nullglob   # an empty cache: globs expand to nothing (attempt 1 counted a literal *)
 here=$(cd "$(dirname "$0")" && pwd)
 F=path:$here/lab
 C=${CACHE:-/cephfs/kumar/nix-cache-exp}
@@ -66,7 +67,7 @@ case ${1:?mode} in
     ls -l "$K.sec" | cut -c1-10 >>"$out/$id.key-mode" ;;
   wipe) rm -rf "$C"; mkdir -p "$C"; rec wipe ok - "$C" ;;
   build) shift; conf https://cache.nixos.org
-    for a in "$@"; do t "build-$a" nix_ build --no-link --print-out-paths "$F#packages.$sys.$a"; done ;;
+    for a in "$@"; do t "build-$a" "${px[@]}" "$NIX" build --no-link --print-out-paths "$F#packages.$sys.$a"; done ;;
   push) shift; for a in "$@"; do push "$a"; done ;;
   sync-push) shift; at=$1; shift
     while [ "$(date +%s)" -lt "$at" ]; do sleep 0.1; done
@@ -75,22 +76,22 @@ case ${1:?mode} in
   fetch) a=${2:?attr}
     nix_ build --dry-run "$F#packages.$sys.$a" >"$out/$id.dry-$a.log" 2>&1
     rec "dry-$a" - - "$(grep -oE '(these [0-9]+|this) (derivations?|paths?) will be (built|fetched)[^:]*' "$out/$id.dry-$a.log" | tr '\n' ';')"
-    t "fetch-$a" nix_ build -L --no-link --print-out-paths "$F#packages.$sys.$a"
+    t "fetch-$a" "${px[@]}" "$NIX" build -L --no-link --print-out-paths "$F#packages.$sys.$a"
     l=$out/$id.fetch-$a.log
     rec "from-$a" - - "ceph $(grep -c "from 'file://" "$l"), upstream $(grep -c "from 'https://" "$l"), built $(grep -cE "^building '|: building " "$l")"
     p=$(grep -E '^/nix/store/' "$l" | tail -1)
-    [ -n "$p" ] && t "sigs-$a" nix_ path-info --sigs "$p" ;;
+    [ -n "$p" ] && t "sigs-$a" "${px[@]}" "$NIX" path-info --sigs "$p" ;;
   verify)
-    t verify nix_ store verify --store "file://$C" --all
+    t verify "${px[@]}" "$NIX" store verify --store "file://$C" --all
     n=$(ls "$C"/*.narinfo 2>/dev/null | wc -l); m=$(ls "$C"/nar 2>/dev/null | wc -l)
     named=$(cat "$C"/*.narinfo 2>/dev/null | grep -c '^URL:')
     rec files - - "$n narinfo, $m NAR files, $named NARs named; $(du -sh "$C" | cut -f1)" ;;
-  prune) a=${2:?attr}; p=$(outpath "$a"); h=$(basename "$p" | cut -c1-32)
+  prune) a=${2:?attr}; p=$(outpath "$a") || { rec "prune-$a" "fail(not built)" - -; exit 1; }; h=$(basename "$p" | cut -c1-32)
     rm -f "$C/$h.narinfo"; rec "prune-$a" ok - "deleted $h.narinfo"
     keep=$(sed -n 's#^URL: ##p' "$C"/*.narinfo | sort)
     gone=0; for f in "$C"/nar/*; do grep -qxF "nar/$(basename "$f")" <<<"$keep" || { rm -f "$f"; gone=$((gone+1)); }; done
     rec sweep ok - "removed $gone NAR files no narinfo names" ;;
   missing) d=${2:?dir}; conf "file://$d https://cache.nixos.org"
-    t "missing-$(basename "$d")" nix_ build --dry-run "$F#packages.$sys.hello-lab"
+    t "missing-$(basename "$d")" "${px[@]}" "$NIX" build --dry-run "$F#packages.$sys.hello-lab"
     rec "missing-dir-$(basename "$d")" - - "$(grep -iE 'warn|error' "$out/$id.missing-$(basename "$d").log" | head -2 | tr '\n' ' ' | cut -c1-120); dir now $([ -e "$d" ] && echo EXISTS || echo absent)" ;;
 esac

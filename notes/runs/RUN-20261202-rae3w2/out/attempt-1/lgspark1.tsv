@@ -1,0 +1,19 @@
+lgspark1	verify	fail(127)	0	timeout: failed to run command ‘nix_’: No such file or directory
+lgspark1	files	-	-	0 narinfo, 0 NAR files, 0 NARs named; 512
+lgspark1	dry-big1	-	-	this derivation will be built;
+lgspark1	fetch-big1	fail(127)	0	timeout: failed to run command ‘nix_’: No such file or directory
+lgspark1	from-big1	-	-	ceph 0, upstream 0, built 0
+lgspark1	dry-big2	-	-	this derivation will be built;
+lgspark1	fetch-big2	fail(127)	0	timeout: failed to run command ‘nix_’: No such file or directory
+lgspark1	from-big2	-	-	ceph 0, upstream 0, built 0
+lgspark1	dry-big3	-	-	this derivation will be built;
+lgspark1	fetch-big3	fail(127)	0	timeout: failed to run command ‘nix_’: No such file or directory
+lgspark1	from-big3	-	-	ceph 0, upstream 0, built 0
+lgspark1	dry-big4	-	-	this derivation will be built;
+lgspark1	fetch-big4	fail(127)	0	timeout: failed to run command ‘nix_’: No such file or directory
+lgspark1	from-big4	-	-	ceph 0, upstream 0, built 0
+lgspark1	dry-big5	-	-	this derivation will be built;
+lgspark1	fetch-big5	fail(127)	0	timeout: failed to run command ‘nix_’: No such file or directory
+lgspark1	from-big5	-	-	ceph 0, upstream 0, built 0
+lgspark1	verify	fail(127)	0	timeout: failed to run command ‘nix_’: No such file or directory
+lgspark1	files	-	-	0 narinfo, 0 NAR files, 0 NARs named; 512
