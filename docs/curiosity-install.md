@@ -37,6 +37,14 @@ umount /mnt
 ```
 
 ## 3. Mount as the config does
+First move SPARKDATA out of /mnt: the live system mounts it at /mnt/sparkdata, which the new
+root on /mnt would hide (and exFAT will not mount the same drive twice). Step 4 reads it from
+/run/sd.
+```
+systemctl stop mnt-sparkdata.automount mnt-sparkdata.mount
+mkdir -p /run/sd
+mount -t exfat -o ro /dev/disk/by-label/SPARKDATA /run/sd
+```
 With `cryptroot` still open from step 2, disko mounts the layout under /mnt (mount only; it
 never partitions or formats):
 ```
@@ -62,14 +70,8 @@ mount -o umask=0077 /dev/disk/by-partuuid/4756e714-769d-448d-8e8d-a34aec27080a /
 
 ## 4. The host key and the sandhi identity
 The installed system keeps them on the encrypted disk; this is the last time they come from
-SPARKDATA (ADR-0024). agenix needs the host key during the install's activation. The live
-system's /mnt/sparkdata is hidden under the new root on /mnt, and exFAT will not mount the
-same drive twice: release that mount (systemd owns it, as an automount), then mount the drive
-outside /mnt, read-only:
+SPARKDATA (ADR-0024). agenix needs the host key during the install's activation.
 ```
-systemctl stop mnt-sparkdata.automount mnt-sparkdata.mount   # or: umount /dev/sda1
-mkdir -p /run/sd
-mount -t exfat -o ro /dev/disk/by-label/SPARKDATA /run/sd
 install -d -m 0755 /mnt/etc/ssh
 install -m 0600 /run/sd/config/curiosity/ssh_host_ed25519_key     /mnt/etc/ssh/
 install -m 0644 /run/sd/config/curiosity/ssh_host_ed25519_key.pub /mnt/etc/ssh/
@@ -77,6 +79,9 @@ install -d -m 0700 /mnt/var/lib/sandhi-ank/leoank
 install -m 0600 /run/sd/config/curiosity/sandhi/leoank/tailscaled.state /mnt/var/lib/sandhi-ank/leoank/
 umount /run/sd
 ```
+If the new root is already on /mnt, the live mount at /mnt/sparkdata cannot be unmounted
+(its path now leads into the new root): unmount the new root first (`umount /mnt/efi
+/mnt/boot /mnt/swap /mnt/var/log /mnt/nix /mnt/home; umount /mnt`), then do step 3 again.
 
 ## 5. Install
 ```
