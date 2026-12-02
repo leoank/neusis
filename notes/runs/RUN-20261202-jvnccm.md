@@ -14,9 +14,9 @@ commit: ab49030178e4ea27059d15b70061152272e83668
 host: rogue
 outputs:
   - path: notes/runs/RUN-20261202-jvnccm/probe-lgspark1.txt
-    sha256: ae541593f561cf114afe77f0c2c1c50cd83a99e8c89c8e5eced6c7dc8b3b070a
+    sha256: 32cf43ef1342148ac323e59450144167a771788196dbf1f0d2a8d9e6dc9fa53c
   - path: notes/runs/RUN-20261202-jvnccm/probe-lgspark2.txt
-    sha256: 0ad8b21760d5f4e254ab0632f949564c585bc9fc924b2c3118b380c60390a69f
+    sha256: b293d1613b525486cae1234fa5cc768054ba05aea830b6952bcad2e966409bba
 ---
 
 ## Notes
@@ -24,6 +24,10 @@ Driven from rogue over ssh; the probe itself ran as `kumar` on lgspark1 at 2026-
 (second pass, with the installed-program and `/ssd` sections, at ab49030). lgspark2:
 `ssh: connect … No route to host`, as on 2026-11-17. Read-only apart from a `mktemp -d`
 in each candidate directory, removed again.
+
+The outputs were redacted on 2026-12-02 (Ank's request): the site's internal DNS suffix and
+the NFS server's name and exports are removed, and the hashes recorded again. A rerun
+produces the unredacted text.
 
 What it showed (`probe-lgspark1.txt`):
 - `/nix` is the empty `root:root 0755` directory from the 2026-11-09 reset; apt Nix 2.18.1,
