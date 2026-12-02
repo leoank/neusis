@@ -35,7 +35,7 @@
           expected = {
             on = true;
             listens = true;
-            tailnetPorts = [ 9478 ];
+            tailnetPorts = [ 9478 9479 ];
             publicPorts = false;
             failed = [ ];
           };

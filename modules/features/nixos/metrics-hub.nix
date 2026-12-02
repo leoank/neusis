@@ -1,7 +1,8 @@
 # Neusis feature: the fleet's metrics hub (anvesana ADR-0028), on ghost001.
 #
 #   vmagent         scrapes every node's `anvesana monitor` (:9478) over the tailnet, adding a
-#                   `machine` label per target, and writes everything to
+#                   `machine` label per target, and the phase of any running benchmark
+#                   (:9479, job anvesana-bench, down between runs), and writes everything to
 #   VictoriaMetrics on 127.0.0.1:8428, a year of samples, read by
 #   Grafana         on :3000, tailnet only, with anvesana's dashboards provisioned from the
 #                   anvesana flake (dashboards/*.json) against the `victoriametrics` datasource.
@@ -41,6 +42,16 @@
               job_name = "anvesana";
               static_configs = lib.mapAttrsToList (machine: target: {
                 targets = [ target ];
+                labels = { inherit machine; };
+              }) nodes;
+            }
+            {
+              # `bench run` serves anvesana_bench_phase here only while a run lasts, so
+              # these targets are down the rest of the time; finer steps for phase edges.
+              job_name = "anvesana-bench";
+              scrape_interval = "5s";
+              static_configs = lib.mapAttrsToList (machine: target: {
+                targets = [ (lib.replaceStrings [ ":9478" ] [ ":9479" ] target) ];
                 labels = { inherit machine; };
               }) nodes;
             }

@@ -14,9 +14,12 @@ through Alloy.
 ## Decision
 - **Nodes:** each imports anvesana's `anvesana-monitor` module (NixOS or nix-darwin) and
   `features.agnostic.anvesana-monitor`. The daemon serves :9478; NixOS opens it on
-  `tailscale0` only. Today: curiosity and rogue.
+  `tailscale0` only. During a benchmark run, `bench run`'s monitor serves the run's phase on
+  :9479 (opened the same way) for anvesana's run-overlay dashboard. Today: curiosity and
+  rogue.
 - **ghost001:** `features.nixos.metrics-hub`.
-  - vmagent scrapes the nodes by tailnet name, adding a `machine` label.
+  - vmagent scrapes the nodes by tailnet name, adding a `machine` label: job `anvesana` on
+    :9478, and job `anvesana-bench` on :9479 every 5 s, down between runs.
   - VictoriaMetrics keeps a year of samples on 127.0.0.1:8428.
   - Grafana serves :3000 on the tailnet only, with anvesana's dashboards from the flake
     input.

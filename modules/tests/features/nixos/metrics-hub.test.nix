@@ -50,6 +50,7 @@
         ];
       };
       job = builtins.head hub.services.vmagent.prometheusConfig.scrape_configs;
+      bench = builtins.elemAt hub.services.vmagent.prometheusConfig.scrape_configs 1;
       ds = builtins.head hub.services.grafana.provision.datasources.settings.datasources;
     in
     {
@@ -60,6 +61,8 @@
             write = hub.services.vmagent.remoteWrite.url;
             job = job.job_name;
             targets = map (s: "${s.labels.machine}=${builtins.head s.targets}") job.static_configs;
+            benchJob = bench.job_name;
+            benchTargets = map (s: "${s.labels.machine}=${builtins.head s.targets}") bench.static_configs;
           };
           expected = {
             vm = "127.0.0.1:8428";
@@ -69,6 +72,12 @@
               "curiosity=curiosity:9478"
               "ghost001=127.0.0.1:9478"
               "rogue=rogue:9478"
+            ];
+            benchJob = "anvesana-bench";
+            benchTargets = [
+              "curiosity=curiosity:9479"
+              "ghost001=127.0.0.1:9479"
+              "rogue=rogue:9479"
             ];
           };
         };
