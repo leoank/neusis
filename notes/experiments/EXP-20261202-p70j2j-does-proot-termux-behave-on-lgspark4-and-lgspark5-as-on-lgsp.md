@@ -4,9 +4,9 @@ type: experiment
 schema_version: 1
 title: Does proot-termux behave on lgspark4 and lgspark5 as on lgspark1, and do the same flakes give the same store paths there?
 project: PRJ-0001
-status: active            # planned | active | paused | concluded | abandoned
+status: concluded           # planned | active | paused | concluded | abandoned
 review: pending
-outcome: null             # null | positive | negative | inconclusive | infra
+outcome: positive            # null | positive | negative | inconclusive | infra
 influenced_by: [EXP-20261202-jvnbjz]
 created: 2026-12-02
 author: agent:claude-neusis-lgspark-nix
@@ -43,7 +43,15 @@ them. A failure names the host difference to chase.
 ## Runs
 One line per run after its link, what was tried and what it showed; `yajna validate`
 rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261202-p70j5h]] proot-termux's six tests on lgspark4 and lgspark5, and their store paths against lgspark1's (running)
+- [[RUN-20261202-p70j5h]] proot-termux passes all six tests on lgspark4 and lgspark5, with the same store paths as lgspark1
 
 ## Conclusion
 Written when status becomes `concluded`; an agent's draft waits for a human to approve it.
+
+Both hypotheses held ([[RUN-20261202-p70j5h]]). proot-termux with a local store on `/ssd`
+passes all six tests on lgspark4 and lgspark5 as on lgspark1, and the times that measure
+work rather than downloads are the same on all three (home-manager generation 20 s, `hello`
+rebuilt from source 28 s). The same flakes give the same store paths on every spark (the
+home-manager generation and the Python env match), so whatever one spark builds is valid on
+the others: S7 can move builds between sparks with `nix copy` or a shared cache. For the
+project: proot-termux is the approach for every spark, not one. lgspark2 is still down.
