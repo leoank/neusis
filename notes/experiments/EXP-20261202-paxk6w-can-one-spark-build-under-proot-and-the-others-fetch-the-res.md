@@ -4,9 +4,9 @@ type: experiment
 schema_version: 1
 title: Can one spark build under proot and the others fetch the result from a signed cache on Ceph, or over ssh straight into their stores?
 project: PRJ-0001
-status: active            # planned | active | paused | concluded | abandoned
+status: concluded         # planned | active | paused | concluded | abandoned
 review: pending
-outcome: null             # null | positive | negative | inconclusive | infra
+outcome: positive         # null | positive | negative | inconclusive | infra
 influenced_by: [EXP-20261202-p70j2j]
 created: 2026-12-02
 author: agent:claude-neusis-lgspark-nix
@@ -49,7 +49,26 @@ lands its results the same way). H2 decides whether a direct spark-to-spark copy
 ## Runs
 One line per run after its link, what was tried and what it showed; `yajna validate`
 rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261202-paxmah]] lgspark4 builds under proot; lgspark5 fetches from a signed cache on Ceph, and receives a second build over ssh (running)
+- [[RUN-20261202-paxmah]] lgspark4 builds under proot; lgspark5 fetches from a signed cache on Ceph, and receives a second build over ssh: both routes work (ssh after two script fixes: daemon-trust-override, signing)
 
 ## Conclusion
-Written when status becomes `concluded`; an agent's draft waits for a human to approve it.
+Draft (agent, 2026-12-02), for Ank to approve. Both hypotheses hold, without root, with each
+spark keeping its own store.
+
+H1 holds: a path built under proot on lgspark4 and copied into a signed `file://` cache on Ceph
+was fetched by lgspark5 instead of built (nothing to build, one path of 75 KiB to fetch), arrived
+with lgspark4's `spark-cache-1` signature and ran. Only what cache.nixos.org lacks lands on Ceph
+(11 files, 11 MB for this closure), so Ceph's weakness with many small files does not bite.
+
+H2 holds too: `nix copy --to ssh-ng://<spark>?remote-program=<wrapper>` lands a path in another
+spark's store, where the wrapper runs `nix daemon --stdio --force-trusted` inside proot. It
+needs `daemon-trust-override` among the experimental features, and the path must carry a
+signature the receiver trusts; nothing about proot or the daemon protocol got in the way.
+
+What this means for the choice (Ank's to make): the Ceph cache is the default way builds move,
+since every spark and every SLURM job reads Ceph and nothing needs to be up but the filesystem;
+the ssh copy is for pushing a result to one particular spark without going through Ceph (and is
+how a remote-builder setup would hand results back). Both rest on one signing key, which here
+sat on lgspark4's `/ssd` only; a real setup keeps it in one place and gives the public key to
+every consumer. Not tested: concurrent writers to the Ceph cache, GC of the cache, and a SLURM
+job reading it.

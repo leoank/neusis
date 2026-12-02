@@ -135,8 +135,25 @@ user, 7-day wall clock; the `ml` partition (A100) is for machine learning only.
 One local store per machine, each with its own database and GC; builds travel between them as
 files. **Do not share one store between machines** (on NFS, Ceph or `/flash`): Nix's GC on one
 host cannot see what runs on another and deletes paths in use, and its SQLite database is not
-safe across hosts (report §7). Which cache the sparks and jobs share (a signed `file://` cache
-on Ceph, `nix copy` over ssh between sparks) is being decided by EXP-20261202-paxk6w.
+safe across hosts (report §7). Two routes are tested (EXP-20261202-paxk6w); which one becomes
+the standard is still open:
+
+- **A signed file cache on Ceph** (`/cephfs/kumar/nix-cache`): the building spark copies its
+  result in, signed; every consumer lists it as a substituter and trusts the key. Only what
+  cache.nixos.org lacks lands there.
+  ```bash
+  nix copy --to "file:///cephfs/$USER/nix-cache?compression=zstd&secret-key=$KEY" <path>
+  # consumers: substituters = file:///cephfs/$USER/nix-cache https://cache.nixos.org
+  #            trusted-public-keys = cache.nixos.org-1:… <the spark key's public half>
+  ```
+- **`nix copy` over ssh into another spark's store**, whose nix runs inside proot:
+  `nix copy --to "ssh-ng://<spark>?remote-program=<wrapper>" <path>`, the wrapper being
+  `proot -b <store>:/nix nix daemon --stdio --force-trusted` with
+  `experimental-features = … daemon-trust-override` and the spark key in its
+  `trusted-public-keys`. Sign first (`nix store sign -r -k $KEY <path>`): the receiver refuses
+  unsigned paths even from a trusted client.
+
+Not tested yet: concurrent writers to the Ceph cache, its GC, and a SLURM job reading it.
 
 ## Pitfalls seen on rogue
 
