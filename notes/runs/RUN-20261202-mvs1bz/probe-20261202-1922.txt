@@ -1,0 +1,42 @@
+
+### 0. the agenix secret, copied into the login keychain through security -i (stdin, not argv)
+keychain: "/Users/ank/Library/Keychains/login.keychain-db"
+    "acct"<blob>="kumar"
+    "ptcl"<uint32>="smb "
+    "srvr"<blob>="cephfs"
+
+### 1. shares, listed without a prompt (-N: the password must come from the keychain)
+Share                                           Type    Comments
+-------------------------------
+ceph-groups                                     Disk    Ceph group directories
+cephfs2                                         Disk    Top level user directories
+users                                           Disk    Top level user directories
+iso                                             Disk    iso share
+scratch                                         Disk    lustre scratch space
+cephfs2-test-only                               Disk    DO NOT USE
+cephfs                                          Disk    Top level user directories
+kumar                                           Disk    Home Directories
+IPC$                                            Pipe    IPC Service (Samba 4.19.4)
+
+41 shares listed
+share to mount: cgt-group
+
+### 2. mount_smbfs from this shell, no prompt
+mounted in 0s
+//kumar@cephfs/cgt-group on /private/tmp/neusis-cephfs-probe.FkoT (smbfs, nodev, nosuid, mounted by ank)
+//kumar@cephfs/cgt-group   7.0Pi   3.5Pi   3.5Pi    51%    3.9T  3.9T   50%   /private/tmp/neusis-cephfs-probe.FkoT
+ahall
+cgt
+mbrunning
+yuer
+entries: 4
+notes/runs/RUN-20261202-mvs1bz/run.sh: line 48: /tmp/neusis-cephfs-probe.FkoT/.neusis-probe-48224: Permission denied
+unmounted
+
+### 3. the same from a launchd agent (no terminal, the session's keychain)
+MOUNTED
+ls: /tmp/neusis-cephfs-probe.FkoT: Operation not permitted
+exit 0
+launchd mount: present
+
+written: notes/runs/RUN-20261202-mvs1bz/probe-20261202-1922.txt

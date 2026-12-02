@@ -1,73 +1,68 @@
 #!/usr/bin/env bash
-# EXP-20261202-mvs0hr: can a launchd agent on rogue mount the lab's Ceph SMB share unattended,
-# with the password from the login keychain? Run on rogue as ank, from the repo root, after the
-# agenix home secret mailMrclmb (the LMB account's password, declared in mail.nix) is decrypted;
-# the password is never printed, never on a command line:
-#   notes/runs/RUN-20261202-mvs1bz/run.sh     (PASSFILE= to use another file)
+# EXP-20261202-mvs0hr: can rogue mount the lab's Ceph SMB share unattended, from a launchd agent,
+# with the password only in an agenix secret? Run on rogue as ank, from the repo root:
+#   notes/runs/RUN-20261202-mvs1bz/run.sh        (PASSFILE= for another secret file)
 #
-#   notes/runs/RUN-20261202-mvs1bz/run.sh            # 1-3 below, writes probe-<time>.txt
-#   SHARE=<name> notes/runs/RUN-20261202-mvs1bz/run.sh   # pick the share to mount (default: the first listed that is not IPC$)
+# The method (second version, after `mount_smbfs -N` with a keychain copy was rejected): macOS's
+# own mounter through AppleScript, `mount volume "smb://…" as user name … with password …`,
+# with the script fed to `osascript -` on stdin, so the password is on no command line and in
+# no keychain; it lives only in the decrypted agenix file. The share is cephfs, the directory
+# kumar, the user kumar with no domain (as on curiosity, where mount.cifs used the same).
+# Every existing mount of the gateway is unmounted first, so no open session can authenticate
+# for it (the 19:22 run of the first version was confounded that way).
 set -uo pipefail
 out=${YAJNA_RUN_DIR:-$(dirname "$0")}
-SRV=${SRV:-cephfs} U=${SMBUSER:-kumar}
+SRV=${SRV:-cephfs} U=${SMBUSER:-kumar} SHAREPATH=${SHAREPATH:-cephfs/kumar}
+PASSFILE=${PASSFILE:-$(getconf DARWIN_USER_TEMP_DIR)agenix/mailMrclmb}
+vol=/Volumes/${SHAREPATH##*/}
 f="$out/probe-$(/bin/date +%Y%m%d-%H%M).txt"
 exec > >(tee "$f") 2>&1
 sec() { printf '\n### %s\n' "$*"; }
-uid=$(id -u)
-mnt=$(mktemp -d /tmp/neusis-cephfs-probe.XXXX)
-label=org.neusis.cephfs-probe
-plist=$(mktemp /tmp/$label.XXXX).plist
-cleanup() {
-  /sbin/umount "$mnt" 2>/dev/null; rmdir "$mnt" 2>/dev/null
-  launchctl bootout "gui/$uid/$label" 2>/dev/null; rm -f "$plist"
+uid=$(id -u) label=org.neusis.cephfs-probe
+plist=$(mktemp /tmp/$label.XXXX)
+mounted() { mount | grep -q " on $vol (smbfs"; }
+unmount_all() {
+  mount | awk -v s="@$SRV/" '$0 ~ /smbfs/ && index($1, s) { print $3 }' | while read -r m; do
+    /sbin/umount "$m" && echo "unmounted $m"; done
 }
-trap cleanup EXIT
 
-sec "0. the agenix secret, copied into the login keychain through security -i (stdin, not argv)"
-PASSFILE=${PASSFILE:-$(getconf DARWIN_USER_TEMP_DIR)agenix/mailMrclmb}
-[ -r "$PASSFILE" ] || { echo "cannot read $PASSFILE"; exit 1; }
-# security -i takes one command per line; the password goes in quoted, escaped for its parser
-pw=$(sed 's/\\/\\\\/g; s/"/\\"/g' "$PASSFILE" | head -1)
-printf 'add-internet-password -U -a %s -s %s -r "smb " -l "LMB cephfs" -T /sbin/mount_smbfs -T /usr/bin/smbutil -w "%s"\n' "$U" "$SRV" "$pw" | /usr/bin/security -i >/dev/null 2>&1
-unset pw
-/usr/bin/security find-internet-password -a "$U" -s "$SRV" 2>&1 | grep -E 'keychain:|"acct"|"srvr"|"ptcl"|"labl"' ||
-  { echo "the keychain item was not created"; exit 1; }
+# the mount command, as the module will run it: reads the secret, pipes AppleScript to osascript
+mountcmd=$(cat <<EOS
+pw=\$(head -1 '$PASSFILE' | sed 's/\\\\/\\\\\\\\/g; s/"/\\\\"/g')
+printf 'try\\nmount volume "smb://$SRV/$SHAREPATH" as user name "$U" with password "%s"\\nreturn "MOUNTED " & result\\non error e number n\\nreturn "ERROR " & n & " " & e\\nend try\\n' "\$pw" | /usr/bin/osascript -
+EOS
+)
 
-sec "1. shares, listed without a prompt (-N: the password must come from the keychain)"
-/usr/bin/smbutil view -N "//$U@$SRV" 2>&1 | tee "$out/.shares"
-share=${SHARE:-$(awk 'NR>2 && $2 == "Disk" { print $1; exit }' "$out/.shares")}
-rm -f "$out/.shares"
-echo "share to mount: ${share:-none}"
-[ -n "$share" ] || exit 1
+sec "0. the secret (never printed), no keychain item, no open session"
+[ -r "$PASSFILE" ] && echo "readable: $PASSFILE" || { echo "cannot read $PASSFILE"; exit 1; }
+/usr/bin/security find-internet-password -s "$SRV" >/dev/null 2>&1 && echo "keychain: an item for $SRV exists" || echo "keychain: no item for $SRV"
+unmount_all; /bin/sleep 2
 
-sec "2. mount_smbfs from this shell, no prompt"
-s=$(/bin/date +%s)
-if /sbin/mount_smbfs -N "//$U@$SRV/$share" "$mnt" 2>&1; then
-  echo "mounted in $(( $(/bin/date +%s) - s ))s"; mount | grep "$mnt"; /bin/df -h "$mnt" | tail -1
-  ls "$mnt" | head -5; echo "entries: $(ls "$mnt" | wc -l)"
-  echo probe >"$mnt/.neusis-probe-$$" && rm -f "$mnt/.neusis-probe-$$" && echo "write: ok"
-  /sbin/umount "$mnt" && echo "unmounted"
-else
-  echo "mount_smbfs failed"
+sec "1. mount from this shell"
+s=$(/bin/date +%s); bash -c "$mountcmd"; echo "took $(( $(/bin/date +%s) - s ))s"
+if mounted; then
+  echo "entries: $(ls "$vol" | wc -l)"; echo probe >"$vol/.neusis-probe-$$" && rm -f "$vol/.neusis-probe-$$" && echo "write: ok"
 fi
+unmount_all; /bin/sleep 2
 
-sec "3. the same from a launchd agent (no terminal, the session's keychain)"
+sec "2. the same from a launchd agent in the GUI session"
 cat >"$plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
   <key>Label</key><string>$label</string>
-  <key>ProgramArguments</key><array>
-    <string>/bin/sh</string><string>-c</string>
-    <string>/sbin/mount_smbfs -N //$U@$SRV/$share $mnt &amp;&amp; echo MOUNTED &amp;&amp; ls $mnt | head -3; echo "exit \$?"</string>
-  </array>
-  <key>StandardOutPath</key><string>$mnt.out</string>
-  <key>StandardErrorPath</key><string>$mnt.out</string>
+  <key>ProgramArguments</key><array><string>/bin/bash</string><string>-c</string>
+    <string>$(printf '%s' "$mountcmd" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g')</string></array>
+  <key>StandardOutPath</key><string>$plist.out</string>
+  <key>StandardErrorPath</key><string>$plist.out</string>
   <key>RunAtLoad</key><true/>
 </dict></plist>
 EOF
 launchctl bootstrap "gui/$uid" "$plist" 2>&1
-for _ in $(seq 1 30); do grep -q '^exit' "$mnt.out" 2>/dev/null && break; /bin/sleep 1; done
-cat "$mnt.out" 2>/dev/null; rm -f "$mnt.out"
-mount | grep -q "$mnt" && echo "launchd mount: present" || echo "launchd mount: absent"
-echo; echo "written: $f"
+for _ in $(seq 1 45); do mounted && break; grep -q ERROR "$plist.out" 2>/dev/null && break; /bin/sleep 1; done
+echo "agent said: $(cat "$plist.out" 2>/dev/null)"
+mounted && { echo "launchd mount: present"; echo "entries: $(ls "$vol" | wc -l)"; } || echo "launchd mount: absent"
+launchctl bootout "gui/$uid/$label" 2>/dev/null; rm -f "$plist" "$plist.out"
+/usr/bin/security find-internet-password -s "$SRV" >/dev/null 2>&1 && echo "keychain afterwards: an item exists" || echo "keychain afterwards: none"
+echo; echo "the launchd mount is left in place at $vol (if present)"
+echo "written: $f"
