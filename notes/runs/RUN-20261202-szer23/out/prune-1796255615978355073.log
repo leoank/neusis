@@ -1,0 +1,7 @@
+narinfos: 10, delete 4, keep 6
+NAR files to delete: 6 (16.8 MB); unnamed but younger than 24 h, kept: 1
+  - /nix/store/19lak4krdspcjpq7kg7lkjjsbj3i5qfn-lab-top-1796255566 (effective age 30.0 d)
+  - /nix/store/f5037ky3wqly81220gv4nzjfvnaafxxm-lab-dep-1796255566 (effective age 30.0 d)
+  - /nix/store/hri09z37qv4bszj2ld00lkcmmkxqd9gh-lab-big1-1796255566 (effective age 30.0 d)
+  - /nix/store/w3hnng0zc2zjz30r30i58wi54s69yxd0-lab-top2-1796255566 (effective age 2.0 d)
+dry run: nothing deleted (--apply to delete)
