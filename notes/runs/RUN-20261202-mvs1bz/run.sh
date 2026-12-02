@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # EXP-20261202-mvs0hr: can a launchd agent on rogue mount the lab's Ceph SMB share unattended,
 # with the password from the login keychain? Run on rogue as ank, from the repo root, after the
-# agenix home secret lmbPassword is decrypted (its path from the home bundle; the password is
-# never printed, never on a command line):
-#   PASSFILE=<path of age.secrets.lmbPassword> notes/runs/RUN-20261202-mvs1bz/run.sh
+# agenix home secret mailMrclmb (the LMB account's password, declared in mail.nix) is decrypted;
+# the password is never printed, never on a command line:
+#   notes/runs/RUN-20261202-mvs1bz/run.sh     (PASSFILE= to use another file)
 #
 #   notes/runs/RUN-20261202-mvs1bz/run.sh            # 1-3 below, writes probe-<time>.txt
 #   SHARE=<name> notes/runs/RUN-20261202-mvs1bz/run.sh   # pick the share to mount (default: the first listed that is not IPC$)
@@ -24,7 +24,7 @@ cleanup() {
 trap cleanup EXIT
 
 sec "0. the agenix secret, copied into the login keychain through security -i (stdin, not argv)"
-PASSFILE=${PASSFILE:?set PASSFILE to the decrypted lmbPassword secret}
+PASSFILE=${PASSFILE:-$(getconf DARWIN_USER_TEMP_DIR)agenix/mailMrclmb}
 [ -r "$PASSFILE" ] || { echo "cannot read $PASSFILE"; exit 1; }
 # security -i takes one command per line; the password goes in quoted, escaped for its parser
 pw=$(sed 's/\\/\\\\/g; s/"/\\"/g' "$PASSFILE" | head -1)

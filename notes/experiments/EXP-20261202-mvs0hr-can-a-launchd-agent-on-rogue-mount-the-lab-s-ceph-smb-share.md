@@ -20,7 +20,7 @@ Ank wants their Ceph space mounted on rogue, declared in neusis (2026-12-02). Th
 Mac route is SMB through its Ceph gateway (`smb://cephfs`, LMB username and password), which rogue
 reaches through bbaum-pc-5's subnet route (ports 445 and 139 answer). The design is a launchd agent
 in ank's rogue home bundle that runs `mount_smbfs` at login and when the mount is gone. The
-password is an agenix home secret (`lmbPassword`, Ank's decision): `mount_smbfs` reads a password
+password is the existing agenix home secret `mailMrclmb` (the LMB account's password, already used for mail; Ank's decision): `mount_smbfs` reads a password
 only from the keychain or from the URL (a command line `ps` shows), so the agent copies the
 decrypted secret into the login keychain with `security -i` (commands on stdin, never in argv) and
 mounts with `-N`. The keychain copy also outlives the agenix file, which macOS's cleaner removes
@@ -39,9 +39,8 @@ H3 (later run): when the tailnet drops, the SMB mount hangs or goes stale rather
 so the agent must check the mount and remount, not only run at load.
 
 ## Plan
-1. Ank creates the secret (`agenix edit modules/secrets/ank/lmbPassword.age`, then `agenix
-   rekey`); the home bundle declares it, and rogue is switched so it is decrypted.
-   The run copies it into the keychain through `security -i` before testing.
+1. The secret is already decrypted on rogue (`mail.nix` declares it); the run copies it into
+   the keychain through `security -i` before testing.
 2. `notes/runs/RUN-20261202-mvs1bz/run.sh` on rogue: show the keychain item's attributes only,
    list the shares with `smbutil view -N`, mount the first disk share (or `SHARE=`) with
    `mount_smbfs -N` into a temporary directory, write and remove a file, unmount; then the same
