@@ -9,7 +9,7 @@ session_id: dd19f2b9-9049-468a-90f4-cca36fb4e07c
 host: rogue
 started: 2026-12-02T17:07+00:00
 finished: null
-created_entities: [PHS-20261202-jt9nf7, EXP-20261202-jvnbcp, EXP-20261202-jvnbjz, RUN-20261202-jvnccm, REV-20261202-jv6te8]
+created_entities: [PHS-20261202-jt9nf7, EXP-20261202-jvnbcp, EXP-20261202-jvnbjz, RUN-20261202-jvnccm, REV-20261202-jv6te8, RUN-20261202-jxehjd]
 edited_entities: []
 outcome: pending          # done | failed | aborted | pending
 created: 2026-12-02
@@ -31,3 +31,8 @@ first, then the shared-home ones, before asking the admin for anything. Review
   was stale and was regenerated (4f75c54).
 - proot PR #338 (faccessat2, the bug the wiki names) was merged in 2022 and is in 5.4.0, the
   version that failed in the report, so S1 compares versions instead of assuming a fix.
+- The probe ([[EXP-20261202-jvnbcp]]) found no setuid runtime and no usable `userns`
+  profile; `/ssd` is the local store location. lgspark2 is still unreachable.
+- `pkgsStatic.proot` does not build at the test flakes' nixpkgs (static talloc), and
+  proot's own release binary is x86_64 only; the run uses Alpine's static 5.4.0 (as
+  nix-portable does) and glibc builds of 5.5.0 and termux shipped with their libraries.

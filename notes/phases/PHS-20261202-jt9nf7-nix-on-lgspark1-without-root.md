@@ -33,9 +33,9 @@ One item per piece of work, ticked when it lands; add items as the plan grows an
 done ones. The project page's *Progress* lists this phase on one line.
 
 Store (first):
-- [ ] S0 What the host offers without root: setuid Apptainer, AppArmor `userns` profiles, `/nix` state, a persistent local directory at the same path on every spark ([[EXP-20261202-jvnbcp]])
+- [x] S0 What the host offers without root: setuid Apptainer, AppArmor `userns` profiles, `/nix` state, a persistent local directory at the same path on every spark ([[EXP-20261202-jvnbcp]])
 - [ ] S1 proot with the store on local disk: current proot (5.5.0) against nixpkgs' 5.4.0 and the termux fork, with and without `PROOT_NO_SECCOMP`; does `test -x` work, does a Python dev shell import numpy, does a home-manager generation build, and how slow is it ([[EXP-20261202-jvnbjz]])
-- [ ] S2 Apptainer, only if S0 finds a setuid install: a real `/nix/store` bound from local disk at native speed
+- [ ] S2 Apptainer, only if S0 finds a setuid install: a real `/nix/store` bound from local disk at native speed (dropped: none installed, [[EXP-20261202-jvnbcp]])
 - [ ] S3 A store dir of our own (same path on every spark) with curiosity as its Hydra: curiosity builds the closures with that store dir, pushes them to a cache (attic on ghost001, or a `file://` cache), and lgspark1 substitutes without root; cost per nixpkgs bump measured
 - [ ] S4 Speculative, only if S1-S3 fail: a store dir of exactly ten characters (`/var/tmp/s`), filled from cache.nixos.org by rewriting each NAR byte for byte (`/nix/store/<h1>` to `/var/tmp/s/<h2>`, the same length)
 - [ ] S5 GPU: CUDA from nixpkgs finds the host's `libcuda` in the chosen environment (nix-gl-host, or a bind to `/run/opengl-driver/lib`)

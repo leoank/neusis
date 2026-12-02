@@ -1,0 +1,63 @@
+{
+  "nodes": {
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1793110635,
+        "narHash": "sha256-dhoW6VgFWlaodSY5jrBn+CF2FLmaUvDVgM7+C7T2+NM=",
+        "owner": "nixos",
+        "repo": "nixpkgs",
+        "rev": "31ecbaca1bdefa45dffc409f0250bd8039ea0010",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nixos",
+        "repo": "nixpkgs",
+        "rev": "31ecbaca1bdefa45dffc409f0250bd8039ea0010",
+        "type": "github"
+      }
+    },
+    "proot-5_5": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1790969777,
+        "narHash": "sha256-cCsCr6jpvAIYWlxIC2H6nhI5FFI3ApetD/yAaJbDO28=",
+        "owner": "proot-me",
+        "repo": "proot",
+        "rev": "25dc6a3134891f98a79f57ce1c2c1b23ff15cad1",
+        "type": "github"
+      },
+      "original": {
+        "owner": "proot-me",
+        "ref": "v5.5.0",
+        "repo": "proot",
+        "type": "github"
+      }
+    },
+    "proot-termux": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795486529,
+        "narHash": "sha256-lJFKbh5yTBZuXEkvb/dwWI1YtWnvUjNmvE4QEZ2DLfE=",
+        "owner": "termux",
+        "repo": "proot",
+        "rev": "c0b2d098469a64a88c0a7e240b1a1dc252988cdb",
+        "type": "github"
+      },
+      "original": {
+        "owner": "termux",
+        "repo": "proot",
+        "rev": "c0b2d098469a64a88c0a7e240b1a1dc252988cdb",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "nixpkgs": "nixpkgs",
+        "proot-5_5": "proot-5_5",
+        "proot-termux": "proot-termux"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}

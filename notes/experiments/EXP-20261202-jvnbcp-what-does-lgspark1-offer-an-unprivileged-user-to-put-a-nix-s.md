@@ -4,9 +4,9 @@ type: experiment
 schema_version: 1
 title: What does lgspark1 offer an unprivileged user to put a Nix store at /nix/store, and where can a persistent local store live?
 project: PRJ-0001
-status: active            # planned | active | paused | concluded | abandoned
+status: concluded           # planned | active | paused | concluded | abandoned
 review: pending
-outcome: null             # null | positive | negative | inconclusive | infra
+outcome: positive            # null | positive | negative | inconclusive | infra
 influenced_by: []
 created: 2026-12-02
 author: agent:claude-neusis-lgspark-nix
@@ -57,7 +57,25 @@ output. lgspark2 is a bonus: it was unreachable on 2026-11-17.
 ## Runs
 One line per run after its link, what was tried and what it showed; `yajna validate`
 rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261202-jvnccm]] compute run, not yet described
+- [[RUN-20261202-jvnccm]] read-only probe of lgspark1 over ssh: no setuid container runtime, no usable userns profile, `/ssd` a persistent local `1777` directory; lgspark2 unreachable
 
 ## Conclusion
 Written when status becomes `concluded`; an agent's draft waits for a human to approve it.
+
+All four hypotheses held ([[RUN-20261202-jvnccm]]):
+- H1: no Apptainer or Singularity (nor podman, enroot, Charliecloud), so S2 of
+  [[PHS-20261202-jt9nf7]] is dropped.
+- H2: `/ssd` is the persistent local directory: `1777` on the root ext4 NVMe, no tmpfiles
+  rule, already used for scratch by another lab member. `/tmp` is aged after 30 days and
+  emptied at boot; `/scratch` is Lustre and shared, so it carries the same database risk as
+  NFS. Stores in the next experiments live under `/ssd/kumar`. Whether `/ssd` exists on the
+  other sparks is open: lgspark2 is still unreachable.
+- H3: the only installed programs that AppArmor lets create user namespaces are Chrome,
+  NVIDIA AI Workbench and Thunderbird. None is a sanctioned way to get a mount namespace for
+  Nix, so without the admin the options are proot ([[EXP-20261202-jvnbjz]]) and a store dir
+  of our own (S3).
+- H4: `/nix` is the empty `root:root` directory from 2026-11-09; the apt daemon runs with no
+  socket.
+
+Also: cuda-maintainers.cachix.org now answers 401, so the CUDA cache for S5 has to be found
+again (or built on curiosity).
