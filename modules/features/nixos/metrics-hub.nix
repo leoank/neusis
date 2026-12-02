@@ -9,8 +9,11 @@
 #
 # metrics-hub-grafana-cloud adds the forward of a keep-list to Grafana Cloud.
 #
-# Secret (edit with `agenix edit modules/secrets/ank/grafanaAdminPassword.age`, then `agenix
-# rekey`): grafanaAdminPassword, Grafana's admin password, one line.
+# Secrets (edit each with `agenix edit modules/secrets/ank/<name>.age`, then `agenix rekey`):
+#   grafanaAdminPassword  Grafana's admin password, one line.
+#   grafanaSecretKey      Grafana's secret_key, which encrypts secrets in its database; NixOS
+#                         26.05 has no default. A random line (`openssl rand -base64 32`), set
+#                         once: there is no supported way to rotate it.
 { ... }:
 {
   flake.neusis.features.nixos.metrics-hub =
@@ -63,6 +66,10 @@
         rekeyFile = ../../secrets/ank/grafanaAdminPassword.age;
         owner = "grafana";
       };
+      age.secrets.grafanaSecretKey = {
+        rekeyFile = ../../secrets/ank/grafanaSecretKey.age;
+        owner = "grafana";
+      };
       services.grafana = {
         enable = true;
         settings = {
@@ -71,6 +78,7 @@
             http_port = 3000;
           };
           security.admin_password = "$__file{${config.age.secrets.grafanaAdminPassword.path}}";
+          security.secret_key = "$__file{${config.age.secrets.grafanaSecretKey.path}}";
           analytics.reporting_enabled = false;
         };
         provision = {

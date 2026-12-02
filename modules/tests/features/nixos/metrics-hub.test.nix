@@ -89,6 +89,7 @@
             tailnet = hub.networking.firewall.interfaces.tailscale0.allowedTCPPorts;
             public = lib.elem 3000 hub.networking.firewall.allowedTCPPorts;
             password = hub.services.grafana.settings.security.admin_password;
+            secretKey = hub.services.grafana.settings.security.secret_key;
           };
           expected = {
             uid = "victoriametrics";
@@ -97,6 +98,7 @@
             tailnet = [ 3000 ];
             public = false;
             password = "$__file{/run/agenix/grafanaAdminPassword}";
+            secretKey = "$__file{/run/agenix/grafanaSecretKey}";
           };
         };
         test-grafana-cloud-first-victoriametrics-second = {
