@@ -54,6 +54,27 @@
         else
           lib.getExe' cfg.package "deskflow-core";
       label = "org.nix-community.home.deskflow";
+      # Deskflow's clipboard under Wayland goes through the RemoteDesktop portal's clipboard,
+      # which libportal has from 0.10.0; built against an older one (nixpkgs has 0.9.1),
+      # deskflow leaves it out: input works, the clipboard silently does not (curiosity,
+      # 2026-12-02). Until nixpkgs catches up, deskflow is built against 0.11.0, whose own
+      # code already carries nixpkgs' qt6.9 patch.
+      deskflowPackage =
+        if lib.versionOlder pkgs.libportal.version "0.10.0" then
+          pkgs.deskflow.override {
+            libportal = pkgs.libportal.overrideAttrs {
+              version = "0.11.0";
+              src = pkgs.fetchFromGitHub {
+                owner = "flatpak";
+                repo = "libportal";
+                rev = "0.11.0";
+                hash = "sha256-9p1YniRgPxHGaV8hRwIyYaIrXDcXboq3kKHZ6xrJn70=";
+              };
+              patches = [ ];
+            };
+          }
+        else
+          pkgs.deskflow;
       openssl = lib.getExe pkgs.openssl;
 
       # Every screen a layout names: the links' sources and targets.
@@ -300,17 +321,16 @@
           };
         };
         logLevel = lib.mkOption {
+          # The levels deskflow 1.27 knows; it takes anything else as INFO, silently.
           type = lib.types.enum [
-            "Fatal"
-            "Error"
-            "Warning"
-            "Note"
-            "Info"
-            "Debug"
-            "Debug1"
-            "Debug2"
+            "FATAL"
+            "ERROR"
+            "WARNING"
+            "INFO"
+            "DEBUG"
+            "VERBOSE"
           ];
-          default = "Info";
+          default = "INFO";
         };
         stateDir = lib.mkOption {
           type = lib.types.str;
@@ -325,8 +345,8 @@
         };
         package = lib.mkOption {
           type = lib.types.package;
-          default = pkgs.deskflow;
-          defaultText = lib.literalExpression "pkgs.deskflow";
+          default = deskflowPackage;
+          defaultText = lib.literalExpression "pkgs.deskflow, built against libportal 0.11.0 while nixpkgs' is older than 0.10.0";
           description = "Linux: the Deskflow package whose deskflow-core runs.";
         };
       };

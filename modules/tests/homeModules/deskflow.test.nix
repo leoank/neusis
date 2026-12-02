@@ -149,11 +149,34 @@
             else
               {
                 exec = [
-                  "${lib.getExe' testPkgs.deskflow "deskflow-core"} server -s ${server.home.homeDirectory}/.config/deskflow/Deskflow.conf"
+                  "${lib.getExe' server.neusis.deskflow.package "deskflow-core"} server -s ${server.home.homeDirectory}/.config/deskflow/Deskflow.conf"
                 ];
                 wantedBy = [ "graphical-session.target" ];
                 partOf = [ "graphical-session.target" ];
               };
+        };
+
+        # On Linux deskflow is built against a libportal with the clipboard API (0.10.0+),
+        # or its Wayland clipboard is compiled out; and the log level is one deskflow knows.
+        test-linux-clipboard-and-log-level = {
+          expr = {
+            # macOS: deskflow does not use libportal
+            libportal =
+              isDarwin
+              || (
+                let
+                  lp = lib.findFirst (
+                    p: (p.pname or "") == "libportal"
+                  ) null server.neusis.deskflow.package.buildInputs;
+                in
+                lp != null && !(lib.versionOlder lp.version "0.10.0")
+              );
+            level = lib.hasInfix "level=INFO" (file server "profiles/home/Deskflow.conf");
+          };
+          expected = {
+            libportal = true;
+            level = true;
+          };
         };
 
         # deskflow-switch is on PATH; the activation keeps the layout picked at runtime and
