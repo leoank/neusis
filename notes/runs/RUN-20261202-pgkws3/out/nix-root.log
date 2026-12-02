@@ -1,0 +1,4 @@
+[2026-12-02T20:35:23Z ERROR nix_user_chroot] failed to bind mount /ceph.backup to /ssd/kumar-6915492/nix-chroot.aLjFFp/ceph.backup: ENODEV: No such device
+drwxr-xr-x 3 kumar kumar 20 Dec  2 20:35 /nix
+kumar
+/nix is ours

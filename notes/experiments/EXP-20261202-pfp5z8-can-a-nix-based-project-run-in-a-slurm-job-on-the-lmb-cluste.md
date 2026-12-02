@@ -4,9 +4,9 @@ type: experiment
 schema_version: 1
 title: Can a Nix-based project run in a SLURM job on the LMB cluster's nodes, and with what (user namespaces, proot, a store on the node's /ssd, the Ceph cache)?
 project: PRJ-0001
-status: active            # planned | active | paused | concluded | abandoned
+status: concluded           # planned | active | paused | concluded | abandoned
 review: pending
-outcome: null             # null | positive | negative | inconclusive | infra
+outcome: positive            # null | positive | negative | inconclusive | infra
 influenced_by: [EXP-20261202-jvnbcp, EXP-20261202-paxk6w]
 created: 2026-12-02
 author: agent:claude-neusis-lgspark-nix
@@ -48,8 +48,25 @@ H1-H3 answered from the probes, and a way to run a flake in a job named (or the 
 ## Runs
 One line per run after its link, what was tried and what it showed; `yajna validate`
 rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261202-pfp5j1]] read-only probe of hex, hal and max, kumar's SLURM association, and one 1-CPU 2-minute job probing a node (running)
-- [[RUN-20261202-pgkws3]] a SLURM job on a cpu node: nix-user-chroot over a store on the node's /ssd, sandbox on; hello, the Python dev shell and a from-source rebuild (running)
+- [[RUN-20261202-pfp5j1]] read-only probe of hex, hal and max, kumar's SLURM association, and one 1-CPU 2-minute job probing a node 
+- [[RUN-20261202-pgkws3]] a SLURM job on a cpu node: nix-user-chroot over a store in the job's own /ssd directory; hello, the Python dev shell and a sandboxed from-source rebuild all pass(running)
 
 ## Conclusion
 Written when status becomes `concluded`; an agent's draft waits for a human to approve it.
+
+Yes, and more easily than on the sparks ([[RUN-20261202-pfp5j1]], [[RUN-20261202-pgkws3]]).
+- H1 held: the submit hosts and nodes run AlmaLinux 9.9 with unprivileged user namespaces
+  allowed (and bwrap, apptainer, podman installed). In a SLURM job, nix-user-chroot binds a
+  store to a real `/nix`, at native speed, and Nix's build sandbox works (confirmed with
+  `sandbox-fallback = false`). No proot is needed on the cluster.
+- H2 was false: SLURM already accepts kumar's jobs (account `lmb`).
+- H3 held, with one change of plan: nodes reach cache.nixos.org, github and the CUDA cache, and
+  see `/cephfs`; but `/ssd` on a node is root's, and each job gets its own `/ssd/<user>-<jobid>`,
+  removed after the job. So the store lives for one job: a cold start fetched the Python dev
+  shell's closure (2 GB) in under a minute, fine for long jobs. For many short jobs, the shared
+  Ceph cache ([[EXP-20261202-paxk6w]]) or a store kept on `/cephfs`/`/flash` for reading are the
+  next things to try.
+- Static nix needs `NIX_SSL_CERT_FILE=/etc/pki/tls/certs/ca-bundle.crt` there.
+For the project: a job wrapper (`nix-user-chroot "$SLURM_TMPDIR/nix" nix develop …`) is enough to
+run the lab's flakes on the cluster today; GPU jobs (the gpu/agpu/ml partitions, with the CUDA
+cache) and a per-node or shared store across jobs are the open questions.
