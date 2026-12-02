@@ -91,3 +91,4 @@ rejects a bare link here. Newest last.
 - [[EXP-20261202-jvnbcp]] What does lgspark1 offer an unprivileged user to put a Nix store at /nix/store, and where can a persistent local store live?
 - [[EXP-20261202-jvnbjz]] proot on lgspark1 with the store on local disk: only the termux fork passes (dev shell, home-manager, from-source build); upstream 5.4.0/5.5.0 break `test -x`
 - [[EXP-20261202-k46pnt]] Can curiosity build closures for a store at /ssd/kumar/nix/store and lgspark1 substitute them from our own cache, without root, and what does a nixpkgs bump cost?
+- [[EXP-20261202-kw4ca5]] What deletes home agenix secrets from rogue's $TMPDIR (agenix.d), on what rule, and why did some survive?
