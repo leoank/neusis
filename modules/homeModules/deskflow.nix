@@ -174,9 +174,13 @@
           echo "deskflow: made a TLS certificate; give the peers its fingerprint (deskflow-switch fingerprint)"
         fi
       '';
+      # macOS: stop the server and let launchd start it again (KeepAlive), rather than
+      # `launchctl kickstart -k`: a server kickstarted from comin's deploy came up connected
+      # but never saw the pointer reach an edge (rogue, 2026-12-02 18:07), while one launchd
+      # restarted itself, or one kickstarted from the login session, did.
       restart =
         if isDarwin then
-          ''/bin/launchctl kickstart -k "gui/$(id -u)/${label}" 2>/dev/null || true''
+          ''/bin/launchctl kill SIGTERM "gui/$(id -u)/${label}" 2>/dev/null || true''
         else
           "${pkgs.systemd}/bin/systemctl --user try-restart deskflow.service 2>/dev/null || true";
 
