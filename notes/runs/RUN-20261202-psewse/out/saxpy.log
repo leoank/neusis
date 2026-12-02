@@ -1,0 +1,10 @@
+this path will be fetched (70.5 KiB download, 70.5 KiB unpacked):
+  /nix/store/3hq3qzhfh2152ihmw57i000993y364da-cuda13.5-saxpy-0-unstable-2023-07-11
+copying path '/nix/store/3hq3qzhfh2152ihmw57i000993y364da-cuda13.5-saxpy-0-unstable-2023-07-11' from 'https://cache.nixos-cuda.org'...
+Start
+Runtime version: 13050
+Driver version: 13020
+Host memory initialized, copying to the device
+Scheduled a cudaMemcpy, calling the kernel
+Scheduled a kernel call
+Max error: 0.000000

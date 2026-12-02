@@ -29,7 +29,8 @@ for p in samples saxpy torch; do
   "${in[@]}" "$NIX" build --dry-run "$F#$p" >"$o/dry-$p.log" 2>&1
   rec "dry-$p" - - "$(grep -oE 'these [0-9]+ derivations? will be built' "$o/dry-$p.log" | grep -oE '[0-9]+' || echo 0) to build"
 done
-t deviceQuery "${in[@]}" "$NIX" shell "$F#samples" -c deviceQuery
+# cuda-samples 13 keeps deviceQuery under 1_Utilities/, not bin/ (the 2026-12-02 run called it by name and failed)
+t deviceQuery "${in[@]}" sh -c "$NIX build --no-link --print-out-paths $F#samples | tail -1 | xargs -I{} {}/1_Utilities/deviceQuery/deviceQuery"
 t saxpy       "${in[@]}" "$NIX" shell "$F#saxpy" -c saxpy
 t torch-cuda  "${in[@]}" "$NIX" shell "$F#torch" -c python -c '
 import time, torch

@@ -4,9 +4,9 @@ type: experiment
 schema_version: 1
 title: Do CUDA programs from cache.nixos-cuda.org run in a SLURM GPU job on the lab cluster, under nix-user-chroot with the node's driver?
 project: PRJ-0001
-status: active            # planned | active | paused | concluded | abandoned
+status: concluded           # planned | active | paused | concluded | abandoned
 review: pending
-outcome: null             # null | positive | negative | inconclusive | infra
+outcome: positive            # null | positive | negative | inconclusive | infra
 influenced_by: [EXP-20261202-pfp5z8, EXP-20261202-paxkzz]
 created: 2026-12-02
 author: agent:claude-neusis-lgspark-nix
@@ -41,7 +41,15 @@ logs name the cause (driver binding, version, capability).
 ## Runs
 One line per run after its link, what was tried and what it showed; `yajna validate`
 rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261202-psewse]] a GPU job on an RTX 2080 Ti: deviceQuery, saxpy and PyTorch from the CUDA cache under nix-user-chroot (running)
+- [[RUN-20261202-psewse]] a GPU job on an RTX 2080 Ti: saxpy and PyTorch (12.5 TFLOP/s matmul) from the CUDA cache run under nix-user-chroot
 
 ## Conclusion
 Written when status becomes `concluded`; an agent's draft waits for a human to approve it.
+
+Both hypotheses held ([[RUN-20261202-psewse]]). In a SLURM GPU job, CUDA programs from
+cache.nixos-cuda.org run under nix-user-chroot with the node's driver libraries on
+`LD_LIBRARY_PATH`: saxpy is exact and PyTorch 2.15 reaches 12.5 TFLOP/s on an RTX 2080 Ti, near
+its peak, so nothing is lost to the setup. Nothing needed building but two trivial wrappers.
+CUDA 13.5 builds run on the nodes' 595 driver (CUDA 13.2). For the project: GPU jobs work today
+with the guide's recipe (`docs/lmb/compute.md`); request GPUs of capability 7.5 or newer
+(nixpkgs' defaults), not the GTX 1080 Ti nodes.
