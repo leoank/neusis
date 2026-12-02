@@ -1,0 +1,19 @@
+lgspark5	server-start	200	-	pid 244162 rss 62124 kB
+lgspark5	server-check	-	-	pid 244162 , http 200, rss 62124 kB, cpu 00:00:00, storage 8.0K
+lgspark5	token	ok	-	913 bytes, mode 600
+lgspark5	login	ok	1	✍️ Configuring server "lab"
+lgspark5	cache-create	ok	0	✨ Created cache "lmb" on "lab"
+lgspark5	cache-public	ok	0	✅ Configured "lmb" on "lab"
+lgspark5	cache-info	-	-	               Public: true            Public Key: lmb:0jHLLnlW1rsghoWQBaPhk9VI0eaktmr1Fo0RhcPOk68= Binary Cache Endpoint: http://lgspark5:8399/lmb          API Endpoint: http://lgspark5:8399/       S
+lgspark5	build-hello-lab	ok	28	/nix/store/x147fbm47cjqalm1rnjzx66fw1c1zw43-hello-lab-1796255648-2.12.3
+lgspark5	push-hello-lab	ok	0	✅ x147fbm47cjqalm1rnjzx66fw1c1zw43-hello-lab-1796255648-2.12.3 (16.60 MiB/s)
+lgspark5	push-hello-lab-summary	-	-	closure 5; ⚙️ Pushing 1 paths to "lmb" on "lab" (0 already cached, 4 in upstream)... 
+lgspark5	build-big	ok	1	/nix/store/5hw86hxf9syi4mzz61mrmrmr64bqxgms-lab-big-1796255648
+lgspark5	push-big	ok	13	✅ 5hw86hxf9syi4mzz61mrmrmr64bqxgms-lab-big-1796255648 (20.83 MiB/s)
+lgspark5	push-big-summary	-	-	closure 1; ⚙️ Pushing 1 paths to "lmb" on "lab" (0 already cached, 0 in upstream)... 
+lgspark5	build-signed	ok	1	/nix/store/3cwbvb5j7cgy8qnlh8ynv26jfa4j352a-lab-signed-1796255648
+lgspark5	sign-signed	ok	0	added 1 signatures
+lgspark5	push-signed	ok	0	✅ 3cwbvb5j7cgy8qnlh8ynv26jfa4j352a-lab-signed-1796255648 (44.34 KiB/s)
+lgspark5	narinfo-signed	-	-	 lmb 
+lgspark5	server-check	-	-	pid 244162 , http 200, rss 211344 kB, cpu 00:00:17, storage 266M
+lgspark5	server-stop	-	-	storage 266M, db 2.5M

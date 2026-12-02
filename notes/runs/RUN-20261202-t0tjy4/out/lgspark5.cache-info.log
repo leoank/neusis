@@ -1,0 +1,8 @@
+               Public: true
+           Public Key: lmb:0jHLLnlW1rsghoWQBaPhk9VI0eaktmr1Fo0RhcPOk68=
+Binary Cache Endpoint: http://lgspark5:8399/lmb
+         API Endpoint: http://lgspark5:8399/
+      Store Directory: /nix/store
+             Priority: 41
+  Upstream Cache Keys: ["cache.nixos.org-1", "cache.nixos-cuda.org"]
+     Retention Period: Global Default

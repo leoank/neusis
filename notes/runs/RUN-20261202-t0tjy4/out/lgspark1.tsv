@@ -1,0 +1,6 @@
+lgspark1	fetch-hello-lab	ok	0	/nix/store/x147fbm47cjqalm1rnjzx66fw1c1zw43-hello-lab-1796255648-2.12.3
+lgspark1	from-hello-lab	-	-	attic 1, upstream 0, built 0
+lgspark1	fetch-big	ok	17	/nix/store/5hw86hxf9syi4mzz61mrmrmr64bqxgms-lab-big-1796255648
+lgspark1	from-big	-	-	attic 1, upstream 0, built 0
+lgspark1	has	-	-	yes: d12nbsl24x0zml7yrhaijwdc72ha0gsa-python3-3.14.10-env
+lgspark1	has	-	-	no: ffymvvplsvz5lpbfp31kbmjrm35pyzr5-cuda13.5-cudnn-9.28.1.4-lib

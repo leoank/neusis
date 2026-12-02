@@ -11,6 +11,7 @@
 #   attic.sh sign-push <attr>  build, sign with lmb-cache-1, push, and show the narinfo's Sig lines
 #   attic.sh fetch <attr>      fetch with attic + the public caches; where each path came from
 #   attic.sh has <path>        does the attic cache hold this path (path-info against it)
+#   attic.sh curl-nar <hash>   time a plain curl of that path's NAR (no nix, no proot), 3 times
 set -uo pipefail
 shopt -s nullglob
 here=$(cd "$(dirname "$0")" && pwd)
@@ -110,6 +111,10 @@ EOT
     t "fetch-$a" "${px[@]}" "$NIX" build -L --no-link --print-out-paths "$F.$a"
     l=$out/$id.fetch-$a.log
     rec "from-$a" - - "attic $(grep -c "from '$U" "$l"), upstream $(grep -c "from 'https://" "$l"), built $(grep -c "^building '" "$l")" ;;
+  curl-nar) h=${2:?hash}; url=$U/lmb/$(curl -s "$U/lmb/$h.narinfo" | sed -n 's/^URL: //p')
+    for i in 1 2 3; do
+      rec "curl-nar-$i" - - "$(curl -s -o /dev/null -w '%{size_download} %{time_total} %{speed_download}' "$url" | awk '{printf "%.0f MB in %.2f s = %.1f MB/s", $1/1e6, $2, $3/1e6}')"
+    done ;;
   has) p=${2:?path}
     if "${px[@]}" "$NIX" path-info --store "$U/lmb" "$p" >/dev/null 2>&1; then r=yes; else r=no; fi
     rec has - - "$r: $(basename "$p")" ;;

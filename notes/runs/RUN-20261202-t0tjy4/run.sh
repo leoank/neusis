@@ -11,6 +11,17 @@ out=${YAJNA_RUN_DIR:-$here}/out; mkdir -p "$out"
 SRV=${SRV:-lgspark5} E=/ssd/kumar/attic-exp T=/cephfs/kumar/nix-tools/attic-exp A=/ssd/kumar/attic
 s() { ssh -o BatchMode=yes -o ConnectTimeout=10 "$@"; }
 on() { local h=$1; shift; s "$h" "SRV=$SRV $E/attic.sh $*"; }
+if [ "${ONLY:-}" = speed ]; then   # attempt 2: plain HTTP speed of the stored big NAR, nothing rebuilt
+  rsync --chmod=u+wx "$here/attic.sh" "$SRV:$E/"; rsync --chmod=u+wx "$here/attic.sh" lgspark1:$E/
+  h=$(grep -oE '/nix/store/[a-z0-9]{32}-lab-big' "$out/$SRV.build-big.log" | head -1 | cut -c12-43)
+  on "$SRV" server-start
+  for host in "$SRV" lgspark1; do on "$host" curl-nar "$h"; done
+  # hex has no proot setup: plain curl there (attic.sh would make spark dirs on its /ssd)
+  s hex "U=http://$SRV:8399/lmb; n=\$(curl -s \$U/$h.narinfo | sed -n 's/^URL: //p'); for i in 1 2 3; do curl -s -o /dev/null -w \"hex\tcurl-nar-\$i\t-\t-\t%{size_download} B in %{time_total} s = %{speed_download} B/s\n\" \$U/\$n; done" | tee "$out/hex.tsv"
+  on "$SRV" server-stop
+  for host in "$SRV" lgspark1; do rsync -r "$host:$E/out/" "$out/"; done
+  exit 0
+fi
 date +%s >"$here/lab/salt"; echo "salt $(cat "$here/lab/salt"), server $SRV"
 bundle=$(nix build --no-link --print-out-paths "path:$here/bins#packages.aarch64-linux.attic-server")
 for h in lgspark5 lgspark4 lgspark1; do
