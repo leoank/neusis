@@ -1,0 +1,42 @@
+
+### host
+max
+Linux 5.14.0-687.39.1.el9_8.x86_64 x86_64
+AlmaLinux 9.9 (Chartreuse Bobcat)
+48
+2015 GiB RAM
+
+### user namespaces
+kernel.unprivileged_userns_clone = n/a
+user.max_user_namespaces = 8253098
+kernel.apparmor_restrict_unprivileged_userns = n/a
+selinux: Disabled
+unshare -Ur: ok
+mount in userns: ok
+
+### containers and nix
+-rwxr-xr-x 1 root root 49599824 Oct 22 21:36 /usr/bin/apptainer
+lrwxrwxrwx 1 root root 9 Oct 22 21:36 /usr/bin/singularity -> apptainer
+-rwxr-xr-x 1 root root 50975776 Nov 23 23:23 /usr/bin/podman
+-rwxr-xr-x 1 root root 78096 Nov 19 13:34 /usr/bin/bwrap
+proot: not found
+nix: not found
+ls: cannot access '/nix': No such file or directory
+
+### local and shared storage
+/ssd       xfs      215G total, 189G free
+/tmp       xfs      215G total, 189G free
+/scratch   xfs      215G total, 189G free
+/cephfs    autofs   0 total, 0 free
+/lmb/home/kumar nfs      75T total, 13T free
+ls: cannot access '/scratch/kumar': No such file or directory
+drwxr-xr-x 2 root root  0 Dec  2 18:59 /cephfs/kumar
+drwxrwxrwt 3 root root 24 May 20  2026 /ssd
+
+### network
+https://cache.nixos.org/nix-cache-info           200 0.032257s
+https://github.com                               200 0.060178s
+https://cache.nixos-cuda.org/nix-cache-info      200 0.137100s
+
+### gpus
+Quadro P6000, 580.105.08, 6.1
