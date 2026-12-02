@@ -4,9 +4,9 @@ type: experiment
 schema_version: 1
 title: Does pruning the Ceph file cache by effective age (newest dependent) keep it closed under references, so consumers still fetch everything that remains?
 project: PRJ-0001
-status: active            # planned | active | paused | concluded | abandoned
+status: concluded         # planned | active | paused | concluded | abandoned
 review: pending
-outcome: null             # null | positive | negative | inconclusive | infra
+outcome: positive         # null | positive | negative | inconclusive | infra
 influenced_by: [EXP-20261202-rabxdn]
 created: 2026-12-02
 author: agent:claude-neusis-lgspark-nix
@@ -50,7 +50,18 @@ H1-H4 hold: the script goes into the guide as the way to prune, with the age pol
 ## Runs
 One line per run after its link, what was tried and what it showed; `yajna validate`
 rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261202-szer23]] a staged cache with known ages on lgspark4, pruned dry, applied, re-checked, fetched from on lgspark5 (planned)
+- [[RUN-20261202-szer23]] a staged cache with known ages on lgspark4, pruned dry, applied, re-checked, fetched from on lgspark5: exactly the predicted paths went, the rest stayed usable
 
 ## Conclusion
-Written when status becomes `concluded`; an agent's draft waits for a human to approve it.
+Draft (agent, 2026-12-03), for Ank to approve. H1-H4 hold on the first attempt:
+`scripts/nix-file-cache-prune.py` deleted exactly the paths predicted and left a cache that
+verifies and serves what remains with nothing rebuilt. Effective age is what keeps shared base
+paths: glibc's closure, aged 30 days, stayed because hello-lab (2 days) needs it; a plain age
+rule would have deleted it and with it hello-lab. Dangling references are repaired (top2 went
+with its missing dep2), and the grace period kept a NAR that a push might still be writing.
+
+Left to decide: the age (`--older-than`) and who runs it, and when (a crontab entry on a spark is
+allowed, [[EXP-20261202-sq8s2g]]). A path's age is its first push unless pushers touch their
+closure's narinfos (the guide shows how), so a long-lived dev shell that is never re-pushed
+ages out and is re-pushed on next use. Not tested: a prune racing a push (a new narinfo can then
+name a reference that is being deleted; the next prune deletes it as dangling).
