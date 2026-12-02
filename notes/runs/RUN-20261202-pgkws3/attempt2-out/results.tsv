@@ -1,0 +1,7 @@
+step	status	seconds	detail
+nix-root	ok	1	/nix is ours
+sandbox	ok	1	true
+hello	fail(1)	1	       error: Failed to open archive (Source threw exception: error: unable to download 'h
+pydev	fail(1)	3	       error: Failed to open archive (Source threw exception: error: unable to download 'h
+rebuild	fail(1)	0	       error: Failed to open archive (Source threw exception: error: unable to download 'h
+store-size	-	-	8.2M

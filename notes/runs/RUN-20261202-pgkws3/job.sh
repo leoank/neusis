@@ -13,6 +13,9 @@ rec() { printf '%s\t%s\t%s\t%s\n' "$@" | tee -a "$tsv"; }
 echo "node $(hostname -s), job ${SLURM_JOB_ID:-}, cpus ${SLURM_CPUS_ON_NODE:-?}" >"$o/node.txt"
 mkdir -p "$S" "$S/.cache" || { echo "cannot create $S" >&2; exit 1; }
 export XDG_CACHE_HOME=$S/.cache NIX_USER_CONF_FILES=$S/.nix.conf
+# static nix looks for CAs at Debian's path; AlmaLinux keeps them under /etc/pki
+for c in /etc/ssl/certs/ca-certificates.crt /etc/pki/tls/certs/ca-bundle.crt; do
+  [ -r "$c" ] && { export NIX_SSL_CERT_FILE=$c; break; }; done
 export NIX_CONFIG=$'experimental-features = nix-command flakes\nsandbox = true\nmax-jobs = auto\nstore = local'
 in=("$T/nix-user-chroot" "$S")
 NIX=$T/nix NP=github:nixos/nixpkgs/31ecbaca1bdefa45dffc409f0250bd8039ea0010
