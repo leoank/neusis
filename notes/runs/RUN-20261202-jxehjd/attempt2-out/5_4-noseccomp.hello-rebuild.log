@@ -1,0 +1,1 @@
+error: this system does not support the kernel namespaces that are required for sandboxing, which is required for building in a diverted store

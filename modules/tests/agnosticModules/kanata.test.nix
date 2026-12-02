@@ -55,6 +55,9 @@
             daemons = ourDaemons darwin;
             label = darwin.launchd.daemons.kanata-default.serviceConfig.Label;
             cfgFile = lib.last (daemonArgs darwin "kanata-default");
+            # the config file's own store path, not a path into the flake's source tree,
+            # which would change the daemon with every commit
+            cfgOutsideSource = !lib.hasInfix "-source/" (lib.last (daemonArgs darwin "kanata-default"));
             binary = builtins.head (daemonArgs darwin "kanata-default");
             activator = darwin.launchd.user.agents ? activate_karabiner_system_ext;
             stagesDriver = lib.hasInfix "/Applications/.Nix-Karabiner" darwin.system.activationScripts.preActivation.text;
@@ -79,9 +82,11 @@
             daemons = [
               "Karabiner-DriverKit-VirtualHIDDevice-Daemon"
               "kanata-default"
+              "kanata-logtrim"
             ];
             label = "org.nixos.kanata-default";
-            cfgFile = toString ../../agnosticModules/kanata/custom.kbd;
+            cfgFile = "${../../agnosticModules/kanata/custom.kbd}";
+            cfgOutsideSource = true;
             binary = "/run/current-system/sw/bin/kanata";
             activator = true;
             stagesDriver = true;
@@ -107,6 +112,7 @@
               "Karabiner-DriverKit-VirtualHIDDevice-Daemon"
               "kanata-external"
               "kanata-laptop"
+              "kanata-logtrim"
             ];
             laptopCfgIsStoreFile = true;
             externalArgs = [
@@ -114,7 +120,48 @@
               "--port"
               "6666"
             ];
-            externalCfg = toString ../_fixtures/placeholder.age;
+            externalCfg = "${../_fixtures/placeholder.age}";
+          };
+        };
+
+        # The logs are kept under 10 MiB by copy-and-truncate (launchd opens them
+        # O_APPEND), not newsyslog, which would rename a file kanata keeps writing to;
+        # and the shipped config does not log every layer switch.
+        test-darwin-logs-are-trimmed = {
+          expr =
+            let
+              job = twoBoards.launchd.daemons.kanata-logtrim;
+              script = builtins.unsafeDiscardStringContext job.script;
+              trims = log: lib.hasInfix ": > ${log}" script && lib.hasInfix "cp -f ${log} ${log}.0" script;
+            in
+            {
+              label = job.serviceConfig.Label;
+              daily = map (i: { inherit (i) Hour Minute; }) job.serviceConfig.StartCalendarInterval;
+              logs = map trims [
+                "/Library/Logs/kanata-laptop.out.log"
+                "/Library/Logs/kanata-laptop.err.log"
+                "/Library/Logs/kanata-external.out.log"
+                "/Library/Logs/kanata-external.err.log"
+              ];
+              limit = lib.hasInfix "-gt $((10240 * 1024))" script;
+              quietLayers = lib.hasInfix "log-layer-changes no" (builtins.readFile ../../agnosticModules/kanata/custom.kbd);
+            };
+          expected = {
+            label = "org.neusis.kanata-logtrim";
+            daily = [
+              {
+                Hour = 4;
+                Minute = 0;
+              }
+            ];
+            logs = [
+              true
+              true
+              true
+              true
+            ];
+            limit = true;
+            quietLayers = true;
           };
         };
 
@@ -223,6 +270,64 @@
           expected = {
             pkg = false;
             daemons = [ ];
+          };
+        };
+
+        # ADR-0022: with darwin.signing the daemons run a copy signed with a fixed
+        # identity, made by a launchd job of its own (agenix decrypts in a launchd daemon,
+        # not in activation), which signs the current package and restarts the daemons.
+        test-darwin-signing-runs-a-signed-copy = {
+          expr =
+            let
+              signed = darwinWith {
+                darwin.signing = {
+                  enable = true;
+                  keyFile = "/run/agenix/neusisCodesignSystem";
+                  certFile = ../_fixtures/placeholder.age;
+                };
+              };
+              job = signed.launchd.daemons.kanata-sign;
+              script = builtins.unsafeDiscardStringContext job.script;
+              has = s: lib.hasInfix s script;
+            in
+            {
+              runs = builtins.head (daemonArgs signed "kanata-default");
+              unsigned = builtins.head (daemonArgs darwin "kanata-default");
+              daemons = ourDaemons signed;
+              label = job.serviceConfig.Label;
+              runAtLoad = job.serviceConfig.RunAtLoad;
+              oneShot = !(job.serviceConfig ? KeepAlive) || job.serviceConfig.KeepAlive == null;
+              signsPackage = has "rcodesign sign" && has (builtins.unsafeDiscardStringContext (lib.getExe signed.neusis.services.kanata.package));
+              identifier = has "--binary-identifier dev.leoank.kanata ";
+              key = has "key=/run/agenix/neusisCodesignSystem";
+              # reloads rather than kickstarts: a kickstart hangs on a daemon launchd
+              # parked before the copy existed (2026-11-27)
+              reloads =
+                has "launchctl bootout system/org.nixos.kanata-default"
+                && has "launchctl bootstrap system /Library/LaunchDaemons/org.nixos.kanata-default.plist";
+              noKickstart = !has "kickstart";
+              bounded = has "timeout 20 /bin/launchctl bootout";
+              failed = t.failedAssertions signed;
+            };
+          expected = {
+            runs = "/Library/Application Support/neusis/signed/dev.leoank.kanata/kanata";
+            unsigned = "/run/current-system/sw/bin/kanata";
+            daemons = [
+              "Karabiner-DriverKit-VirtualHIDDevice-Daemon"
+              "kanata-default"
+              "kanata-logtrim"
+              "kanata-sign"
+            ];
+            label = "org.neusis.kanata-sign";
+            runAtLoad = true;
+            oneShot = true;
+            signsPackage = true;
+            identifier = true;
+            key = true;
+            reloads = true;
+            noKickstart = true;
+            bounded = true;
+            failed = [ ];
           };
         };
       };

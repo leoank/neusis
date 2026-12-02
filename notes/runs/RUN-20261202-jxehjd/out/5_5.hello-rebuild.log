@@ -1,0 +1,27 @@
+copying path '/nix/store/zjwhcyh5aln1cvykpy3rq9kd53caiqn1-version-check-hook' from 'https://cache.nixos.org'...
+copying path '/nix/store/wj7phsmi7ncidl8k00p489krqss7n9sd-hello-2.12.3.tar.gz' from 'https://cache.nixos.org'...
+checking outputs of '/nix/store/s5wngmj8qv30a4qhicdz7jw5dsrsk839-hello-2.12.3.drv'...
+error: Cannot build '/nix/store/s5wngmj8qv30a4qhicdz7jw5dsrsk839-hello-2.12.3.drv'.
+       Reason: builder failed with exit code 2.
+       Output paths:
+         /nix/store/dnz35byzl8yw7s81gzqhdq33dds220mx-hello-2.12.3
+       Last 17 log lines:
+       > structuredAttrs is enabled
+       > Using versionCheckHook
+       > Running phase: unpackPhase
+       > unpacking source archive /nix/store/wj7phsmi7ncidl8k00p489krqss7n9sd-hello-2.12.3.tar.gz
+       > source root is hello-2.12.3
+       > setting SOURCE_DATE_EPOCH to timestamp 1773804383 of file "hello-2.12.3/ChangeLog"
+       > Running phase: patchPhase
+       > Running phase: updateAutotoolsGnuConfigScriptsPhase
+       > Updating Autotools / GNU config script to a newer upstream version: ./build-aux/config.sub
+       > Updating Autotools / GNU config script to a newer upstream version: ./build-aux/config.guess
+       > Running phase: configurePhase
+       > no configure script, doing nothing
+       > Running phase: buildPhase
+       > build flags: -j20 SHELL=/nix/store/czx7cscpnqqmc9nwmbpnv2zcvck64mmf-bash-5.3p20/bin/bash
+       > There seems to be no Makefile in this directory.
+       > You must run ./configure before running 'make'.
+       > make: *** [GNUmakefile:111: abort-due-to-no-makefile] Error 1
+       For full logs, run:
+         nix log /nix/store/s5wngmj8qv30a4qhicdz7jw5dsrsk839-hello-2.12.3.drv

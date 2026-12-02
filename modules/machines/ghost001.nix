@@ -110,7 +110,7 @@
           options = lib.mkForce "--delete-older-than 3d";
         };
 
-        # saarthi node (ank's saarthi-node-ghost001 bundle): a systemd user service, kept
+        # saarthi node (ank's saarthi-node bundle, hosts/ghost001.nix): a systemd user service, kept
         # running with nobody logged in. Its hub token is a system secret owned by ank,
         # decrypted with the host key (no personal key on this host).
         users.users.ank.linger = true;
@@ -125,7 +125,7 @@
           rekeyFile = ../secrets/ank/saarthiGhost001ClientToken.age;
           owner = "ank";
         };
-        # ank's sandhi on leoank (users/ank/sandhi.nix: sandhi-ghost001): anklab's leoank
+        # ank's sandhi on leoank (users/ank/services/sandhi.nix: sandhi-ghost001): anklab's leoank
         # key, for the dutavas's first join and if the tailnet logs it out.
         age.secrets.sandhiLeoankTsAuthKey = {
           rekeyFile = ../secrets/anklab/leoankTsAuthKey.age;

@@ -1,0 +1,203 @@
+
+### host
+lgspark1
+Linux 7.0.0-1019-nvidia aarch64
+Ubuntu 24.04.5 LTS
+uid=27937(kumar) gid=27937(kumar) groups=27937(kumar)
+
+### /nix and the apt nix
+ls: cannot access '/nix/*': No such file or directory
+drwxr-xr-x 2 root root 4096 Nov  9 13:46 /nix
+drwxr-xr-x 3 root root 4096 Oct 19 13:46 /nix.old
+root:root 755 /nix
+/usr/bin/nix
+nix (Nix) 2.18.1
+active
+ls: cannot access '/nix/var/nix/daemon-socket': No such file or directory
+nix-users:x:983:
+
+### user namespaces
+kernel.apparmor_restrict_unprivileged_userns = 1
+kernel.unprivileged_userns_clone = 1
+user.max_user_namespaces = 474839
+unshare: write failed /proc/self/uid_map: Operation not permitted
+unshare -Ur: FAILED
+
+### AppArmor profiles that grant userns (by attachment path)
+1password: profile 1password /opt/1Password/1password flags=(unconfined) 
+balena-etcher: profile balena-etcher /usr/lib/balena-etcher/balena-etcher flags=(unconfined) 
+brave: profile brave /opt/brave.com/brave/brave flags=(unconfined) 
+buildah: profile buildah /usr/bin/buildah flags=(unconfined) 
+cam: profile cam /usr/bin/cam flags=(unconfined) 
+ch-checkns: profile ch-checkns /usr/bin/ch-checkns flags=(unconfined) 
+chrome: profile chrome /opt/google/chrome/chrome flags=(unconfined) 
+ch-run: profile ch-run /usr/bin/ch-run flags=(unconfined) 
+code: profile vscode /usr/share/code
+crun: profile crun /usr/bin/crun flags=(unconfined) 
+desktop-icons-ng: profile desktop-icons-ng /usr/share/gnome-shell/extensions/ding@rastersoft.com/app/
+devhelp: profile devhelp /usr/bin/devhelp flags=(unconfined) 
+Discord: profile Discord /usr/share/discord/Discord flags=(unconfined) 
+element-desktop: profile element-desktop /opt/Element/element-desktop flags=(unconfined) 
+epiphany: profile epiphany /usr/bin/epiphany
+evolution: profile evolution /usr/bin/evolution flags=(unconfined) 
+firefox: profile firefox /
+flatpak: profile flatpak /usr/bin/flatpak flags=(unconfined) 
+foliate: profile foliate /usr/bin/foliate flags=(unconfined) 
+geary: profile geary /usr/bin/geary flags=(unconfined) 
+github-desktop: profile github-desktop /usr/lib/github-desktop/github-desktop flags=(unconfined) 
+goldendict: profile goldendict /usr/bin/goldendict flags=(unconfined) 
+ipa_verify: profile ipa_verify /usr/bin/ipa_verify flags=(unconfined) 
+kchmviewer: profile kchmviewer /usr/bin/kchmviewer flags=(unconfined) 
+keybase: profile keybase /opt/keybase/Keybase flags=(unconfined) 
+lc-compliance: profile lc-compliance /usr/bin/lc-compliance flags=(unconfined) 
+libcamerify: profile libcamerify /usr/bin/libcamerify flags=(unconfined) 
+linux-sandbox: profile linux-sandbox /usr/libexec/@
+loupe: profile loupe /usr/bin/loupe flags=(unconfined) 
+lxc-attach: profile lxc-attach /usr/bin/lxc-attach flags=(unconfined) 
+lxc-create: profile lxc-create /usr/bin/lxc-create flags=(unconfined) 
+lxc-destroy: profile lxc-destroy /usr/bin/lxc-destroy flags=(unconfined) 
+lxc-execute: profile lxc-execute /usr/bin/lxc-execute flags=(unconfined) 
+lxc-stop: profile lxc-stop /usr/bin/lxc-stop flags=(unconfined) 
+lxc-unshare: profile lxc-unshare /usr/bin/lxc-unshare flags=(unconfined) 
+lxc-usernsexec: profile lxc-usernsexec /usr/bin/lxc-usernsexec flags=(unconfined) 
+mmdebstrap: profile mmdebstrap /usr/bin/mmdebstrap flags=(unconfined) 
+MongoDB_Compass: profile "MongoDB Compass" "/usr/lib/mongodb-compass/MongoDB Compass" flags=(unconfined) 
+msedge: profile msedge /opt/microsoft/msedge/msedge flags=(unconfined) 
+notepadqq: profile notepadqq /
+nvidia-ai-workbench: profile nvidia-ai-workbench "/opt/NVIDIA AI Workbench/nvidia-ai-workbench" flags=(unconfined) 
+obsidian: profile obsidian /opt/Obsidian/obsidian flags=(unconfined) 
+opam: profile opam /usr/bin/opam flags=(unconfined) 
+opera: profile opera /usr/lib/@
+pageedit: profile pageedit /usr/bin/pageedit flags=(unconfined) 
+plasmashell: profile plasmashell /usr/bin/plasmashell 
+podman: profile podman /usr/bin/podman flags=(unconfined) 
+polypane: profile polypane /opt/Polypane/polypane flags=(unconfined) 
+privacybrowser: profile privacybrowser /usr/bin/privacybrowser flags=(unconfined) 
+qcam: profile qcam /usr/bin/qcam flags=(unconfined) 
+qmapshack: profile qmapshack /usr/bin/qmapshack flags=(unconfined) 
+QtWebEngineProcess: profile QtWebEngineProcess /usr/lib/@
+qutebrowser: profile qutebrowser /usr/bin/qutebrowser flags=(unconfined) 
+rootlesskit: profile rootlesskit /usr/bin/rootlesskit flags=(unconfined) 
+rpm: profile rpm /usr/bin/rpm flags=(unconfined) 
+rssguard: profile rssguard /usr/bin/rssguard flags=(unconfined) 
+runc: profile runc /usr/sbin/runc flags=(unconfined) 
+sbuild: profile sbuild /usr/bin/sbuild flags=(unconfined) 
+sbuild-abort: profile sbuild-abort /usr/bin/sbuild-abort flags=(unconfined) 
+sbuild-adduser: profile sbuild-adduser /usr/sbin/sbuild-adduser flags=(unconfined) 
+sbuild-apt: profile sbuild-apt /usr/bin/sbuild-apt flags=(unconfined) 
+sbuild-checkpackages: profile sbuild-checkpackages /usr/bin/sbuild-checkpackages flags=(unconfined) 
+sbuild-clean: profile sbuild-clean /usr/bin/sbuild-clean flags=(unconfined) 
+sbuild-createchroot: profile sbuild-createchroot /usr/bin/sbuild-createchroot flags=(unconfined) 
+sbuild-destroychroot: profile sbuild-destroychroot /usr/sbin/sbuild-destroychroot flags=(unconfined) 
+sbuild-distupgrade: profile sbuild-distupgrade /usr/bin/sbuild-distupgrade flags=(unconfined) 
+sbuild-hold: profile sbuild-hold /usr/bin/sbuild-hold flags=(unconfined) 
+sbuild-shell: profile sbuild-shell /usr/bin/sbuild-shell flags=(unconfined) 
+sbuild-unhold: profile sbuild-unhold /usr/bin/sbuild-unhold flags=(unconfined) 
+sbuild-update: profile sbuild-update /usr/bin/sbuild-update flags=(unconfined) 
+sbuild-upgrade: profile sbuild-upgrade /usr/bin/sbuild-upgrade flags=(unconfined) 
+scide: profile scide /usr/bin/scide flags=(unconfined) 
+signal-desktop: profile signal-desktop /opt/Signal/signal-desktop flags=(unconfined) 
+slack: profile slack /usr/lib/slack/slack flags=(unconfined) 
+slirp4netns: profile slirp4netns /usr/bin/slirp4netns flags=(unconfined) 
+steam: profile steam /usr/
+stress-ng: profile stress-ng /usr/bin/stress-ng flags=(unconfined) 
+surfshark: profile surfshark /opt/Surfshark/surfshark flags=(unconfined) 
+systemd-coredump: profile systemd-coredump /usr/lib/systemd/systemd-coredump flags=(unconfined) 
+thunderbird: profile thunderbird /usr/bin/thunderbird flags=(unconfined) 
+toybox: profile toybox /bin/toybox flags=(unconfined) 
+trinity: profile trinity /usr/bin/trinity flags=(unconfined) 
+tup: profile tup /usr/bin/tup flags=(unconfined) 
+tuxedo-control-center: profile tuxedo-control-center /opt/tuxedo-control-center/tuxedo-control-center flags=(unconfined) 
+userbindmount: profile userbindmount /usr/bin/userbindmount flags=(unconfined) 
+uwsgi-core: profile uwsgi-core /usr/bin/uwsgi-core flags=(unconfined) 
+vdens: profile vdens /usr/bin/vdens flags=(unconfined) 
+virtiofsd: profile virtiofsd /usr/libexec/virtiofsd flags=(unconfined) 
+vivaldi-bin: profile vivaldi-bin /opt/vivaldi/vivaldi-bin flags=(unconfined) 
+vpnns: profile vpnns /usr/bin/vpnns flags=(unconfined) 
+wike: profile wike /usr/bin/wike flags=(unconfined) 
+wpcom: profile wpcom /opt/WordPress.com/wpcom flags=(unconfined) 
+
+### AppArmor userns profiles whose program is installed
+-rwxr-xr-x 1 root root 287575432 Sep 22 00:09 /opt/google/chrome/chrome
+-rwxr-xr-x 1 root root 203164960 Jul 27 18:17 /opt/NVIDIA AI Workbench/nvidia-ai-workbench
+-rwxr-xr-x 1 root root 2453 Apr 18  2024 /usr/bin/thunderbird
+
+### local directories in detail
+/      /dev/nvme0n1p2 ext4   rw,relatime,errors=remount-ro
+/      /dev/nvme0n1p2 ext4
+/scratch systemd-1 autofs
+total 12
+drwxrwxrwt  3 root    root    4096 Dec  2 17:11 .
+drwxr-xr-x 34 root    root    4096 Nov  9 13:46 ..
+drwxrwxr-x  4 scheres scheres 4096 Sep 23 07:23 scheres
+total 72
+drwxrwxrwt 14 root root  4096 Dec  2 17:11 .
+drwxr-xr-x 14 root root  4096 Sep 15 11:01 ..
+-rw-------  1 root root 16064 Nov 13 14:26 krb5_0.rcache2
+drwx------  3 root root  4096 Sep 17 08:32 systemd-private-67e1432dd6874c41939df57fa4079aa0-bluetooth.service-pwj4Oq
+d /run/screen 1777 root utmp
+
+### setuid helpers: apptainer / singularity / fusermount / newuidmap
+apptainer: not found
+singularity: not found
+lrwxrwxrwx 1 root root 11 Apr  8  2024 /usr/bin/fusermount -> fusermount3
+-rwsr-xr-x 1 root root 67744 Apr  8  2024 /usr/bin/fusermount3
+newuidmap: not found
+-rwxr-xr-x 1 root root 67816 Sep 17 20:12 /usr/bin/bwrap
+proot: not found
+podman: not found
+enroot: not found
+
+### batch system
+sbatch: not found
+srun: not found
+qsub: not found
+
+### filesystems
+Filesystem       Type      Size  Used Avail Use% Mounted on
+efivarfs         efivarfs  256K   22K  235K   9% /sys/firmware/efi/efivars
+/dev/nvme0n1p2   ext4      3.7T  106G  3.4T   3% /
+/dev/nvme0n1p1   vfat      298M  6.4M  292M   3% /boot/efi
+<nfs-server>:/public     nfs4       18T  5.1T   13T  29% /public
+<nfs-server>:<export>  nfs4       75T   63T   13T  83% /lmb/home/ivan
+<nfs-server>:<export> nfs4       75T   63T   13T  83% /lmb/home/kumar
+
+### user-writable local directories (not NFS)
+/tmp                   ext2/ext3 writable  root:root 1777
+/var/tmp               ext2/ext3 writable  root:root 1777
+/scratch               lustre   writable  root:root 1777
+/raid                  ext2/ext3 no        root:root 755
+/opt                   ext2/ext3 no        root:root 755
+/srv                   ext2/ext3 no        root:root 755
+/ssd                   ext2/ext3 writable  root:root 1777
+
+### tmpfiles rules for /tmp and /var/tmp
+D! /tmp/snap-private-tmp 0700 root root -
+X /tmp/snap-private-tmp
+X /tmp/snap-private-tmp/*/tmp
+x /tmp/snap-private-tmp/*/tmp/.snap
+x /tmp/systemd-private-%b-*
+X /tmp/systemd-private-%b-*/tmp
+x /var/tmp/systemd-private-%b-*
+X /var/tmp/systemd-private-%b-*/tmp
+R! /tmp/systemd-private-*
+R! /var/tmp/systemd-private-*
+D /tmp 1777 root root 30d
+D! /tmp/.X11-unix 1777 root root 10d
+D! /tmp/.ICE-unix 1777 root root 10d
+D! /tmp/.XIM-unix 1777 root root 10d
+D! /tmp/.font-unix 1777 root root 10d
+r! /tmp/.X[0-9]*-lock
+not-found
+
+### network: caches and upstreams
+https://cache.nixos.org/nix-cache-info                  200 0.024118s
+https://nix-community.cachix.org/nix-cache-info         200 0.047124s
+https://cuda-maintainers.cachix.org/nix-cache-info      401 0.175420s
+https://github.com                                      200 0.069481s
+
+### GPU driver libraries
+lrwxrwxrwx 1 root root       12 Aug  9 22:18 /usr/lib/aarch64-linux-gnu/libcuda.so -> libcuda.so.1
+lrwxrwxrwx 1 root root       21 Aug  9 22:18 /usr/lib/aarch64-linux-gnu/libcuda.so.1 -> libcuda.so.580.178.04
+-rw-r--r-- 1 root root 96460560 Aug  9 22:18 /usr/lib/aarch64-linux-gnu/libcuda.so.580.178.04
+NVIDIA GB10, 580.178.04

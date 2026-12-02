@@ -1,0 +1,2 @@
+fmb377-6915774	build-hello-lab	fail(127)	0	timeout: failed to run command ‘nix_’: No such file or directory
+fmb377-6915774	push-hello-lab	fail(not built)	-	-

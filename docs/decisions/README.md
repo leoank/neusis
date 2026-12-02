@@ -27,9 +27,11 @@ and never renumbered. ADR-0002 to ADR-0014 were backfilled on 2026-11-03 from
 | [ADR-0019](ADR-0019-mail-maildir-notmuch-aerc.md) | ank's mail is a local maildir: mbsync syncs it, notmuch indexes it, aerc reads it, agents read it through notmuch | proposed |
 | [ADR-0020](ADR-0020-curiosity-live-disk-host-key-from-a-data-drive.md) | curiosity is a live disk whose host key comes from a data drive in the initrd; its N1X support comes from anvesana | proposed |
 | [ADR-0021](ADR-0021-concurrent-networks-through-sandhi.md) | Concurrent tailnets come from sandhi (DNS and proxy, both directions, own repo), not the tsmux proxy | accepted |
-| [ADR-0022](ADR-0022-stable-darwin-code-signing-from-agenix-keys.md) | darwin programs that need a privacy grant run a copy signed at activation with rcodesign, from self-signed keys in agenix (a root-only key for system daemons, ank's for ank's programs) | proposed |
+| [ADR-0022](ADR-0022-stable-darwin-code-signing-from-agenix-keys.md) | darwin programs that need a privacy grant run a copy signed by a launchd job with rcodesign, from self-signed keys in agenix (a root-only key for system daemons, ank's for ank's programs) | accepted |
 | [ADR-0023](ADR-0023-curiosity-keeps-its-sandhi-identity-on-sparkdata.md) | curiosity keeps ank's sandhi identity on SPARKDATA, restored in the initrd and saved back whenever it changes | proposed |
-| [ADR-0024](ADR-0024-fleet-metrics-hub-on-ghost001.md) | Fleet metrics: anvesana monitor on the nodes, VictoriaMetrics, vmagent and Grafana on ghost001, a keep-list to Grafana Cloud | proposed |
+| [ADR-0024](ADR-0024-curiosity-installed-next-to-windows-btrfs-on-luks-with-tpm-unlock.md) | curiosity is installed next to Windows: btrfs on LUKS2 unlocked by the TPM, systemd-boot on the shared ESP, and the live disk kept as curiosity-live | proposed |
+| [ADR-0025](ADR-0025-lmb-machines-share-builds-through-a-signed-file-cache-on-ceph.md) | The LMB machines share builds through a signed file cache on Ceph, each keeping its own store | proposed |
+| [ADR-0026](ADR-0026-fleet-metrics-hub-on-ghost001.md) | Fleet metrics: anvesana monitor on the nodes, VictoriaMetrics, vmagent and Grafana on ghost001, a keep-list to Grafana Cloud | proposed |
 
 Each record:
 

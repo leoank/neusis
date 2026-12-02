@@ -1,0 +1,4 @@
+lgspark5	daemon-wrapper	ok	-	-
+/ssd/kumar/proot-exp/bin/nix-daemon-proot				
+lgspark5	valid-ssh	fail(1)	1	error: path '/nix/store/3q61pgi5h5gib06s5ycshpmky724scbg-hello-lab-ssh-2.12.3' is not vali
+lgspark5	run-ssh	fail(1)	0	cat: /nix/store/3q61pgi5h5gib06s5ycshpmky724scbg-hello-lab-ssh-2.12.3/share/built-on: No s

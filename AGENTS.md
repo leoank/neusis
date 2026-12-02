@@ -20,8 +20,8 @@ modules/           the live flake (dendritic; one flake-parts module per file)
                      (re-exported as nixosModules.* and darwinModules.*)
   nixosModules/ darwinModules/ homeModules/   platform-specific modules
   features/          config-only opt-in bundles: flake.neusis.features.{agnostic,darwin,hm,flake}.*
-  machines/          one file per host (darwin001, rogue); `_`-prefixed = shared snippets
-  users/             per-user home bundles + machineToBundlesMap (ank, kumarank)
+  machines/          one file per host (rogue, ghost001, curiosity); `_`-prefixed = shared snippets
+  users/             per-user home bundles + machineToBundlesMap (ank)
   registry/          machines / users / builders registries (system, roles, keys)
   secrets/           agenix-rekey: common/, <user>/ (plaintext .age), rekeyed/<host>/,
                      bootstrap/<host>/ (pre-generated cloud host keys)
@@ -40,7 +40,8 @@ templates/         `nix flake init -t .#<name>` project templates (exposed by mo
 scripts/           standalone helper scripts (anywhere.py: nixos-anywhere + age secrets bootstrap)
 examples/          consumer-repo examples (external-flake, flake-parts-consumer)
 docs/              overview, architecture.md, decisions/ (ADRs), per-module tutorials, specs,
-                   porting.md (frozen log); cloud/tutorial.md is the OCI runbook
+                   porting.md (frozen log); cloud/tutorial.md is the OCI runbook; lmb/compute.md is how to
+                   run Nix on the LMB sparks and SLURM cluster (read it before working there)
 notes/             the yajna notebook (yajna.toml at the root): project page README.md (PRJ-0001),
                    log/, agents/, experiments and runs
 old_modules/       the complete pre-refactor (v1) tree, archived verbatim — see its README
@@ -72,8 +73,8 @@ Conventions that matter:
 
 ```bash
 nix develop                                           # dev shell (home-manager, disko, agenix, …)
-darwin-rebuild switch --flake .#rogue                 # or .#darwin001
-home-manager switch --flake .#ank@rogue               # standalone HM (or kumarank@darwin001)
+darwin-rebuild switch --flake .#rogue
+home-manager switch --flake .#ank@rogue               # standalone HM
 nix build .#darwinConfigurations.rogue.system          # build-only check
 nix run .#write-flake                                 # regenerate flake.nix after input changes
 nix build .#kalam .#kalam-full .#neusis               # packages

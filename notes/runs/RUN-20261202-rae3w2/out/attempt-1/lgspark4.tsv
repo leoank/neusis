@@ -1,0 +1,19 @@
+lgspark4	key	made	-	lmb-cache-1:hxpHL+wXNnQWKhiR2IX3zUNTywcFTSgc38G5vVlG6tU=
+lgspark4	wipe	ok	-	/cephfs/kumar/nix-cache-exp
+lgspark4	build-hello-lab	fail(127)	0	timeout: failed to run command ‘nix_’: No such file or directory
+lgspark4	push-hello-lab	fail(not built)	-	-
+lgspark4	build-big1	fail(127)	0	timeout: failed to run command ‘nix_’: No such file or directory
+lgspark4	build-big2	fail(127)	0	timeout: failed to run command ‘nix_’: No such file or directory
+lgspark4	build-big3	fail(127)	0	timeout: failed to run command ‘nix_’: No such file or directory
+lgspark4	build-big4	fail(127)	0	timeout: failed to run command ‘nix_’: No such file or directory
+lgspark4	build-big5	fail(127)	0	timeout: failed to run command ‘nix_’: No such file or directory
+lgspark4	sync-start	-	-	1796249432.086619734
+lgspark4	push-big1	fail(not built)	-	-
+lgspark4	push-big2	fail(not built)	-	-
+lgspark4	push-big3	fail(not built)	-	-
+lgspark4	push-big4	fail(not built)	-	-
+lgspark4	push-big5	fail(not built)	-	-
+lgspark4	build-top	fail(127)	0	timeout: failed to run command ‘nix_’: No such file or directory
+lgspark4	push-top	fail(not built)	-	-
+lgspark4	prune-dep	ok	-	deleted .narinfo
+lgspark4	sweep	ok	-	removed 1 NAR files no narinfo names

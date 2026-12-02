@@ -3,7 +3,7 @@
 ank's four mail accounts are on rogue as a local maildir (ADR-0019). mbsync copies them
 into `~/Maildir` every five minutes and notmuch indexes them. aerc reads that copy and
 sends through each account's own SMTP server. The setup is
-[`modules/users/ank/mail.nix`](../../modules/users/ank/mail.nix).
+[`modules/users/ank/mail/mail.nix`](../../modules/users/ank/mail/mail.nix).
 
 | aerc tab | Address | Sign-in |
 |---|---|---|

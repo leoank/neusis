@@ -14,6 +14,7 @@
             "brave"
             "brew-cask"
             "claude-remote"
+            "deskflow"
             "hammerspoon"
             "mail-sync"
             "mpd"
@@ -60,7 +61,6 @@
             "ank@curiosity"
             "ank@ghost001"
             "ank@rogue"
-            "kumarank@darwin001"
           ];
         };
       };

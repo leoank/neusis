@@ -1,0 +1,29 @@
+variant	test	status	seconds
+5_4	hello	fail(1)	64
+5_4	test-x	fail(1)	12
+5_4	file-magic	fail(1)	1
+5_4	pydev	fail(1)	654
+5_4	hm-build	fail(1)	21
+5_4	hello-rebuild	fail(1)	11
+5_4	store-size		-
+5_4-noseccomp	hello	fail(1)	56
+5_4-noseccomp	test-x	fail(1)	0
+5_4-noseccomp	file-magic	fail(1)	1
+5_4-noseccomp	pydev	fail(1)	4
+5_4-noseccomp	hm-build	fail(1)	6
+5_4-noseccomp	hello-rebuild	fail(1)	1
+5_4-noseccomp	store-size		-
+5_5	hello	fail(139)	1
+5_5	test-x	fail(139)	1
+5_5	file-magic	fail(139)	1
+5_5	pydev	fail(139)	1
+5_5	hm-build	fail(139)	1
+5_5	hello-rebuild	fail(139)	1
+5_5	store-size		-
+termux	hello	fail(139)	1
+termux	test-x	fail(139)	1
+termux	file-magic	fail(139)	1
+termux	pydev	fail(139)	2
+termux	hm-build	fail(139)	1
+termux	hello-rebuild	fail(139)	1
+termux	store-size		-

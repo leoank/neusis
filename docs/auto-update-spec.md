@@ -32,10 +32,8 @@ or `*-rebuild switch` by hand.
 ## 1. Where neusis is today (the constraints)
 
 - **Fleet:** `rogue` (aarch64-darwin, Ankur's laptop) and `ghost001`
-  (aarch64-linux, OCI). `darwin001` **no longer exists**. It is still
-  defined in `machines/darwin001.nix`, the anklab registry and
-  `machineToBundlesMap`, and removing it is a separate cleanup commit
-  (§15, M0). Nothing below includes it.
+  (aarch64-linux, OCI). `darwin001` **no longer exists**; it was removed
+  from the repo on 2026-12-01 (§15, M0). Nothing below includes it.
 - Each host has a flake check: `checks.aarch64-darwin.darwin-rogue`,
   `checks.aarch64-linux.nixos-ghost001`, the `home-<user>@<host>`
   checks, and `checks.<sys>.pkg-oci-base-image` (ghost001's base
@@ -684,8 +682,8 @@ Phase 2:
 ## 15. Build plan
 
 Each milestone ends at the listed check. M0 (remove darwin001) was
-dropped on 2026-10-22; darwin001 stays in the repo until a separate
-cleanup.
+dropped on 2026-10-22; darwin001 stayed in the repo until a separate
+cleanup, done on 2026-12-01.
 
 ### Phase 1: signed, gated pull updates with email alerts
 

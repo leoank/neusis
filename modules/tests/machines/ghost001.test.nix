@@ -395,6 +395,7 @@
             creds = [
               "authkey:${cfg.age.secrets.nityaServerTsAuthKey.path}"
               "delegate-key:${cfg.age.secrets.nityaDelegateKey.path}"
+              "google-client:${cfg.age.secrets.nityaGoogleClient.path}"
             ];
             tsKey = ../../secrets/anklab/leoankTsAuthKey.age;
             delegateKey = ../../secrets/ank/nityaDelegateKey.age;
@@ -406,7 +407,7 @@
           };
         };
 
-        # sandhi (users/ank/sandhi.nix, ADR-0021): ghost001 on leoank as `sandhi-ghost001`,
+        # sandhi (users/ank/services/sandhi.nix, ADR-0021): ghost001 on leoank as `sandhi-ghost001`,
         # sshd published inward; its leoank key is a system secret owned by ank (no home
         # secrets here), and the user service runs with nobody logged in (linger).
         test-sandhi = {

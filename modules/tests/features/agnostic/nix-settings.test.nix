@@ -51,11 +51,14 @@
     in
     {
       tests.feature-nix-settings = {
-        test-darwin-weekly-gc-and-trusted-admins = {
+        # daily at noon (a Mac is often asleep at midnight), through neusis's script, which
+        # roots store paths holding App-Management-locked apps before collecting
+        test-darwin-daily-gc-and-trusted-admins = {
           expr = common darwin // {
             gcInterval = {
               inherit (darwin.nix.gc.interval) Weekday Hour Minute;
             };
+            gcScript = lib.hasSuffix "-neusis-nix-gc" (lib.last darwin.launchd.daemons.nix-gc.serviceConfig.ProgramArguments);
             # nix-darwin adds root itself
             trusted = darwin.nix.settings.trusted-users;
             # a failed run's error lands in a file, not nowhere
@@ -65,10 +68,11 @@
           };
           expected = expectedCommon // {
             gcInterval = {
-              Weekday = 0;
-              Hour = 0;
+              Weekday = null;
+              Hour = 12;
               Minute = 0;
             };
+            gcScript = true;
             trusted = [
               "root"
               "@admin"

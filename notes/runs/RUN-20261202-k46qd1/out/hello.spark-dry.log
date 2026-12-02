@@ -1,0 +1,6 @@
+these 5 paths will be fetched (10.8 MiB download, 47.6 MiB unpacked):
+  /ssd/kumar/nix/store/007l7i4id3pxri60wbkzafd1qan7gbnq-glibc-2.44-57
+  /ssd/kumar/nix/store/8klwmgyqxgi75y2ad86gww081n7qy1zx-hello-2.12.3
+  /ssd/kumar/nix/store/03jy5jx6hrjb739g7m17m0kfjldyy4by-libidn2-2.3.8
+  /ssd/kumar/nix/store/kiqg4g6b1si6sc75nxx07a7zbm31a750-libunistring-1.4.2
+  /ssd/kumar/nix/store/kggkfwwi5pm08p8sw1f4kq5pc031pjg3-xgcc-16.2.0-libgcc

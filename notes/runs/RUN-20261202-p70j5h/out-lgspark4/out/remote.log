@@ -1,0 +1,8 @@
+== termux: |__|  |__|__\_____/\_____/\____| 5.1.0
+termux	hello	ok	7
+termux	test-x	ok	0
+termux	file-magic	ok	1
+termux	pydev	ok	28
+termux	hm-build	ok	20
+termux	hello-rebuild	ok	28
+termux	store-size	2.6G	-

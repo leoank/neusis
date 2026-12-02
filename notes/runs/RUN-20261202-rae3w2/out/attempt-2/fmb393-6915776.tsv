@@ -1,0 +1,4 @@
+fmb393-6915776	dry-hello-lab	-	-	these 5 paths will be fetched (10.8 MiB download, 36.7 MiB unpacked);
+fmb393-6915776	fetch-hello-lab	ok	1	/nix/store/m71617rbfiiaj1qwqv1n53clzyysii5k-hello-lab-1796249472-2.12.3
+fmb393-6915776	from-hello-lab	-	-	ceph 5, upstream 0, built 0
+fmb393-6915776	sigs-hello-lab	ok	0	/nix/store/m71617rbfiiaj1qwqv1n53clzyysii5k-hello-lab-1796249472-2.12.3	lmb-cache-1:zcfBZ4WXwWgM20q+

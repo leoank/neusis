@@ -1,0 +1,43 @@
+
+### host
+hal
+Linux 5.14.0-687.59.1.el9_8.x86_64 x86_64
+AlmaLinux 9.9 (Chartreuse Bobcat)
+224
+3022 GiB RAM
+
+### user namespaces
+kernel.unprivileged_userns_clone = n/a
+user.max_user_namespaces = 12380972
+kernel.apparmor_restrict_unprivileged_userns = n/a
+selinux: Disabled
+unshare -Ur: ok
+mount in userns: ok
+
+### containers and nix
+-rwxr-xr-x 1 root root 49599824 Oct 22 21:36 /usr/bin/apptainer
+lrwxrwxrwx 1 root root 9 Oct 22 21:36 /usr/bin/singularity -> apptainer
+-rwxr-xr-x 1 root root 50975776 Nov 23 23:23 /usr/bin/podman
+-rwxr-xr-x 1 root root 78096 Nov 19 13:34 /usr/bin/bwrap
+proot: not found
+nix: not found
+ls: cannot access '/nix': No such file or directory
+
+### local and shared storage
+/ssd       xfs      1.8T total, 1.7T free
+/tmp       xfs      200G total, 135G free
+/scratch   lustre   1.1P total, 496T free
+/cephfs    autofs   0 total, 0 free
+/lmb/home/kumar nfs      75T total, 13T free
+ls: cannot access '/scratch/kumar': No such file or directory
+drwxr-xr-x  4 kumar kumar 98482289601 Dec  2 20:23 /cephfs/kumar
+drwxrwxrwt 12 root  root          190 Nov 26 08:51 /ssd
+
+### network
+https://cache.nixos.org/nix-cache-info           200 0.037602s
+https://github.com                               200 0.062449s
+https://cache.nixos-cuda.org/nix-cache-info      200 0.144642s
+
+### gpus
+Tesla T4, 595.58.03, 7.5
+Tesla T4, 595.58.03, 7.5

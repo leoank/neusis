@@ -15,6 +15,6 @@ author: agent:claude-neusis-monitoring
 ---
 
 ## Task
-The neusis side of anvesana's phase 9 (anvesana ADR-0022, ADR-0028; anvesana session AGS-20261127-jt9hhf): run `anvesana monitor` on curiosity and rogue, and add the metrics-hub features for ghost001 (VictoriaMetrics, vmagent, Grafana; a keep-list to Grafana Cloud). Branch neusis/monitoring; ADR-0024.
+The neusis side of anvesana's phase 9 (anvesana ADR-0022, ADR-0028; anvesana session AGS-20261127-jt9hhf): run `anvesana monitor` on curiosity and rogue, and add the metrics-hub features for ghost001 (VictoriaMetrics, vmagent, Grafana; a keep-list to Grafana Cloud). Branch neusis/monitoring; ADR-0026.
 
 ## What happened

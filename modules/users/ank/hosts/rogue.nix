@@ -1,0 +1,34 @@
+# ank's home on rogue (his Mac): its name for the services (host.nix), and what
+# only rogue runs yet.
+{ self, ... }:
+{
+  flake.neusis.users.ank.hmBundles.host-rogue =
+    {
+      inputs,
+      lib,
+      pkgs,
+      ...
+    }:
+    {
+      imports = [ self.neusis.users.ank.hmBundles.host ];
+      ank.host.name = "rogue";
+
+      # Every notebook in this Mac's yajna registry, reached from the phone through the hub
+      # (saarthi ADR-0052, yajna ADR-0036): the node starts `yajna serve --socket` on the
+      # first request and stops it after ten idle minutes.
+      services.saarthi-node.services.yajna =
+        let
+          socket = "~/.local/state/yajna/serve.sock";
+        in
+        {
+          inherit socket;
+          start = [
+            (lib.getExe inputs.yajna.packages.${pkgs.stdenv.hostPlatform.system}.yajna)
+            "serve"
+            "--socket"
+            socket
+          ];
+          idle = "10m";
+        };
+    };
+}

@@ -1,0 +1,18 @@
+
+### host
+hal
+x86_64
+kumar
+
+### the mount
+df: /flash: No such file or directory
+RESULT	fstype	none
+ls: cannot access '/flash': No such file or directory
+ls: cannot access '/flash/kumar': No such file or directory
+
+### quota
+Disk quotas for usr kumar (uid 27937):
+     Filesystem    used  bquota  blimit  bgrace   files  iquota  ilimit  igrace 
+lfs quota: '259/4' dev not on a mounted Lustre filesystem
+mkdir: cannot create directory ‘/flash’: Permission denied
+RESULT	writable	no

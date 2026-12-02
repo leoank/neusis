@@ -17,11 +17,7 @@ let
 in
 {
   # Builders every anklab host offers to its peers (build-client drops the
-  # entry matching its own hostname). darwin001 is deliberately NOT a
-  # builder: Nix sends a derivation to any eligible remote with a free
-  # slot before building locally, so rogue's own Darwin builds would queue
-  # on darwin001's four slow slots first. darwin001 still offloads to
-  # rogue and the Linux builders.
+  # entry matching its own hostname).
   flake.neusis.registry.builders.anklab = [
     {
       hostName = "spirit";

@@ -1,0 +1,10 @@
+
+### 0. the agenix secret, copied into the login keychain through security -i (stdin, not argv)
+keychain: "/Users/ank/Library/Keychains/login.keychain-db"
+    "acct"<blob>="kumar"
+    "ptcl"<uint32>="smb "
+    "srvr"<blob>="<gateway>"
+
+### 1. shares, listed without a prompt (-N: the password must come from the keychain)
+smbutil: server rejected the authentication: Authentication error
+share to mount: none

@@ -1,0 +1,4 @@
+config.status: creating po/POTFILES
+config.status: creating po/Makefile
+Making all in po
+Makefile:170: warning: ignoring prerequisites on suffix rule definition

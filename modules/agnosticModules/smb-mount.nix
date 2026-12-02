@@ -1,0 +1,248 @@
+# SMB shares mounted with the password from a file (an agenix secret), on NixOS and nix-darwin.
+#
+#   imports = [ self.nixosModules.smb-mount ];   # or self.darwinModules.smb-mount
+#   neusis.services.smb-mount.mounts.lmb-cephfs = {
+#     server = "<gateway>";  share = "cephfs";  path = "kumar";  user = "kumar";
+#     owner = "ank";  passwordFile = config.age.secrets.lmbPassword.path;
+#     mountPoint = "/mnt/lmb/cephfs";
+#   };
+#
+# NixOS: a cifs mount, mounted on first access (systemd automount) and dropped when idle. A
+# oneshot unit writes `username=`/`password=` into a root-only credentials file under /run
+# before each mount, from `passwordFile`; the password is never on a command line.
+#
+# nix-darwin: macOS's `mount_smbfs` takes a password only from a prompt, the URL (visible in
+# `ps`) or the keychain, and does not use a keychain copy with `-N` here
+# (EXP-20261202-mvs0hr). So a launchd agent in the owner's session mounts through macOS's own
+# mounter, AppleScript `mount volume … with password …`, with the script fed to `osascript -`
+# on stdin. That mounter picks the mount point (/Volumes/<directory>), so `mountPoint` is a
+# link to it, which the agent keeps current. It runs at login and every `interval` seconds,
+# and remounts when the share is gone or stops answering (a tailnet drop). A root launchd
+# daemon recreates the link's parent at boot, owned by `owner`.
+{ ... }:
+{
+  flake.agnosticModules.smb-mount =
+    {
+      config,
+      options,
+      lib,
+      pkgs,
+      ...
+    }:
+    let
+      cfg = config.neusis.services.smb-mount;
+      isLinux = options ? systemd;
+      isDarwin = options ? launchd;
+
+      mountType = lib.types.submodule (
+        { name, ... }:
+        {
+          options = {
+            server = lib.mkOption {
+              type = lib.types.str;
+              description = "SMB server (host name).";
+            };
+            share = lib.mkOption {
+              type = lib.types.str;
+              description = "Share on the server.";
+            };
+            path = lib.mkOption {
+              type = lib.types.str;
+              default = "";
+              description = "Directory inside the share to mount (empty: the share itself).";
+            };
+            user = lib.mkOption {
+              type = lib.types.str;
+              description = "SMB user name (no domain).";
+            };
+            passwordFile = lib.mkOption {
+              type = lib.types.str;
+              description = ''
+                File whose first line is the password, read when mounting; typically an agenix
+                secret (on Darwin readable by `owner`, e.g. a home secret's path).
+              '';
+            };
+            owner = lib.mkOption {
+              type = lib.types.str;
+              description = "Local user who owns the mount (NixOS uid/gid; Darwin: the agent runs as them).";
+            };
+            mountPoint = lib.mkOption {
+              type = lib.types.str;
+              description = ''
+                NixOS: where it is mounted. Darwin: a link to where macOS mounts it
+                (`/Volumes/<last component of share/path>`).
+              '';
+            };
+            options = lib.mkOption {
+              type = lib.types.listOf lib.types.str;
+              default = [ ];
+              description = "NixOS: extra mount options for cifs.";
+            };
+            interval = lib.mkOption {
+              type = lib.types.ints.positive;
+              default = 300;
+              description = "Darwin: seconds between checks of the mount.";
+            };
+            url = lib.mkOption {
+              type = lib.types.str;
+              readOnly = true;
+              default =
+                let
+                  m = cfg.mounts.${name};
+                in
+                "//${m.server}/${m.share}${lib.optionalString (m.path != "") "/${m.path}"}";
+              description = "The share as //server/share[/path] (derived).";
+            };
+          };
+        }
+      );
+
+      credFile = name: "/run/neusis-smb/${name}.cred";
+      unitName = name: "neusis-smb-cred-${name}";
+
+      # Darwin: mount if needed, through macOS's mounter, and point mountPoint at the mount
+      darwinMount =
+        name: m:
+        pkgs.writeShellApplication {
+          name = "neusis-smb-mount-${name}";
+          runtimeInputs = [
+            pkgs.coreutils
+            pkgs.gnused
+            pkgs.gawk
+          ];
+          text = ''
+            src=${lib.escapeShellArg "${m.user}@${m.server}/${m.share}${lib.optionalString (m.path != "") "/${m.path}"}"}
+            link=${lib.escapeShellArg m.mountPoint}
+            pwfile=${m.passwordFile}
+
+            # where the share is mounted now, from mount(8): "//<src> on <dir> (smbfs, …)"
+            where() {
+              /sbin/mount | awk -v s="//$src on " '
+                index(tolower($0), tolower(s)) == 1 { sub(/^[^ ]+ on /, ""); sub(/ \(smbfs.*$/, ""); print; exit }'
+            }
+
+            dir=$(where)
+            # mounted but not answering (the tailnet dropped): unmount, so it is mounted afresh
+            if [ -n "$dir" ] && ! timeout 15 ls "$dir" >/dev/null 2>&1; then
+              echo "$dir does not answer; unmounting" >&2
+              /sbin/umount -f "$dir" || /usr/sbin/diskutil unmount force "$dir" || true
+              dir=
+            fi
+            if [ -z "$dir" ]; then
+              [ -r "$pwfile" ] || { echo "cannot read the password file $pwfile" >&2; exit 1; }
+              pw=$(head -1 "$pwfile" | sed 's/\\/\\\\/g; s/"/\\"/g')
+              # the password reaches osascript on stdin, never as an argument
+              result=$(printf '%s\n' \
+                'try' \
+                "mount volume \"smb://''${src#*@}\" as user name \"${lib.escape [ "\"" "\\" "$" "`" ] m.user}\" with password \"$pw\"" \
+                'return "MOUNTED"' \
+                'on error e number n' \
+                'return "ERROR " & n & " " & e' \
+                'end try' | /usr/bin/osascript -)
+              unset pw
+              echo "$result"
+              dir=$(where)
+              [ -n "$dir" ] || { echo "not mounted after: $result" >&2; exit 1; }
+            fi
+            if [ "$(readlink "$link" 2>/dev/null)" != "$dir" ]; then
+              ln -sfn "$dir" "$link"
+              echo "$link -> $dir"
+            fi
+          '';
+        };
+    in
+    {
+      options.neusis.services.smb-mount.mounts = lib.mkOption {
+        type = lib.types.attrsOf mountType;
+        default = { };
+        description = "SMB shares to mount, by name.";
+      };
+
+      config = lib.mkIf (cfg.mounts != { }) (
+        {
+          assertions = lib.mapAttrsToList (n: m: {
+            assertion = isLinux || isDarwin;
+            message = "neusis.services.smb-mount.mounts.${n}: needs systemd (NixOS) or launchd (nix-darwin).";
+          }) cfg.mounts;
+        }
+        // lib.optionalAttrs isLinux {
+          boot.supportedFilesystems.cifs = true;
+          environment.systemPackages = [ pkgs.cifs-utils ];
+
+          systemd.services = lib.mapAttrs' (
+            n: m:
+            lib.nameValuePair (unitName n) {
+              description = "Credentials for the SMB mount ${n}";
+              serviceConfig = {
+                Type = "oneshot";
+                RemainAfterExit = true;
+              };
+              # printf is a builtin: the password is never an argument of a process
+              script = ''
+                umask 077
+                mkdir -p /run/neusis-smb
+                pw=$(head -1 ${lib.escapeShellArg m.passwordFile})
+                printf 'username=%s\npassword=%s\n' ${lib.escapeShellArg m.user} "$pw" >${credFile n}.tmp
+                unset pw
+                mv -f ${credFile n}.tmp ${credFile n}
+              '';
+            }
+          ) cfg.mounts;
+
+          fileSystems = lib.mapAttrs' (
+            n: m:
+            lib.nameValuePair m.mountPoint {
+              device = m.url;
+              fsType = "cifs";
+              options = [
+                "credentials=${credFile n}"
+                "uid=${m.owner}"
+                "gid=${config.users.users.${m.owner}.group}"
+                "rw"
+                "noauto"
+                "nofail"
+                "_netdev"
+                "x-systemd.automount"
+                "x-systemd.idle-timeout=600"
+                "x-systemd.mount-timeout=30"
+                "x-systemd.requires=${unitName n}.service"
+                "x-systemd.after=${unitName n}.service"
+                "x-systemd.after=network-online.target"
+                "x-systemd.wants=network-online.target"
+              ]
+              ++ m.options;
+            }
+          ) cfg.mounts;
+        }
+        // lib.optionalAttrs isDarwin {
+          launchd.user.agents = lib.mapAttrs' (
+            n: m:
+            lib.nameValuePair "neusis-smb-mount-${n}" {
+              serviceConfig = {
+                ProgramArguments = [ (lib.getExe (darwinMount n m)) ];
+                RunAtLoad = true;
+                StartInterval = m.interval;
+                StandardOutPath = "/tmp/neusis-smb-mount-${n}.log";
+                StandardErrorPath = "/tmp/neusis-smb-mount-${n}.log";
+              };
+            }
+          ) cfg.mounts;
+
+          # the link's parent, owned by the owner; /Volumes is root's and may be tidied at boot
+          launchd.daemons = lib.mapAttrs' (
+            n: m:
+            lib.nameValuePair "neusis-smb-mount-dir-${n}" {
+              serviceConfig = {
+                ProgramArguments = [
+                  "/bin/sh"
+                  "-c"
+                  "/bin/mkdir -p ${lib.escapeShellArg (dirOf m.mountPoint)} && /usr/sbin/chown ${lib.escapeShellArg m.owner} ${lib.escapeShellArg (dirOf m.mountPoint)}"
+                ];
+                RunAtLoad = true;
+              };
+            }
+          ) cfg.mounts;
+        }
+      );
+    };
+}
