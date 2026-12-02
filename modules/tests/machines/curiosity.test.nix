@@ -400,6 +400,8 @@
             sudo = cfg.security.pam.services.sudo.fprintAuth;
             polkit = cfg.security.pam.services.polkit-1.fprintAuth;
             consoleMode = cfg.boot.loader.systemd-boot.consoleMode;
+            # "Log Out" in the system menu, which GNOME hides with a single user
+            logOut = lib.hasInfix "[org.gnome.shell]\nalways-show-log-out=true" cfg.services.desktopManager.gnome.extraGSettingsOverrides;
           };
           expected = {
             fprintd = true;
@@ -408,6 +410,7 @@
             sudo = true;
             polkit = true;
             consoleMode = "0";
+            logOut = true;
           };
         };
 

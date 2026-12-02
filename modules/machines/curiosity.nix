@@ -219,6 +219,10 @@ in
 
             [org.gnome.desktop.screensaver]
             picture-uri='${wallpaper}'
+
+            # GNOME hides "Log Out" from the system menu on a machine with one user.
+            [org.gnome.shell]
+            always-show-log-out=true
           '';
         networking.networkmanager.enable = true;
         programs.zsh.enable = true;
