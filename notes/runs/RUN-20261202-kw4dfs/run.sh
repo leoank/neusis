@@ -4,6 +4,7 @@
 #   notes/runs/RUN-20261202-kw4dfs/run.sh plant   # day 0: inventory + canaries with backdated atimes
 #   notes/runs/RUN-20261202-kw4dfs/run.sh check   # a later day: inventory again + which canaries survived
 set -uo pipefail
+# BSD tools by path: nix puts GNU coreutils (stat, date, touch) first on PATH on rogue
 mode=${1:-plant}
 out=${YAJNA_RUN_DIR:-$(dirname "$0")}
 T=$(getconf DARWIN_USER_TEMP_DIR)
@@ -45,11 +46,11 @@ case $mode in
     rm -rf "$C"; mkdir -p "$C"
     for d in 0 2 4 7 10; do
       echo canary >"$C/atime-${d}d"
-      touch -a -t "$(date -v-${d}d +%Y%m%d%H%M)" "$C/atime-${d}d"
+      /usr/bin/touch -a -t "$(/bin/date -v-${d}d +%Y%m%d%H%M)" "$C/atime-${d}d"
       echo canary >"$C/mtime-${d}d"
-      touch -t "$(date -v-${d}d +%Y%m%d%H%M)" "$C/mtime-${d}d"
+      /usr/bin/touch -t "$(/bin/date -v-${d}d +%Y%m%d%H%M)" "$C/mtime-${d}d"
     done
-    mkdir -p "$C/agenix.d/1"; echo canary >"$C/agenix.d/1/s"; touch -t "$(date -v-10d +%Y%m%d%H%M)" "$C/agenix.d/1/s"
+    mkdir -p "$C/agenix.d/1"; echo canary >"$C/agenix.d/1/s"; /usr/bin/touch -t "$(/bin/date -v-10d +%Y%m%d%H%M)" "$C/agenix.d/1/s"
     for x in "$C"/* "$C/agenix.d/1/s"; do [ -f "$x" ] && st "$x"; done
     ;;
   check)
