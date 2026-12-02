@@ -15,11 +15,11 @@ out=${YAJNA_RUN_DIR:-$(dirname "$0")}
 SRV=${SRV:-cephfs} U=${SMBUSER:-kumar} SHAREPATH=${SHAREPATH:-cephfs/kumar}
 PASSFILE=${PASSFILE:-$(getconf DARWIN_USER_TEMP_DIR)agenix/mailMrclmb}
 vol=/Volumes/${SHAREPATH##*/}
-f="$out/probe-$(/bin/date +%Y%m%d-%H%M).txt"
+f="$out/probe-$(/bin/date +%Y%m%d-%H%M%S).txt"
 exec > >(tee "$f") 2>&1
 sec() { printf '\n### %s\n' "$*"; }
 uid=$(id -u) label=org.neusis.cephfs-probe
-plist=$(mktemp /tmp/$label.XXXX)
+plist=$(mktemp -d /tmp/$label.XXXX)/$label.plist
 mounted() { mount | grep -q " on $vol (smbfs"; }
 unmount_all() {
   mount | awk -v s="@$SRV/" '$0 ~ /smbfs/ && index($1, s) { print $3 }' | while read -r m; do
@@ -62,7 +62,7 @@ launchctl bootstrap "gui/$uid" "$plist" 2>&1
 for _ in $(seq 1 45); do mounted && break; grep -q ERROR "$plist.out" 2>/dev/null && break; /bin/sleep 1; done
 echo "agent said: $(cat "$plist.out" 2>/dev/null)"
 mounted && { echo "launchd mount: present"; echo "entries: $(ls "$vol" | wc -l)"; } || echo "launchd mount: absent"
-launchctl bootout "gui/$uid/$label" 2>/dev/null; rm -f "$plist" "$plist.out"
+launchctl bootout "gui/$uid/$label" 2>/dev/null; rm -rf "$(dirname "$plist")"
 /usr/bin/security find-internet-password -s "$SRV" >/dev/null 2>&1 && echo "keychain afterwards: an item exists" || echo "keychain afterwards: none"
 echo; echo "the launchd mount is left in place at $vol (if present)"
 echo "written: $f"
