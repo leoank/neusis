@@ -37,6 +37,8 @@
           inputs.comin.darwinModules.comin
           self.darwinModules.auto-update
           self.neusis.features.agnostic.auto-update
+          # the lab's Ceph share through its SMB gateway (EXP-20261202-mvs0hr)
+          self.darwinModules.smb-mount
         ];
         age.secrets.autoUpdateNotify.rekeyFile = ../secrets/common/auto-update-notify.age;
         neusis.services.auto-update.notify.environmentFile = config.age.secrets.autoUpdateNotify.path;
@@ -47,6 +49,17 @@
           enable = true;
           keyFile = config.age.secrets.neusisCodesignSystem.path;
           certFile = ../secrets/common/neusisCodesignSystem.crt;
+        };
+        # LMB Ceph: macOS mounts it under /Volumes; /Volumes/lmb/cephfs links there. The password
+        # is the LMB account's, the mail bundle's home secret (no copy in the keychain).
+        neusis.services.smb-mount.mounts.lmb-cephfs = {
+          server = "cephfs.lmb.internal";
+          share = "cephfs";
+          path = "kumar";
+          user = "kumar";
+          owner = "ank";
+          passwordFile = config.home-manager.users.ank.age.secrets.mailMrclmb.path;
+          mountPoint = "/Volumes/lmb/cephfs";
         };
         programs.zsh.enable = true;
         neusis.services.secrets = {
