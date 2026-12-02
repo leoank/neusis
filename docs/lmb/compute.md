@@ -4,7 +4,7 @@ How to run Nix-based projects on the MRC LMB scientific computing machines (the 
 `lgspark*` boxes and the SLURM cluster), without root, and the traps found on the way. Every
 claim here was tested; the experiment that rests it is named in brackets (`notes/experiments/`,
 phase PHS-20261202-jt9nf7). Status: **draft of 2026-12-02**; the cache between machines and GPU
-jobs on the cluster are still being settled (see the end).
+are still being settled (see the end).
 
 Never write internal addresses (IPs, the lab's internal DNS domain, server names of the NFS
 and SMB services) into notes, logs or docs; refer to hosts by their short names.
@@ -118,13 +118,17 @@ export NIX_CONFIG=$'experimental-features = nix-command flakes\nsandbox = true\n
 "$T/nix-user-chroot" "$S" "$T/nix" develop path:/cephfs/$USER/my-project -c ./run-analysis
 ```
 
-**GPU jobs** (EXP-20261202-psew1a, in progress): ask for a GPU type whose capability nixpkgs'
-CUDA builds cover (7.5 and up: `--gres=gpu:rtx2080ti:1`, `-p agpu` for 4090/5090; **not** the
-GTX 1080 Ti nodes, 6.1). Add the CUDA cache as above. Inside nix-user-chroot `/run` cannot be
-extended, so link the node's `/usr/lib64/lib{cuda,nvidia-*}.so*` into `$SLURM_TMPDIR/driver` and
+**GPU jobs** (EXP-20261202-psew1a): PyTorch 2.15 from the CUDA cache ran at 12.5 TFLOP/s on an
+RTX 2080 Ti, near its peak. Ask for a GPU type whose capability nixpkgs' CUDA builds cover (7.5
+and up: `--gres=gpu:rtx2080ti:1`, `-p agpu` for 4090/5090; **not** the GTX 1080 Ti nodes, 6.1).
+Add the CUDA cache as above. Inside nix-user-chroot `/run` cannot be extended, so link the node's
+`/usr/lib64/lib{cuda,nvidia-*}.so*` into `$SLURM_TMPDIR/driver` and
 `export LD_LIBRARY_PATH=$SLURM_TMPDIR/driver` (it takes precedence over the
-`/run/opengl-driver/lib` RUNPATH). Fair use: at most 8 GPUs and 2240 CPU cores per user, 7-day
-wall clock; the `ml` partition (A100) is for machine learning only.
+`/run/opengl-driver/lib` RUNPATH). CUDA 13.5 builds run on the nodes' driver 595 (CUDA 13.2).
+cuda-samples 13 keeps its programs under `1_Utilities/…`, not `bin/` (`deviceQuery` is
+`<out>/1_Utilities/deviceQuery/deviceQuery`). A template is
+`notes/runs/RUN-20261202-psewse/gpu-job.sh`. Fair use: at most 8 GPUs and 2240 CPU cores per
+user, 7-day wall clock; the `ml` partition (A100) is for machine learning only.
 
 ## Sharing builds between machines
 
