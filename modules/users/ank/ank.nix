@@ -47,6 +47,7 @@
           ++ homeSecrets
           ++ [
             b.host-rogue
+            b.deskflow
             self.neusis.features.hm.mac-app-util
             b.yajna
             b.nitya-node
@@ -73,6 +74,7 @@
           ++ homeSecrets
           ++ [
             b.host-curiosity
+            b.deskflow
             b.yajna
           ];
       };

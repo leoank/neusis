@@ -14,6 +14,7 @@
             "brave"
             "brew-cask"
             "claude-remote"
+            "deskflow"
             "hammerspoon"
             "mail-sync"
             "mpd"

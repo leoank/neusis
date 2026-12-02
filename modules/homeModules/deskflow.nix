@@ -1,0 +1,426 @@
+# Neusis deskflow home-manager module: one keyboard and mouse across machines.
+#
+# Runs `deskflow-core` (Deskflow 1.27's headless core) as a background service: a launchd
+# agent on macOS, a systemd user service in the graphical session on Linux. No GUI. A machine
+# is the server (its keyboard and mouse are shared) or a client.
+#
+# Layouts are named profiles: where the screens sit (server) and which server to reach
+# (client). Every profile is written out at build time; the active one is picked at runtime:
+#
+#   deskflow-switch                 the active layout and the others
+#   deskflow-switch college         switch to `college` and restart deskflow
+#   deskflow-switch fingerprint     this machine's TLS fingerprint, for the peers' trust
+#
+# No rebuild is involved, and a rebuild keeps the layout picked at runtime (it restarts
+# deskflow only when that layout's files changed).
+#
+# Files, in `stateDir` (~/.config/deskflow):
+#   profiles/<name>/Deskflow.conf          deskflow's settings for that layout (store links)
+#   profiles/<name>/deskflow-server.conf   the server's links between the screens (the
+#                                          screens themselves are in Deskflow.conf)
+#   Deskflow.conf -> profiles/<active>/…   what the service runs; `active` names it
+#   tls/deskflow.pem                       this machine's key and certificate, made on first
+#                                          activation if missing (deskflow-core never makes one)
+#   tls/trusted-clients, trusted-servers   the peers' fingerprints, from `tls.trustedPeers`
+# Deskflow reads tls/ beside the settings file, and keeps state such as GNOME's portal
+# restore token in a separate state file, so the settings can stay read-only.
+#
+# TLS stays on with every peer pinned: the server listens on every interface, so on a
+# shared network anyone could otherwise join as a client and receive the keystrokes.
+#
+# macOS: deskflow-core comes from the Deskflow app (the `deskflow` cask), whose path does not
+# change across updates, so its Accessibility grant survives them; grant it once in
+# System Settings → Privacy & Security → Accessibility. Do not also run the Deskflow GUI's
+# own core (it listens on the same port).
+{ ... }:
+{
+  flake.homeModules.deskflow =
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    let
+      cfg = config.neusis.deskflow;
+      inherit (pkgs.stdenv) isDarwin;
+      dir = cfg.stateDir;
+      relDir = lib.removePrefix "${config.home.homeDirectory}/" dir;
+      certificate =
+        if cfg.tls.certificate != null then cfg.tls.certificate else "${dir}/tls/deskflow.pem";
+      core =
+        if isDarwin then
+          "${cfg.darwinApp}/Contents/MacOS/deskflow-core"
+        else
+          lib.getExe' cfg.package "deskflow-core";
+      label = "org.nix-community.home.deskflow";
+      openssl = lib.getExe pkgs.openssl;
+
+      # Every screen a layout names: the links' sources and targets.
+      screensOf =
+        p: lib.unique (lib.attrNames p.links ++ lib.concatMap lib.attrValues (lib.attrValues p.links));
+
+      layoutFile =
+        p:
+        let
+          lines = section: body: [ "section: ${section}" ] ++ body ++ [ "end" ];
+        in
+        lib.concatStringsSep "\n" (
+          lines "links" (
+            lib.concatLists (
+              lib.mapAttrsToList (
+                s: dirs: [ "\t${s}:" ] ++ lib.mapAttrsToList (d: t: "\t\t${d} = ${t}") dirs
+              ) p.links
+            )
+          )
+          ++ [ "" ]
+          ++ lines "options" (lib.mapAttrsToList (k: v: "\t${k} = ${toString v}") p.options)
+        )
+        + "\n";
+
+      settingsFile =
+        name: p:
+        lib.generators.toINI { } (
+          lib.recursiveUpdate (
+            {
+              core = {
+                computerName = cfg.screenName;
+                inherit (cfg) port;
+              };
+              security = {
+                tlsEnabled = cfg.tls.enable;
+                inherit certificate;
+                checkPeerFingerprints = true;
+              };
+              log = {
+                level = cfg.logLevel;
+                toFile = false;
+              };
+            }
+            // lib.optionalAttrs (cfg.role == "server") {
+              server = {
+                externalConfig = true;
+                externalConfigFile = "${dir}/profiles/${name}/deskflow-server.conf";
+              };
+            }
+            // lib.optionalAttrs (cfg.role == "client") {
+              client.remoteHost = p.server;
+            }
+            # Deskflow 1.27 takes the screens from the settings, one group each (a `screens`
+            # section in the layout file is ignored), with the screen's other names.
+            // lib.optionalAttrs (cfg.role == "server") (
+              lib.listToAttrs (
+                map (
+                  screen:
+                  lib.nameValuePair "computer_${screen}" (
+                    {
+                      name = screen;
+                    }
+                    // lib.optionalAttrs (p.aliases ? ${screen}) {
+                      aliases = lib.concatStringsSep ", " p.aliases.${screen};
+                    }
+                  )
+                ) (screensOf p)
+              )
+            )
+          ) p.settings
+        );
+
+      peersFile = lib.concatMapStrings (f: "${f}\n") cfg.tls.trustedPeers;
+
+      # Point Deskflow.conf at the active layout (kept across rebuilds, `default` if it is
+      # gone), and make the certificate if there is none. Used by the activation and by
+      # deskflow-switch.
+      select = ''
+        dir=${lib.escapeShellArg dir}
+        active=$(cat "$dir/active" 2>/dev/null || true)
+        if [ -z "$active" ] || [ ! -e "$dir/profiles/$active/Deskflow.conf" ]; then
+          active=${lib.escapeShellArg cfg.defaultProfile}
+        fi
+        printf '%s\n' "$active" > "$dir/active"
+        ln -sfn "profiles/$active/Deskflow.conf" "$dir/Deskflow.conf"
+      '';
+      makeCert = lib.optionalString cfg.tls.enable ''
+        cert=${lib.escapeShellArg certificate}
+        if [ ! -e "$cert" ]; then
+          mkdir -p "$(dirname "$cert")"
+          tmp=$(mktemp -d)
+          ${openssl} req -x509 -newkey rsa:2048 -nodes -sha256 -days 3650 -subj /CN=Deskflow \
+            -keyout "$tmp/key.pem" -out "$tmp/cert.pem" 2>/dev/null
+          cat "$tmp/key.pem" "$tmp/cert.pem" > "$cert"
+          chmod 600 "$cert"
+          rm -rf "$tmp"
+          echo "deskflow: made a TLS certificate; give the peers its fingerprint (deskflow-switch fingerprint)"
+        fi
+      '';
+      restart =
+        if isDarwin then
+          ''/bin/launchctl kickstart -k "gui/$(id -u)/${label}" 2>/dev/null || true''
+        else
+          "${pkgs.systemd}/bin/systemctl --user try-restart deskflow.service 2>/dev/null || true";
+
+      deskflowSwitch = pkgs.writeShellApplication {
+        name = "deskflow-switch";
+        runtimeInputs = [ pkgs.coreutils ];
+        text = ''
+          dir=${lib.escapeShellArg dir}
+          list() {
+            active=$(cat "$dir/active" 2>/dev/null || true)
+            shopt -s nullglob
+            found=
+            for p in "$dir"/profiles/*/; do
+              found=1
+              p=$(basename "$p")
+              if [ "$p" = "$active" ]; then echo "* $p"; else echo "  $p"; fi
+            done
+            [ -n "$found" ] || echo "  (none yet: activate the home that enables neusis.deskflow)"
+          }
+          case "''${1:-}" in
+            "" | status | list)
+              echo "deskflow ${cfg.role} as ${cfg.screenName}; layouts (* = active):"
+              list
+              ;;
+            fingerprint)
+              ${openssl} x509 -in ${lib.escapeShellArg certificate} -outform der \
+                | sha256sum | cut -d' ' -f1 | sed 's/^/v2:sha256:/'
+              ;;
+            -h | --help | help)
+              echo "usage: deskflow-switch [status | <layout> | fingerprint]"
+              ;;
+            *)
+              if [ ! -e "$dir/profiles/$1/Deskflow.conf" ]; then
+                echo "deskflow-switch: no layout '$1'; there are:" >&2
+                list >&2
+                exit 1
+              fi
+              printf '%s\n' "$1" > "$dir/active"
+              ${select}
+              ${restart}
+              echo "deskflow: layout $1"
+              ;;
+          esac
+        '';
+      };
+
+      profileType = lib.types.submodule {
+        options = {
+          server = lib.mkOption {
+            type = lib.types.nullOr lib.types.str;
+            default = null;
+            example = "rogue";
+            description = "Client: the server to connect to (a host name or address).";
+          };
+          links = lib.mkOption {
+            type = lib.types.attrsOf (lib.types.attrsOf lib.types.str);
+            default = { };
+            example = {
+              rogue.right = "curiosity";
+              curiosity.left = "rogue";
+            };
+            description = ''
+              Server: the screen layout, per screen the neighbour in each direction (`left`,
+              `right`, `up`, `down`). Each direction is one-way, so give both.
+            '';
+          };
+          aliases = lib.mkOption {
+            type = lib.types.attrsOf (lib.types.listOf lib.types.str);
+            default = { };
+            example = {
+              curiosity = [ "bbaum-pc-7" ];
+            };
+            description = "Server: other names a screen connects under (another OS on the same machine).";
+          };
+          options = lib.mkOption {
+            type = lib.types.attrsOf (
+              lib.types.oneOf [
+                lib.types.str
+                lib.types.int
+                lib.types.bool
+              ]
+            );
+            default = { };
+            description = "Server: the layout's `options` section (switchDelay, …).";
+          };
+          settings = lib.mkOption {
+            type = lib.types.attrsOf (lib.types.attrsOf lib.types.anything);
+            default = { };
+            description = "Extra Deskflow.conf settings for this layout, by section.";
+          };
+        };
+      };
+    in
+    {
+      options.neusis.deskflow = {
+        enable = lib.mkEnableOption "Deskflow keyboard and mouse sharing as a background service";
+        role = lib.mkOption {
+          type = lib.types.enum [
+            "server"
+            "client"
+          ];
+          description = "server: share this machine's keyboard and mouse; client: be controlled.";
+        };
+        screenName = lib.mkOption {
+          type = lib.types.str;
+          description = "This machine's name in the layouts.";
+        };
+        port = lib.mkOption {
+          type = lib.types.port;
+          default = 24800;
+        };
+        defaultProfile = lib.mkOption {
+          type = lib.types.str;
+          description = "The layout used until another is picked with deskflow-switch.";
+        };
+        profiles = lib.mkOption {
+          type = lib.types.attrsOf profileType;
+          description = "Named layouts, switched at runtime with deskflow-switch.";
+        };
+        tls = {
+          enable = lib.mkOption {
+            type = lib.types.bool;
+            default = true;
+            description = "TLS with every peer's fingerprint pinned.";
+          };
+          certificate = lib.mkOption {
+            type = lib.types.nullOr lib.types.str;
+            default = null;
+            description = ''
+              This machine's key and certificate (one PEM). Default tls/deskflow.pem in
+              `stateDir`, made on first activation. Point it at an existing one to keep its
+              fingerprint, which the peers already trust.
+            '';
+          };
+          trustedPeers = lib.mkOption {
+            type = lib.types.listOf (lib.types.strMatching "v2:sha256:[0-9a-f]{64}");
+            default = [ ];
+            description = ''
+              The peers' fingerprints (`deskflow-switch fingerprint` on each): the clients a
+              server accepts, or the servers a client accepts.
+            '';
+          };
+        };
+        logLevel = lib.mkOption {
+          type = lib.types.enum [
+            "Fatal"
+            "Error"
+            "Warning"
+            "Note"
+            "Info"
+            "Debug"
+            "Debug1"
+            "Debug2"
+          ];
+          default = "Info";
+        };
+        stateDir = lib.mkOption {
+          type = lib.types.str;
+          default = "${config.xdg.configHome}/deskflow";
+          defaultText = lib.literalExpression ''"''${config.xdg.configHome}/deskflow"'';
+          description = "Where the layouts, the active one and tls/ live.";
+        };
+        darwinApp = lib.mkOption {
+          type = lib.types.str;
+          default = "/Applications/Deskflow.app";
+          description = "macOS: the Deskflow app whose deskflow-core runs (the cask's).";
+        };
+        package = lib.mkOption {
+          type = lib.types.package;
+          default = pkgs.deskflow;
+          defaultText = lib.literalExpression "pkgs.deskflow";
+          description = "Linux: the Deskflow package whose deskflow-core runs.";
+        };
+      };
+
+      config = lib.mkIf cfg.enable (
+        lib.mkMerge [
+          {
+            assertions = [
+              {
+                assertion = cfg.profiles ? ${cfg.defaultProfile};
+                message = "neusis.deskflow.defaultProfile `${cfg.defaultProfile}` is not among the profiles.";
+              }
+              {
+                assertion = cfg.role != "client" || lib.all (p: p.server != null) (lib.attrValues cfg.profiles);
+                message = "neusis.deskflow: a client's profiles each need `server`.";
+              }
+              {
+                assertion = lib.hasPrefix "${config.home.homeDirectory}/" dir;
+                message = "neusis.deskflow.stateDir must be under the home directory.";
+              }
+            ];
+
+            home.packages = [ deskflowSwitch ];
+
+            home.file = lib.mkMerge (
+              lib.mapAttrsToList (
+                name: p:
+                {
+                  "${relDir}/profiles/${name}/Deskflow.conf".text = settingsFile name p;
+                }
+                // lib.optionalAttrs (cfg.role == "server") {
+                  "${relDir}/profiles/${name}/deskflow-server.conf".text = layoutFile p;
+                }
+              ) cfg.profiles
+              ++ [
+                (lib.optionalAttrs cfg.tls.enable {
+                  "${relDir}/tls/${if cfg.role == "server" then "trusted-clients" else "trusted-servers"}".text =
+                    peersFile;
+                })
+              ]
+            );
+
+            # Before the files change: what the active layout resolves to; after: point
+            # Deskflow.conf at it again, make the certificate, and restart deskflow only if
+            # the layout's files changed.
+            home.activation.deskflowBefore = lib.hm.dag.entryBefore [ "writeBoundary" ] ''
+              deskflowWas=$(cat ${lib.escapeShellArg dir}/Deskflow.conf ${lib.escapeShellArg dir}/profiles/"$(cat ${lib.escapeShellArg dir}/active 2>/dev/null)"/deskflow-server.conf 2>/dev/null | sha256sum || true)
+            '';
+            home.activation.deskflow = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+              run mkdir -p ${lib.escapeShellArg dir}
+              ${select}
+              ${makeCert}
+              deskflowNow=$(cat "$dir/Deskflow.conf" "$dir/profiles/$active/deskflow-server.conf" 2>/dev/null | sha256sum || true)
+              if [ "$deskflowWas" != "$deskflowNow" ]; then
+                ${restart}
+              fi
+            '';
+          }
+
+          (lib.mkIf isDarwin {
+            launchd.agents.deskflow = {
+              enable = true;
+              config = {
+                ProgramArguments = [
+                  core
+                  cfg.role
+                  "-s"
+                  "${dir}/Deskflow.conf"
+                ];
+                RunAtLoad = true;
+                KeepAlive = true;
+                ProcessType = "Interactive";
+                StandardOutPath = "${config.home.homeDirectory}/Library/Logs/deskflow.log";
+                StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/deskflow.log";
+              };
+            };
+          })
+
+          (lib.mkIf (!isDarwin) {
+            systemd.user.services.deskflow = {
+              Unit = {
+                Description = "Deskflow ${cfg.role} (${cfg.screenName})";
+                After = [ "graphical-session.target" ];
+                PartOf = [ "graphical-session.target" ];
+              };
+              Service = {
+                ExecStart = "${core} ${cfg.role} -s ${dir}/Deskflow.conf";
+                Restart = "on-failure";
+                RestartSec = 3;
+              };
+              Install.WantedBy = [ "graphical-session.target" ];
+            };
+          })
+        ]
+      );
+    };
+}
