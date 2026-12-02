@@ -53,3 +53,12 @@ Then:
 - [ ] Ask Scientific Computing for the smallest change the experiments justify, in order of preference: users in `nix-users` with the daemon restarted (report §6); `/nix` owned by us on each spark (single-user install); an AppArmor profile that grants `userns` to nix-user-chroot only
 
 ## Notes
+- Sparks and their addresses (2026-12-02, resolved and pinged from bbaum-pc-5): lgspark1
+  <lan-address>, lgspark2 <lan-address> (down: no reply on the LAN either), lgspark4
+  <lan-address>, lgspark5 <lan-address>. rogue reaches them through bbaum-pc-5 (Windows, not
+  managed by neusis), which advertises a /32 per spark next to its three /24s with
+  `~\tailscale\ts-routes.ps1 -Add <host>` (only adds or removes, pings first). Since
+  2026-12-02 the runxi tailnet policy grants `tag:ank-neusis` the covering `<lan-address>`
+  and auto-approves it and the three /24s, so a new spark needs no policy edit. lgspark4 and
+  lgspark5 (reachable, no `/nix` at all, `/ssd` present) are the second and third hosts for
+  S6 and the shared-home experiments.
