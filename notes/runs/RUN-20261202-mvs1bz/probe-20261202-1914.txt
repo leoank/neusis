@@ -3,7 +3,7 @@
 keychain: "/Users/ank/Library/Keychains/login.keychain-db"
     "acct"<blob>="kumar"
     "ptcl"<uint32>="smb "
-    "srvr"<blob>="cephfs"
+    "srvr"<blob>="<gateway>"
 
 ### 1. shares, listed without a prompt (-N: the password must come from the keychain)
 smbutil: server rejected the authentication: Authentication error

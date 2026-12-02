@@ -1,0 +1,20 @@
+
+### 0. the secret (never printed), no keychain item, no open session
+readable: $TMPDIR/agenix/mailMrclmb
+keychain: no item for <gateway>
+
+### 1. mount from this shell
+MOUNTED kumar:
+took 1s
+entries: 1
+write: ok
+unmounted /Volumes/kumar
+
+### 2. the same from a launchd agent in the GUI session
+agent said: MOUNTED kumar:
+launchd mount: present
+entries: 1
+keychain afterwards: none
+
+the launchd mount is left in place at /Volumes/kumar (if present)
+written: notes/runs/RUN-20261202-mvs1bz/probe-20261202-192341.txt

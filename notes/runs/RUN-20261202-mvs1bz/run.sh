@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # EXP-20261202-mvs0hr: can rogue mount the lab's Ceph SMB share unattended, from a launchd agent,
 # with the password only in an agenix secret? Run on rogue as ank, from the repo root:
-#   notes/runs/RUN-20261202-mvs1bz/run.sh        (PASSFILE= for another secret file)
+#   SRV=<the Ceph SMB gateway, cephfs in the lab domain> notes/runs/RUN-20261202-mvs1bz/run.sh   (PASSFILE= for another secret file)
 #
 # The method (second version, after `mount_smbfs -N` with a keychain copy was rejected): macOS's
 # own mounter through AppleScript, `mount volume "smb://…" as user name … with password …`,
@@ -12,7 +12,7 @@
 # for it (the 19:22 run of the first version was confounded that way).
 set -uo pipefail
 out=${YAJNA_RUN_DIR:-$(dirname "$0")}
-SRV=${SRV:-cephfs} U=${SMBUSER:-kumar} SHAREPATH=${SHAREPATH:-cephfs/kumar}
+SRV=${SRV:?set SRV to the lab Ceph SMB gateway (cephfs in the lab domain)} U=${SMBUSER:-kumar} SHAREPATH=${SHAREPATH:-cephfs/kumar}
 PASSFILE=${PASSFILE:-$(getconf DARWIN_USER_TEMP_DIR)agenix/mailMrclmb}
 vol=/Volumes/${SHAREPATH##*/}
 f="$out/probe-$(/bin/date +%Y%m%d-%H%M%S).txt"

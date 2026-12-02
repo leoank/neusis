@@ -1,7 +1,7 @@
 
 ### 0. the secret (never printed), no keychain item, no open session
 readable: $TMPDIR/agenix/mailMrclmb
-keychain: no item for cephfs
+keychain: no item for <gateway>
 unmounted /Volumes/kumar
 
 ### 1. mount from this shell

@@ -29,7 +29,7 @@ from `$TMPDIR` after 3 days unread ([[EXP-20261202-kw4ca5]]). Before building it
 agent; which shares does the gateway offer; and how does a mount behave when the tailnet drops?
 
 ## Hypothesis and predictions
-H1: with an internet-password item for `kumar@cephfs` (protocol `smb `), `smbutil
+H1: with an internet-password item for `kumar@<gateway>` (protocol `smb `), `smbutil
 view -N` lists the shares and `mount_smbfs -N` mounts without a prompt. If false, the agent would
 need the password elsewhere (an agenix home secret passed to `mount_smbfs` through a URL, which
 puts it on a command line) or a different design.
