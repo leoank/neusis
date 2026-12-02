@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # EXP-20261202-mvs0hr: can a launchd agent on rogue mount the lab's Ceph SMB share unattended,
 # with the password from the login keychain? Run on rogue as ank, from the repo root, after the
-# password is in the keychain (never in this script or the repo):
-#   security add-internet-password -a kumar -s cephfs -r 'smb ' -l 'LMB cephfs' -T /sbin/mount_smbfs -T /usr/bin/smbutil -w
+# agenix home secret lmbPassword is decrypted (its path from the home bundle; the password is
+# never printed, never on a command line):
+#   PASSFILE=<path of age.secrets.lmbPassword> notes/runs/RUN-20261202-mvs1bz/run.sh
 #
 #   notes/runs/RUN-20261202-mvs1bz/run.sh            # 1-3 below, writes probe-<time>.txt
 #   SHARE=<name> notes/runs/RUN-20261202-mvs1bz/run.sh   # pick the share to mount (default: the first listed that is not IPC$)
@@ -22,9 +23,15 @@ cleanup() {
 }
 trap cleanup EXIT
 
-sec "0. the keychain item (attributes only)"
+sec "0. the agenix secret, copied into the login keychain through security -i (stdin, not argv)"
+PASSFILE=${PASSFILE:?set PASSFILE to the decrypted lmbPassword secret}
+[ -r "$PASSFILE" ] || { echo "cannot read $PASSFILE"; exit 1; }
+# security -i takes one command per line; the password goes in quoted, escaped for its parser
+pw=$(sed 's/\\/\\\\/g; s/"/\\"/g' "$PASSFILE" | head -1)
+printf 'add-internet-password -U -a %s -s %s -r "smb " -l "LMB cephfs" -T /sbin/mount_smbfs -T /usr/bin/smbutil -w "%s"\n' "$U" "$SRV" "$pw" | /usr/bin/security -i >/dev/null 2>&1
+unset pw
 /usr/bin/security find-internet-password -a "$U" -s "$SRV" 2>&1 | grep -E 'keychain:|"acct"|"srvr"|"ptcl"|"labl"' ||
-  { echo "no keychain item for $U@$SRV: store it first (see the header)"; exit 1; }
+  { echo "the keychain item was not created"; exit 1; }
 
 sec "1. shares, listed without a prompt (-N: the password must come from the keychain)"
 /usr/bin/smbutil view -N "//$U@$SRV" 2>&1 | tee "$out/.shares"
