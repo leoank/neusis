@@ -1,0 +1,2 @@
+fmb382-6915781	build-hello-lab	ok	110	/nix/store/a5yyhqgwsy8d5ah2n3i6bq2yc116cmhc-hello-lab-1796249657-2.12.3
+fmb382-6915781	push-hello-lab	fail(1)	1	closure 5, upstream has 4, pushed 1: error: cannot add '/nix/store/a5yyhqgwsy8d5ah2n3i6bq2yc116cm

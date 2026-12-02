@@ -1,0 +1,2 @@
+[2026-12-02T22:17:39Z ERROR nix_user_chroot] failed to bind mount /ceph.backup to /ssd/kumar-6915784/nix-chroot.GjcDkg/ceph.backup: ENODEV: No such device
+/nix/store/a5yyhqgwsy8d5ah2n3i6bq2yc116cmhc-hello-lab-1796249657-2.12.3	ultimate
