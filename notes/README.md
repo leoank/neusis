@@ -97,3 +97,4 @@ rejects a bare link here. Newest last.
 - [[EXP-20261202-p70j2j]] proot-termux works on lgspark4 and lgspark5 as on lgspark1, with the same store paths on all three
 - [[EXP-20261202-paxkzz]] Under proot-termux on a spark, how much slower is a heavy compile, and do CUDA programs (deviceQuery, saxpy, PyTorch) run on the GB10 from cache.nixos-cuda.org?
 - [[EXP-20261202-paxk6w]] Can one spark build under proot and the others fetch the result from a signed cache on Ceph, or over ssh straight into their stores?
+- [[EXP-20261202-pfp5z8]] Can a Nix-based project run in a SLURM job on the LMB cluster's nodes, and with what (user namespaces, proot, a store on the node's /ssd, the Ceph cache)?

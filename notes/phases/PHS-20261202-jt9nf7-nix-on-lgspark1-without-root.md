@@ -42,6 +42,7 @@ Store (first):
 - [ ] S5 GPU ([[EXP-20261202-paxkzz]]): CUDA from nixpkgs finds the host's `libcuda` in the chosen environment (nix-gl-host, or a bind to `/run/opengl-driver/lib`)
 - [ ] S7 The sparks as build machines (sharing: [[EXP-20261202-paxk6w]]): builds under proot-termux on a spark (S1b measures the cost), sharing results between sparks (`nix copy` over ssh, or one spark serving a cache), and rogue offloading aarch64-linux builds to a spark through an ssh store whose remote program is nix inside proot
 - [x] S6 Several sparks ([[EXP-20261202-p70j2j]]: proot-termux passes everywhere, same paths on lgspark1/4/5): the same flake gives the same paths on lgspark2 and substitutes there; never one store on NFS shared by two hosts (SQLite WAL; `use-sqlite-wal = false` at the least)
+- [ ] S8 Nix-based projects in SLURM jobs on the lab's cluster (x86_64 nodes; submit from hex, hal, max) ([[EXP-20261202-pfp5z8]])
 
 Shared NFS home (after the store):
 - [ ] H1 A hand-written `~/.bashrc` stub, never owned by home-manager, that enters the Nix environment only on an aarch64 spark and does nothing on every other machine of the cluster; `exec zsh` for interactive shells there instead of `chsh`
