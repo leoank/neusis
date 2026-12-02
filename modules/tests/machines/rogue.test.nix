@@ -102,6 +102,7 @@
               # the all-permission clients, ank's home secrets here only (ghost001's and
               # curiosity's tests check their absence), with the auth-key tool
               authkeyTool = t.hasPkg "neusis-ts-authkey" home.home.packages;
+              routesTool = t.hasPkg "neusis-ts-routes" home.home.packages;
               adminClients = builtins.filter (n: builtins.hasAttr n home.age.secrets) [
                 "runxiTsClientId"
                 "runxiTsClientSecret"
@@ -133,6 +134,7 @@
                 "shntnu"
               ];
               authkeyTool = true;
+              routesTool = true;
               adminClients = [
                 "runxiTsClientId"
                 "runxiTsClientSecret"
