@@ -95,3 +95,5 @@ rejects a bare link here. Newest last.
 - [[EXP-20261202-mnrzmy]] What is /flash on the sparks and the other scientific computing machines, and can it hold a Nix store, its database and caches?
 - [[EXP-20261202-mvs0hr]] Can a launchd agent on rogue mount the lab's Ceph SMB share with the password from the login keychain, unattended, and come back after the tailnet drops?
 - [[EXP-20261202-p70j2j]] proot-termux works on lgspark4 and lgspark5 as on lgspark1, with the same store paths on all three
+- [[EXP-20261202-paxkzz]] Under proot-termux on a spark, how much slower is a heavy compile, and do CUDA programs (deviceQuery, saxpy, PyTorch) run on the GB10 from cache.nixos-cuda.org?
+- [[EXP-20261202-paxk6w]] Can one spark build under proot and the others fetch the result from a signed cache on Ceph, or over ssh straight into their stores?
