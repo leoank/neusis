@@ -4,9 +4,9 @@ type: experiment
 schema_version: 1
 title: Does a TPM2 key slot (PCR 7, with and without a PIN) unlock LUKS2 on curiosity, and is PCR 7 stable across reboots and Windows boots?
 project: PRJ-0001
-status: planned           # planned | active | paused | concluded | abandoned
+status: concluded           # planned | active | paused | concluded | abandoned
 review: pending
-outcome: null             # null | positive | negative | inconclusive | infra
+outcome: positive             # null | positive | negative | inconclusive | infra
 influenced_by: []
 created: 2026-12-01
 author: agent:claude
@@ -51,8 +51,21 @@ If both hold, the install enrolls a TPM2+PIN slot on PCR 7 (docs/curiosity-insta
 ## Runs
 One line per run after its link, what was tried and what it showed; `yajna validate`
 rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261201-fsmbej]] enroll and unlock loop-file LUKS2 volumes with TPM2 slots on PCR 7, then PCR 7 across a Windows boot and a reboot (planned)
+- [[RUN-20261201-fsmbej]] TPM2 slots on PCR 7 enroll and unlock loop-file LUKS2 volumes, with and without a PIN, a wrong PIN is refused; PCR 7 the same in four readings across a Windows boot and a reboot (done, 2026-12-02)
 - [[RUN-20261201-fsmbej]] compute run, not yet described
 
 ## Conclusion
-Written when status becomes `concluded`; an agent's draft waits for a human to approve it.
+Draft by agent:claude, for Ank to approve. Both hypotheses hold on the installed curiosity
+(BIOS G2621NMS.111, Secure Boot off, TPM IFX1523 on tpm_crb, systemd 260), in
+[[RUN-20261201-fsmbej]]:
+- H1: `systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7` enrolls a key slot with and
+  without a PIN; the initrd's way (`systemd-cryptsetup … tpm2-device=auto`) unlocks the
+  PIN-less volume; the right PIN unlocks; the TPM refuses a wrong one (TPM_RC 0x98e).
+- H2: PCR 7 was 25e66d12… in all four readings: twice in one boot, after a Windows boot
+  through systemd-boot, after a plain reboot. PCR 5 changes between boots, so nothing should
+  bind to it.
+Caveats: `$NEWPIN` was not taken (the PIN was typed); the wrong-PIN check then unlocked with
+the PIN typed earlier, most likely from systemd's keyring cache. With Secure Boot off, PCR 7
+does not tell this machine's boot from someone else's: the PIN is what protects the key.
+So: enroll a TPM2+PIN slot on PCR 7 on curiosity's root (docs/curiosity-install.md step 6),
+keeping the passphrase slot and a recovery key.

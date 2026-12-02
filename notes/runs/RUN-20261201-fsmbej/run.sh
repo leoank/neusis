@@ -2,9 +2,8 @@
 # EXP-20261201-fsf3ac: does a TPM2 key slot on PCR 7 (with and without a PIN) unlock LUKS2 on
 # curiosity, and does PCR 7 stay the same across reboots and Windows boots?
 #
-# Run as root on curiosity (installed, before the TPM slot goes on the real disk; or live), with
-# SPARKDATA plugged in (the readings live there so they
-# survive the reboots), in a shell that has cryptsetup:
+# Run as root on curiosity (installed, before the TPM slot goes on the real disk; or live, with
+# SPARKDATA plugged in), in a shell that has cryptsetup:
 #   nix shell nixpkgs#cryptsetup -c bash run.sh enroll   # step 1: enroll, unlock, read PCRs
 #   nix shell nixpkgs#cryptsetup -c bash run.sh pcrs     # steps 2, 3: read PCRs, compare PCR 7
 # Touches no disk: the LUKS2 volumes are 64 MiB files in /tmp, removed at the end. The TPM keeps
@@ -15,7 +14,13 @@ mode=${1:?usage: run.sh enroll|pcrs}
 [ "$(id -u)" = 0 ] || { echo "run as root" >&2; exit 1; }
 command -v cryptsetup >/dev/null || { echo "cryptsetup not on PATH (nix shell nixpkgs#cryptsetup)" >&2; exit 1; }
 
-out=/mnt/sparkdata/runs/RUN-20261201-fsmbej
+# The readings must outlive the reboots between the steps: on the installed system its disk
+# keeps them; on the live disk only SPARKDATA does.
+if [ "$(findmnt -no FSTYPE /)" = tmpfs ]; then
+  out=/mnt/sparkdata/runs/RUN-20261201-fsmbej
+else
+  out=/var/lib/neusis-runs/RUN-20261201-fsmbej
+fi
 mkdir -p "$out"
 stamp=$(date -u +%Y%m%dT%H%M%SZ)
 log="$out/$stamp-$mode.txt"
@@ -35,7 +40,8 @@ pcrs
 if [ "$mode" = enroll ]; then
   work=$(mktemp -d)
   trap 'for n in plain pin; do cryptsetup close "exp-tpm-$n" 2>/dev/null || :; done; rm -rf "$work"' EXIT
-  head -c 32 /dev/urandom | base64 > "$work/pass"
+  # No trailing newline: cryptsetup --key-file keeps it as part of the key, $PASSWORD drops it.
+  head -c 32 /dev/urandom | base64 | tr -d '\n' > "$work/pass"
   result() { echo "  $1: $2"; eval "r_$1=$2"; }
 
   for v in plain pin; do

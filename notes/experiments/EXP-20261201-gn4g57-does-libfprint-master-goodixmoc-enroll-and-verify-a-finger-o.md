@@ -4,9 +4,9 @@ type: experiment
 schema_version: 1
 title: Does libfprint master (goodixmoc) enroll and verify a finger on curiosity's Goodix 27c6:6090, and does Windows Hello keep working afterwards?
 project: PRJ-0001
-status: planned           # planned | active | paused | concluded | abandoned
+status: concluded           # planned | active | paused | concluded | abandoned
 review: pending
-outcome: null             # null | positive | negative | inconclusive | infra
+outcome: positive             # null | positive | negative | inconclusive | infra
 influenced_by: []
 created: 2026-12-01
 author: agent:claude
@@ -47,7 +47,18 @@ whether fingerprint on Linux is worth re-enrolling in Windows each time.
 ## Runs
 One line per run after its link, what was tried and what it showed; `yajna validate`
 rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261201-gn4gxj]] libfprint master's example programs on the sensor: list, enroll, verify, list; then Windows Hello (planned)
+- [[RUN-20261201-gn4gxj]] libfprint master enrolls and verifies on the 27c6:6090; Windows Hello and the Linux print coexist on the chip (done, 2026-12-02)
 
 ## Conclusion
-Written when status becomes `concluded`; an agent's draft waits for a human to approve it.
+Draft by agent:claude, for Ank to approve. Both hypotheses hold on the installed curiosity
+([[RUN-20261201-gn4gxj]]):
+- H1: libfprint master (0d4cdd5) drives the Goodix 27c6:6090 through goodixmoc: enroll in
+  12 stages, MATCH with the enrolled finger, NO MATCH with another.
+- H2: Windows Hello and a Linux print share the sensor. libfprint does not see Windows' prints
+  (0 listed while Windows had one), a Linux enrollment left Windows' sign-in working, and the
+  Linux print survived a Windows sign-in.
+On the way: Windows Hello's failure was a broken Hello container, fixed by
+`certutil -DeleteHelloContainer` ([[EXP-20261202-ns5adb]]), not the Linux print.
+So: fprintd with libfprint master on curiosity (GDM, lock screen, sudo; not the disk, whose
+PIN is asked in the initrd), until nixpkgs' libfprint lists the 27c6:6090. Enroll a finger
+Windows does not use, to keep the two apart.

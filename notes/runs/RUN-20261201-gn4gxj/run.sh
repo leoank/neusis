@@ -3,7 +3,8 @@
 # curiosity's Goodix 27c6:6090 (a match-on-chip sensor), without disturbing Windows Hello?
 #
 # Run as root on curiosity (live or installed), from this directory, in a terminal: the
-# programs ask which finger to use and wait for touches. SPARKDATA keeps the logs.
+# programs ask which finger to use and wait for touches. The logs go to /var/lib/neusis-runs
+# (SPARKDATA on the live disk).
 #   sudo bash run.sh
 # Then boot Windows and sign in with the fingerprint (Windows Hello); note the result on the
 # RUN page.
@@ -17,7 +18,12 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 [ "$(id -u)" = 0 ] || { echo "run as root (USB access to the sensor)" >&2; exit 1; }
 
-out=/mnt/sparkdata/runs/RUN-20261201-gn4gxj
+# On the installed system its disk keeps the logs; on the live disk only SPARKDATA does.
+if [ "$(findmnt -no FSTYPE /)" = tmpfs ]; then
+  out=/mnt/sparkdata/runs/RUN-20261201-gn4gxj
+else
+  out=/var/lib/neusis-runs/RUN-20261201-gn4gxj
+fi
 mkdir -p "$out"
 cd "$out"      # enroll and verify keep the enrolled print in ./test-storage.variant
 log="$out/$(date -u +%Y%m%dT%H%M%SZ).log"
