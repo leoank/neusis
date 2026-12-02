@@ -62,13 +62,18 @@ mount -o umask=0077 /dev/disk/by-partuuid/4756e714-769d-448d-8e8d-a34aec27080a /
 
 ## 4. The host key and the sandhi identity
 The installed system keeps them on the encrypted disk; this is the last time they come from
-SPARKDATA (ADR-0024). agenix needs the host key during the install's activation.
+SPARKDATA (ADR-0024). agenix needs the host key during the install's activation. The live
+system's /mnt/sparkdata is hidden under the new root on /mnt, so mount the drive again
+outside it, read-only:
 ```
+mkdir -p /run/sd
+mount -t exfat -o ro /dev/disk/by-label/SPARKDATA /run/sd
 install -d -m 0755 /mnt/etc/ssh
-install -m 0600 /mnt/sparkdata/config/curiosity/ssh_host_ed25519_key     /mnt/etc/ssh/
-install -m 0644 /mnt/sparkdata/config/curiosity/ssh_host_ed25519_key.pub /mnt/etc/ssh/
+install -m 0600 /run/sd/config/curiosity/ssh_host_ed25519_key     /mnt/etc/ssh/
+install -m 0644 /run/sd/config/curiosity/ssh_host_ed25519_key.pub /mnt/etc/ssh/
 install -d -m 0700 /mnt/var/lib/sandhi-ank/leoank
-install -m 0600 /mnt/sparkdata/config/curiosity/sandhi/leoank/tailscaled.state /mnt/var/lib/sandhi-ank/leoank/
+install -m 0600 /run/sd/config/curiosity/sandhi/leoank/tailscaled.state /mnt/var/lib/sandhi-ank/leoank/
+umount /run/sd
 ```
 
 ## 5. Install
