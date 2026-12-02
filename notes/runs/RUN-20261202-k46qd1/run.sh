@@ -50,6 +50,21 @@ for t in "${targets[@]}"; do
   # 1. builder: how much must be built, then build it, timed
   sshb "nix build --store '$BSTORE' $BOPTS --dry-run '$bi'" >"$out/$t.builder-dry.log" 2>&1 || true
   n=$(grep -oE '[0-9]+ derivations? will be built|these [0-9]+ derivations' "$out/$t.builder-dry.log" | grep -oE '[0-9]+' | head -1)
+  # 1b. seed the fixed-output sources from cache.nixos.org instead of their upstreams
+  #     (savannah answered 502/504 on 2026-12-02, as in the report's §3): fetch each into the
+  #     builder's /nix/store, add the same content to the chroot store, check the path matches
+  s=$SECONDS
+  sshb "nix derivation show -r --store '$BSTORE' $BOPTS '$bi'" 2>"$out/$t.seed.log" \
+    | python3 -I "$here/seed_fods.py" >"$out/$t.fods.txt" 2>>"$out/$t.seed.log"
+  sshb "while read -r mode h name want; do
+          [ -e \"$S/root\$want\" ] && { echo \"have \$want\"; continue; }
+          r=; [ \$mode = nar ] && r=--recursive
+          p=\$(nix-store --print-fixed-path \$r sha256 \"\$h\" \"\$name\") || { echo \"FAIL hash \$name\"; continue; }
+          nix-store -r \"\$p\" >/dev/null 2>&1 || { echo \"FAIL fetch \$p\"; continue; }
+          got=\$(nix store add --store '$BSTORE' $BOPTS --mode \$mode --hash-algo sha256 --name \"\$name\" \"\$p\")
+          [ \"\$got\" = \"\$want\" ] && echo \"seeded \$want\" || echo \"FAIL mismatch \$got != \$want\"
+        done" <"$out/$t.fods.txt" >>"$out/$t.seed.log" 2>&1
+  rec "$t" seed-fods - $((SECONDS - s)) "$(grep -c '^seeded' "$out/$t.seed.log") seeded, $(grep -c '^have' "$out/$t.seed.log") present, $(grep -c '^FAIL' "$out/$t.seed.log") failed of $(wc -l <"$out/$t.fods.txt")"
   s=$SECONDS
   if sshb "nix build --store '$BSTORE' $BOPTS --no-link --print-out-paths -L '$bi'" >"$out/$t.builder-build.log" 2>&1; then st=ok; else st=fail; fi
   rec "$t" builder-build "$st" $((SECONDS - s)) "${n:-0} derivations to build"
