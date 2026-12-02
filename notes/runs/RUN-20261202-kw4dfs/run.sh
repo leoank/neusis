@@ -11,21 +11,19 @@ C="${T}neusis-tmpclean-canary"
 f="$out/$mode-$(date +%Y%m%d-%H%M).txt"
 exec > >(tee "$f") 2>&1
 sec() { printf '\n### %s\n' "$*"; }
-st() { stat -f '%N  birth=%SB  atime=%Sa  mtime=%Sm  ctime=%Sc' -t '%F %T' "$@"; }
+st() { /usr/bin/stat -f '%N  birth=%SB  atime=%Sa  mtime=%Sm  ctime=%Sc' -t '%F %T' "$@"; }
 
 sec "host and temp dir"
 date; sw_vers | tr '\n' ' '; echo; echo "DARWIN_USER_TEMP_DIR=$T"
 mount | grep -E ' on / ' ; diskutil info / | grep -iE 'File System Personality|noatime' || true
 
-sec "expected home secrets (from the activate-agenix launchd agent's script)"
-plist=~/Library/LaunchAgents/org.nix-community.home.activate-agenix.plist
-script=$(plutil -extract ProgramArguments raw -o - "$plist" 2>/dev/null | head -1)
-[ -n "$script" ] || script=$(grep -oE '/nix/store/[^<"]+' "$plist" | grep -v getconf | head -1)
-echo "agent: $script"
-expected=$(grep -ohE 'agenix\.d/[^"/]*/?[A-Za-z0-9_.-]+|"\$_agenix_generation/[A-Za-z0-9_.-]+' $(grep -oE '/nix/store/[a-z0-9]+-[^ "]*agenix[^ "]*' "$script" 2>/dev/null | sort -u) "$script" 2>/dev/null \
-  | sed -E 's|.*/||' | sort -u)
+sec "expected home secrets (what the agent decrypted on its last run, from its log)"
+log=~/Library/Logs/agenix/stdout
+last=$(grep -oE "agenix\.d/[0-9]+/" "$log" | tail -1)
+expected=$(grep -F "$last" "$log" | grep -oE "agenix\.d/[0-9]+/[A-Za-z0-9_.-]+'" | sed -E "s|.*/||; s|'$||" | sort -u)
+echo "last generation in the log: $last ($(echo "$expected" | wc -w | tr -d ' ') secrets)"
 echo "$expected" | tr '\n' ' '; echo
-
+echo "decryption runs in the log:"; grep -oE "agenix\.d/[0-9]+/" "$log" | uniq -c
 sec "generations in agenix.d and the current link"
 ls -la "${T}agenix" "${T}agenix.d" 2>&1
 sec "files in the current generation (stat only)"
