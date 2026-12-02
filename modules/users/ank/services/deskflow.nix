@@ -10,6 +10,8 @@ let
     # rogue keeps the certificate the Deskflow GUI made (2025-09-20), so the machines that
     # trusted it before neusis ran deskflow still do.
     rogue = "v2:sha256:40e4d89baac313ec26c1423a5f154e88672aa5bdc878e9b94d63bc8e025f1e4d";
+    # made on the installed system's first activation (2026-12-02)
+    curiosity = "v2:sha256:7e5bb9fb2ea685cff4d19130ff564dc535e791a40b80afbb5ea9a7171ad2bc0d";
   };
   # The clients rogue trusted from the GUI before neusis ran deskflow (its trusted-clients,
   # 2026-12-02): presumably the office layout's bbaum-pc-5, chiral and bbaum-pc-7 (curiosity
