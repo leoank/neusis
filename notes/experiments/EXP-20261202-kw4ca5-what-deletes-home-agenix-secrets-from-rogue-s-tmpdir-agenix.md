@@ -4,9 +4,9 @@ type: experiment
 schema_version: 1
 title: What deletes home agenix secrets from rogue's $TMPDIR (agenix.d), on what rule, and why did some survive?
 project: PRJ-0001
-status: active            # planned | active | paused | concluded | abandoned
+status: concluded         # planned | active | paused | concluded | abandoned
 review: pending
-outcome: null             # null | positive | negative | inconclusive | infra
+outcome: positive         # null | positive | negative | inconclusive | infra
 influenced_by: []
 created: 2026-12-02
 author: agent:claude-neusis-lgspark-nix
@@ -54,7 +54,22 @@ point at the deleter.
 ## Runs
 One line per run after its link, what was tried and what it showed; `yajna validate`
 rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261202-kw4dfs]] inventory of `agenix.d`, dirhelper's job and log, canaries with backdated times planted 2026-12-02 and checked after (running)
+- [[RUN-20261202-kw4dfs]] inventory of `agenix.d`, dirhelper's job and log, canaries with backdated times planted 2026-12-02 and checked 2026-12-03 04:30: the old-modification-time canaries are gone, every old-access-time one with a fresh modification time survived
 
 ## Conclusion
-Written when status becomes `concluded`; an agent's draft waits for a human to approve it.
+Draft (agent), awaiting review.
+
+**H1 holds, H2 does not.** macOS's `dirhelper` (daily at 03:35, `CLEAN_FILES_OLDER_THAN_DAYS=3`)
+deleted the canaries whose access and modification times were both 4, 7 and 10 days old, including
+one nested under `agenix.d/1/`. It kept those under 3 days and every canary with an old access
+time but a fresh modification time. So an old access time alone is not enough (H2 is false).
+
+The canaries leave one question open: whether the rule is "modified more than 3 days ago", or
+"neither read nor modified for 3 days". The 2026-11-27 generation points to the second: all its
+files had the same modification time, and the 6 survivors are the ones read daily. Either way,
+a home secret in `$TMPDIR` disappears once 3 days pass without it being decrypted again or,
+probably, read. The tailnet-admin clients are read only by hand, so they went first.
+
+**Fix:** move the darwin home secrets out of `$TMPDIR`: the agenix home module's
+`secretsDir`/`secretsMountPoint`, or system agenix with `owner`. Which one is open
+(phase item D2). Re-running the agent on a timer would only hide the problem.
