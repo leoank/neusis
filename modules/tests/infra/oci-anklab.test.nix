@@ -28,8 +28,8 @@
             workdir = "infra/oci-anklab";
             name = true;
             shape = "VM.Standard.A1.Flex:4:24";
-            boot = 50;
-            data = 150;
+            boot = 100;
+            data = 100;
             reserved = true;
             keys = builtins.length self.neusis.users.ank.neusisOS.sshKeys;
           };
