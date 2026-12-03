@@ -48,3 +48,27 @@ lgspark5	curl-nar-1	-	-	268 MB in 31.87 s = 8.4 MB/s
 lgspark5	curl-nar-2	-	-	268 MB in 29.64 s = 9.1 MB/s
 lgspark5	curl-nar-3	-	-	268 MB in 24.14 s = 11.1 MB/s
 lgspark5	server-stop	-	-	storage 258M, 261 files, db 208K
+lgspark5	server-start	200	-	chunking default, compression none, pid 258677 rss 62696 kB
+lgspark5	login	ok	0	✍️ Overwriting server "lab"
+lgspark5	cache-create	ok	0	✨ Created cache "lmb" on "lab"
+lgspark5	cache-public	ok	0	✅ Configured "lmb" on "lab"
+lgspark5	cache-info	-	-	               Public: true            Public Key: lmb:TP+92FIZBGhOR1/7SqIYoCT+FEJYM8pQRXv8Ralun+I= Binary Cache Endpoint: http://lgspark5:8399/lmb          API Endpoint: http://lgspark5:8399/       S
+lgspark5	build-big	ok	0	/nix/store/5hw86hxf9syi4mzz61mrmrmr64bqxgms-lab-big-1796255648
+lgspark5	push-big	ok	12	✅ 5hw86hxf9syi4mzz61mrmrmr64bqxgms-lab-big-1796255648 (22.10 MiB/s)
+lgspark5	push-big-summary	-	-	closure 1; ⚙️ Pushing 1 paths to "lmb" on "lab" (0 already cached, 0 in upstream)... 
+lgspark5	curl-nar-1	-	-	268 MB in 32.04 s = 8.4 MB/s
+lgspark5	curl-nar-2	-	-	268 MB in 33.89 s = 7.9 MB/s
+lgspark5	curl-nar-3	-	-	268 MB in 35.77 s = 7.5 MB/s
+lgspark5	server-stop	-	-	storage 266M, 4109 files, db 2.4M
+lgspark5	server-start	200	-	chunking none, compression none, pid 259767 rss 62576 kB
+lgspark5	login	ok	0	✍️ Overwriting server "lab"
+lgspark5	cache-create	ok	0	✨ Created cache "lmb" on "lab"
+lgspark5	cache-public	ok	0	✅ Configured "lmb" on "lab"
+lgspark5	cache-info	-	-	               Public: true            Public Key: lmb:JyHr4yw2g7Je5QiCSl3Da4Rons6XEpR1fnmt3q9gyTE= Binary Cache Endpoint: http://lgspark5:8399/lmb          API Endpoint: http://lgspark5:8399/       S
+lgspark5	build-big	ok	1	/nix/store/5hw86hxf9syi4mzz61mrmrmr64bqxgms-lab-big-1796255648
+lgspark5	push-big	ok	9	✅ 5hw86hxf9syi4mzz61mrmrmr64bqxgms-lab-big-1796255648 (28.53 MiB/s)
+lgspark5	push-big-summary	-	-	closure 1; ⚙️ Pushing 1 paths to "lmb" on "lab" (0 already cached, 0 in upstream)... 
+lgspark5	curl-nar-1	-	-	268 MB in 2.67 s = 100.6 MB/s
+lgspark5	curl-nar-2	-	-	268 MB in 2.97 s = 90.3 MB/s
+lgspark5	curl-nar-3	-	-	268 MB in 1.78 s = 150.7 MB/s
+lgspark5	server-stop	-	-	storage 257M, 2 files, db 76K
