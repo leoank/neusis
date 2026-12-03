@@ -91,3 +91,4 @@ rejects a bare link here. Newest last.
 - [[EXP-20261202-szdwjv]] Does pruning the Ceph file cache by effective age (newest dependent) keep it closed under references, so consumers still fetch everything that remains?
 - [[EXP-20261202-t0spmm]] Can attic run as an unprivileged process on a spark (or a submit host), serve the sparks and SLURM jobs, skip paths the public caches hold, and keep our own signatures?
 - [[EXP-20261203-07bzhm]] Do the guide's templates (docs/lmb/spark-nix.sh, nix-job.sbatch) use and fill the Ceph cache on /cephfs2, so a second job gets its dev shell from Ceph?
+- [[EXP-20261203-ct89yt]] Can ghost001 move to a 100 GB boot volume and a 100 GB /srv data volume through the oci-anklab stack without replacing the instance or losing /srv?

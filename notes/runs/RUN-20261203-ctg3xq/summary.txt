@@ -1,0 +1,6 @@
+  # data.oci_core_private_ips.ghost001 will be read during apply
+  # data.oci_core_vnic_attachments.ghost001 will be read during apply
+  # oci_core_instance.ghost001 will be updated in-place
+  # oci_core_public_ip.ghost001 will be updated in-place
+  # oci_core_volume.ghost001-data will be updated in-place
+Plan: 0 to add, 3 to change, 0 to destroy.
