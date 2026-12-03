@@ -18,6 +18,10 @@
             workdir = stack.workdir;
             imported = map (i: { inherit (i) to provider; }) tf.import;
             importId = (builtins.head tf.import).id == s.slug;
+            # the stack's own name, so adopting it changes nothing
+            name = s.name;
+            # no read of the stack's Grafana at plan time (its token is made by the apply)
+            noLookup = !(tf ? data && tf.data ? grafana_data_source);
             deleteProtection = s.delete_protection;
             preventDestroy = s.lifecycle.prevent_destroy;
             providers = map (p: p.alias) tf.provider.grafana;
@@ -33,6 +37,8 @@
               }
             ];
             importId = true;
+            name = "leoank.grafana.net";
+            noLookup = true;
             deleteProtection = true;
             preventDestroy = true;
             providers = [
@@ -71,7 +77,7 @@
             names = builtins.attrNames tf.resource.grafana_dashboard;
             provider = tf.resource.grafana_dashboard.node_health.provider;
             rewritesUid =
-              builtins.match ".*replace\\(file\\(.*node-health.json.*victoriametrics.*data.grafana_data_source.prometheus.uid.*" tf.resource.grafana_dashboard.node_health.config_json
+              builtins.match ".*replace\\(file\\(.*node-health.json.*victoriametrics.*grafanacloud-prom.*" tf.resource.grafana_dashboard.node_health.config_json
               != null;
           };
           expected = {

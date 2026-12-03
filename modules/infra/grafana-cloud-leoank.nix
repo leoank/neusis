@@ -32,6 +32,7 @@
               # leoank.grafana.net: the stack the v1 monitoring module pushed to (Prometheus
               # user 2660759 on prometheus-prod-56-prod-us-east-2).
               slug = "leoank";
+              name = "leoank.grafana.net";
               import = true;
             };
             dashboards = {

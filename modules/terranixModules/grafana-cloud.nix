@@ -18,7 +18,8 @@
 #
 # The dashboards are written for a Prometheus datasource with uid `victoriametrics` (the hub's);
 # each is uploaded with that uid replaced by the stack's own Prometheus datasource
-# (`grafanacloud-<slug>-prom`). The stack only holds what the hub forwards (its keep-list), so
+# (`grafanacloud-<slug>-prom`, uid `prometheusDatasourceUid`). Nothing reads the stack's Grafana
+# at plan time: its provider's token is created by the same apply. The stack only holds what the hub forwards (its keep-list), so
 # panels on other series stay empty here.
 { ... }:
 {
@@ -33,7 +34,7 @@
       # as Terraform interpolation.
       dashboardJson =
         path:
-        "\${replace(file(\"${path}\"), \"\\\"victoriametrics\\\"\", \"\\\"\${data.grafana_data_source.prometheus.uid}\\\"\")}";
+        "\${replace(file(\"${path}\"), \"\\\"victoriametrics\\\"\", \"\\\"${cfg.prometheusDatasourceUid}\\\"\")}";
     in
     {
       options.neusis.grafanaCloud = {
@@ -59,6 +60,15 @@
             default = false;
             description = "The stack exists already: adopt it into the state rather than create it.";
           };
+        };
+        prometheusDatasourceUid = lib.mkOption {
+          type = lib.types.str;
+          default = "grafanacloud-prom";
+          description = ''
+            The uid of the stack's own Prometheus datasource (`grafanacloud-<slug>-prom`), which
+            the dashboards are pointed at. A constant, not a lookup: reading it would need the
+            stack's Grafana provider, whose token this stack creates, so a first plan could not.
+          '';
         };
         dashboards = lib.mkOption {
           type = lib.types.attrsOf lib.types.str;
@@ -144,10 +154,6 @@
           service_account_id = ref "grafana_cloud_stack_service_account.neusis.id";
         };
 
-        data.grafana_data_source.prometheus = {
-          provider = "grafana.stack";
-          name = "grafanacloud-${cfg.stack.slug}-prom";
-        };
         resource.grafana_folder = lib.mkIf (cfg.dashboards != { }) {
           anvesana = {
             provider = "grafana.stack";
