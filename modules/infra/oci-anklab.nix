@@ -55,6 +55,9 @@
             # 100 since 2026-12-03 (EXP-20261203-ct89yt): a new volume, /srv copied onto it,
             # since OCI volumes only grow; the old 150 GB one was taken out of the state first.
             dataVolumeGb = 100;
+            # No boot volume backups: ghost001 is rebuilt from git, its state is on /srv (not in
+            # them), and bronze's monthly backups kept for a year would pass the free tier's five.
+            backupPolicy = null;
             reservedIp = true;
             # Root on first boot (via instance metadata) — ank's keys from
             # the user registry.
