@@ -36,9 +36,14 @@ running, and the lab machines cannot reach the tailnet anyway.
   ordinary closures, several GB per nixpkgs bump for CUDA/PyTorch ones, against kumar's Ceph
   quota. That mirror is also a gain: downloads from the public caches are a lottery per
   connection inside the lab (0.2 to 300 MB/s, EXP-20261202-sq8s2g), Ceph is a steady 30-50 MB/s.
-- Who runs the prune, how often and at what age is not settled (a crontab entry on a spark is
-  allowed).
-- Anyone who can read the shared home as kumar (or root on any client) can sign for the cache.
+- The prune runs from kumar's crontab on lgspark5 on the 1st and 15th of each month at 04:00,
+  deleting what nothing has needed for 30 days (Ank, 2026-12-03: every two weeks), logging to
+  `/ssd/kumar/nix-cache-prune.log` there.
+- Quota is no concern (20 TB and 10 million files by default; 97 GB used), but Ceph handles
+  more than 100k files in one directory badly, and the cache keeps one narinfo per path in its
+  top directory and one NAR per path in `nar/`: the prune keeps it far below that.
+- Anyone who can read the shared home as kumar (or root on any client) can sign for the cache;
+  Ank keeps the key there all the same (2026-12-03), so jobs can push.
 - The `file://` path must be exact: under a writable parent, nix creates an empty cache at a
   mistyped path (H5).
 - Attic, tested on a spark (EXP-20261202-t0spmm), would skip upstream paths (116 of the

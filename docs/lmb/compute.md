@@ -54,7 +54,7 @@ Scientific Computing policy forbids a user process that listens on a port.
 |---|---|---|
 | `$HOME` (`/lmb/home/<user>`) | NFS, the **same home on every machine** (aarch64 and x86_64), 100 GB quota | source, config; **never** a Nix store or `~/.cache/nix` |
 | `/ssd` | local NVMe | the Nix store on a spark; per-job scratch on a node |
-| `/cephfs/<user>`, `/cephfs2/<user>` | Ceph, shared, nightly backups; slow with many small files; `/cephfs` is "very full", put new data on `/cephfs2` | tools and flakes jobs read (`/cephfs/kumar/nix-tools`), the binary cache (`/cephfs2/kumar/nix-cache`) |
+| `/cephfs/<user>`, `/cephfs2/<user>` | Ceph, shared, nightly backups; slow with many small files and with >100k files in one directory; `/cephfs` is "very full", put new data on `/cephfs2`; quota 20 TB and 10M files across both (`/public/com/cdu <dir>` for usage, not `du`) | tools and flakes jobs read (`/cephfs/kumar/nix-tools`), the binary cache (`/cephfs2/kumar/nix-cache`) |
 | `/scratch` | Lustre, shared; **files deleted after 90 days**; `mkdir /scratch/$USER` on hex/hal/max | job data only |
 | `/flash` | SSD over NFS (38 TB), reached as `/net/<server>/flash`; a directory must be requested from unixadmin | pending: no directory for kumar yet |
 
@@ -164,7 +164,9 @@ is the default** (chosen 2026-12-02), the ssh copy is for sending a result to on
   - Name the cache directory exactly. Where Ceph is not mounted, nix only warns; but under a
     writable parent, a mistyped (or wiped) path silently becomes a new empty cache.
   - **Pruning**: `scripts/nix-file-cache-prune.py /cephfs2/kumar/nix-cache --older-than <days>`
-    (dry run; `--apply` deletes; a copy is in `/cephfs/kumar/nix-tools/templates/`). It prunes by
+    (dry run; `--apply` deletes; a copy is in `/cephfs/kumar/nix-tools/templates/`). kumar's
+    crontab on lgspark5 runs it with `--older-than 30 --apply` on the 1st and 15th of each month
+    (log: `/ssd/kumar/nix-cache-prune.log` on lgspark5). It prunes by
     *effective age*, the newest push among a path and everything in the cache that needs it, so
     shared base paths stay while anything recent uses them and the cache stays closed under
     references (EXP-20261202-szdwjv). Never delete a narinfo by hand: consumers then rebuild
