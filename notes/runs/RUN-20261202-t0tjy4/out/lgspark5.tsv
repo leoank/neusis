@@ -17,3 +17,10 @@ lgspark5	push-signed	ok	0	✅ 3cwbvb5j7cgy8qnlh8ynv26jfa4j352a-lab-signed-179625
 lgspark5	narinfo-signed	-	-	 lmb 
 lgspark5	server-check	-	-	pid 244162 , http 200, rss 211344 kB, cpu 00:00:17, storage 266M
 lgspark5	server-stop	-	-	storage 266M, db 2.5M
+lgspark5	server-start	200	-	pid 253335 rss 62956 kB
+lgspark5	server-stop	-	-	storage 266M, db 2.5M
+lgspark5	server-start	200	-	pid 254716 rss 62060 kB
+lgspark5	curl-nar-1	-	-	268 MB in 25.04 s = 10.7 MB/s
+lgspark5	curl-nar-2	-	-	268 MB in 24.20 s = 11.1 MB/s
+lgspark5	curl-nar-3	-	-	268 MB in 22.19 s = 12.1 MB/s
+lgspark5	server-stop	-	-	storage 266M, db 2.5M

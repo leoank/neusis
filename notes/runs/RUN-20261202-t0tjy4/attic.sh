@@ -52,21 +52,24 @@ build() { conf https://cache.nixos.org; t "build-$1" "${px[@]}" "$NIX" build --n
 
 case ${1:?mode} in
   server-start)
-    mkdir -p "$A/storage"
+    # ATTIC_DATA: where storage, db and config go (default $A); CHUNK: default | none | 1m (attempt 3)
+    D=${ATTIC_DATA:-$A}; mkdir -p "$D/storage"
+    case ${CHUNK:-default} in
+      none) ch=$'nar-size-threshold = 0\nmin-size = 16384\navg-size = 65536\nmax-size = 262144' ;;
+      1m)   ch=$'nar-size-threshold = 65536\nmin-size = 262144\navg-size = 1048576\nmax-size = 4194304' ;;
+      *)    ch=$'nar-size-threshold = 65536\nmin-size = 16384\navg-size = 65536\nmax-size = 262144' ;;
+    esac
     [ -f "$A/secret.env" ] || (umask 077; echo "ATTIC_SERVER_TOKEN_RS256_SECRET_BASE64=$(openssl genrsa -traditional 4096 2>/dev/null | base64 -w0)" >"$A/secret.env")
-    cat >"$A/server.toml" <<EOT
+    cat >"$D/server.toml" <<EOT
 listen = "[::]:$PORT"
 api-endpoint = "$U/"
 [database]
-url = "sqlite://$A/server.db?mode=rwc"
+url = "sqlite://$D/server.db?mode=rwc"
 [storage]
 type = "local"
-path = "$A/storage"
+path = "$D/storage"
 [chunking]
-nar-size-threshold = 65536
-min-size = 16384
-avg-size = 65536
-max-size = 262144
+$ch
 [compression]
 type = "zstd"
 [garbage-collection]
@@ -74,12 +77,13 @@ interval = "12 hours"
 default-retention-period = "30 days"
 EOT
     ss -ltn 2>/dev/null | grep -q ":$PORT " && { rec server-start "fail(port busy)" - -; exit 1; }
-    ( set -a; . "$A/secret.env"; set +a; setsid nohup "$A/bin/atticd" -f "$A/server.toml" --mode monolithic >"$A/atticd.log" 2>&1 </dev/null & )
+    ( set -a; . "$A/secret.env"; set +a; setsid nohup "$A/bin/atticd" -f "$D/server.toml" --mode monolithic >"$D/atticd.log" 2>&1 </dev/null & )
     for i in $(seq 30); do curl -s -o /dev/null "$U/" && break; sleep 1; done
-    rec server-start "$(curl -s -o /dev/null -w '%{http_code}' "$U/")" - "pid $(pgrep -u "$USER" -x atticd | tr '\n' ' ')rss $(ps -o rss= -C atticd | head -1) kB" ;;
+    rec server-start "$(curl -s -o /dev/null -w '%{http_code}' "$U/")" - "chunking ${CHUNK:-default}, pid $(pgrep -u "$USER" -x atticd | tr '\n' ' ')rss $(ps -o rss= -C atticd | head -1) kB" ;;
   server-check)
     rec server-check - - "pid $(pgrep -u "$USER" -x atticd | tr '\n' ' '), http $(curl -s -o /dev/null -w '%{http_code}' "$U/"), rss $(ps -o rss= -C atticd | head -1) kB, cpu $(ps -o time= -C atticd | head -1), storage $(du -sh "$A/storage" | cut -f1)" ;;
-  server-stop) pkill -u "$USER" -x atticd; rec server-stop - - "storage $(du -sh "$A/storage" | cut -f1), db $(du -sh "$A/server.db" | cut -f1)" ;;
+  server-stop) D=${ATTIC_DATA:-$A}; pkill -u "$USER" -x atticd; sleep 1
+    rec server-stop - - "storage $(du -sh "$D/storage" | cut -f1), $(find "$D/storage" -type f | wc -l) files, db $(du -sh "$D/server.db" | cut -f1)" ;;
   token)
     mkdir -p "$(dirname "$TOK")"
     ( set -a; . "$A/secret.env"; set +a; umask 077
