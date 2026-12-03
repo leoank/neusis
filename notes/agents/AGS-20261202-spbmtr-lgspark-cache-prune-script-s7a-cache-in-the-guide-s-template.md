@@ -25,7 +25,7 @@ policy (a spark first if allowed), and to measure the lab network.
 - Policy: the SC pages forbid nothing like a user server; hex/hal have an 8-core fair use; data
   belongs on `/cephfs2`. So attic went on a spark (lgspark5).
 - Network ([[EXP-20261202-sq8s2g]]): LAN at line rate to a spark from everywhere; public cache
-  downloads a lottery per connection; Ceph 30-50 MB/s per stream; lgspark1 at 5 Gbit/s.
+  downloads a lottery, not tied to a host; Ceph 30-50 MB/s per stream; lgspark1 at 5 Gbit/s.
 - Prune ([[EXP-20261202-szdwjv]]): effective age keeps the file cache closed under references.
 - Attic ([[EXP-20261202-t0spmm]]): works without root, skips 116 of 117 CUDA paths, but drops our
   signatures (R8 of ADR-0014 answered) and serves ~20 MB/s per chunked path (attempts 2-4 ruled

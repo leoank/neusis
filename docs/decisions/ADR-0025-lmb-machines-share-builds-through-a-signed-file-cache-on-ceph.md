@@ -34,8 +34,8 @@ running, and the lab machines cannot reach the tailnet anyway.
 - Nothing to run or keep up; the cache works wherever Ceph is mounted, and only there.
 - Ceph holds a mirror of the upstream paths the lab uses, beside its own builds: small for
   ordinary closures, several GB per nixpkgs bump for CUDA/PyTorch ones, against kumar's Ceph
-  quota. That mirror is also a gain: downloads from the public caches are a lottery per
-  connection inside the lab (0.2 to 300 MB/s, EXP-20261202-sq8s2g), Ceph is a steady 30-50 MB/s.
+  quota. That mirror is also a gain: downloads from the public caches are a lottery inside
+  the lab (0.2-2 MB/s on one download, 55-309 MB/s on another, EXP-20261202-sq8s2g), Ceph is a steady 30-50 MB/s.
 - The prune runs from kumar's crontab on lgspark5 on the 1st and 15th of each month at 04:00,
   deleting what nothing has needed for 30 days (Ank, 2026-12-03: every two weeks), logging to
   `/ssd/kumar/nix-cache-prune.log` there.

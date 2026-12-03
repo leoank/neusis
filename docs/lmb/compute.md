@@ -28,8 +28,9 @@ November. Compute nodes accept ssh only while one of your jobs runs there.
 
 Network (EXP-20261202-sq8s2g): inside the lab every machine reaches a spark at the spark's line
 rate (9.2-9.4 Gbit/s, also from cluster nodes), and a spark may serve an unprivileged port to
-all of them. Downloads from cache.nixos.org and cache.nixos-cuda.org are a lottery per
-connection: 55-310 MB/s, or 0.2-2 MB/s on the same host minutes later. Ceph gives 30-50 MB/s
+all of them. Downloads from the public caches are a lottery, not tied to a host: in one hour
+cache.nixos.org gave 84-309 MB/s on some hosts and 1.4-2 MB/s on others, cache.nixos-cuda.org
+55-75 MB/s or 0.2-0.3 MB/s; one host was fast from one cache and crawling from the other. Ceph gives 30-50 MB/s
 per single stream. Fair use: at most 8 cores on hex and hal, 24 on max; nothing in the
 Scientific Computing policy forbids a user process that listens on a port.
 

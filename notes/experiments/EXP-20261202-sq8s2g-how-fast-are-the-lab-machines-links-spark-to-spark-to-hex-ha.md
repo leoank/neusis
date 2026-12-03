@@ -61,7 +61,7 @@ experiment, and tell whether the Ceph cache should move to `/cephfs2`.
 ## Runs
 One line per run after its link, what was tried and what it showed; `yajna validate`
 rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261202-sq9s5x]] link speeds, iperf3 to lgspark4 from sparks, submit hosts and a cluster node, public cache downloads, Ceph throughput: LAN at line rate everywhere, public downloads erratic per connection, Ceph ~30-50 MB/s per stream (attempt 1 kept: a broken iperf3 path)
+- [[RUN-20261202-sq9s5x]] link speeds, iperf3 to lgspark4 from sparks, submit hosts and a cluster node, public cache downloads, Ceph throughput: LAN at line rate everywhere, public downloads erratic per download, Ceph ~30-50 MB/s per stream (attempt 1 kept: a broken iperf3 path)
 
 ## Conclusion
 Draft (agent, 2026-12-02), for Ank to approve.
@@ -74,11 +74,15 @@ reporting to the admins (a cable or port).
 H2 holds: a spark serves an unprivileged port to the other sparks, the submit hosts and the
 cluster nodes; nothing firewalls it. A server on a spark reaches every machine that needs it.
 
-H3 is false as stated: downloads from the public caches are erratic per connection, not per
-host. The same host fetched 218 MB/s from cache.nixos.org and 0.2 MB/s from cache.nixos-cuda.org
+H3 is false as stated: downloads from the public caches are erratic per download, not tied to a
+host (each test was one connection, once, so per-connection versus per-destination is not
+settled). The same host fetched 218 MB/s from cache.nixos.org and 0.2 MB/s from cache.nixos-cuda.org
 minutes apart (hal), or the reverse (hex, max); lgspark4 was slow on both, at 1.4 and 0.3 MB/s,
-which is the two-hour CUDA fetch of [[EXP-20261202-paxkzz]]. Where it works, it is fast (55-310
-MB/s). The cause (the lab's way out, the CDNs) is not known from here. Either way a lab cache
+which is the two-hour CUDA fetch of [[EXP-20261202-paxkzz]]; lgspark5 got the cache.nixos.org
+file at 15 MB/s in attempt 1 and 244 MB/s in attempt 2. Where it works it is fast: 84-309 MB/s
+from cache.nixos.org (rates above ~200 MB/s are rough, the file took about a second), 55-75
+MB/s from cache.nixos-cuda.org. (Corrected 2026-12-03: an earlier draft gave one range,
+55-310 MB/s, mixing the two caches.) The cause (the lab's way out, the CDNs) is not known from here. Either way a lab cache
 avoids the lottery for whatever it holds.
 
 H4 is false: Ceph gave 27-51 MB/s per single stream with direct I/O, from a spark, hex and a node
