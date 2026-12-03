@@ -90,3 +90,4 @@ rejects a bare link here. Newest last.
 - [[EXP-20261202-sq8s2g]] How fast are the lab machines' links (spark to spark, to hex/hal/max and cluster nodes, to the public caches, to Ceph), and can a spark serve a port the others reach?
 - [[EXP-20261202-szdwjv]] Does pruning the Ceph file cache by effective age (newest dependent) keep it closed under references, so consumers still fetch everything that remains?
 - [[EXP-20261202-t0spmm]] Can attic run as an unprivileged process on a spark (or a submit host), serve the sparks and SLURM jobs, skip paths the public caches hold, and keep our own signatures?
+- [[EXP-20261203-07bzhm]] Do the guide's templates (docs/lmb/spark-nix.sh, nix-job.sbatch) use and fill the Ceph cache on /cephfs2, so a second job gets its dev shell from Ceph?
