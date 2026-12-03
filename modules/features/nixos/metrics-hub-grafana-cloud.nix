@@ -14,18 +14,43 @@
   flake.neusis.features.nixos.metrics-hub-grafana-cloud =
     { config, pkgs, ... }:
     let
-      # The series worth having outside the fleet: node up, the hottest temperature, CPU
-      # clocks, GPU power, temperature and throttle reasons, AC and battery, NVML state.
+      # Every metric the hub held on 2026-12-03 (ghost001, curiosity, rogue: ~130 series, far
+      # under the free tier's 10k), so the cloud dashboards are complete. Still a keep-list:
+      # a new machine's or exporter's metrics reach the cloud only once they are named here.
+      # anvesana_info (one series per machine) feeds the dashboards' machine variable; without
+      # it every panel filters on an empty machine and shows nothing.
       keep = [
         "up"
-        "anvesana_temperature_max_celsius"
+        "anvesana_info"
+        "anvesana_sampler_duration_seconds"
+        # CPU, memory
         "anvesana_cpu_frequency_hertz"
-        "anvesana_gpu_power_watts"
-        "anvesana_gpu_temperature_celsius"
-        "anvesana_gpu_clock_event_reasons"
+        "anvesana_cpu_utilization_ratio"
+        "anvesana_memory_bytes"
+        # temperatures, fans, power
+        "anvesana_temperature_celsius"
+        "anvesana_temperature_max_celsius"
+        "anvesana_fan_speed"
+        "anvesana_power_watts"
         "anvesana_ac_online"
         "anvesana_battery_power_watts"
+        "anvesana_battery_capacity_ratio"
+        # GPU (NVML)
         "anvesana_nvml_up"
+        "anvesana_gpu_utilization_ratio"
+        "anvesana_gpu_clock_hertz"
+        "anvesana_gpu_clock_event_reasons"
+        "anvesana_gpu_power_watts"
+        "anvesana_gpu_temperature_celsius"
+        # `bench run` phases, served only while a run lasts (the run-overlay dashboard)
+        "anvesana_bench_phase"
+        # vmagent's own per-target scrape series
+        "scrape_duration_seconds"
+        "scrape_response_size_bytes"
+        "scrape_samples_post_metric_relabeling"
+        "scrape_samples_scraped"
+        "scrape_series_added"
+        "scrape_timeout_seconds"
       ];
       keepList = (pkgs.formats.yaml { }).generate "grafana-cloud-keep.yaml" [
         {
