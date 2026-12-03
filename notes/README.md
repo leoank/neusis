@@ -46,6 +46,7 @@ items with the rest.
 - Does attic keep our own signatures on pushed paths, so hosts can trust only our key? (R8)
 - Should darwin001 be fixed or removed? Removed, with the kumarank user (Ank, 2026-12-01).
 - Why does oama keep asking ank for a keychain password on rogue? Not reproduced from an agent shell (read and refresh with no prompt, item ACL trusts /usr/bin/security, no keychain timeout); seen again at ~23:17Z right as a token refresh rewrote the item (agent:claude 2026-11-06 22:14 and 23:18 log lines); needs the dialog wording; cause found 2026-11-07: -U -T rewrites the access list on each refresh, fixed by oama-keychain-update.patch (agent:claude 2026-11-07 log)
+- Why does `nix flake check --no-build --all-systems` on curiosity (Nix 2.34.9) fail with `path '<hash>-<name>' is not valid` on a different check each run (nixos-ghost001, home-ank@rogue, darwin-rogue), for paths that exist afterwards, while every check's drvPath evaluates alone and all 95 in one sequential eval? (agent:claude 2026-12-03 17:16 log line, [[AGS-20261203-hcwhwa]])
 
 ## Design
 The architecture is `docs/architecture.md` and its decision records are

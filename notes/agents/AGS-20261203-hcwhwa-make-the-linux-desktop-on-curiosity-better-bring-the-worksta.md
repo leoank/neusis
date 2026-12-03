@@ -8,10 +8,10 @@ harness: claude-code
 session_id: 9b085d1b-74e7-4533-a8e9-ec8f82dc15c8
 host: curiosity
 started: 2026-12-03T15:50+00:00
-finished: null
+finished: 2026-12-03T17:22+00:00
 created_entities: [PHS-20261203-hq5325, REV-20261203-hq26f8, EXP-20261203-hsfh03, RUN-20261203-hsfh3p, RUN-20261203-j5gngy]
 edited_entities: [PRJ-0001]
-outcome: pending          # done | failed | aborted | pending
+outcome: done             # done | failed | aborted | pending
 created: 2026-12-03
 author: agent:claude-neusis-curiosity-linux
 ---
@@ -27,3 +27,6 @@ Ank, on curiosity under NixOS: a worktree for curiosity and a better Linux exper
 - Keyboard: [[EXP-20261203-hsfh03]] with evtest. The first attempt caught typing from another session (outputs removed: keystrokes). The second ([[RUN-20261203-hsfh3p]]) gave Copilot (Shift+Meta+F23) and the ISO keys, but Fn+Esc toggled a firmware Fn lock mid-run, as Ank pointed out; [[RUN-20261203-j5gngy]] read the row in each lock state. Conclusion (draft): kanata on curiosity without custom.kbd's F row.
 - Found on the way: GNOME runs the `us` xkb layout on this UK keyboard. Ank keeps it: rogue and his other keyboard are US.
 - Commits ea31ab4 (theming, apps) and e7f9470 (kanata), each after T0 and a system build on curiosity; not switched.
+- Caps Lock is Esc in every custom.kbd layer (9f1906f), at Ank's request. Pulled origin/main (32 commits) and merged it into the branch (c33e0f9, one conflict in the project page's experiment list); then, at Ank's request, merged the branch into main (a50a07e) and pushed.
+- T1 (`nix flake check --no-build --all-systems`) on curiosity failed three times, a different check each run (nixos-ghost001, home-ank@rogue, darwin-rogue), each with `error: path '<hash>-<name>' is not valid` for a store path that exists afterwards (agenix-rekey's rekeyed host dirs, a `-sources` path). Each check's drvPath evaluates alone, and all 95 checks across the three systems instantiate in one sequential `nix eval` of `builtins.getFlake`. No GC ran (nix-gc timer last 12-02, min-free 0); comin was deploying curiosity around the first run. Nix 2.34.9. Left as an open question on PRJ-0001 for Ank to take up in another session; the merge was pushed on the strength of T0, the curiosity build and the sequential eval.
+- Left: Hyprland and niri ([[PHS-20261203-hq5325]]); Ank's sign-off of [[REV-20261203-hq26f8]] and [[EXP-20261203-hsfh03]]'s draft.
