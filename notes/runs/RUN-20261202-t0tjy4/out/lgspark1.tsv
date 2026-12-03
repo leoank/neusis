@@ -1,0 +1,21 @@
+lgspark1	fetch-hello-lab	ok	0	/nix/store/x147fbm47cjqalm1rnjzx66fw1c1zw43-hello-lab-1796255648-2.12.3
+lgspark1	from-hello-lab	-	-	attic 1, upstream 0, built 0
+lgspark1	fetch-big	ok	17	/nix/store/5hw86hxf9syi4mzz61mrmrmr64bqxgms-lab-big-1796255648
+lgspark1	from-big	-	-	attic 1, upstream 0, built 0
+lgspark1	has	-	-	yes: d12nbsl24x0zml7yrhaijwdc72ha0gsa-python3-3.14.10-env
+lgspark1	has	-	-	no: ffymvvplsvz5lpbfp31kbmjrm35pyzr5-cuda13.5-cudnn-9.28.1.4-lib
+lgspark1	curl-nar-1	-	-	268 MB in 14.11 s = 19.0 MB/s
+lgspark1	curl-nar-2	-	-	268 MB in 14.74 s = 18.2 MB/s
+lgspark1	curl-nar-3	-	-	268 MB in 14.89 s = 18.0 MB/s
+lgspark1	curl-nar-1	-	-	268 MB in 6.26 s = 42.9 MB/s
+lgspark1	curl-nar-2	-	-	268 MB in 3.60 s = 74.6 MB/s
+lgspark1	curl-nar-3	-	-	268 MB in 5.23 s = 51.4 MB/s
+lgspark1	curl-nar-1	-	-	268 MB in 13.61 s = 19.7 MB/s
+lgspark1	curl-nar-2	-	-	268 MB in 13.86 s = 19.4 MB/s
+lgspark1	curl-nar-3	-	-	268 MB in 13.79 s = 19.5 MB/s
+lgspark1	curl-nar-1	-	-	268 MB in 14.82 s = 18.1 MB/s
+lgspark1	curl-nar-2	-	-	268 MB in 14.96 s = 17.9 MB/s
+lgspark1	curl-nar-3	-	-	268 MB in 15.12 s = 17.7 MB/s
+lgspark1	curl-nar-1	-	-	268 MB in 8.88 s = 30.2 MB/s
+lgspark1	curl-nar-2	-	-	268 MB in 10.13 s = 26.5 MB/s
+lgspark1	curl-nar-3	-	-	268 MB in 7.55 s = 35.6 MB/s

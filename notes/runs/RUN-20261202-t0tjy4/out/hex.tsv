@@ -1,0 +1,15 @@
+hex	curl-nar-1	-	-	268473116 B in 13.592324 s = 19752289 B/s
+hex	curl-nar-2	-	-	268473116 B in 14.122344 s = 19010983 B/s
+hex	curl-nar-3	-	-	268473116 B in 14.225233 s = 18873329 B/s
+hex	curl-nar-none-1	-	-	268449851 B in 5.709565 s = 47022219 B/s
+hex	curl-nar-none-2	-	-	268449851 B in 12.552541 s = 21387018 B/s
+hex	curl-nar-none-3	-	-	268449851 B in 16.334567 s = 16435034 B/s
+hex	curl-nar-1m-1	-	-	268443698 B in 13.348673 s = 20111155 B/s
+hex	curl-nar-1m-2	-	-	268443698 B in 13.339621 s = 20124724 B/s
+hex	curl-nar-1m-3	-	-	268443698 B in 13.042947 s = 20583016 B/s
+hex	curl-nar-default-none-1	-	-	268435568 B in 14.684593 s = 18280820 B/s
+hex	curl-nar-default-none-2	-	-	268435568 B in 14.380281 s = 18667285 B/s
+hex	curl-nar-default-none-3	-	-	268435568 B in 15.060320 s = 17824406 B/s
+hex	curl-nar-none-none-1	-	-	268435568 B in 10.243544 s = 26206733 B/s
+hex	curl-nar-none-none-2	-	-	268435568 B in 7.677655 s = 34966206 B/s
+hex	curl-nar-none-none-3	-	-	268435568 B in 6.251507 s = 42942820 B/s

@@ -1,0 +1,125 @@
+
+### host and temp dir
+Thu Dec  3 04:30:34 GMT 2026
+ProductName:		macOS ProductVersion:		26.5.2 BuildVersion:		25F84 
+DARWIN_USER_TEMP_DIR=$TMPDIR/
+/dev/disk3s1s1 on / (apfs, sealed, local, read-only, journaled)
+   File System Personality:   APFS
+
+### expected home secrets (what the agent decrypted on its last run, from its log)
+last generation in the log: agenix.d/290742/ (23 secrets)
+atuinKey atuinSession ghauthToken leoankTsClientId leoankTsClientSecret mailGmail mailMigadu mailMrclmb nityaGoogleClient nityaGoogleToken nityaICloudToken nityaMicrosoftToken nityaNodeTsAuthKey ociApiKey ociConfig ociTfEnv runxiTsClientId runxiTsClientSecret saarthiNodeTailnetKey saarthiRogueClientToken saarthiRogueNodeToken saarthiSandboxClaudeToken sandhiLeoankTsAuthKey 
+decryption runs in the log:
+     18 agenix.d/290730/
+     18 agenix.d/290731/
+     18 agenix.d/290732/
+     18 agenix.d/290733/
+     18 agenix.d/290734/
+     18 agenix.d/290735/
+     18 agenix.d/290736/
+     20 agenix.d/290737/
+     21 agenix.d/290738/
+     22 agenix.d/290739/
+     23 agenix.d/290740/
+     23 agenix.d/290741/
+     23 agenix.d/290742/
+
+### generations in agenix.d and the current link
+lrwxr-xr-x 1 ank staff 65 Dec  3 02:22 $TMPDIR/agenix -> $TMPDIR//agenix.d/290742
+
+$TMPDIR/agenix.d:
+total 0
+drwxr-x--x    3 ank staff    96 Dec  3 02:22 .
+drwx------ 1250 ank staff 40000 Dec  3 03:48 ..
+drwxr-x--x   25 ank staff   800 Dec  3 02:22 290742
+
+### files in the current generation (stat only)
+== $TMPDIR/agenix.d/290742
+$TMPDIR/agenix.d/290742/atuinKey  birth=2026-12-03 02:22:44  atime=2026-12-03 02:59:51  mtime=2026-12-03 02:22:44  ctime=2026-12-03 02:22:44
+$TMPDIR/agenix.d/290742/atuinSession  birth=2026-12-03 02:22:44  atime=2026-12-03 02:22:44  mtime=2026-12-03 02:22:44  ctime=2026-12-03 02:22:44
+$TMPDIR/agenix.d/290742/ghauthToken  birth=2026-12-03 02:22:44  atime=2026-12-03 02:22:44  mtime=2026-12-03 02:22:44  ctime=2026-12-03 02:22:44
+$TMPDIR/agenix.d/290742/leoankTsClientId  birth=2026-12-03 02:22:45  atime=2026-12-03 02:22:45  mtime=2026-12-03 02:22:45  ctime=2026-12-03 02:22:45
+$TMPDIR/agenix.d/290742/leoankTsClientSecret  birth=2026-12-03 02:22:45  atime=2026-12-03 02:22:45  mtime=2026-12-03 02:22:45  ctime=2026-12-03 02:22:45
+$TMPDIR/agenix.d/290742/mailGmail  birth=2026-12-03 02:22:45  atime=2026-12-03 02:29:21  mtime=2026-12-03 02:22:45  ctime=2026-12-03 02:22:45
+$TMPDIR/agenix.d/290742/mailMigadu  birth=2026-12-03 02:22:45  atime=2026-12-03 02:29:26  mtime=2026-12-03 02:22:45  ctime=2026-12-03 02:22:45
+$TMPDIR/agenix.d/290742/mailMrclmb  birth=2026-12-03 02:22:45  atime=2026-12-03 02:29:27  mtime=2026-12-03 02:22:45  ctime=2026-12-03 02:22:46
+$TMPDIR/agenix.d/290742/nityaGoogleClient  birth=2026-12-03 02:22:46  atime=2026-12-03 02:22:46  mtime=2026-12-03 02:22:46  ctime=2026-12-03 02:22:46
+$TMPDIR/agenix.d/290742/nityaGoogleToken  birth=2026-12-03 02:22:46  atime=2026-12-03 02:22:46  mtime=2026-12-03 02:22:46  ctime=2026-12-03 02:22:46
+$TMPDIR/agenix.d/290742/nityaICloudToken  birth=2026-12-03 02:22:46  atime=2026-12-03 02:22:46  mtime=2026-12-03 02:22:46  ctime=2026-12-03 02:22:46
+$TMPDIR/agenix.d/290742/nityaMicrosoftToken  birth=2026-12-03 02:22:47  atime=2026-12-03 02:22:47  mtime=2026-12-03 02:22:47  ctime=2026-12-03 02:22:47
+$TMPDIR/agenix.d/290742/nityaNodeTsAuthKey  birth=2026-12-03 02:22:47  atime=2026-12-03 03:47:42  mtime=2026-12-03 02:22:47  ctime=2026-12-03 02:22:47
+$TMPDIR/agenix.d/290742/ociApiKey  birth=2026-12-03 02:22:47  atime=2026-12-03 02:22:47  mtime=2026-12-03 02:22:47  ctime=2026-12-03 02:22:47
+$TMPDIR/agenix.d/290742/ociConfig  birth=2026-12-03 02:22:47  atime=2026-12-03 02:22:47  mtime=2026-12-03 02:22:47  ctime=2026-12-03 02:22:47
+$TMPDIR/agenix.d/290742/ociTfEnv  birth=2026-12-03 02:22:47  atime=2026-12-03 02:38:58  mtime=2026-12-03 02:22:47  ctime=2026-12-03 02:22:47
+$TMPDIR/agenix.d/290742/runxiTsClientId  birth=2026-12-03 02:22:47  atime=2026-12-03 02:22:47  mtime=2026-12-03 02:22:47  ctime=2026-12-03 02:22:47
+$TMPDIR/agenix.d/290742/runxiTsClientSecret  birth=2026-12-03 02:22:48  atime=2026-12-03 02:22:48  mtime=2026-12-03 02:22:48  ctime=2026-12-03 02:22:48
+$TMPDIR/agenix.d/290742/saarthiNodeTailnetKey  birth=2026-12-03 02:22:48  atime=2026-12-03 02:22:48  mtime=2026-12-03 02:22:48  ctime=2026-12-03 02:22:48
+$TMPDIR/agenix.d/290742/saarthiRogueClientToken  birth=2026-12-03 02:22:48  atime=2026-12-03 02:22:48  mtime=2026-12-03 02:22:48  ctime=2026-12-03 02:22:48
+$TMPDIR/agenix.d/290742/saarthiRogueNodeToken  birth=2026-12-03 02:22:48  atime=2026-12-03 02:22:48  mtime=2026-12-03 02:22:48  ctime=2026-12-03 02:22:48
+$TMPDIR/agenix.d/290742/saarthiSandboxClaudeToken  birth=2026-12-03 02:22:48  atime=2026-12-03 02:22:48  mtime=2026-12-03 02:22:48  ctime=2026-12-03 02:22:48
+$TMPDIR/agenix.d/290742/sandhiLeoankTsAuthKey  birth=2026-12-03 02:22:48  atime=2026-12-03 02:22:48  mtime=2026-12-03 02:22:48  ctime=2026-12-03 02:22:48
+
+### expected but missing in the current generation
+
+### the macOS cleaner: dirhelper job and its recent activity
+{
+  "EnablePressuredExit" => true
+  "EnvironmentVariables" => {
+    "CLEAN_FILES_OLDER_THAN_DAYS" => "3"
+  }
+  "Label" => "com.apple.bsd.dirhelper"
+  "MachServices" => {
+    "com.apple.bsd.dirhelper" => true
+  }
+  "ProcessType" => "Adaptive"
+  "ProgramArguments" => [
+    0 => "/usr/libexec/dirhelper"
+  ]
+  "RunAtLoad" => true
+  "StartCalendarInterval" => {
+    "Hour" => 3
+    "Minute" => 35
+  }
+}
+	state = not running
+	runs = 66
+	last exit reason = JETSAM_REASON_MEMORY_IDLE_EXIT
+		state = active
+		state = active
+2026-12-03 04:20:54.759 Df biomesyncd[16961:ac1369b] [com.apple.libcoreservices:] _dirhelper_update_tmpdir: old=<private>, new=<private>
+2026-12-03 04:20:56.147 Df assessmentagent[16969:ac1371c] [com.apple.libcoreservices:] _dirhelper_update_tmpdir: old=<private>, new=<private>
+2026-12-03 04:20:57.142 Df analyticsagent[16970:ac13739] [com.apple.libcoreservices:] _dirhelper_update_tmpdir: old=<private>, new=<private>
+2026-12-03 04:21:01.184 Df gamecontrollerd[16973:ac13798] [com.apple.libcoreservices:] _dirhelper_update_tmpdir: old=<private>, new=<private>
+2026-12-03 04:21:01.256 Df gamecontrolleragentd[16974:ac1379f] [com.apple.libcoreservices:] _dirhelper_update_tmpdir: old=<private>, new=<private>
+2026-12-03 04:21:01.274 Df proactived[16975:ac137a3] [com.apple.libcoreservices:] _dirhelper_update_tmpdir: old=<private>, new=<private>
+2026-12-03 04:21:08.786 Df BackgroundShortcutRunner[16978:ac13848] [com.apple.libcoreservices:] _dirhelper_update_tmpdir: old=(null), new=<private>
+2026-12-03 04:21:33.600 Df intelligenceflowd[16989:ac13a05] [com.apple.libcoreservices:] _dirhelper_update_tmpdir: old=<private>, new=<private>
+2026-12-03 04:22:12.529 Df biomesyncd[17007:ac13ca7] [com.apple.libcoreservices:] _dirhelper_update_tmpdir: old=<private>, new=<private>
+2026-12-03 04:22:12.655 Df triald[17008:ac13cdd] [com.apple.libcoreservices:] _dirhelper_update_tmpdir: old=<private>, new=<private>
+2026-12-03 04:22:12.756 Df TrialArchivingService[17009:ac13cfd] [com.apple.libcoreservices:] _dirhelper_update_tmpdir: old=<private>, new=<private>
+2026-12-03 04:22:13.098 Df modelcatalogd[17010:ac13d06] [com.apple.libcoreservices:] _dirhelper_update_tmpdir: old=(null), new=<private>
+2026-12-03 04:22:16.111 Df replayd[17011:ac13d14] [com.apple.libcoreservices:] _dirhelper_update_tmpdir: old=<private>, new=<private>
+2026-12-03 04:22:18.123 Df WirelessRadioManagerd[17012:ac13d3c] [com.apple.libcoreservices:] _dirhelper_update_tmpdir: old=(null), new=<private>
+2026-12-03 04:23:05.025 Df parsec-fbf[17020:ac1403c] [com.apple.libcoreservices:] _dirhelper_update_tmpdir: old=<private>, new=<private>
+2026-12-03 04:28:29.882 Df diagnosticservicesd[17139:ac14ebc] [com.apple.libcoreservices:] _dirhelper_update_tmpdir: old=<private>, new=<private>
+2026-12-03 04:30:04.076 Df findmybeaconingd[17156:ac152bd] [com.apple.libcoreservices:] _dirhelper_update_tmpdir: old=(null), new=<private>
+2026-12-03 04:30:34.727 Df pkd[17193:ac15477] [com.apple.libcoreservices:] _dirhelper_update_tmpdir: old=<private>, new=<private>
+2026-12-03 04:30:34.811 Df log[17228:ac154c2] [com.apple.log:] log run noninteractively, parent: 17167 (bash), args: 'log' 'show' '--last' '7d' '--style' 'compact' '--predicate' 'process == "dirhelper" OR eventMessage CONTAINS[c] "dirhelper"'
+2026-12-03 04:30:34.979 Df cloudd[17235:ac154dc] [com.apple.libcoreservices:] _dirhelper_update_tmpdir: old=(null), new=<private>
+
+### periodic temp cleanup settings (they cover /tmp, listed for comparison)
+
+### canaries left in $TMPDIR/neusis-tmpclean-canary
+$TMPDIR/neusis-tmpclean-canary/atime-0d  birth=2026-12-02 18:11:29  atime=2026-12-02 18:11:00  mtime=2026-12-02 18:11:29  ctime=2026-12-02 18:11:29
+$TMPDIR/neusis-tmpclean-canary/atime-10d  birth=2026-12-02 18:11:29  atime=2026-11-22 18:11:00  mtime=2026-12-02 18:11:29  ctime=2026-12-02 18:11:29
+$TMPDIR/neusis-tmpclean-canary/atime-2d  birth=2026-12-02 18:11:29  atime=2026-11-30 18:11:00  mtime=2026-12-02 18:11:29  ctime=2026-12-02 18:11:29
+$TMPDIR/neusis-tmpclean-canary/atime-4d  birth=2026-12-02 18:11:29  atime=2026-11-28 18:11:00  mtime=2026-12-02 18:11:29  ctime=2026-12-02 18:11:29
+$TMPDIR/neusis-tmpclean-canary/atime-7d  birth=2026-12-02 18:11:29  atime=2026-11-25 18:11:00  mtime=2026-12-02 18:11:29  ctime=2026-12-02 18:11:29
+$TMPDIR/neusis-tmpclean-canary/mtime-0d  birth=2026-12-02 18:11:00  atime=2026-12-02 18:11:00  mtime=2026-12-02 18:11:00  ctime=2026-12-02 18:11:29
+$TMPDIR/neusis-tmpclean-canary/mtime-2d  birth=2026-11-30 18:11:00  atime=2026-11-30 18:11:00  mtime=2026-11-30 18:11:00  ctime=2026-12-02 18:11:29
+gone: mtime-4d
+gone: mtime-7d
+gone: mtime-10d
+gone: agenix.d/1/s
+
+written: notes/runs/RUN-20261202-kw4dfs/check-20261203-0430.txt

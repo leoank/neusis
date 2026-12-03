@@ -1,0 +1,22 @@
+lgspark4	push-hello-lab	ok	closure 5
+lgspark4	push-dep	ok	closure 1
+lgspark4	push-top	ok	closure 2
+lgspark4	push-dep2	ok	closure 1
+lgspark4	push-top2	ok	closure 2
+lgspark4	push-big1	ok	closure 1
+lgspark4	push-big2	ok	closure 1
+lgspark4	staged	-	10 narinfos, 13 NARs
+lgspark4	prune	0	narinfos: 10, delete 4, keep 6 NAR files to delete: 6 (16.8 MB); unnamed but younger than 24 h, kept: 1 
+lgspark4	  dry	-	deleted: /nix/store/19lak4krdspcjpq7kg7lkjjsbj3i5qfn-lab-top-1796255566 (effective age 30.0 d)
+lgspark4	  dry	-	deleted: /nix/store/f5037ky3wqly81220gv4nzjfvnaafxxm-lab-dep-1796255566 (effective age 30.0 d)
+lgspark4	  dry	-	deleted: /nix/store/hri09z37qv4bszj2ld00lkcmmkxqd9gh-lab-big1-1796255566 (effective age 30.0 d)
+lgspark4	  dry	-	deleted: /nix/store/w3hnng0zc2zjz30r30i58wi54s69yxd0-lab-top2-1796255566 (effective age 2.0 d)
+lgspark4	prune --apply	0	narinfos: 10, delete 4, keep 6 NAR files to delete: 6 (16.8 MB); unnamed but younger than 24 h, kept: 1 
+lgspark4	  --apply	-	deleted: /nix/store/19lak4krdspcjpq7kg7lkjjsbj3i5qfn-lab-top-1796255566 (effective age 30.0 d)
+lgspark4	  --apply	-	deleted: /nix/store/f5037ky3wqly81220gv4nzjfvnaafxxm-lab-dep-1796255566 (effective age 30.0 d)
+lgspark4	  --apply	-	deleted: /nix/store/hri09z37qv4bszj2ld00lkcmmkxqd9gh-lab-big1-1796255566 (effective age 30.0 d)
+lgspark4	  --apply	-	deleted: /nix/store/w3hnng0zc2zjz30r30i58wi54s69yxd0-lab-top2-1796255566 (effective age 2.0 d)
+lgspark4	prune	0	narinfos: 6, delete 0, keep 6 NAR files to delete: 0 (0.0 MB); unnamed but younger than 24 h, kept: 1 
+lgspark4	verify	0	checking '/nix/store/wsn07qxxn13gcdcjw5avz47j8lb2zpdv-libidn2-2.3.8'...
+lgspark4	files	-	6 narinfos, 7 NARs: planted-young.nar.zst 
+lgspark4	clean	-	/cephfs2/kumar/nix-cache-prunetest removed
