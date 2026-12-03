@@ -19,7 +19,7 @@ curiosity's GNOME as comfortable as rogue: ank's theme and fonts, his browser an
 One item per piece of work, ticked when it lands; add items as the plan grows and keep the
 done ones. The project page's *Progress* lists this phase on one line.
 - [x] stylix on GNOME and GTK with the Iosevka Nerd fonts through fontconfig; brave, signal, obsidian and the rest of ank's packages (zotero stays on rogue: on Linux it compiles its own Firefox ESR, 2026-12-03)
-- [ ] kanata on the built-in British (ISO) keyboard
+- [x] kanata on the built-in British (ISO) keyboard, custom.kbd without its F row there ([[EXP-20261203-hsfh03]], 2026-12-03)
 - [ ] Hyprland and niri next to GNOME, chosen at GDM
 
 ## Notes
