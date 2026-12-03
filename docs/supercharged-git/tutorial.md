@@ -520,10 +520,12 @@ worktree bootstrap in one command:
 1. `git clone --bare <url> <location>` (default `<repo>/.bare/`).
 2. Writes a `.git` *file* next to the bare dir pointing at it
    (`gitdir: .bare`) so plain `git` commands work from `<repo>/`.
-3. Adds the standard `+refs/heads/*:refs/remotes/origin/*` fetch
-   refspec so `git fetch` populates remote-tracking branches.
-4. Runs `git remote show origin`, discovers the default branch, and
-   creates a worktree for it: `git worktree add <branch> <branch>`.
+3. Adds the `+refs/heads/*:refs/remotes/origin/*` fetch refspec and
+   sets `push.autoSetupRemote = true` and `worktree.guessRemote = true`
+   on that repo.
+4. Promotes cloned branch refs into `refs/remotes/origin/*` (keeping
+   only the default branch in `refs/heads/*`), creates the default
+   worktree, and sets its upstream to `origin/<branch>`.
 
 You end up with the layout:
 
@@ -551,9 +553,10 @@ gclb git@github.com:org/repo.git
 # Custom location for the bare dir.
 gclb git@github.com:org/repo.git -l ~/code/work/repo/.bare
 
-# Common follow-up: add another worktree for a feature branch.
+# Common follow-up: add another worktree for a remote feature branch
+# (auto-tracks origin/feature-x).
 cd repo-name
-git worktree add feature-x feature-x
+git worktree add feature-x
 
 # After you're done with that branch:
 git worktree remove feature-x
