@@ -69,6 +69,33 @@ def default_branch(repo_root: Path) -> str:
     return branch
 
 
+def promote_origin_refs(repo_root: Path, default: str) -> None:
+    """Move bare-cloned branches into `refs/remotes/origin/*`.
+
+    `git clone --bare` lands every remote branch directly in
+    `refs/heads/*` with no `refs/remotes/origin/*` tracking refs.
+    Promoting them locally avoids a second network fetch (preserving
+    `--depth`/`--single-branch`), keeps only `default` in
+    `refs/heads/*`, and lets future `git worktree add <branch>` calls
+    auto-track `origin/<branch>`.
+    """
+    result = git(
+        "for-each-ref",
+        "--format=%(refname) %(objectname)",
+        "refs/heads",
+        cwd=repo_root,
+        capture=True,
+    )
+    for line in result.stdout.splitlines():
+        if not line:
+            continue
+        ref, oid = line.split(" ", 1)
+        name = ref.removeprefix("refs/heads/")
+        git("update-ref", f"refs/remotes/origin/{name}", oid, cwd=repo_root)
+        if name != default:
+            git("update-ref", "-d", ref, cwd=repo_root)
+
+
 def write_gitfile(repo_root: Path, bare_dir: Path) -> None:
     """Write `<repo_root>/.git` with a relative `gitdir:` pointer."""
     try:
@@ -149,14 +176,20 @@ def main() -> int:
         print(f"==> Writing {gitfile}")
         write_gitfile(repo_root, bare)
 
-        print("==> Configuring origin fetch refspec")
+        print("==> Configuring origin fetch refspec and worktree/push defaults")
         git("config", "--add", "remote.origin.fetch", ORIGIN_FETCH_REFSPEC, cwd=repo_root)
+        git("config", "push.autoSetupRemote", "true", cwd=repo_root)
+        git("config", "worktree.guessRemote", "true", cwd=repo_root)
 
         print("==> Discovering default branch")
         branch = default_branch(repo_root)
 
+        print("==> Populating remote-tracking refs for origin")
+        promote_origin_refs(repo_root, branch)
+
         print(f"==> Adding worktree for {branch!r}")
         git("worktree", "add", branch, branch, cwd=repo_root)
+        git("branch", "--set-upstream-to", f"origin/{branch}", branch, cwd=repo_root)
     except subprocess.CalledProcessError as e:
         print(
             f"error: git command failed (exit {e.returncode}): {' '.join(e.cmd)}",
