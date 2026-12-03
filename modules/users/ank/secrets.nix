@@ -58,13 +58,17 @@
       # signing key and its ~/.oci/config profile for the provider, and
       # the TF_VAR_* env file the stack wrapper sources (compartment
       # OCID, state passphrase). Placeholders until filled the same way.
+      # Files, not symlinks: the OCI CLI checks the mode with lstat, so it reads a symlink's
+      # own 0755 and warns that the key is too open; a file gets the secret's 0400.
       age.secrets.ociApiKey = {
         rekeyFile = ../../secrets/ank/ociApiKey.age;
         path = "${config.home.homeDirectory}/.oci/neusis_api_key.pem";
+        symlink = false;
       };
       age.secrets.ociConfig = {
         rekeyFile = ../../secrets/ank/ociConfig.age;
         path = "${config.home.homeDirectory}/.oci/config";
+        symlink = false;
       };
       age.secrets.ociTfEnv = {
         rekeyFile = ../../secrets/ank/ociTfEnv.age;

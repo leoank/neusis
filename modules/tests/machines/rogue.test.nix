@@ -552,6 +552,26 @@
           };
         };
 
+        # The OCI CLI's credentials are files at ~/.oci with the secret's mode, not symlinks
+        # (it checks with lstat and warns on a symlink's 0755).
+        test-oci-credentials-are-files = {
+          expr = map (n: {
+            inherit (home.age.secrets.${n}) path symlink mode;
+          }) [ "ociApiKey" "ociConfig" ];
+          expected = [
+            {
+              path = "/Users/ank/.oci/neusis_api_key.pem";
+              symlink = false;
+              mode = "0400";
+            }
+            {
+              path = "/Users/ank/.oci/config";
+              symlink = false;
+              mode = "0400";
+            }
+          ];
+        };
+
         test-no-failed-assertions = {
           expr = {
             system = t.failedAssertions cfg;
