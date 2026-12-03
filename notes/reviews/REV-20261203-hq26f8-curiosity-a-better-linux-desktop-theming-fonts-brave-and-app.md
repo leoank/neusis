@@ -1,0 +1,21 @@
+---
+id: REV-20261203-hq26f8
+type: review
+schema_version: 1
+title: "curiosity: a better Linux desktop — theming, fonts, brave and apps, kanata, other compositors later"
+project: PRJ-0001
+target:
+  kind: branch               # branch | range | page | run | experiment | phase
+  ref: neusis/curiosity-linux
+base: 351dfe2dd4b3880e76676dcfa574e8e3ac7f7311
+head: 351dfe2dd4b3880e76676dcfa574e8e3ac7f7311
+paths: []
+about: [PRJ-0001, PHS-20261203-hq5325]
+status: open              # open | changes_requested | approved | merged | closed
+created: 2026-12-03
+author: agent:claude-neusis-curiosity-linux
+---
+
+## Summary
+
+## Threads

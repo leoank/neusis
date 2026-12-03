@@ -1,0 +1,28 @@
+---
+id: AGS-20261203-hcwhwa
+type: agent_session
+schema_version: 1
+title: "Make the Linux desktop on curiosity better: bring the workstation bundles rogue has to curiosity where they make sense"
+model: claude-opus-5-5
+harness: claude-code
+session_id: 9b085d1b-74e7-4533-a8e9-ec8f82dc15c8
+host: curiosity
+started: 2026-12-03T15:50+00:00
+finished: null
+created_entities: [PHS-20261203-hq5325, REV-20261203-hq26f8, EXP-20261203-hsfh03, RUN-20261203-hsfh3p, RUN-20261203-j5gngy]
+edited_entities: [PRJ-0001]
+outcome: pending          # done | failed | aborted | pending
+created: 2026-12-03
+author: agent:claude-neusis-curiosity-linux
+---
+
+## Task
+Ank, on curiosity under NixOS: a worktree for curiosity and a better Linux experience on it. Asked which areas: theming and fonts (the Nerd fonts are missing), apps (brave is missing), kanata on the built-in British keyboard (a picture of the layout to come), and Hyprland and niri last, GNOME staying the stable desktop. Phase [[PHS-20261203-hq5325]], review [[REV-20261203-hq26f8]].
+
+## What happened
+- curiosity's home had only the shared bundles plus secrets, deskflow and yajna; rogue's theming, browsers and packages were not in it.
+- Theming: stylix's gnome and gtk targets were forced off for rogue; now `pkgs.stdenv.isLinux`. stylix only puts its fonts in home.packages, so home-manager's fontconfig is turned on for Linux (decided without asking: without it fontconfig neither finds the fonts nor applies stylix's default families).
+- curiosity gets theming, browsers and _packages.nix; signal-desktop and unstable obsidian added to the Linux list (WhatsApp has no Linux build). All available on aarch64-linux (checked by eval).
+- The first system build compiled Firefox ESR 140 for zotero 9 (Linux's zotero builds its own; no cache has it), locally on curiosity as it should (no builders). Stopped it and kept zotero to darwin; the rebuild needed only brave and obsidian repackaged. Committed as ea31ab4 after T0 384/384 and the system build.
+- Keyboard: [[EXP-20261203-hsfh03]] with evtest. The first attempt caught typing from another session (outputs removed: keystrokes). The second ([[RUN-20261203-hsfh3p]]) gave Copilot (Shift+Meta+F23) and the ISO keys, but Fn+Esc toggled a firmware Fn lock mid-run, as Ank pointed out; [[RUN-20261203-j5gngy]] read the row in each lock state. Conclusion (draft): kanata on curiosity without custom.kbd's F row.
+- Found on the way: GNOME runs the `us` xkb layout on this UK keyboard.

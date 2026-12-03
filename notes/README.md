@@ -36,6 +36,7 @@ items with the rest.
 - [ ] [[PHS-20261202-jt9nf7]] Nix on lgspark1 without root or user namespaces: binary cache, flakes and home-manager in an NFS home shared by the cluster; experiments first, then an admin request
 - [x] [[PHS-20261202-s78bb9]] curiosity
 - [ ] [[PHS-20261202-s78cs6]] Fleet metrics
+- [ ] [[PHS-20261203-hq5325]] curiosity desktop
 
 ## Open questions
 - Does TCC keep a real grant (Input Monitoring, Local Network, App Management) for a binary re-signed by rcodesign after a rebuild, and does rcodesign sign kitty.app's nested frameworks cleanly? ([[EXP-20261123-gmpz81]] checked only the requirement)
@@ -87,3 +88,4 @@ rejects a bare link here. Newest last.
 - [[EXP-20261202-pfp5z8]] flakes run in SLURM jobs: AlmaLinux nodes allow user namespaces, so nix-user-chroot gives a real /nix with the build sandbox, store per job in SLURM_TMPDIR
 - [[EXP-20261202-psew1a]] CUDA from the CUDA cache runs in SLURM GPU jobs under nix-user-chroot: PyTorch at 12.5 TFLOP/s on an RTX 2080 Ti
 - [[EXP-20261202-rabxdn]] the Ceph file cache as lab default: concurrent pushes and SLURM jobs fine; a file cache needs whole closures, pruning must remove whole closures, a mistyped path becomes an empty cache
+- [[EXP-20261203-hsfh03]] what does curiosity's built-in keyboard send? The Fn row gives its media functions and Fn gives F1–F12, swapped by a firmware Fn lock on Fn+Esc; Copilot is Shift+Meta+F23, the ISO keys 102ND and BACKSLASH: kanata there without custom.kbd's F row (concluded positive, draft for ank)
