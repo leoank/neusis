@@ -1,3 +1,9 @@
 hex	curl-nar-1	-	-	268473116 B in 13.592324 s = 19752289 B/s
 hex	curl-nar-2	-	-	268473116 B in 14.122344 s = 19010983 B/s
 hex	curl-nar-3	-	-	268473116 B in 14.225233 s = 18873329 B/s
+hex	curl-nar-none-1	-	-	268449851 B in 5.709565 s = 47022219 B/s
+hex	curl-nar-none-2	-	-	268449851 B in 12.552541 s = 21387018 B/s
+hex	curl-nar-none-3	-	-	268449851 B in 16.334567 s = 16435034 B/s
+hex	curl-nar-1m-1	-	-	268443698 B in 13.348673 s = 20111155 B/s
+hex	curl-nar-1m-2	-	-	268443698 B in 13.339621 s = 20124724 B/s
+hex	curl-nar-1m-3	-	-	268443698 B in 13.042947 s = 20583016 B/s

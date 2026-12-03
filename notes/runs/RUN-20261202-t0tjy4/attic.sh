@@ -52,7 +52,8 @@ build() { conf https://cache.nixos.org; t "build-$1" "${px[@]}" "$NIX" build --n
 
 case ${1:?mode} in
   server-start)
-    # ATTIC_DATA: where storage, db and config go (default $A); CHUNK: default | none | 1m (attempt 3)
+    # ATTIC_DATA: where storage, db and config go (default $A); CHUNK: default | none | 1m (attempt 3);
+    # COMP: zstd (default) | none (attempt 4)
     D=${ATTIC_DATA:-$A}; mkdir -p "$D/storage"
     case ${CHUNK:-default} in
       none) ch=$'nar-size-threshold = 0\nmin-size = 16384\navg-size = 65536\nmax-size = 262144' ;;
@@ -71,7 +72,7 @@ path = "$D/storage"
 [chunking]
 $ch
 [compression]
-type = "zstd"
+type = "${COMP:-zstd}"
 [garbage-collection]
 interval = "12 hours"
 default-retention-period = "30 days"
@@ -79,7 +80,7 @@ EOT
     ss -ltn 2>/dev/null | grep -q ":$PORT " && { rec server-start "fail(port busy)" - -; exit 1; }
     ( set -a; . "$A/secret.env"; set +a; setsid nohup "$A/bin/atticd" -f "$D/server.toml" --mode monolithic >"$D/atticd.log" 2>&1 </dev/null & )
     for i in $(seq 30); do curl -s -o /dev/null "$U/" && break; sleep 1; done
-    rec server-start "$(curl -s -o /dev/null -w '%{http_code}' "$U/")" - "chunking ${CHUNK:-default}, pid $(pgrep -u "$USER" -x atticd | tr '\n' ' ')rss $(ps -o rss= -C atticd | head -1) kB" ;;
+    rec server-start "$(curl -s -o /dev/null -w '%{http_code}' "$U/")" - "chunking ${CHUNK:-default}, compression ${COMP:-zstd}, pid $(pgrep -u "$USER" -x atticd | tr '\n' ' ')rss $(ps -o rss= -C atticd | head -1) kB" ;;
   server-check)
     rec server-check - - "pid $(pgrep -u "$USER" -x atticd | tr '\n' ' '), http $(curl -s -o /dev/null -w '%{http_code}' "$U/"), rss $(ps -o rss= -C atticd | head -1) kB, cpu $(ps -o time= -C atticd | head -1), storage $(du -sh "$A/storage" | cut -f1)" ;;
   server-stop) D=${ATTIC_DATA:-$A}; pkill -u "$USER" -x atticd; sleep 1

@@ -7,3 +7,9 @@ lgspark1	has	-	-	no: ffymvvplsvz5lpbfp31kbmjrm35pyzr5-cuda13.5-cudnn-9.28.1.4-li
 lgspark1	curl-nar-1	-	-	268 MB in 14.11 s = 19.0 MB/s
 lgspark1	curl-nar-2	-	-	268 MB in 14.74 s = 18.2 MB/s
 lgspark1	curl-nar-3	-	-	268 MB in 14.89 s = 18.0 MB/s
+lgspark1	curl-nar-1	-	-	268 MB in 6.26 s = 42.9 MB/s
+lgspark1	curl-nar-2	-	-	268 MB in 3.60 s = 74.6 MB/s
+lgspark1	curl-nar-3	-	-	268 MB in 5.23 s = 51.4 MB/s
+lgspark1	curl-nar-1	-	-	268 MB in 13.61 s = 19.7 MB/s
+lgspark1	curl-nar-2	-	-	268 MB in 13.86 s = 19.4 MB/s
+lgspark1	curl-nar-3	-	-	268 MB in 13.79 s = 19.5 MB/s

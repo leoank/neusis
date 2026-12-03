@@ -14,11 +14,13 @@ on() { local h=$1; shift; s "$h" "SRV=$SRV $E/attic.sh $*"; }
 if [ "${ONLY:-}" = chunks ]; then  # attempt 3: the same big path served with other chunk sizes
   rsync --chmod=u+wx "$here/attic.sh" "$SRV:$E/"; rsync --chmod=u+wx "$here/attic.sh" lgspark1:$E/
   h=$(grep -E '^/nix/store/' "$out/$SRV.build-big.log" | tail -1 | cut -c12-43)
-  for c in none 1m; do
-    d=/ssd/kumar/attic-chunk-$c
-    s "$SRV" "rm -rf $d; ATTIC_DATA=$d CHUNK=$c SRV=$SRV $E/attic.sh server-start && SRV=$SRV $E/attic.sh login && SRV=$SRV $E/attic.sh push big"
+  # VARIANTS: chunking[/compression] pairs; attempt 3 ran "none 1m", attempt 4 "default/none none/none"
+  for v in ${VARIANTS:-none 1m}; do
+    c=${v%/*} z=zstd; [ "$v" != "$c" ] && z=${v#*/}; c=$c; tag=${v//\//-}
+    d=/ssd/kumar/attic-chunk-$tag
+    s "$SRV" "rm -rf $d; ATTIC_DATA=$d CHUNK=$c COMP=$z SRV=$SRV $E/attic.sh server-start && SRV=$SRV $E/attic.sh login && SRV=$SRV $E/attic.sh push big"
     for host in "$SRV" lgspark1; do on "$host" curl-nar "$h"; done
-    s hex "U=http://$SRV:8399/lmb; n=\$(curl -s \$U/$h.narinfo | sed -n 's/^URL: //p'); for i in 1 2 3; do curl -s -o /dev/null -w \"hex\tcurl-nar-$c-\$i\t-\t-\t%{size_download} B in %{time_total} s = %{speed_download} B/s\n\" \$U/\$n; done" | tee -a "$out/hex.tsv"
+    s hex "U=http://$SRV:8399/lmb; n=\$(curl -s \$U/$h.narinfo | sed -n 's/^URL: //p'); for i in 1 2 3; do curl -s -o /dev/null -w \"hex\tcurl-nar-$tag-\$i\t-\t-\t%{size_download} B in %{time_total} s = %{speed_download} B/s\n\" \$U/\$n; done" | tee -a "$out/hex.tsv"
     s "$SRV" "ATTIC_DATA=$d SRV=$SRV $E/attic.sh server-stop; rm -rf $d"
   done
   for host in "$SRV" lgspark1; do rsync -r "$host:$E/out/" "$out/"; done
