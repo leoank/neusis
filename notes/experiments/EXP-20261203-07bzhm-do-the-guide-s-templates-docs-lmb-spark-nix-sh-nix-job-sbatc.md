@@ -4,9 +4,9 @@ type: experiment
 schema_version: 1
 title: Do the guide's templates (docs/lmb/spark-nix.sh, nix-job.sbatch) use and fill the Ceph cache on /cephfs2, so a second job gets its dev shell from Ceph?
 project: PRJ-0001
-status: active            # planned | active | paused | concluded | abandoned
+status: concluded         # planned | active | paused | concluded | abandoned
 review: pending
-outcome: null             # null | positive | negative | inconclusive | infra
+outcome: positive         # null | positive | negative | inconclusive | infra
 influenced_by: [EXP-20261202-rabxdn, EXP-20261202-szdwjv, EXP-20261202-sq8s2g]
 created: 2026-12-03
 author: agent:claude-neusis-lgspark-nix
@@ -48,7 +48,12 @@ is removed.
 ## Runs
 One line per run after its link, what was tried and what it showed; `yajna validate`
 rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261203-07czmr]] two SLURM jobs and a spark through the guide's templates, then the prune dry run (planned)
+- [[RUN-20261203-07czmr]] two SLURM jobs and a spark through the guide's templates, then the prune dry run: the second job got its shell from Ceph (attempt 1 kept: job B did not start)
 
 ## Conclusion
-Written when status becomes `concluded`; an agent's draft waits for a human to approve it.
+Draft (agent, 2026-12-03), for Ank to approve. H1-H4 hold: the files in `docs/lmb/` work as
+written. A job filled the cache with its dev shell, and a job on another node with an empty
+store took 124 paths from Ceph and none of the shell's contents from the public caches; the
+only other work, in every job, is three `allowSubstitutes = false` derivations (the Python env,
+the shell env) that nix always builds locally from small inputs. The spark template pushed its
+shell signed, and the prune dry run found nothing to delete in a freshly touched cache.

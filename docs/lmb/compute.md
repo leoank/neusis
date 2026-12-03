@@ -21,9 +21,17 @@ and SMB services) into notes, logs or docs; refer to hosts by their short names.
 | `/nix` | absent, or an empty root-owned dir | absent | absent |
 | local disk | `/ssd`: `1777`, 3.4 TB, persistent | `/ssd`: `1777`, 1.8 TB (hex) | `/ssd/<user>-<jobid>` per job (`SLURM_TMPDIR`), removed after the job |
 | Nix method | **proot-termux** | nix-user-chroot | **nix-user-chroot in a job** |
+| network | 10 GbE (lgspark1 negotiates only 5) | hex, hal: 100 GbE; max: 10 GbE | 25 GbE |
 
-(EXP-20261202-jvnbcp, EXP-20261202-pfp5z8.) lgspark2 has been down since November. Compute
-nodes accept ssh only while one of your jobs runs there.
+(EXP-20261202-jvnbcp, EXP-20261202-pfp5z8, EXP-20261202-sq8s2g.) lgspark2 has been down since
+November. Compute nodes accept ssh only while one of your jobs runs there.
+
+Network (EXP-20261202-sq8s2g): inside the lab every machine reaches a spark at the spark's line
+rate (9.2-9.4 Gbit/s, also from cluster nodes), and a spark may serve an unprivileged port to
+all of them. Downloads from cache.nixos.org and cache.nixos-cuda.org are a lottery per
+connection: 55-310 MB/s, or 0.2-2 MB/s on the same host minutes later. Ceph gives 30-50 MB/s
+per single stream. Fair use: at most 8 cores on hex and hal, 24 on max; nothing in the
+Scientific Computing policy forbids a user process that listens on a port.
 
 ## Reaching them from rogue
 
@@ -46,7 +54,7 @@ nodes accept ssh only while one of your jobs runs there.
 |---|---|---|
 | `$HOME` (`/lmb/home/<user>`) | NFS, the **same home on every machine** (aarch64 and x86_64), 100 GB quota | source, config; **never** a Nix store or `~/.cache/nix` |
 | `/ssd` | local NVMe | the Nix store on a spark; per-job scratch on a node |
-| `/cephfs/<user>`, `/cephfs2/<user>` | Ceph, shared, nightly backups; slow with many small files | tools and flakes jobs read (`/cephfs/kumar/nix-tools`), the binary cache (`/cephfs/kumar/nix-cache`) |
+| `/cephfs/<user>`, `/cephfs2/<user>` | Ceph, shared, nightly backups; slow with many small files; `/cephfs` is "very full", put new data on `/cephfs2` | tools and flakes jobs read (`/cephfs/kumar/nix-tools`), the binary cache (`/cephfs2/kumar/nix-cache`) |
 | `/scratch` | Lustre, shared; **files deleted after 90 days**; `mkdir /scratch/$USER` on hex/hal/max | job data only |
 | `/flash` | SSD over NFS (38 TB), reached as `/net/<server>/flash`; a directory must be requested from unixadmin | pending: no directory for kumar yet |
 
@@ -65,13 +73,15 @@ Binaries are at `/ssd/kumar/proot-exp/bin/termux/bin/proot` and `/ssd/kumar/proo
 (static nix 2.35.6) on lgspark1, 4 and 5; how they are built is in
 `notes/runs/RUN-20261202-jxehjd/bins/flake.nix`.
 
+Source **`docs/lmb/spark-nix.sh`** (copy it to the spark, or read it from Ceph at
+`/cephfs/kumar/nix-tools/templates/spark-nix.sh`) and use `nix` as usual; it sets the store,
+the Ceph cache and the public caches as substituters, and `push_closure` (see "Sharing builds").
+Tested in EXP-20261203-07bzhm.
+
 ```bash
-E=/ssd/$USER/proot-exp R=$E/store-termux          # store directory, bound to /nix
-mkdir -p "$R/store" "$R/var/nix" "$R/cache" "$R/etc"
-export XDG_CACHE_HOME=$R/cache NIX_USER_CONF_FILES=$R/etc/nix.conf PROOT_TMP_DIR=$R
-export NIX_CONFIG=$'experimental-features = nix-command flakes\nsandbox = false\nmax-jobs = auto\nstore = local'
-p() { "$E/bin/termux/bin/proot" -b "$R:/nix" "$@"; }
-p "$E/bin/nix" develop path:./my-flake -c python …
+. /cephfs/kumar/nix-tools/templates/spark-nix.sh
+nix develop path:./my-flake -c python …
+p some-command        # anything else that needs /nix in view
 ```
 
 - **`store = local` and existing `$R/store`, `$R/var/nix` are mandatory.** Without them nix 2.35
@@ -115,16 +125,14 @@ speed, binary caches, and **the build sandbox works**. (EXP-20261202-pfp5z8.)
 - nix-user-chroot prints one harmless error per start (it cannot bind `/ceph.backup`).
 - Use `srun -n 1`: with only `-c`, a task per hyperthread may start and run the script twice.
 
+The job template is **`docs/lmb/nix-job.sbatch`** (on Ceph at
+`/cephfs/kumar/nix-tools/templates/nix-job.sbatch`): it enters a flake's dev shell, runs your
+command, and pushes the shell's closure to the Ceph cache, so the next job on any node gets the
+shell from Ceph (124 of its paths in the test; three tiny env derivations are always built
+locally, as nix never substitutes them). Tested in EXP-20261203-07bzhm:
+
 ```bash
-#!/usr/bin/env bash
-#SBATCH -p cpu -n 1 -c 8 --mem=16G -t 2:00:00 -J my-nix-job
-set -euo pipefail
-T=/cephfs/$USER/nix-tools S=$SLURM_TMPDIR/nix
-mkdir -p "$S/.cache"
-export XDG_CACHE_HOME=$S/.cache NIX_USER_CONF_FILES=$S/.nix.conf
-export NIX_SSL_CERT_FILE=/etc/pki/tls/certs/ca-bundle.crt
-export NIX_CONFIG=$'experimental-features = nix-command flakes\nsandbox = true\nsandbox-fallback = false\nmax-jobs = auto\nstore = local'
-"$T/nix-user-chroot" "$S" "$T/nix" develop path:/cephfs/$USER/my-project -c ./run-analysis
+FLAKE=path:/cephfs/$USER/my-project sbatch /cephfs/kumar/nix-tools/templates/nix-job.sbatch ./run-analysis
 ```
 
 **GPU jobs** (EXP-20261202-psew1a): PyTorch 2.15 from the CUDA cache ran at 12.5 TFLOP/s on an
@@ -147,25 +155,24 @@ host cannot see what runs on another and deletes paths in use, and its SQLite da
 safe across hosts (report §7). Two routes are tested (EXP-20261202-paxk6w); **the Ceph cache
 is the default** (chosen 2026-12-02), the ssh copy is for sending a result to one spark:
 
-- **A signed file cache on Ceph** (ADR-0025; EXP-20261202-rabxdn): `/cephfs/kumar/nix-cache`,
+- **A signed file cache on Ceph** (ADR-0025; EXP-20261202-rabxdn): `/cephfs2/kumar/nix-cache`,
   signing key `lmb-cache-1` in `~/.config/nix/lmb-cache-1.{sec,pub}` (shared home, so sparks and
-  jobs both push). Push the **whole closure**: a file cache refuses a path whose references it
-  lacks (`cannot add … because the reference … is not valid`), so upstream paths cannot be left
-  out. Two machines may push at once.
-  ```bash
-  K=$HOME/.config/nix/lmb-cache-1
-  nix copy --to "file:///cephfs/$USER/nix-cache?compression=zstd&secret-key=$K.sec" <path>
-  # every consumer (in NIX_CONFIG):
-  #   substituters = file:///cephfs/kumar/nix-cache https://cache.nixos.org
-  #   trusted-public-keys = cache.nixos.org-1:… <contents of lmb-cache-1.pub>
-  ```
+  jobs both push). Both templates list it first among the substituters and define
+  `push_closure <path>…`, which copies whole closures (a file cache refuses a path whose
+  references it lacks) and touches their narinfos, marking them as used. Two machines may push
+  at once.
   - Name the cache directory exactly. Where Ceph is not mounted, nix only warns; but under a
     writable parent, a mistyped (or wiped) path silently becomes a new empty cache.
-  - **Pruning** (no script yet): never delete a narinfo alone. If a cached path's reference is
-    gone, consumers rebuild that path too, while the dry run still promises a fetch, and
-    `nix store verify --all` does not notice. Delete a narinfo together with every narinfo
-    whose `References:` name it, repeat, then remove NARs that no narinfo's `URL:` names and
-    that are older than a day.
+  - **Pruning**: `scripts/nix-file-cache-prune.py /cephfs2/kumar/nix-cache --older-than <days>`
+    (dry run; `--apply` deletes; a copy is in `/cephfs/kumar/nix-tools/templates/`). It prunes by
+    *effective age*, the newest push among a path and everything in the cache that needs it, so
+    shared base paths stay while anything recent uses them and the cache stays closed under
+    references (EXP-20261202-szdwjv). Never delete a narinfo by hand: consumers then rebuild
+    every cached path that refers to it, while the dry run still promises a fetch.
+  - **Attic** was tried as the alternative (EXP-20261202-t0spmm): it runs on a spark without
+    root (`/ssd/kumar/attic`, stopped; data kept) and skips paths the public caches sign (116 of
+    the PyTorch env's 117), but it replaces our signatures with its own key, serves a chunked
+    NAR at about 20 MB/s per download, and needs a process kept alive. Not in use.
 - **`nix copy` over ssh into another spark's store**, whose nix runs inside proot:
   `nix copy --to "ssh-ng://<spark>?remote-program=<wrapper>" <path>`, the wrapper being
   `proot -b <store>:/nix nix daemon --stdio --force-trusted` with
@@ -174,7 +181,7 @@ is the default** (chosen 2026-12-02), the ssh copy is for sending a result to on
   unsigned paths even from a trusted client.
 
 A spark or a job pushing to this cache and another fetching from it is tested end to end
-(aarch64 and x86_64 share one cache).
+(aarch64 and x86_64 share one cache; EXP-20261202-rabxdn, EXP-20261203-07bzhm).
 
 ## Pitfalls seen on rogue
 
