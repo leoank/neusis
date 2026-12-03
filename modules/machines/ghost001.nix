@@ -23,6 +23,7 @@
         inputs,
         config,
         lib,
+        pkgs,
         ...
       }:
       {
@@ -189,6 +190,33 @@
             "x-systemd.device-timeout=10s"
           ];
         };
+
+        # The metrics hub's VictoriaMetrics keeps its year of samples on the data volume, not
+        # the 50 GB root that holds the store. The module's `stateDir` only names a directory
+        # under /var/lib, so the path is overridden by a later -storageDataPath (the last value
+        # wins), and the service gets a fixed user that owns the directory: DynamicUser implies
+        # ProtectSystem=strict (/srv read-only) and gives no stable owner; the module's own
+        # ProtectSystem=full leaves /srv writable. Without /srv it does not start, rather than
+        # filling the root. The unit makes the directory itself (`+`: as root) once /srv is
+        # mounted, since a tmpfiles rule can run before the nofail mount at boot. Checked in
+        # a VM: samples land in /srv/victoriametrics and survive a restart.
+        services.victoriametrics.extraOptions = [ "-storageDataPath=/srv/victoriametrics" ];
+        systemd.services.victoriametrics = {
+          unitConfig.RequiresMountsFor = "/srv";
+          serviceConfig = {
+            DynamicUser = lib.mkForce false;
+            User = "victoriametrics";
+            Group = "victoriametrics";
+            ExecStartPre = [
+              "+${pkgs.coreutils}/bin/install -d -m 0700 -o victoriametrics -g victoriametrics /srv/victoriametrics"
+            ];
+          };
+        };
+        users.users.victoriametrics = {
+          isSystemUser = true;
+          group = "victoriametrics";
+        };
+        users.groups.victoriametrics = { };
 
         neusis.services.secrets = {
           enable = true;
