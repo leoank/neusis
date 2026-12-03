@@ -142,6 +142,26 @@
               };
         };
 
+        # On darwin the secrets live in ~/.config/agenix{,.d}, out of reach of macOS's
+        # $TMPDIR cleaner (EXP-20261202-kw4ca5); on Linux agenix's $XDG_RUNTIME_DIR default stays.
+        test-darwin-secrets-live-outside-tmpdir = {
+          expr = {
+            dir = home.age.secretsDir;
+            mount = home.age.secretsMountPoint;
+          };
+          expected =
+            if testPkgs.stdenv.hostPlatform.isDarwin then
+              {
+                dir = "${home.xdg.configHome}/agenix";
+                mount = "${home.xdg.configHome}/agenix.d";
+              }
+            else
+              {
+                dir = "\${XDG_RUNTIME_DIR}/agenix";
+                mount = "\${XDG_RUNTIME_DIR}/agenix.d";
+              };
+        };
+
         # Importing the module means enabling it (it loads agenix-rekey,
         # which must be configured), so `enable` defaults to true …
         test-import-enables-by-default = {
