@@ -98,13 +98,13 @@
 
         programs.zsh.enable = true;
 
-        # The root disk is 50 GB and holds the store, and this host also builds for others
+        # The root disk is 100 GB and holds the store, and this host also builds for others
         # (distributed-builds): collect garbage during a build when less than 5 GB is free,
         # up to 15 GB free, on top of the weekly collection in nix-settings.
         nix.settings = {
           min-free = 5 * 1024 * 1024 * 1024;
           max-free = 15 * 1024 * 1024 * 1024;
-          # Builds (ghost001's own and other hosts') unpack and compile on the 150 GB data
+          # Builds (ghost001's own and other hosts') unpack and compile on the 100 GB data
           # volume rather than the root. If /srv is not mounted the directory is made on
           # the root and builds still run.
           build-dir = "/srv/nix-build";
@@ -178,8 +178,9 @@
           owner = "ank";
         };
 
-        # The 150 GB block volume from the `oci-anklab` stack (formatted
-        # once by hand: `mkfs.ext4 -L data /dev/sdb`), for application
+        # The 100 GB block volume from the `oci-anklab` stack (formatted
+        # by hand with `mkfs.ext4 -L data`; moved from a 150 GB one on
+        # 2026-12-03, EXP-20261203-ct89yt), for application
         # state that must survive reprovisioning. `nofail` so a missing
         # or detached volume never blocks boot.
         fileSystems."/srv" = {
@@ -192,7 +193,7 @@
         };
 
         # The metrics hub's VictoriaMetrics keeps its year of samples on the data volume, not
-        # the 50 GB root that holds the store. The module's `stateDir` only names a directory
+        # the root that holds the store. The module's `stateDir` only names a directory
         # under /var/lib, so the path is overridden by a later -storageDataPath (the last value
         # wins), and the service gets a fixed user that owns the directory: DynamicUser implies
         # ProtectSystem=strict (/srv read-only) and gives no stable owner; the module's own

@@ -45,6 +45,11 @@
         enable = true;
         # metrics-hub-grafana-cloud moves this to the second remote write.
         remoteWrite.url = lib.mkDefault "http://127.0.0.1:8428/api/v1/write";
+        # The bench targets are down between runs, which vmagent logged every 5 s per target.
+        # It cannot silence one job, and silencing all would hide a node going down, so each
+        # failing target is logged at most once an hour, with the count of failures; `up`
+        # still records every scrape.
+        extraArgs = [ "-promscrape.suppressScrapeErrorsDelay=1h" ];
         prometheusConfig = {
           global.scrape_interval = "15s";
           scrape_configs = [

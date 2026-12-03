@@ -1,0 +1,7 @@
+StorePath: /nix/store/3cwbvb5j7cgy8qnlh8ynv26jfa4j352a-lab-signed-1796255648
+URL: nar/3cwbvb5j7cgy8qnlh8ynv26jfa4j352a.nar
+Compression: zstd
+NarHash: sha256:f83d0e62dffeb014cf4f4ead5f6adc06cee3e2027856029b6bcbb49a4b212bf5
+NarSize: 304
+References: 
+Sig: lmb:egRD36e/8EN0xyM0ncitVsWg0t+UnMi7rWH5LqmdpoCshs5WplSD5328wUwxHJvaySk78oArxVT3fjiCY8BTDA==

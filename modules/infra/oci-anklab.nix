@@ -37,8 +37,9 @@
           };
 
           # Always Free A1 budget: 4 OCPUs / 24 GB and 200 GB of block
-          # storage in total — 50 GB boot (the minimum) + 150 GB for app
-          # state on a separate volume that survives reprovisioning.
+          # storage in total — 100 GB boot (the store; it filled at 50) +
+          # 100 GB for app state on a separate volume that survives
+          # reprovisioning.
           neusis.oci.instances.ghost001 = {
             machine = self.neusis.machines.ghost001;
             network = "anklab";
@@ -48,8 +49,15 @@
               ocpus = 4;
               memoryGb = 24;
             };
-            bootVolumeGb = 50;
-            dataVolumeGb = 150;
+            # 50 → 100 on 2026-12-03 (EXP-20261203-ct89yt), an in-place resize; the root
+            # partition grows with it (boot.growPartition, or growpart while running).
+            bootVolumeGb = 100;
+            # 100 since 2026-12-03 (EXP-20261203-ct89yt): a new volume, /srv copied onto it,
+            # since OCI volumes only grow; the old 150 GB one was taken out of the state first.
+            dataVolumeGb = 100;
+            # No boot volume backups: ghost001 is rebuilt from git, its state is on /srv (not in
+            # them), and bronze's monthly backups kept for a year would pass the free tier's five.
+            backupPolicy = null;
             reservedIp = true;
             # Root on first boot (via instance metadata) — ank's keys from
             # the user registry.

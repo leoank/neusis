@@ -1,0 +1,4 @@
+job-a	node [2026-12-03T00:13:24Z ERROR nix_user_chroot] failed to bind mount /ceph.backup to /ssd/kumar-6916167/nix-chroot.ABDDjc/ceph.backup: ENODEV: No such device; numpy 2.5.3; from ceph 0, from cache.nixos.org 133, built 3
+job-b	node ; ; from ceph , from cache.nixos.org , built 
+spark	numpy 2.5.3 pushed 140 paths lmb-cache-1: 
+prune	narinfos: 266, delete 0, keep 266 NAR files to delete: 0 (0.0 MB); unnamed but younger than 24 h, kept: 0 

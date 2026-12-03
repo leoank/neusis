@@ -22,15 +22,18 @@
             boot = i.source_details.boot_volume_size_in_gbs;
             data = tf.resource.oci_core_volume.ghost001-data.size_in_gbs;
             reserved = tf.resource ? oci_core_public_ip;
+            # rebuilt from git, so no boot volume backups
+            backups = tf.resource ? oci_core_volume_backup_policy_assignment;
             keys = builtins.length (lib.splitString "\n" i.metadata.ssh_authorized_keys);
           };
           expected = {
             workdir = "infra/oci-anklab";
             name = true;
             shape = "VM.Standard.A1.Flex:4:24";
-            boot = 50;
-            data = 150;
+            boot = 100;
+            data = 100;
             reserved = true;
+            backups = false;
             keys = builtins.length self.neusis.users.ank.neusisOS.sshKeys;
           };
         };

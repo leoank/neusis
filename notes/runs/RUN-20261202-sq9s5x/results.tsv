@@ -1,0 +1,53 @@
+host	step	value
+lgspark4	link enP7s7	10000 Mb/s
+lgspark4	download cache.nixos.org	81 MB in 60.0 s = 1.4 MB/s
+lgspark4	download cache.nixos-cuda.org	18 MB in 60.0 s = 0.3 MB/s
+lgspark4	cephfs2 write 1 GiB direct	27.4 MB/s
+lgspark4	cephfs2 read 1 GiB direct	48.6 MB/s
+lgspark4	linger	Linger=no 
+lgspark4	crontab -l	exit 1 no crontab for kumar
+lgspark5	link enP7s7	10000 Mb/s
+lgspark5	iperf3 fwd (to lgspark4: this host sends)	9.39 Gbits/sec
+lgspark5	iperf3 rev (to lgspark4: this host receives)	9.23 Gbits/sec
+lgspark5	download cache.nixos.org	262 MB in 1.1 s = 243.8 MB/s
+lgspark5	download cache.nixos-cuda.org	1017 MB in 13.8 s = 73.6 MB/s
+lgspark5	linger	Linger=no 
+lgspark5	crontab -l	exit 1 no crontab for kumar
+lgspark1	link enP7s7	5000 Mb/s
+lgspark1	iperf3 fwd (to lgspark4: this host sends)	4.71 Gbits/sec
+lgspark1	iperf3 rev (to lgspark4: this host receives)	4.71 Gbits/sec
+lgspark1	download cache.nixos.org	262 MB in 0.8 s = 308.9 MB/s
+lgspark1	download cache.nixos-cuda.org	1017 MB in 18.5 s = 55.0 MB/s
+lgspark1	linger	Linger=no 
+lgspark1	crontab -l	exit 1 no crontab for kumar
+hex	link ens5np0	100000 Mb/s
+hex	iperf3 fwd (to lgspark4: this host sends)	9.39 Gbits/sec
+hex	iperf3 rev (to lgspark4: this host receives)	9.28 Gbits/sec
+hex	download cache.nixos.org	122 MB in 60.0 s = 2.0 MB/s
+hex	download cache.nixos-cuda.org	1017 MB in 14.5 s = 70.2 MB/s
+hex	cephfs2 write 1 GiB direct	37.1 MB/s
+hex	cephfs2 read 1 GiB direct	51.2 MB/s
+hex	linger	Linger=no 
+hex	crontab -l	exit 1 no crontab for kumar
+hal	link ens5np0	100000 Mb/s
+hal	iperf3 fwd (to lgspark4: this host sends)	9.39 Gbits/sec
+hal	iperf3 rev (to lgspark4: this host receives)	9.24 Gbits/sec
+hal	download cache.nixos.org	262 MB in 1.2 s = 218.4 MB/s
+hal	download cache.nixos-cuda.org	15 MB in 60.0 s = 0.2 MB/s
+hal	linger	Linger=no 
+hal	crontab -l	exit 1 no crontab for kumar
+max	link enp1s0f1	1000 Mb/s
+max	link ens10	10000 Mb/s
+max	iperf3 fwd (to lgspark4: this host sends)	9.39 Gbits/sec
+max	iperf3 rev (to lgspark4: this host receives)	9.32 Gbits/sec
+max	download cache.nixos.org	95 MB in 60.0 s = 1.6 MB/s
+max	download cache.nixos-cuda.org	1017 MB in 13.6 s = 74.5 MB/s
+max	linger	Linger=no 
+max	crontab -l	exit 1 no crontab for kumar
+fmb382	link ens5f0np0	25000 Mb/s
+fmb382	iperf3 fwd (to lgspark4: this host sends)	9.39 Gbits/sec
+fmb382	iperf3 rev (to lgspark4: this host receives)	9.25 Gbits/sec
+fmb382	download cache.nixos.org	262 MB in 3.1 s = 84.1 MB/s
+fmb382	download cache.nixos-cuda.org	1017 MB in 15.7 s = 64.7 MB/s
+fmb382	cephfs2 write 1 GiB direct	37.4 MB/s
+fmb382	cephfs2 read 1 GiB direct	51.0 MB/s

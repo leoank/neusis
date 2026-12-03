@@ -68,6 +68,11 @@
             targets = map (s: "${s.labels.machine}=${builtins.head s.targets}") job.static_configs;
             benchJob = bench.job_name;
             benchTargets = map (s: "${s.labels.machine}=${builtins.head s.targets}") bench.static_configs;
+            # a down target logged at most hourly, on the hub and with the Cloud forward
+            quietErrors = map (c: lib.elem "-promscrape.suppressScrapeErrorsDelay=1h" c.services.vmagent.extraArgs) [
+              hub
+              cloud
+            ];
           };
           expected = {
             vm = "127.0.0.1:8428";
@@ -83,6 +88,10 @@
               "curiosity=curiosity:9479"
               "ghost001=127.0.0.1:9479"
               "rogue=rogue:9479"
+            ];
+            quietErrors = [
+              true
+              true
             ];
           };
         };

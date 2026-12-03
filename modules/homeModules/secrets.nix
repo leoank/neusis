@@ -89,6 +89,15 @@
           };
         })
 
+        # On darwin agenix decrypts into $(getconf DARWIN_USER_TEMP_DIR), which macOS's
+        # dirhelper empties of files older than 3 days (daily at 03:35), so secrets vanish
+        # 3 days after a decryption unless read (EXP-20261202-kw4ca5). Use ~/.config/agenix
+        # and agenix.d instead, side by side as under $XDG_RUNTIME_DIR on Linux.
+        (lib.mkIf (cfg.enable && pkgs.stdenv.hostPlatform.isDarwin) {
+          age.secretsDir = lib.mkDefault "${config.xdg.configHome}/agenix";
+          age.secretsMountPoint = lib.mkDefault "${config.xdg.configHome}/agenix.d";
+        })
+
         # agenix's darwin agent (`activate-agenix`) as shipped has KeepAlive
         # { Crashed = false; SuccessfulExit = false; }; launchd reads
         # `Crashed = false` as "restart when it did not crash", so it
