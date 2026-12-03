@@ -23,6 +23,10 @@
     {
       imports = [ inputs.stylix.homeModules.stylix ];
 
+      # On Linux fontconfig only sees the fonts stylix puts in home.packages, and
+      # applies its default families, with home-manager's fontconfig on.
+      fonts.fontconfig.enable = pkgs.stdenv.isLinux;
+
       stylix = {
         enable = true;
 
@@ -31,11 +35,12 @@
         # terminal-velocity tool config if you want translucency there.
         opacity.terminal = 0.8;
 
-        # Which apps stylix should style. Disable the desktop-env
-        # bits because rogue is darwin — no gnome/gtk.
+        # Which apps stylix should style. The desktop-env bits only on
+        # Linux (curiosity's GNOME): wallpaper, dark scheme, fonts and the
+        # shell theme through dconf, and GTK 3/4 colours; rogue is darwin.
         targets = {
-          gnome.enable = false;
-          gtk.enable = false;
+          gnome.enable = pkgs.stdenv.isLinux;
+          gtk.enable = pkgs.stdenv.isLinux;
           wezterm.enable = true;
           # tmux off — let our tmux config own its colors.
           tmux.enable = false;

@@ -76,6 +76,9 @@
             b.host-curiosity
             b.deskflow
             b.yajna
+            b.theming
+            b.browsers
+            ./_packages.nix
           ];
       };
   };

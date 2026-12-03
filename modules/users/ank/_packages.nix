@@ -35,7 +35,6 @@
       pnpm
       mosh
       rmpc
-      zotero
       pandoc
     ]
     ++ pkgs.lib.optionals pkgs.stdenv.isLinux [
@@ -43,8 +42,14 @@
       nixos-shell
       quickemu
       nixos-generators
+      # the Linux builds of the apps rogue gets from fresh-apps and unstable below
+      signal-desktop
+      pkgs.unstable.obsidian
     ]
     ++ pkgs.lib.optionals pkgs.stdenv.isDarwin [
+      # Linux's zotero builds its own Firefox ESR, which no cache has: hours on curiosity at
+      # every bump. On macOS it is the upstream binary.
+      zotero
       # Signal + WhatsApp from fresh-apps.nix (daily upstream builds)
       # instead of homebrew casks. See features/flake/fresh-apps.nix.
       inputs.fresh-apps.packages.${pkgs.stdenv.hostPlatform.system}.signal-desktop
