@@ -24,6 +24,11 @@
                       type = lib.types.str;
                       default = "root";
                     };
+                    # agenix-rekey's: the hub's random secrets name a generator
+                    generator = lib.mkOption {
+                      type = lib.types.attrsOf lib.types.anything;
+                      default = { };
+                    };
                     path = lib.mkOption {
                       type = lib.types.str;
                       default = "/run/agenix/${name}";
@@ -85,10 +90,15 @@
           expr = {
             uid = ds.uid;
             url = ds.url;
-            dashboards = lib.hasSuffix "/dashboards" (builtins.head hub.services.grafana.provision.dashboards.settings.providers).options.path;
+            dashboards = lib.hasSuffix "/dashboards" (builtins.head hub.services.grafana.provision.dashboards.settings.providers)
+            .options.path;
             tailnet = hub.networking.firewall.interfaces.tailscale0.allowedTCPPorts;
             public = lib.elem 3000 hub.networking.firewall.allowedTCPPorts;
             password = hub.services.grafana.settings.security.admin_password;
+            generated = map (n: hub.age.secrets.${n}.generator.script or null) [
+              "grafanaAdminPassword"
+              "grafanaSecretKey"
+            ];
             secretKey = hub.services.grafana.settings.security.secret_key;
           };
           expected = {
@@ -98,6 +108,10 @@
             tailnet = [ 3000 ];
             public = false;
             password = "$__file{/run/agenix/grafanaAdminPassword}";
+            generated = [
+              "alnum"
+              "alnum"
+            ];
             secretKey = "$__file{/run/agenix/grafanaSecretKey}";
           };
         };
@@ -106,7 +120,9 @@
             first = cloud.services.vmagent.remoteWrite.url;
             auth = cloud.services.vmagent.remoteWrite.basicAuthPasswordFile;
             second = lib.elem "-remoteWrite.url=http://127.0.0.1:8428/api/v1/write" cloud.services.vmagent.extraArgs;
-            relabel = lib.any (a: lib.hasPrefix "-remoteWrite.urlRelabelConfig=" a && lib.hasSuffix "," a) cloud.services.vmagent.extraArgs;
+            relabel = lib.any (
+              a: lib.hasPrefix "-remoteWrite.urlRelabelConfig=" a && lib.hasSuffix "," a
+            ) cloud.services.vmagent.extraArgs;
           };
           expected = {
             first = "https://prometheus-prod-56-prod-us-east-2.grafana.net/api/prom/push";
