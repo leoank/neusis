@@ -20,6 +20,9 @@
 ;;   (for a Linux VM or remote desktop on a Mac, and the reverse).
 ;; - `q` toggles the home row mods: off, a s d f j k l ; are plain letters
 ;;   (gaming, or an app that fights the mod-taps). Space still opens nav.
+;; - The F row is the media row on macOS (rogue's Apple keyboard sends F1-F12)
+;;   and left alone elsewhere: curiosity's MSI board does media, Fn and its Fn
+;;   lock (Fn+Esc) in firmware (neusis EXP-20261203-hsfh03).
 
 (defcfg
   process-unmapped-keys yes
@@ -57,7 +60,7 @@
   )
 )
 (deflayer base
-  brdn  brup  _    _    _    _   prev  pp  next  mute  vold  volu
+  @f1  @f2  @f3  @f4  @f5  @f6  @f7  @f8  @f9  @f10  @f11  @f12
   _   _   _   _   _   _   _   _   _   _
   @a  @s  @d  @f  _   _   @j  @k  @l  @;
   _   _   _   _   _   _   _   _   _   _
@@ -75,7 +78,7 @@
 
 ;; Home row mods switched off (nav q): plain letters, space still opens nav.
 (deflayer plain
-  brdn  brup  _    _    _    _   prev  pp  next  mute  vold  volu
+  @f1  @f2  @f3  @f4  @f5  @f6  @f7  @f8  @f9  @f10  @f11  @f12
   _   _   _   _   _   _   _   _   _   _
   a   s   d   f   _   _   j   k   l   ;
   _   _   _   _   _   _   _   _   _   _
@@ -98,17 +101,21 @@
   clip-swap nop0
 )
 
-;; The platform's own clipboard modifier, and the other one.
+;; The platform's own clipboard modifier, and the other one; and the F row.
 (platform (macos)
   (defalias
     cmod-own lmet
     cmod-other lctl
+    f1 brdn  f2 brup  f3 f3  f4 f4  f5 f5  f6 f6
+    f7 prev  f8 pp  f9 next  f10 mute  f11 vold  f12 volu
   )
 )
 (platform (linux win winiov2 wintercept)
   (defalias
     cmod-own lctl
     cmod-other lmet
+    f1 f1  f2 f2  f3 f3  f4 f4  f5 f5  f6 f6
+    f7 f7  f8 f8  f9 f9  f10 f10  f11 f11  f12 f12
   )
 )
 

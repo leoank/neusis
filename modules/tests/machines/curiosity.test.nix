@@ -76,6 +76,22 @@
           };
         };
 
+        # kanata with the shared custom.kbd on every keyboard (no devices: kanata finds them).
+        test-kanata = {
+          expr = {
+            inherit (cfg.services.kanata) enable;
+            keyboards = builtins.attrNames cfg.services.kanata.keyboards;
+            cfgFile = toString cfg.services.kanata.keyboards.default.configFile;
+            devices = cfg.services.kanata.keyboards.default.devices;
+          };
+          expected = {
+            enable = true;
+            keyboards = [ "default" ];
+            cfgFile = toString ../../agnosticModules/kanata/custom.kbd;
+            devices = [ ];
+          };
+        };
+
         # A live disk joins tailscale as a new device each boot; its offline predecessor is
         # deleted, not kept as curiosity-old-<timestamp>. The installed system keeps its state.
         test-tailscale-deletes-its-previous-boot = {
