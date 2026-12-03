@@ -88,6 +88,7 @@
         tofu = pkgs.opentofu.withPlugins (p: [
           p.oracle_oci
           p.cloudflare_cloudflare
+          p.grafana_grafana
         ]);
       in
       pkgs.runCommand "tofu-validate-${name}" { nativeBuildInputs = [ tofu ]; } ''

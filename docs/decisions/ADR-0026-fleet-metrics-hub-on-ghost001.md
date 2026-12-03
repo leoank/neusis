@@ -31,7 +31,14 @@ through Alloy.
 ## Consequences
 - The branch needs anvesana's phase 9 merged and the `anvesana` input updated before its
   checks pass on the lock; until then they pass with `--override-input anvesana`.
-- ghost001's wiring waits for the author to create `grafanaAdminPassword` (and the Cloud
-  token).
+- Grafana Cloud itself is a terranix stack, `grafana-cloud-leoank`
+  (`terranixModules/grafana-cloud`, 2026-12-03): the existing stack adopted by an import
+  block, never destroyed from there; the metrics:write access policy and the token the
+  forward uses (an output, copied into `grafanaCloudPrometheusToken` with `agenix edit -i`);
+  anvesana's dashboards in the stack's Grafana, their datasource uid rewritten to the stack's
+  Prometheus. The cloud dashboards show only the keep-list's series.
+- `grafanaAdminPassword` and `grafanaSecretKey` are random, made by agenix-rekey's generator;
+  ghost001 evaluates once they and the token's placeholder are rekeyed (`agenix generate`,
+  `agenix rekey -a`).
 - ghost001 must resolve the nodes' short tailnet names (MagicDNS); a node that is off shows
   as down.
