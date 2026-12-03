@@ -90,6 +90,7 @@
             terranix = [
               "cloudflare-provider"
               "cloudflare-tunnel"
+              "grafana-cloud"
               "oci-image"
               "oci-instance"
               "oci-network"

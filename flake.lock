@@ -52,11 +52,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796147104,
-        "narHash": "sha256-/h5yZMRHvTS5EJqIAQdqXbzad8YXxh+rmDliG5nw1D4=",
+        "lastModified": 1796263221,
+        "narHash": "sha256-ojTwQWWCbdmhFPILIP7NzHBmnadTN1YFmpVmn20jBpY=",
         "owner": "leoank",
         "repo": "anvesana",
-        "rev": "88ff45f7fba1270f816298478d320665ebe59251",
+        "rev": "6b51b8519f6ed984336d57b2554a012cb220efa8",
         "type": "github"
       },
       "original": {

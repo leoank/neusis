@@ -31,6 +31,7 @@ and never renumbered. ADR-0002 to ADR-0014 were backfilled on 2026-11-03 from
 | [ADR-0023](ADR-0023-curiosity-keeps-its-sandhi-identity-on-sparkdata.md) | curiosity keeps ank's sandhi identity on SPARKDATA, restored in the initrd and saved back whenever it changes | proposed |
 | [ADR-0024](ADR-0024-curiosity-installed-next-to-windows-btrfs-on-luks-with-tpm-unlock.md) | curiosity is installed next to Windows: btrfs on LUKS2 unlocked by the TPM, systemd-boot on the shared ESP, and the live disk kept as curiosity-live | proposed |
 | [ADR-0025](ADR-0025-lmb-machines-share-builds-through-a-signed-file-cache-on-ceph.md) | The LMB machines share builds through a signed file cache on Ceph, each keeping its own store | proposed |
+| [ADR-0026](ADR-0026-fleet-metrics-hub-on-ghost001.md) | Fleet metrics: anvesana monitor on the nodes, VictoriaMetrics, vmagent and Grafana on ghost001, a keep-list to Grafana Cloud | proposed |
 
 Each record:
 

@@ -47,6 +47,7 @@
             modules = [
               "cloudflare-provider"
               "cloudflare-tunnel"
+              "grafana-cloud"
               "oci-image"
               "oci-instance"
               "oci-network"
@@ -89,8 +90,9 @@
             guard = lib.hasInfix "test -f ../../flake.nix" prefix;
             # (compare pieces, not the store path: nix-unit refuses
             # store paths in test values)
-            relink = lib.hasInfix "ln -sfn /nix/store/" prefix && lib.hasInfix "-config.tf.json config.tf.json" prefix;
-            envFile = lib.hasInfix ''NEUSIS_TF_ENV:-$HOME/.config/neusis/tf.env'' prefix;
+            relink =
+              lib.hasInfix "ln -sfn /nix/store/" prefix && lib.hasInfix "-config.tf.json config.tf.json" prefix;
+            envFile = lib.hasInfix "NEUSIS_TF_ENV:-$HOME/.config/neusis/tf.env" prefix;
             passphrase = lib.hasInfix "TF_VAR_state_passphrase:?" prefix;
           };
           expected = {

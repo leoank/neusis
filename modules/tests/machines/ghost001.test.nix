@@ -239,6 +239,45 @@
           };
         };
 
+        # The hub's VictoriaMetrics stores on the data volume, as a fixed user that owns it,
+        # and needs /srv mounted to start.
+        test-victoriametrics-on-srv = {
+          expr =
+            let
+              s = cfg.systemd.services.victoriametrics;
+              args = lib.filter (lib.hasPrefix "-storageDataPath=") (
+                lib.splitString " " (builtins.replaceStrings [ "'" ] [ "" ] s.serviceConfig.ExecStart)
+              );
+            in
+            {
+              # the module's path first, ours last (the one that wins)
+              storage = lib.last args;
+              requiresSrv = s.unitConfig.RequiresMountsFor;
+              inherit (s.serviceConfig)
+                DynamicUser
+                User
+                Group
+                ;
+              # DynamicUser's ProtectSystem=strict would make /srv read-only
+              readWritePaths = s.serviceConfig ? ReadWritePaths;
+              systemUser = cfg.users.users.victoriametrics.isSystemUser;
+              # made by the unit, as root, once /srv is mounted
+              dirMade = lib.any (
+                c: lib.hasPrefix "+" c && lib.hasSuffix "install -d -m 0700 -o victoriametrics -g victoriametrics /srv/victoriametrics" c
+              ) s.serviceConfig.ExecStartPre;
+            };
+          expected = {
+            storage = "-storageDataPath=/srv/victoriametrics";
+            requiresSrv = "/srv";
+            DynamicUser = false;
+            User = "victoriametrics";
+            Group = "victoriametrics";
+            readWritePaths = false;
+            systemUser = true;
+            dirMade = true;
+          };
+        };
+
         # ank's saarthi node on ghost001: a user service pointed at the hub on the same
         # host, its token a system secret owned by ank, kept running by linger.
         test-saarthi-node = {

@@ -61,6 +61,9 @@ in
           ./_curiosity/disko.nix
           inputs.anvesana.nixosModules.n1x
           inputs.anvesana.nixosModules.n1x-desktop
+          # anvesana's monitoring daemon on :9478, scraped by ghost001's metrics hub.
+          inputs.anvesana.nixosModules.anvesana-monitor
+          self.neusis.features.agnostic.anvesana-monitor
           self.neusis.features.agnostic.nix-settings
           self.neusis.features.agnostic.nix-pkgs
           inputs.agenix.nixosModules.default
@@ -131,6 +134,11 @@ in
           fileSystems = [ "/" ];
         };
         services.fstrim.enable = true;
+
+        # ACPI thermal zones 1 and 2 decay steadily and rise with load: they are not
+        # temperatures, and zone 2 stays within any plausible range (anvesana
+        # EXP-20261202-rff1ca), so the monitor leaves them out by name.
+        services.anvesana-monitor.ignoreZones = [ "thermal_zone1" "thermal_zone2" ];
 
         # The firmware hides SSPM (NVDA8400) from _OSI("Windows 2022"); without it the USB and I2C
         # controllers do not probe. acpi_osi brings it back with no vendor tables involved.

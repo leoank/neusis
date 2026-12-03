@@ -42,6 +42,9 @@
           inputs.comin.darwinModules.comin
           self.darwinModules.auto-update
           self.neusis.features.agnostic.auto-update
+          # anvesana's monitoring daemon on :9478, scraped by ghost001's metrics hub.
+          inputs.anvesana.darwinModules.anvesana-monitor
+          self.neusis.features.agnostic.anvesana-monitor
           # the lab's Ceph share through its SMB gateway (EXP-20261202-mvs0hr)
           self.darwinModules.smb-mount
         ];
