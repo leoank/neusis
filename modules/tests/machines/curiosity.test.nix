@@ -41,6 +41,57 @@
           };
         };
 
+        # The desktop home: stylix's theme on GNOME and GTK (rogue keeps them off), the Iosevka
+        # Nerd fonts where fontconfig finds them, brave with its extensions, and the apps.
+        test-desktop-home = {
+          expr = {
+            gnome = home.stylix.targets.gnome.enable;
+            gtk = home.stylix.targets.gtk.enable;
+            fontconfig = home.fonts.fontconfig.enable;
+            monospace = home.fonts.fontconfig.defaultFonts.monospace;
+            iosevka = builtins.any (p: lib.hasInfix "iosevka-term" (p.name or "")) home.home.packages;
+            brave = home.neusis.brave.enable && t.hasPkg "brave" home.home.packages;
+            apps = map (n: t.hasPkg n home.home.packages) [
+              "signal-desktop"
+              "obsidian"
+              "bitwarden-desktop"
+            ];
+            rogueGnome = self.homeConfigurations."ank@rogue".config.stylix.targets.gnome.enable;
+            failed = t.failedAssertions home;
+          };
+          expected = {
+            gnome = true;
+            gtk = true;
+            fontconfig = true;
+            monospace = [ "IosevkaTerm Nerd Font Mono" ];
+            iosevka = true;
+            brave = true;
+            apps = [
+              true
+              true
+              true
+            ];
+            rogueGnome = false;
+            failed = [ ];
+          };
+        };
+
+        # kanata with the shared custom.kbd on every keyboard (no devices: kanata finds them).
+        test-kanata = {
+          expr = {
+            inherit (cfg.services.kanata) enable;
+            keyboards = builtins.attrNames cfg.services.kanata.keyboards;
+            cfgFile = toString cfg.services.kanata.keyboards.default.configFile;
+            devices = cfg.services.kanata.keyboards.default.devices;
+          };
+          expected = {
+            enable = true;
+            keyboards = [ "default" ];
+            cfgFile = toString ../../agnosticModules/kanata/custom.kbd;
+            devices = [ ];
+          };
+        };
+
         # A live disk joins tailscale as a new device each boot; its offline predecessor is
         # deleted, not kept as curiosity-old-<timestamp>. The installed system keeps its state.
         test-tailscale-deletes-its-previous-boot = {

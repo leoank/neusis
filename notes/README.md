@@ -36,6 +36,7 @@ items with the rest.
 - [ ] [[PHS-20261202-jt9nf7]] Nix on lgspark1 without root or user namespaces: binary cache, flakes and home-manager in an NFS home shared by the cluster; experiments first, then an admin request
 - [x] [[PHS-20261202-s78bb9]] curiosity
 - [ ] [[PHS-20261202-s78cs6]] Fleet metrics
+- [ ] [[PHS-20261203-hq5325]] curiosity desktop
 
 ## Open questions
 - Does TCC keep a real grant (Input Monitoring, Local Network, App Management) for a binary re-signed by rcodesign after a rebuild, and does rcodesign sign kitty.app's nested frameworks cleanly? ([[EXP-20261123-gmpz81]] checked only the requirement)
@@ -92,3 +93,4 @@ rejects a bare link here. Newest last.
 - [[EXP-20261202-t0spmm]] Can attic run as an unprivileged process on a spark (or a submit host), serve the sparks and SLURM jobs, skip paths the public caches hold, and keep our own signatures?
 - [[EXP-20261203-07bzhm]] Do the guide's templates (docs/lmb/spark-nix.sh, nix-job.sbatch) use and fill the Ceph cache on /cephfs2, so a second job gets its dev shell from Ceph?
 - [[EXP-20261203-ct89yt]] Can ghost001 move to a 100 GB boot volume and a 100 GB /srv data volume through the oci-anklab stack without replacing the instance or losing /srv?
+- [[EXP-20261203-hsfh03]] what does curiosity's built-in keyboard send? The Fn row gives its media functions and Fn gives F1–F12, swapped by a firmware Fn lock on Fn+Esc; Copilot is Shift+Meta+F23, the ISO keys 102ND and BACKSLASH: kanata there without custom.kbd's F row (concluded positive, draft for ank)

@@ -145,6 +145,23 @@
               ];
               limit = lib.hasInfix "-gt $((10240 * 1024))" script;
               quietLayers = lib.hasInfix "log-layer-changes no" (builtins.readFile ../../agnosticModules/kanata/custom.kbd);
+              # the F row: media keys for rogue's Apple keyboard on macOS, F1-F12 elsewhere
+              # (curiosity's board does media and its Fn lock in firmware, EXP-20261203-hsfh03)
+              fRow =
+                let
+                  kbd = builtins.readFile ../../agnosticModules/kanata/custom.kbd;
+                in
+                {
+                  macos = lib.hasInfix "(platform (macos)\n  (defalias\n    cmod-own lmet\n    cmod-other lctl\n    f1 brdn  f2 brup" kbd;
+                  linux = lib.hasInfix "cmod-other lmet\n    f1 f1  f2 f2" kbd;
+                };
+              # Caps Lock is Esc in every layer
+              capsEsc =
+                let
+                  kbd = builtins.readFile ../../agnosticModules/kanata/custom.kbd;
+                in
+                lib.hasInfix "\n  caps a   s" kbd
+                && lib.length (lib.filter (lib.hasPrefix "  esc  ") (lib.splitString "\n" kbd)) == 4;
             };
           expected = {
             label = "org.neusis.kanata-logtrim";
@@ -162,6 +179,11 @@
             ];
             limit = true;
             quietLayers = true;
+            fRow = {
+              macos = true;
+              linux = true;
+            };
+            capsEsc = true;
           };
         };
 
