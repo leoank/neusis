@@ -1,0 +1,2 @@
+job-a	node fmb381; numpy 2.5.3; from ceph 0, from cache.nixos.org 133, built 3
+job-b	node fmb431; numpy 2.5.3; from ceph 124, from cache.nixos.org 9, built 3
