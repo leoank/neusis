@@ -8,7 +8,8 @@ target:
   kind: branch               # branch | range | page | run | experiment | phase
   ref: neusis/curiosity-linux
 base: 351dfe2dd4b3880e76676dcfa574e8e3ac7f7311
-head: 351dfe2dd4b3880e76676dcfa574e8e3ac7f7311
+head: a301a55c89d14b6c9096a9171c0d6fcb4f4fb966
+rounds: [351dfe2dd4b3880e76676dcfa574e8e3ac7f7311, 045ed290c18f8af1cd7b8a9663735aa4fd555627]
 paths: []
 about: [PRJ-0001, PHS-20261203-hq5325]
 status: open              # open | changes_requested | approved | merged | closed

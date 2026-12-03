@@ -25,4 +25,5 @@ Ank, on curiosity under NixOS: a worktree for curiosity and a better Linux exper
 - curiosity gets theming, browsers and _packages.nix; signal-desktop and unstable obsidian added to the Linux list (WhatsApp has no Linux build). All available on aarch64-linux (checked by eval).
 - The first system build compiled Firefox ESR 140 for zotero 9 (Linux's zotero builds its own; no cache has it), locally on curiosity as it should (no builders). Stopped it and kept zotero to darwin; the rebuild needed only brave and obsidian repackaged. Committed as ea31ab4 after T0 384/384 and the system build.
 - Keyboard: [[EXP-20261203-hsfh03]] with evtest. The first attempt caught typing from another session (outputs removed: keystrokes). The second ([[RUN-20261203-hsfh3p]]) gave Copilot (Shift+Meta+F23) and the ISO keys, but Fn+Esc toggled a firmware Fn lock mid-run, as Ank pointed out; [[RUN-20261203-j5gngy]] read the row in each lock state. Conclusion (draft): kanata on curiosity without custom.kbd's F row.
-- Found on the way: GNOME runs the `us` xkb layout on this UK keyboard.
+- Found on the way: GNOME runs the `us` xkb layout on this UK keyboard. Ank keeps it: rogue and his other keyboard are US.
+- Commits ea31ab4 (theming, apps) and e7f9470 (kanata), each after T0 and a system build on curiosity; not switched.
