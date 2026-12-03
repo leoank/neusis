@@ -12,15 +12,20 @@ T=/cephfs/kumar/nix-tools M=/cephfs/kumar/nix-tools/templates C=/cephfs2/kumar/n
 s hex "mkdir -p $M $C"
 rsync --chmod=u+wx "$root/docs/lmb/nix-job.sbatch" "$root/docs/lmb/spark-nix.sh" "$root/scripts/nix-file-cache-prune.py" "$here/check.sh" "hex:$M/"
 cmd="bash $M/check.sh"
+# ONLY=b (attempt 2): job B alone, against what attempt 1's job A put in the cache
+if [ "${ONLY:-}" = b ]; then cp -f "$out/attempt-1/job-a.log" "$out/job-a.log"; else
 echo "== H1 job A"
 s hex "cd $M && FLAKE=path:$T/pydev sbatch --wait -o $M/job-a.log nix-job.sbatch $cmd"; rsync "hex:$M/job-a.log" "$out/"
-na=$(sed -n 1p "$out/job-a.log")
+fi
+# the node's name, not line 1 (attempt 1: nix-user-chroot's /ceph.backup error came first)
+na=$(grep -m1 -oE '^node [a-z0-9]+|^fm[bg][0-9]+$' "$out/job-a.log" | sed 's/^node //')
 echo "== H2 job B, not on $na"
 s hex "cd $M && FLAKE=path:$T/pydev sbatch --wait -x $na -o $M/job-b.log nix-job.sbatch $cmd"; rsync "hex:$M/job-b.log" "$out/"
 for j in a b; do
   l=$out/job-$j.log
-  printf '%s\t%s\n' "job-$j" "node $(sed -n 1p "$l"); $(grep -m1 '^numpy' "$l"); from ceph $(grep -c "from 'file://" "$l"), from cache.nixos.org $(grep -c "from 'https://cache.nixos.org" "$l"), built $(grep -c "^building '" "$l")" | tee -a "$out/results.tsv"
+  printf '%s\t%s\n' "job-$j" "node $(grep -m1 -oE '^node [a-z0-9]+|^fm[bg][0-9]+$' "$l" | sed 's/^node //'); $(grep -m1 '^numpy' "$l"); from ceph $(grep -c "from 'file://" "$l"), from cache.nixos.org $(grep -c "from 'https://cache.nixos.org" "$l"), built $(grep -c "^building '" "$l")" | tee -a "$out/results.tsv"
 done
+[ "${ONLY:-}" = b ] && exit 0
 echo "== H3 spark"
 s lgspark5 "mkdir -p /ssd/kumar/templates-test"
 rsync --chmod=u+w "$root/docs/lmb/spark-nix.sh" lgspark5:/ssd/kumar/templates-test/
