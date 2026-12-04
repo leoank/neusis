@@ -1,0 +1,34 @@
+host	step	name	seconds	detail
+lgspark4	marker	write	-	ok
+lgspark1	marker	read	-	seen
+lgspark5	marker	read	-	seen
+hex	marker	read	-	seen
+cpu-node	marker	read-job	-	seen
+lgspark5	dd-write	flash	-	1073741824 bytes (1.1 GB, 1.0 GiB) copied, 0.982338 s, 1.1 GB/s
+lgspark5	small-write	flash	5.633710619	5000
+lgspark5	small-read	flash	2.166418047	5000
+lgspark5	small-rm	flash	2.947297095	5000
+lgspark4	read	flash	1.022229255	1050 MB/s
+lgspark5	dd-write	ceph	-	1073741824 bytes (1.1 GB, 1.0 GiB) copied, 1.59961 s, 671 MB/s
+lgspark5	small-write	ceph	1.650654029	5000
+lgspark5	small-read	ceph	.110062797	5000
+lgspark5	small-rm	ceph	2.966664409	5000
+lgspark4	read	ceph	5.412934573	198 MB/s
+lgspark4	push	flash-small1	1.670098201	rc=0 1 MB 97 entries copying path '/nix/store/61cby7psmx0zfal3issnyihbpjb7jglp-check-phase-thread-lim
+lgspark5	meta	flash-small1	.185870244	93 paths
+lgspark5	fetch	flash-small1	3.187851257	rc=0 93 paths, 882 MB unpacked copying path '/nix/store/dqdl9rqqxxl5aprgzz0hivk62ypkmkkw-python3-3.14.8-env' fr
+lgspark4	push	ceph-small1	1.584920539	rc=0 226 MB 97 entries copying path '/nix/store/61cby7psmx0zfal3issnyihbpjb7jglp-check-phase-thread-lim
+lgspark5	meta	ceph-small1	21.415100045	93 paths
+lgspark5	fetch	ceph-small1	12.578699613	rc=0 93 paths, 882 MB unpacked copying path '/nix/store/dqdl9rqqxxl5aprgzz0hivk62ypkmkkw-python3-3.14.8-env' fr
+lgspark4	push	ceph-small2	1.539223411	rc=0 226 MB 97 entries copying path '/nix/store/n7icfw68824fjyh7lr6h63mq4nyddy7j-blas-3-dev' to 'file:/
+lgspark5	meta	ceph-small2	22.263429397	93 paths
+lgspark5	fetch	ceph-small2	11.763674730	rc=0 93 paths, 882 MB unpacked copying path '/nix/store/dqdl9rqqxxl5aprgzz0hivk62ypkmkkw-python3-3.14.8-env' fr
+lgspark4	push	flash-small2	1.559591807	rc=0 1 MB 97 entries copying path '/nix/store/61cby7psmx0zfal3issnyihbpjb7jglp-check-phase-thread-lim
+lgspark5	meta	flash-small2	.142900378	93 paths
+lgspark5	fetch	flash-small2	3.353959383	rc=0 93 paths, 882 MB unpacked copying path '/nix/store/dqdl9rqqxxl5aprgzz0hivk62ypkmkkw-python3-3.14.8-env' fr
+lgspark4	push	flash-big1	7.647329863	rc=0 3083 MB 121 entries copying path '/nix/store/ff5lpyx99xslyhmqlcl060kskzinywby-isDeclaredArray' to 'f
+lgspark5	meta	flash-big1	.179465167	117 paths
+lgspark5	fetch	flash-big1	16.112025103	rc=0 117 paths, 7511 MB unpacked copying path '/nix/store/d12nbsl24x0zml7yrhaijwdc72ha0gsa-python3-3.14.10-env' f
+lgspark4	push	ceph-big1	6.122121525	rc=0 3737 MB 121 entries copying path '/nix/store/ff5lpyx99xslyhmqlcl060kskzinywby-isDeclaredArray' to 'f
+lgspark5	meta	ceph-big1	32.154001477	117 paths
+lgspark5	fetch	ceph-big1	36.344111237	rc=0 117 paths, 7511 MB unpacked copying path '/nix/store/d12nbsl24x0zml7yrhaijwdc72ha0gsa-python3-3.14.10-env' f
