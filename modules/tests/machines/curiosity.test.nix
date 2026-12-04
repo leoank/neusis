@@ -76,6 +76,23 @@
           };
         };
 
+        # A shell theme change reloads User Themes only when the running GNOME Shell has
+        # loaded it, so a deploy that installs the extension does not fail the activation.
+        test-gnome-theme-reload-tolerates-a-new-extension = {
+          expr =
+            let
+              hook = home.xdg.dataFile."themes/Stylix/gnome-shell/gnome-shell.css".onChange;
+            in
+            {
+              checksFirst = lib.hasInfix ''"$ge" info user-theme@gnome-shell-extensions.gcampax.github.com'' hook;
+              noStylixActivator = !(lib.hasInfix "stylix-activate-gnome" hook);
+            };
+          expected = {
+            checksFirst = true;
+            noStylixActivator = true;
+          };
+        };
+
         # kanata with the shared custom.kbd on every keyboard (no devices: kanata finds them).
         test-kanata = {
           expr = {
