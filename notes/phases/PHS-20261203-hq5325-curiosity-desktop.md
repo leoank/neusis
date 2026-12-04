@@ -13,7 +13,7 @@ tags: []
 ---
 
 ## Goal
-curiosity's GNOME as comfortable as rogue: ank's theme and fonts, his browser and apps, kanata on the built-in British keyboard; then other compositors (Hyprland, niri) to try once GNOME is settled.
+curiosity's GNOME as comfortable as rogue: ank's theme and fonts, browser and apps, kanata on the built-in British keyboard; then other compositors (Hyprland, niri) to try once GNOME is settled.
 
 ## Progress
 One item per piece of work, ticked when it lands; add items as the plan grows and keep the

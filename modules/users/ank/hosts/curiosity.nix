@@ -17,6 +17,11 @@
       imports = [ self.neusis.users.ank.hmBundles.host ];
       ank.host.name = "curiosity";
 
+      # GNOME draws no title bar for a Wayland client that draws its own, so kitty's hidden
+      # decorations (terminal-velocity's Linux default) left a window that could be neither
+      # moved nor resized, stuck at kitty's small first size.
+      neusis.terminal-velocity.tools.kitty.extraSettings.hide_window_decorations = "no";
+
       # ank's home secrets (the `secrets` bundle) decrypted with curiosity's own user key, a
       # system secret owned by ank (machines/curiosity.nix) linked as ~/.ssh/id_ed25519
       # (agenix's default identity, and the key ssh logs in to his other machines with: it is
