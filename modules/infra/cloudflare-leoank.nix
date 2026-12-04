@@ -34,7 +34,11 @@
             # Public hostname → origin on ghost001. Example:
             #   whoami.hostname = "whoami.leoank.me";
             #   whoami.service = "http://localhost:8080";
-            services = { };
+            services = {
+              # A quick website served on ghost001's port 8123.
+              lean.hostname = "lean.leoank.me";
+              lean.service = "http://localhost:8123";
+            };
           };
         }
       ];
