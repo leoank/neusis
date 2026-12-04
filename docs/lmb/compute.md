@@ -4,7 +4,7 @@ How to run Nix-based projects on the MRC LMB scientific computing machines (the 
 `lgspark*` boxes and the SLURM cluster), without root, and the traps found on the way. Every
 claim here was tested; the experiment that rests it is named in brackets (`notes/experiments/`,
 phase PHS-20261202-jt9nf7). Status: **draft of 2026-12-02**; the shared cache is a signed file
-cache on Ceph (see "Sharing builds between machines").
+cache on `/flash` (see "Sharing builds between machines").
 
 Never write internal addresses (IPs, the lab's internal DNS domain, server names of the NFS
 and SMB services) into notes, logs or docs; refer to hosts by their short names.
@@ -31,7 +31,7 @@ rate (9.2-9.4 Gbit/s, also from cluster nodes), and a spark may serve an unprivi
 all of them. Downloads from the public caches are a lottery, not tied to a host: in one hour
 cache.nixos.org gave 84-309 MB/s on some hosts and 1.4-2 MB/s on others, cache.nixos-cuda.org
 55-75 MB/s or 0.2-0.3 MB/s; one host was fast from one cache and crawling from the other. Ceph gives 30-50 MB/s
-per single stream. Fair use: at most 8 cores on hex and hal, 24 on max; nothing in the
+per single stream; `/flash` about 1 GB/s (EXP-20261204-eh53pk). Fair use: at most 8 cores on hex and hal, 24 on max; nothing in the
 Scientific Computing policy forbids a user process that listens on a port.
 
 ## Reaching them from rogue
@@ -55,9 +55,9 @@ Scientific Computing policy forbids a user process that listens on a port.
 |---|---|---|
 | `$HOME` (`/lmb/home/<user>`) | NFS, the **same home on every machine** (aarch64 and x86_64), 100 GB quota | source, config; **never** a Nix store or `~/.cache/nix` |
 | `/ssd` | local NVMe | the Nix store on a spark; per-job scratch on a node |
-| `/cephfs/<user>`, `/cephfs2/<user>` | Ceph, shared, nightly backups; slow with many small files and with >100k files in one directory; `/cephfs` is "very full", put new data on `/cephfs2`; quota 20 TB and 10M files across both (`/public/com/cdu <dir>` for usage, not `du`) | tools and flakes jobs read (`/cephfs/kumar/nix-tools`), the binary cache (`/cephfs2/kumar/nix-cache`) |
+| `/cephfs/<user>`, `/cephfs2/<user>` | Ceph, shared, nightly backups; slow with many small files and with >100k files in one directory; `/cephfs` is "very full", put new data on `/cephfs2`; quota 20 TB and 10M files across both (`/public/com/cdu <dir>` for usage, not `du`) | tools and flakes jobs read (`/cephfs/kumar/nix-tools`) |
 | `/scratch` | Lustre, shared; **files deleted after 90 days**; `mkdir /scratch/$USER` on hex/hal/max | job data only |
-| `/flash` | SSD over NFS (38 TB), reached as `/net/<server>/flash`; a directory must be requested from unixadmin | pending: no directory for kumar yet |
+| `/flash` | SSD over NFS (33 TB), backed up, meant for workloads with very many files; `/net/flash/flash/<user>` on the sparks, hex and cluster nodes (autofs); a directory is made by Scientific Computing on request. `du` under-reports right after writes | the binary cache (`/net/flash/flash/kumar/nix-cache`, ADR-0027) |
 
 On rogue the Ceph share is mounted at `/Volumes/lmb/cephfs` (on curiosity: `/mnt/lmb/cephfs`) by
 the `smb-mount` neusis module, the password from the `mailMrclmb` agenix secret.
@@ -76,7 +76,7 @@ Binaries are at `/ssd/kumar/proot-exp/bin/termux/bin/proot` and `/ssd/kumar/proo
 
 Source **`docs/lmb/spark-nix.sh`** (copy it to the spark, or read it from Ceph at
 `/cephfs/kumar/nix-tools/templates/spark-nix.sh`) and use `nix` as usual; it sets the store,
-the Ceph cache and the public caches as substituters, and `push_closure` (see "Sharing builds").
+the lab cache on `/flash` and the public caches as substituters, and `push_closure` (see "Sharing builds").
 Tested in EXP-20261203-07bzhm.
 
 ```bash
@@ -105,7 +105,7 @@ p some-command        # anything else that needs /nix in view
   (GB10). Tested (EXP-20261202-paxkzz): saxpy, and PyTorch 2.15 (CUDA 13.5, driver 580) at
   18.6 TFLOP/s on an 8192x8192 matmul; only two Python env wrappers were built. Downloads from
   the CUDA cache were erratic (2.5 GiB took two hours once, 5.8 GiB three minutes another time),
-  so push a CUDA closure to the Ceph cache once it is on a spark. A template is
+  so push a CUDA closure to the lab cache once it is on a spark. A template is
   `notes/runs/RUN-20261202-paxmsn/remote.sh` (but call deviceQuery at
   `<out>/1_Utilities/deviceQuery/deviceQuery`).
 
@@ -128,8 +128,8 @@ speed, binary caches, and **the build sandbox works**. (EXP-20261202-pfp5z8.)
 
 The job template is **`docs/lmb/nix-job.sbatch`** (on Ceph at
 `/cephfs/kumar/nix-tools/templates/nix-job.sbatch`): it enters a flake's dev shell, runs your
-command, and pushes the shell's closure to the Ceph cache, so the next job on any node gets the
-shell from Ceph (124 of its paths in the test; three tiny env derivations are always built
+command, and pushes the shell's closure to the lab cache, so the next job on any node gets the
+shell from there (124 of its paths in the test; three tiny env derivations are always built
 locally, as nix never substitutes them). Tested in EXP-20261203-07bzhm:
 
 ```bash
@@ -153,18 +153,20 @@ user, 7-day wall clock; the `ml` partition (A100) is for machine learning only.
 One local store per machine, each with its own database and GC; builds travel between them as
 files. **Do not share one store between machines** (on NFS, Ceph or `/flash`): Nix's GC on one
 host cannot see what runs on another and deletes paths in use, and its SQLite database is not
-safe across hosts (report §7). Two routes are tested (EXP-20261202-paxk6w); **the Ceph cache
+safe across hosts (report §7). Two routes are tested (EXP-20261202-paxk6w); **the file cache
 is the default** (chosen 2026-12-02), the ssh copy is for sending a result to one spark:
 
-- **A signed file cache on Ceph** (ADR-0025; EXP-20261202-rabxdn): `/cephfs2/kumar/nix-cache`,
+- **A signed file cache on `/flash`** (ADR-0025, moved from `/cephfs2` by ADR-0027 on 2026-12-04;
+  EXP-20261202-rabxdn): `/net/flash/flash/kumar/nix-cache`. Fetching from it is 2.3-3.6x faster
+  than from Ceph, which reads files another host has just written slowly (EXP-20261204-eh53pk);
   signing key `lmb-cache-1` in `~/.config/nix/lmb-cache-1.{sec,pub}` (shared home, so sparks and
   jobs both push). Both templates list it first among the substituters and define
   `push_closure <path>…`, which copies whole closures (a file cache refuses a path whose
   references it lacks) and touches their narinfos, marking them as used. Two machines may push
   at once.
-  - Name the cache directory exactly. Where Ceph is not mounted, nix only warns; but under a
+  - Name the cache directory exactly. Where `/flash` is not mounted, nix only warns; but under a
     writable parent, a mistyped (or wiped) path silently becomes a new empty cache.
-  - **Pruning**: `scripts/nix-file-cache-prune.py /cephfs2/kumar/nix-cache --older-than <days>`
+  - **Pruning**: `scripts/nix-file-cache-prune.py /net/flash/flash/kumar/nix-cache --older-than <days>`
     (dry run; `--apply` deletes; a copy is in `/cephfs/kumar/nix-tools/templates/`). kumar's
     crontab on lgspark5 runs it with `--older-than 30 --apply` on the 1st and 15th of each month
     (log: `/ssd/kumar/nix-cache-prune.log` on lgspark5). It prunes by

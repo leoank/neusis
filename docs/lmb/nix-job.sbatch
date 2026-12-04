@@ -2,13 +2,13 @@
 # A SLURM job that runs a command in a flake's dev shell (docs/lmb/compute.md). Submit from
 # hex, hal or max:   FLAKE=path:/cephfs/$USER/my-project sbatch nix-job.sbatch ./run-analysis
 # The store lives in the job's $SLURM_TMPDIR and starts empty; substitutes come from the lab's
-# Ceph cache first (ADR-0025). At the end the shell's closure is pushed there, so the next job
-# fetches it from Ceph instead of the public caches.
+# cache on /flash first (ADR-0025, ADR-0027). At the end the shell's closure is pushed there, so
+# the next job fetches it from /flash instead of the public caches.
 #SBATCH -p cpu -n 1 -c 8 --mem=16G -t 2:00:00 -J nix-job
 set -euo pipefail
 FLAKE=${FLAKE:?set FLAKE to the flake to enter}
 T=/cephfs/kumar/nix-tools S=$SLURM_TMPDIR/nix
-LMB_CACHE=/cephfs2/kumar/nix-cache LMB_KEY=$HOME/.config/nix/lmb-cache-1
+LMB_CACHE=/net/flash/flash/kumar/nix-cache LMB_KEY=$HOME/.config/nix/lmb-cache-1
 mkdir -p "$S/.cache"
 export XDG_CACHE_HOME=$S/.cache NIX_USER_CONF_FILES=$S/.nix.conf
 export NIX_SSL_CERT_FILE=/etc/pki/tls/certs/ca-bundle.crt   # static nix looks at Debian's path

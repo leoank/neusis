@@ -1,6 +1,6 @@
 # ADR-0025: The LMB machines share builds through a signed file cache on Ceph, each keeping its own store
 
-Status: proposed (the choice is Ank's, 2026-12-02; this text awaits his review)
+Status: proposed (the choice is Ank's, 2026-12-02; this text awaits his review); the cache's location is superseded by ADR-0027 (`/flash`, 2026-12-04)
 Date: 2026-12-02
 
 ## Context
