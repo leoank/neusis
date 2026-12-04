@@ -5,6 +5,7 @@ schema_version: 1
 title: "Is /flash a better home than /cephfs2 for the spark Nix binary cache: reachable everywhere the cache is used, and faster to push to and fetch from?"
 project: PRJ-0001
 status: concluded         # planned | active | paused | concluded | abandoned
+review: pending
 outcome: positive         # null | positive | negative | inconclusive | infra
 influenced_by: [EXP-20261202-mnrzmy, EXP-20261202-rabxdn, EXP-20261202-sq8s2g]
 created: 2026-12-04

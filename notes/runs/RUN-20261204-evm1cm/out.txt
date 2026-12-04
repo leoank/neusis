@@ -1,0 +1,101 @@
+== inventory (read-only)
+INV lgspark4 login-shell=/bin/bash bash=5.2.21(1)-release
+INV lgspark4 has ~/.bashrc
+INV lgspark4 has ~/.profile
+INV lgspark4 has ~/.nix-profile
+INV lgspark4 has ~/.local/state/nix
+INV lgspark4 dot-entries=13
+INV hex login-shell=/bin/bash bash=5.1.8(1)-release
+INV hex has ~/.bashrc
+INV hex has ~/.profile
+INV hex has ~/.nix-profile
+INV hex has ~/.local/state/nix
+INV hex dot-entries=13
+RC ~/.bashrc:2:if [ -e /public/com/lmbwide.bashrc ]; then
+RC ~/.bashrc:3:    . /public/com/lmbwide.bashrc
+RC ~/.profile:5:[ -f /etc/profile ] && . /etc/profile
+RC ~/.profile:6:[ -f /public/com/lmbwide.profile ] && . /public/com/lmbwide.profile
+RC ~/.profile:7:[ -f ~/.bashrc ] && . ~/.bashrc
+== setup
+SETUP lgspark4 zsh=/nix/store/z011dkxr73d6rzd2f0xifsjnpr0ixwzl-zsh-5.9.1
+SETUP lgspark5 zsh=/nix/store/z011dkxr73d6rzd2f0xifsjnpr0ixwzl-zsh-5.9.1
+== H1/H2 interactive on each spark
+echo "H1 $(hostname -s) shell=${ZSH_NAME:-bash} ${ZSH_VERSION:-} env=${NEUSIS_ENV-none} xdg-config=$XDG_CONFIG_HOME"
+test -d /nix/store && echo "H1 $(hostname -s) nix-store-visible $(ls /nix/store | wc -l) entries"
+echo "H1 $(hostname -s) $(nix --version)"
+nix profile install "path:$NEUSIS_ROOT/lab#hello" >/dev/null 2>&1; echo "H2 $(hostname -s) install-rc=$?"
+echo "H2 $(hostname -s) hello: $(hello)"
+echo "H2 $(hostname -s) profile=$(readlink -f $XDG_STATE_HOME/nix/profile)"
+echo "H2 $(hostname -s) nix-profile-in-home: $(ls -d ~/.nix-profile ~/.local/state/nix/profile 2>/dev/null | wc -l)"
+exit
+[1m[7m%[27m[1m[0m                                                                                [0m[27m[24m[Jlgspark4% [K[?2004heecho "H1 $(hostname -s) shell=${ZSH_NAME:-bash} ${ZSH_VERSION:-} env=$ [K{{NEUSIS_ENV-none} xdg-config=$XDG_CONFIG_HOME"[?2004l
+H1 lgspark4 shell=zsh 5.9.1 env=lgspark4 xdg-config=/lmb/home/kumar/.neusis-exp/hosts/lgspark4/config
+[1m[7m%[27m[1m[0m                                                                                [0m[27m[24m[Jlgspark4% [K[?2004httest -d /nix/store && echo "H1 $(hostname -s) nix-store-visible $(ls / [Knnix/store | wc -l) entries"[?2004l
+H1 lgspark4 nix-store-visible 7155 entries
+[1m[7m%[27m[1m[0m                                                                                [0m[27m[24m[Jlgspark4% [K[?2004heecho "H1 $(hostname -s) $(nix --version)"[?2004l
+[?25l[0m[K[K[?25hH1 lgspark4 nix (Nix) 2.35.6
+[1m[7m%[27m[1m[0m                                                                                [0m[27m[24m[Jlgspark4% [K[?2004hnnix profile install "path:$NEUSIS_ROOT/lab#hello" >/dev/null 2>&1; ech [Koo "H2 $(hostname -s) install-rc=$?"[?2004l
+H2 lgspark4 install-rc=0
+[1m[7m%[27m[1m[0m                                                                                [0m[27m[24m[Jlgspark4% [K[?2004heecho "H2 $(hostname -s) hello: $(hello)"[?2004l
+H2 lgspark4 hello: Hello, world!
+[1m[7m%[27m[1m[0m                                                                                [0m[27m[24m[Jlgspark4% [K[?2004heecho "H2 $(hostname -s) profile=$(readlink -f $XDG_STATE_HOME/nix/prof [Kiile)"[?2004l
+H2 lgspark4 profile=/nix/store/awv9dqw19bvbgz56r1jjq1axc4nqn5c4-profile
+[1m[7m%[27m[1m[0m                                                                                [0m[27m[24m[Jlgspark4% [K[?2004heecho "H2 $(hostname -s) nix-profile-in-home: $(ls -d ~/.nix-profile ~/ [K..local/state/nix/profile 2>/dev/null | wc -l)"[?2004l
+H2 lgspark4 nix-profile-in-home: 1
+[1m[7m%[27m[1m[0m                                                                                [0m[27m[24m[Jlgspark4% [K[?2004heexit[?2004l
+Connection to lgspark4 closed.
+echo "H1 $(hostname -s) shell=${ZSH_NAME:-bash} ${ZSH_VERSION:-} env=${NEUSIS_ENV-none} xdg-config=$XDG_CONFIG_HOME"
+test -d /nix/store && echo "H1 $(hostname -s) nix-store-visible $(ls /nix/store | wc -l) entries"
+echo "H1 $(hostname -s) $(nix --version)"
+nix profile install "path:$NEUSIS_ROOT/lab#hello" >/dev/null 2>&1; echo "H2 $(hostname -s) install-rc=$?"
+echo "H2 $(hostname -s) hello: $(hello)"
+echo "H2 $(hostname -s) profile=$(readlink -f $XDG_STATE_HOME/nix/profile)"
+echo "H2 $(hostname -s) nix-profile-in-home: $(ls -d ~/.nix-profile ~/.local/state/nix/profile 2>/dev/null | wc -l)"
+exit
+[1m[7m%[27m[1m[0m                                                                                [0m[27m[24m[Jlgspark5% [K[?2004heecho "H1 $(hostname -s) shell=${ZSH_NAME:-bash} ${ZSH_VERSION:-} env=$ [K{{NEUSIS_ENV-none} xdg-config=$XDG_CONFIG_HOME"[?2004l
+H1 lgspark5 shell=zsh 5.9.1 env=lgspark5 xdg-config=/lmb/home/kumar/.neusis-exp/hosts/lgspark5/config
+[1m[7m%[27m[1m[0m                                                                                [0m[27m[24m[Jlgspark5% [K[?2004httest -d /nix/store && echo "H1 $(hostname -s) nix-store-visible $(ls / [Knnix/store | wc -l) entries"[?2004l
+H1 lgspark5 nix-store-visible 4735 entries
+[1m[7m%[27m[1m[0m                                                                                [0m[27m[24m[Jlgspark5% [K[?2004heecho "H1 $(hostname -s) $(nix --version)"[?2004l
+[?25l[K[?25hH1 lgspark5 nix (Nix) 2.35.6
+[1m[7m%[27m[1m[0m                                                                                [0m[27m[24m[Jlgspark5% [K[?2004hnnix profile install "path:$NEUSIS_ROOT/lab#hello" >/dev/null 2>&1; ech [Koo "H2 $(hostname -s) install-rc=$?"[?2004l
+H2 lgspark5 install-rc=0
+[1m[7m%[27m[1m[0m                                                                                [0m[27m[24m[Jlgspark5% [K[?2004heecho "H2 $(hostname -s) hello: $(hello)"[?2004l
+H2 lgspark5 hello: Hello, world!
+[1m[7m%[27m[1m[0m                                                                                [0m[27m[24m[Jlgspark5% [K[?2004heecho "H2 $(hostname -s) profile=$(readlink -f $XDG_STATE_HOME/nix/prof [Kiile)"[?2004l
+H2 lgspark5 profile=/nix/store/awv9dqw19bvbgz56r1jjq1axc4nqn5c4-profile
+[1m[7m%[27m[1m[0m                                                                                [0m[27m[24m[Jlgspark5% [K[?2004heecho "H2 $(hostname -s) nix-profile-in-home: $(ls -d ~/.nix-profile ~/ [K..local/state/nix/profile 2>/dev/null | wc -l)"[?2004l
+H2 lgspark5 nix-profile-in-home: 1
+[1m[7m%[27m[1m[0m                                                                                [0m[27m[24m[Jlgspark5% [K[?2004heexit[?2004l
+Connection to lgspark5 closed.
+== H3 non-interactive on a spark, interactive on hex
+H3 lgspark4 non-interactive returned, env=none
+H3 lgspark4 BASH_ENV ok, env=none
+echo "H3 $(hostname -s) shell=${ZSH_NAME:-bash} env=${NEUSIS_ENV-none}"
+exit
+[?2004hbash-5.1$ echo "H3 $(hostname -s) shell=${ZSH_NAME:-bash} env=${NEUSIS_ENV-none}"
+[?2004lH3 hex shell=bash env=none
+[?2004hbash-5.1$ exit
+[?2004lexit
+Connection to hex closed.
+H3 hex 20 interactive starts: without stub s, with stub s
+== H4 disabled and broken
+echo "H4 disable: shell=${ZSH_NAME:-bash} env=${NEUSIS_ENV-none}"
+exit
+[?2004hkumar@lgspark4:~$ echo "H4 disable: shell=${ZSH_NAME:-bash} env=${NEUSIS_ENV-none}"
+[?2004lH4 disable: shell=bash env=none
+[?2004hkumar@lgspark4:~$ exit
+[?2004lexit
+Connection to lgspark4 closed.
+echo "H4 broken: shell=${ZSH_NAME:-bash} env=${NEUSIS_ENV-none}"
+exit
+neusis: /nix/store/00000000000000000000000000000000-zsh-gone is not in this spark's store; plain bash
+[?2004hkumar@lgspark4:~$ echo "H4 broken: shell=${ZSH_NAME:-bash} env=${NEUSIS_ENV-none}"
+[?2004lH4 broken: shell=bash env=fallback
+[?2004hkumar@lgspark4:~$ exit
+[?2004lexit
+Connection to lgspark4 closed.
+== top of ~ after
+HOME new: .neusis-exp 
+HOME gone: 
+== cleanup

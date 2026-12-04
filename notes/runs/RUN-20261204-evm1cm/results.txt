@@ -1,0 +1,37 @@
+H1 lgspark4 nix-store-visible 7155 entries
+H1 lgspark4 shell=zsh 5.9.1 env=lgspark4 xdg-config=/lmb/home/kumar/.neusis-exp/hosts/lgspark4/config
+H1 lgspark5 nix-store-visible 4735 entries
+H1 lgspark5 shell=zsh 5.9.1 env=lgspark5 xdg-config=/lmb/home/kumar/.neusis-exp/hosts/lgspark5/config
+H2 lgspark4 hello: Hello, world!
+H2 lgspark4 install-rc=0
+H2 lgspark4 nix-profile-in-home: 1
+H2 lgspark4 profile=/nix/store/awv9dqw19bvbgz56r1jjq1axc4nqn5c4-profile
+H2 lgspark5 hello: Hello, world!
+H2 lgspark5 install-rc=0
+H2 lgspark5 nix-profile-in-home: 1
+H2 lgspark5 profile=/nix/store/awv9dqw19bvbgz56r1jjq1axc4nqn5c4-profile
+H3 hex 20 interactive starts: without stub s, with stub s
+H3 lgspark4 BASH_ENV ok, env=none
+H3 lgspark4 non-interactive returned, env=none
+HOME gone: 
+HOME new: .neusis-exp 
+INV hex dot-entries=13
+INV hex has ~/.bashrc
+INV hex has ~/.local/state/nix
+INV hex has ~/.nix-profile
+INV hex has ~/.profile
+INV hex login-shell=/bin/bash bash=5.1.8(1)-release
+INV lgspark4 dot-entries=13
+INV lgspark4 has ~/.bashrc
+INV lgspark4 has ~/.local/state/nix
+INV lgspark4 has ~/.nix-profile
+INV lgspark4 has ~/.profile
+INV lgspark4 login-shell=/bin/bash bash=5.2.21(1)-release
+RC ~/.bashrc:2:if [ -e /public/com/lmbwide.bashrc ]; then
+RC ~/.bashrc:3:    . /public/com/lmbwide.bashrc
+RC ~/.profile:5:[ -f /etc/profile ] && . /etc/profile
+RC ~/.profile:6:[ -f /public/com/lmbwide.profile ] && . /public/com/lmbwide.profile
+RC ~/.profile:7:[ -f ~/.bashrc ] && . ~/.bashrc
+SETUP lgspark4 zsh=/nix/store/z011dkxr73d6rzd2f0xifsjnpr0ixwzl-zsh-5.9.1
+SETUP lgspark5 zsh=/nix/store/z011dkxr73d6rzd2f0xifsjnpr0ixwzl-zsh-5.9.1
+neusis: /nix/store/00000000000000000000000000000000-zsh-gone is not in this spark's store; plain bash

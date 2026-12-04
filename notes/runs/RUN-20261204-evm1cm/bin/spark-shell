@@ -1,0 +1,23 @@
+#!/bin/bash
+# Started by the neusis stub on a spark: zsh from the spark's store, inside proot-termux, with
+# this host's XDG directories. Any missing piece gives plain bash with one warning line.
+h=$(hostname -s) NR=${NEUSIS_ROOT:-$HOME/.neusis}
+H=$NR/hosts/$h E=/ssd/$USER/proot-exp
+R=$E/store-termux P=$E/bin/termux/bin/proot
+fallback() { echo "neusis: $*; plain bash" >&2; NEUSIS_ENV=fallback exec bash -i; }
+[ -x "$P" ] || fallback "no proot at $P"
+z=$(readlink "$H/zsh") || fallback "no zsh link in $H"
+[ -x "$R${z#/nix}/bin/zsh" ] || fallback "$z is not in this spark's store"
+mkdir -p "$H/config" "$H/data" "$H/state" "$R/cache" "$R/etc" "$R/store" "$R/var/nix"
+export NEUSIS_ENV=$h NEUSIS_ROOT=$NR SHELL=$z/bin/zsh
+export XDG_CONFIG_HOME=$H/config XDG_DATA_HOME=$H/data XDG_STATE_HOME=$H/state XDG_CACHE_HOME=$R/cache
+export ZDOTDIR=$XDG_CONFIG_HOME/zsh PROOT_TMP_DIR=$R NIX_USER_CONF_FILES=$R/etc/nix.conf
+export PATH=$XDG_STATE_HOME/nix/profile/bin:$E/bin:$PATH
+export NIX_CONFIG="experimental-features = nix-command flakes
+use-xdg-base-directories = true
+sandbox = false
+max-jobs = auto
+store = local
+substituters = file:///net/flash/flash/kumar/nix-cache https://cache.nixos.org https://cache.nixos-cuda.org
+trusted-public-keys = cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M= $(cat "$HOME/.config/nix/lmb-cache-1.pub" 2>/dev/null)"
+exec "$P" -b "$R:/nix" "$z/bin/zsh" -l

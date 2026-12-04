@@ -1,0 +1,13 @@
+H3 hex interactive bash start, mean of 50: without stub 4 ms, with stub 7 ms
+OLD /lmb/home/kumar/.nix-profile -> /lmb/home/kumar/.local/state/nix/profiles/profile
+OLD /lmb/home/kumar/.local/state/nix/profiles/: 
+OLD     
+OLD     
+OLD 2026-10-19 .   
+OLD 2026-10-19 ..   
+OLD 2026-10-19 profiles   
+OLD     
+OLD     
+OLD     
+OLD 2026-10-19 .   
+OLD 2026-10-19 ..   
