@@ -16,12 +16,35 @@
 
   flake.neusis.users.ank.hmBundles.theming =
     {
+      config,
+      lib,
       pkgs,
       inputs,
       ...
     }:
     {
       imports = [ inputs.stylix.homeModules.stylix ];
+
+      # stylix reloads GNOME Shell's User Themes extension whenever its shell theme changes,
+      # and fails the activation when the running shell has not loaded the extension: a
+      # Wayland session finds a newly installed one only at the next login, so the deploy
+      # that first installed it failed (comin on curiosity, 2026-12-03). Reload only an
+      # extension the shell knows; otherwise stylix's autostart entry enables it at login.
+      xdg.dataFile."themes/Stylix/gnome-shell/gnome-shell.css".onChange =
+        let
+          ext = pkgs.gnomeExtensions.user-themes.passthru.extensionUuid;
+        in
+        lib.mkIf config.stylix.targets.gnome.enable (
+          lib.mkForce ''
+            ge=/run/current-system/sw/bin/gnome-extensions
+            if [ -x "$ge" ] && "$ge" info ${ext} >/dev/null 2>&1; then
+              "$ge" disable ${ext} && "$ge" enable ${ext} \
+                || echo "stylix: could not reload ${ext}" >&2
+            else
+              echo "stylix: GNOME Shell has not loaded ${ext}; the shell theme applies at the next login" >&2
+            fi
+          ''
+        );
 
       # On Linux fontconfig only sees the fonts stylix puts in home.packages, and
       # applies its default families, with home-manager's fontconfig on.
