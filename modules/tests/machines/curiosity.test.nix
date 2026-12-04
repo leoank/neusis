@@ -93,6 +93,19 @@
           };
         };
 
+        # kitty keeps its decorations under GNOME, which gives a self-decorating Wayland client
+        # no title bar or edges of its own; rogue keeps its titlebar-only.
+        test-kitty-decorated-under-gnome = {
+          expr = {
+            curiosity = home.programs.kitty.settings.hide_window_decorations;
+            rogue = self.homeConfigurations."ank@rogue".config.programs.kitty.settings.hide_window_decorations;
+          };
+          expected = {
+            curiosity = "no";
+            rogue = "titlebar-only";
+          };
+        };
+
         # kanata with the shared custom.kbd on every keyboard (no devices: kanata finds them).
         test-kanata = {
           expr = {
