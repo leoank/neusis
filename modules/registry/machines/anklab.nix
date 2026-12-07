@@ -8,5 +8,11 @@
       self.neusis.machines.ghost001
       self.neusis.machines.curiosity
     ];
+    # ank's home only (no root): the LMB sparks (machines/lgspark.nix, ADR-0028)
+    homes = [
+      self.neusis.machines.lgspark1
+      self.neusis.machines.lgspark4
+      self.neusis.machines.lgspark5
+    ];
   };
 }

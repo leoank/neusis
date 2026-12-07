@@ -57,5 +57,14 @@ machines and from the other sparks. Three layouts were tried on lgspark4 under a
   dot entries the home needs. A signed push from inside the swap works.
 - **Login cost:** the launcher into home-manager's zsh costs about 0.17 s per start
   (EXP-20261207-h8n9nd).
+- **Implementation** (2026-12-07, branch `neusis/spark-home`):
+  - **Registry and homes:** the registry's machines gain `homes` (home-only machines).
+    `machines/lgspark.nix` lists lgspark1, 4 and 5, and `homeModules/proot-home.nix` holds
+    the launcher and the stub. ank's `host-lgspark<N>` bundles set `kumar` and
+    `/lmb/home/kumar`.
+  - **What a spark gets:** terminal-life, kalam, neusis-cli and the agents. Of the home
+    secrets, only gh and atuin (`secrets-base`; Ank, 2026-12-07).
+  - **saarthi** (Ank wants the node on the sparks) needs each spark's node and client tokens
+    on the hub, and a way for the launcher to keep the daemon running without systemd.
 - Supersedes nothing. The redirect's assertion module from EXP-20261204-ez0kmz is not carried
   into neusis.

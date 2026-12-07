@@ -2,7 +2,7 @@
 # gets. The bundles live beside this file, grouped by topic: shell/ (terminal, git, zsh),
 # dev/ (agents, yajna, neusis tools, cargo-sweep), services/ (saarthi, sandhi, nitya,
 # tailnet admin), desktop/, mail/, secrets.nix and server.nix; keys/ holds his ssh keys.
-{ self, ... }:
+{ self, lib, ... }:
 {
   # Configuring user for neusisOS
   flake.neusis.users.ank.neusisOS = {
@@ -80,6 +80,19 @@
             b.browsers
             ./_packages.nix
           ];
-      };
+      }
+      # The LMB sparks (hosts/lgspark.nix, ADR-0028): the shell, the editor and the agents, behind
+      # a swapped $HOME in proot; of the home secrets only gh and atuin, with each spark's own key.
+      # No sandhi or nitya: daemons need systemd, which proot does not have. (The saarthi node
+      # waits for the sparks' tokens and a way to run it from the launcher.)
+      // lib.genAttrs [ "lgspark1" "lgspark4" "lgspark5" ] (name: [
+        self.neusis.features.agnostic.nix-pkgs
+        b.kalam-ide
+        b.neusis-cli
+        b.terminal-life
+        b.agent-harness
+        b.secrets-base
+        b."host-${name}"
+      ]);
   };
 }

@@ -1,7 +1,9 @@
 { self, ... }:
 {
-  # Secrets bundle — agenix-rekey home secrets (personal tokens).
-  flake.neusis.users.ank.hmBundles.secrets =
+  # The base of ank's home secrets: agenix-rekey set up with his key (or the machine's user
+  # key), the gh token and atuin's sync key and session. Machines that should hold only these
+  # (the LMB sparks, hosts/lgspark.nix) take this bundle alone; `secrets` adds the rest.
+  flake.neusis.users.ank.hmBundles.secrets-base =
     {
       config,
       lib,
@@ -52,6 +54,13 @@
         Wants = [ "agenix.service" ];
         After = [ "agenix.service" ];
       };
+    };
+
+  # Secrets bundle — all of ank's agenix-rekey home secrets (personal tokens).
+  flake.neusis.users.ank.hmBundles.secrets =
+    { config, ... }:
+    {
+      imports = [ self.neusis.users.ank.hmBundles.secrets-base ];
 
       # Oracle Cloud operator credentials for the terranix stacks
       # (docs/cloud-terranix-plan.md, "Operator prerequisites"): the API
