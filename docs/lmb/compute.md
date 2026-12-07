@@ -160,8 +160,9 @@ is the default** (chosen 2026-12-02), the ssh copy is for sending a result to on
 - **A signed file cache on `/flash`** (ADR-0025, moved from `/cephfs2` by ADR-0027 on 2026-12-04;
   EXP-20261202-rabxdn): `/net/flash/flash/kumar/nix-cache`. Fetching from it is 2.3-3.6x faster
   than from Ceph, which reads files another host has just written slowly (EXP-20261204-eh53pk);
-  signing key `lmb-cache-1` in `~/.config/nix/lmb-cache-1.{sec,pub}` (shared home, so sparks and
-  jobs both push). Both templates list it first among the substituters and define
+  signing key `lmb-cache-1` in `~/.config/nix/lmb-cache-1.{sec,pub}`. It stays a plain file in the
+  shared home so that sparks and jobs both push (Ank, 2026-12-07; ADR-0028 binds it into the
+  sparks' swapped home). Both templates list it first among the substituters and define
   `push_closure <path>…`, which copies whole closures (a file cache refuses a path whose
   references it lacks) and touches their narinfos, marking them as used. Two machines may push
   at once.

@@ -33,6 +33,7 @@ and never renumbered. ADR-0002 to ADR-0014 were backfilled on 2026-11-03 from
 | [ADR-0025](ADR-0025-lmb-machines-share-builds-through-a-signed-file-cache-on-ceph.md) | The LMB machines share builds through a signed file cache on Ceph, each keeping its own store | proposed (location superseded by ADR-0027) |
 | [ADR-0026](ADR-0026-fleet-metrics-hub-on-ghost001.md) | Fleet metrics: anvesana monitor on the nodes, VictoriaMetrics, vmagent and Grafana on ghost001, a keep-list to Grafana Cloud | proposed |
 | [ADR-0027](ADR-0027-lmb-nix-file-cache-moves-to-flash.md) | The LMB Nix file cache moves from Ceph to `/flash`: fetches 2-4x faster | proposed |
+| [ADR-0028](ADR-0028-spark-homes-run-home-manager-behind-a-swapped-home-in-proot.md) | Each spark runs a stock home-manager home behind a swapped `$HOME` in proot, with a per-spark agenix key | proposed |
 
 Each record:
 
