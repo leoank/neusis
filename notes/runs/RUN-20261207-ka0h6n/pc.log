@@ -1,0 +1,12 @@
+[90m26-12-07 17:37:01.425[0m [32mINF[0m [1mProcess Compose v1.110.0[0m
+[90m26-12-07 17:37:01.426[0m [32mINF[0m [1mLoaded project from /ssd/kumar/sup-exp/pc.yaml[0m
+[90m26-12-07 17:37:01.426[0m [32mINF[0m [1mGlobal shell command: bash -c[0m
+[90m26-12-07 17:37:01.426[0m [32mINF[0m [1mstart UDS http server listening /ssd/kumar/sup-exp/pc.sock[0m
+[90m26-12-07 17:37:01.427[0m [32mINF[0m [1mScheduler started[0m
+[90m26-12-07 17:37:01.427[0m [32mINF[0m [1mdaemon is waiting for prep to complete successfully[0m
+[90m26-12-07 17:37:01.430[0m [32mINF[0m [1mStarted[0m [36mcommand=[0m["bash","-c","/ssd/kumar/sup-exp/prep.sh pc"] [36mprocess=[0mprep
+[90m26-12-07 17:37:03.466[0m [32mINF[0m [1mExited[0m [36mexit_code=[0m0 [36mprocess=[0mprep
+[90m26-12-07 17:37:03.469[0m [32mINF[0m [1mStarted[0m [36mcommand=[0m["bash","-c","/ssd/kumar/sup-exp/hb.sh pc"] [36mprocess=[0mdaemon
+[90m26-12-07 17:40:02.268[0m [32mINF[0m [1mExited[0m [36mexit_code=[0m-1 [36mprocess=[0mdaemon
+[90m26-12-07 17:40:02.268[0m [32mINF[0m [1mRestarting daemon in 2 second(s)... Restarts: 1[0m
+[90m26-12-07 17:40:04.277[0m [32mINF[0m [1mStarted[0m [36mcommand=[0m["bash","-c","/ssd/kumar/sup-exp/hb.sh pc"] [36mprocess=[0mdaemon

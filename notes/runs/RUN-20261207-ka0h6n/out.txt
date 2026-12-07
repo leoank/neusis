@@ -1,0 +1,43 @@
+== setup
+R setup dinit 8gvkh0zpnns8bb8zyrirq783paxbg09y-dinit-0.22.0 process-compose bfclwllhqqkgpd9w6x8kzwnl4khkdbrx-process-compose-1.110.0
+== H1 systemd --user inside proot
+R systemd exit 1 (124 = still running when timeout stopped it); is-system-running: Failed to connect to bus: No such file or directory 
+R systemd leftover processes: 0
+== H2 start (session 1, normal logout), then session 2 killed from this end
+R sessions State=active Sessions=8078 
+R start hb-A lines=6
+R start hb-dinit lines=5
+R start hb-pc lines=5
+R start cgroup of hb-A: 0::/user.slice/user-27937.slice/session-8079.scope 
+R startB hb-B lines=3
+R killed the ssh client of session 2
+R waiting 150s with no session
+== H2 after the window
+R usermgr user@27937 active since Mon 2026-12-07 17:36:47 GMT (NOT restarted: a session may have stayed)
+R check hb-A window 166s, biggest gap 2s, last beat 0s ago, pids 1
+R check hb-B window 166s, biggest gap 3s, last beat 1s ago, pids 1
+R check hb-dinit window 166s, biggest gap 3s, last beat 1s ago, pids 1
+R check hb-pc window 166s, biggest gap 3s, last beat 1s ago, pids 1
+== H3 ordering, status, restart
+R order dinit prep 1796665023 first-beat 1796665023 (after)
+R order pc prep 1796665023 first-beat 1796665023 (after)
+R status dinit: [[+] ] boot;[{+} ] daemon (pid: 383260);[{+} ] prep;
+R status pc: {"level":"debug","error":"could not locate `process-compose` in any of the following paths: [/lmb/home/kumar/.config /etc/xdg]","time":"2026-12-07T17:40:00Z","message":"Path not found for process comp
+R restart dinit killed 383260, now 385250 (restarted in 1s)
+R restart pc killed 383264, now 385285 (restarted in 3s)
+R check hb-A window 172s, biggest gap 2s, last beat 2s ago, pids 1
+R check hb-B window 172s, biggest gap 3s, last beat 1s ago, pids 1
+R check hb-dinit window 172s, biggest gap 3s, last beat 0s ago, pids 2
+R check hb-pc window 172s, biggest gap 4s, last beat 1s ago, pids 2
+== H4 cost
+R cost rss=1MB cpu=00:00:00 up=214s /bin/sh /ssd/kumar/sup-exp/hb.sh A
+R cost rss=2MB cpu=00:00:00 up=214s /ssd/kumar/proot-exp/bin/termux/bin/proot -b /ssd/kumar/proot-exp/store-termux:/nix /nix/store/8gvkh0zpnns8bb
+R cost rss=2MB cpu=00:00:00 up=214s /ssd/kumar/proot-exp/bin/termux/bin/proot -b /ssd/kumar/proot-exp/store-termux:/nix /nix/store/bfclwllhqqkgpd
+R cost rss=3MB cpu=00:00:00 up=214s /nix/store/8gvkh0zpnns8bb8zyrirq783paxbg09y-dinit-0.22.0/bin/dinit -u -q -d /ssd/kumar/sup-exp/dinit.d -p /ss
+R cost rss=48MB cpu=00:00:00 up=214s /nix/store/bfclwllhqqkgpd9w6x8kzwnl4khkdbrx-process-compose-1.110.0/bin/process-compose -f /ssd/kumar/sup-exp
+R cost rss=1MB cpu=00:00:00 up=202s /bin/sh /ssd/kumar/sup-exp/hb.sh B
+R cost rss=1MB cpu=00:00:00 up=34s /bin/sh /ssd/kumar/sup-exp/hb.sh dinit
+R cost rss=1MB cpu=00:00:00 up=31s /bin/sh /ssd/kumar/sup-exp/hb.sh pc
+== cleanup
+R cleanup left: 0
+Connection to lgspark4 closed.
