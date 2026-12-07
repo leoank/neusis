@@ -113,6 +113,21 @@
           };
         };
 
+        # comin follows rogue's canary branch (ADR-0029), not a branch of its own, and builds
+        # each commit here: CI leaves curiosity out.
+        test-comin-follows-canary = {
+          expr = map (r: {
+            branch = r.branches.main.name;
+            testing = r.branches.testing.name;
+          }) cfg.services.comin.remotes;
+          expected = [
+            {
+              branch = "deploy/canary";
+              testing = "testing-curiosity";
+            }
+          ];
+        };
+
         # kanata with the shared custom.kbd on every keyboard (no devices: kanata finds them).
         test-kanata = {
           expr = {

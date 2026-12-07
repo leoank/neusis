@@ -121,7 +121,7 @@ The fingerprint reader (EXP-20261201-gn4g57) is tried on the installed system to
   UTC: `reg add HKLM\SYSTEM\CurrentControlSet\Control\TimeZoneInformation /v RealTimeIsUniversal /t REG_QWORD /d 1 /f`.
 
 ## Afterwards
-- comin deploys `nixosConfigurations.curiosity` from `deploy/live`, as before.
+- comin deploys `nixosConfigurations.curiosity` from `deploy/canary`, with rogue (ADR-0029).
 - The live disk stays available: `nix build .#curiosity-live`, written to a stick, with
   SPARKDATA for its host key. It has comin off.
 - Hibernation: not possible with the N1X kernel (no `CONFIG_HIBERNATION`). If a kernel gets
