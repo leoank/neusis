@@ -357,6 +357,8 @@
               ntfy = cfg.services.ntfy-sh.enable;
               ntfyLocalTopic = lib.hasInfix "--ntfy http://127.0.0.1:2586/saarthi" e;
               claudeTokens = lib.hasInfix "--claude-tokens ${cfg.age.secrets.saarthiClaudeTokens.path}" e;
+              # the admin page's origin: passkeys are bound to it, so it must not drift
+              adminOrigin = lib.hasInfix "--admin-origin https://ghost001.tail27b080.ts.net:7701" e;
               # Neither the hub nor ntfy opens a host port: tailnet only.
               noOpenPorts =
                 !(builtins.elem 7700 (cfg.networking.firewall.allowedTCPPorts or [ ]))
@@ -371,6 +373,7 @@
             ntfy = true;
             ntfyLocalTopic = true;
             claudeTokens = true;
+            adminOrigin = true;
             noOpenPorts = true;
           };
         };

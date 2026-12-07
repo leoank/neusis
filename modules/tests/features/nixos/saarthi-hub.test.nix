@@ -78,6 +78,15 @@
             ntfyListen = cfg.services.ntfy-sh.settings.listen-http;
             ntfyBaseUrl = cfg.services.ntfy-sh.settings.base-url;
             firewallClosed = (cfg.networking.firewall.allowedTCPPorts or [ ]) == [ ];
+            # the admin page: HTTPS on :7701 of the host's tailnet name, with the certificate
+            # a daily timer copies into the data directory before the hub starts
+            admin = lib.hasInfix (
+              "--admin-listen 0.0.0.0:7701 --admin-origin https://${cfg.networking.hostName}.tail27b080.ts.net:7701"
+              + " --admin-cert /srv/saarthi/admin.crt --admin-key /srv/saarthi/admin.key"
+            ) e;
+            adminPortOnTailnet = cfg.networking.firewall.interfaces.tailscale0.allowedTCPPorts;
+            certTimer = cfg.systemd.timers.saarthi-hub-admin-cert.timerConfig.OnCalendar;
+            hubAfterCert = builtins.elem "saarthi-hub-admin-cert.service" cfg.systemd.services.saarthi-hub.after;
           };
           expected = {
             hubOn = true;
@@ -94,6 +103,10 @@
             ntfyListen = ":2586";
             ntfyBaseUrl = "http://ghost001:2586";
             firewallClosed = true;
+            admin = true;
+            adminPortOnTailnet = [ 7701 ];
+            certTimer = "daily";
+            hubAfterCert = true;
           };
         };
       };

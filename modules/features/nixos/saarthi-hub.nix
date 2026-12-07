@@ -22,6 +22,14 @@
 # opened on the host firewall or the OCI security list). The hub posts to the
 # `saarthi` topic locally; the phone registers UnifiedPush endpoints against the
 # same server.
+#
+# The hub's admin page (passkey sign-in, saarthi phase item 18) is served over HTTPS on
+# :7701 of the host's own tailnet, runxi, as https://<host>.tail27b080.ts.net:7701, and
+# opened only on tailscale0. Its certificate is the host tailscaled's (`tailscale cert`,
+# so the name is in the public CT logs), copied into the data directory by a daily
+# timer; tailscaled re-issues it only when it nears expiry, and the hub re-reads the
+# files hourly. Passkeys are bound to that origin: keep the name. Enrol with
+# `saarthi ctl admin enrol <person>`, and open the page by that exact name only.
 { ... }:
 {
   # The saarthi flake: the hub and node modules and the `saarthi` and
@@ -36,6 +44,21 @@
     { config, pkgs, ... }:
     let
       dataDir = "/srv/saarthi";
+      # the admin page's name on the host's tailnet (runxi's MagicDNS domain)
+      adminName = "${config.networking.hostName}.tail27b080.ts.net";
+      adminPort = 7701;
+      adminCert = pkgs.writeShellScript "saarthi-hub-admin-cert" ''
+        set -eu
+        tmp=$(mktemp -d)
+        trap 'rm -rf "$tmp"' EXIT
+        ${config.services.tailscale.package}/bin/tailscale cert \
+          --cert-file "$tmp/crt" --key-file "$tmp/key" ${adminName}
+        # replaced whole, never half-written, for the hub's hourly re-read
+        install -m 0644 -o saarthi-hub -g saarthi-hub "$tmp/crt" ${dataDir}/admin.crt.new
+        install -m 0600 -o saarthi-hub -g saarthi-hub "$tmp/key" ${dataDir}/admin.key.new
+        mv -f ${dataDir}/admin.key.new ${dataDir}/admin.key
+        mv -f ${dataDir}/admin.crt.new ${dataDir}/admin.crt
+      '';
       # Before the rename the hub was rc2s2-hub with its record in /srv/rc2s2.
       # On the first start after the switch (which has stopped the old unit),
       # copy that record over, as root, and give it to the new user; the old
@@ -93,7 +116,43 @@
         # sessions and has no Claude login of its own
         usageProbeNode = "ghost001";
         ntfy = "http://127.0.0.1:2586/saarthi";
+        extraArgs = [
+          "--admin-listen"
+          "0.0.0.0:${toString adminPort}"
+          "--admin-origin"
+          "https://${adminName}:${toString adminPort}"
+          "--admin-cert"
+          "${dataDir}/admin.crt"
+          "--admin-key"
+          "${dataDir}/admin.key"
+        ];
       };
+      networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ adminPort ];
+
+      # the admin page's certificate, before the hub's first start and daily after
+      systemd.services.saarthi-hub-admin-cert = {
+        description = "TLS certificate for the saarthi hub's admin page";
+        after = [
+          "tailscaled.service"
+          "network-online.target"
+        ];
+        wants = [ "network-online.target" ];
+        unitConfig.RequiresMountsFor = dataDir;
+        serviceConfig = {
+          Type = "oneshot";
+          ExecStart = adminCert;
+        };
+      };
+      systemd.timers.saarthi-hub-admin-cert = {
+        wantedBy = [ "timers.target" ];
+        timerConfig = {
+          OnCalendar = "daily";
+          RandomizedDelaySec = "1h";
+          Persistent = true;
+        };
+      };
+      systemd.services.saarthi-hub.wants = [ "saarthi-hub-admin-cert.service" ];
+      systemd.services.saarthi-hub.after = [ "saarthi-hub-admin-cert.service" ];
 
       # `+`: runs as root, outside the service's sandbox, before the hub starts.
       systemd.services.saarthi-hub.serviceConfig.ExecStartPre = [ "+${migrate}" ];
