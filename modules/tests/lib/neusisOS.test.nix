@@ -363,6 +363,19 @@
           };
         };
 
+        # A `homes` machine (no root: a shared cluster's node) gets home configurations and no
+        # system: the fixture host listed there instead of under `nixos`.
+        test-mk-neusis-flake-homes-machines-get-only-homes = {
+          expr = lib.mapAttrs (_: builtins.attrNames) (
+            os.mkNeusisFlake { machineRegistries.lab.homes = [ f.machines.fixture ]; }
+          );
+          expected = {
+            nixosConfigurations = [ ];
+            darwinConfigurations = [ ];
+            homeConfigurations = [ "alice@fixture" ];
+          };
+        };
+
         test-mk-neusis-flake-standalone-homes-get-identity = {
           expr =
             let

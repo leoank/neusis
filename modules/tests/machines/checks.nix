@@ -19,7 +19,9 @@
   perSystem =
     { system, ... }:
     let
-      machines = lib.concatMap (r: r.nixos ++ r.darwin) (lib.attrValues self.neusis.registry.machines);
+      machines = lib.concatMap (r: r.nixos ++ r.darwin ++ r.homes) (
+        lib.attrValues self.neusis.registry.machines
+      );
       systemOf =
         host:
         (lib.findFirst (m: m.hostname == host) (throw "checks: no registered machine named ${host}") machines)

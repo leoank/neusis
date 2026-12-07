@@ -156,10 +156,13 @@
             {
               nixos = map (m: m.hostname) r.nixos;
               darwin = map (m: "${m.hostname}/${m.computerName}") r.darwin;
+              homes = r.homes;
             };
           expected = {
             nixos = [ "fixture" ];
             darwin = [ "fixture-darwin/Fixture Mac" ];
+            # home-only machines are optional, like the other two lists
+            homes = [ ];
           };
         };
 
