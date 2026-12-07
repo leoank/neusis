@@ -22,6 +22,7 @@
           storeDir = "/ssd/alice/store";
           proot = "/ssd/alice/bin/proot";
           nix = "/ssd/alice/bin/nix";
+          stateDir = "/ssd/alice/state";
           nixCommandsDir = "/ssd/alice/nixcmds";
           bindBack = [
             ".ssh"
@@ -37,6 +38,37 @@
       stub = home.neusis.proot-home.stubText;
       has = s: lib.hasInfix s launcher;
       unfilled = text: builtins.length (builtins.split "@[A-Za-z]+@" text) > 1;
+
+      # the translator alone, on units shaped like home-manager's
+      translate =
+        names: units:
+        import ../../homeModules/_proot-home/dinit.nix {
+          inherit lib names units;
+          pkgs = testPkgs;
+          home = "/home/alice";
+          user = "alice";
+          logDir = "/ssd/alice/state/log";
+        };
+      hmUnit = unit: service: {
+        Unit = {
+          Description = "x";
+          Documentation = [ ];
+          X-Restart-Triggers = [ ];
+          X-SwitchMethod = null;
+        }
+        // unit;
+        Service = {
+          Environment = [ ];
+        }
+        // service;
+        Install.WantedBy = [ "default.target" ];
+      };
+      # what a dinit service file says, without its comment and command (a store path)
+      lines =
+        text:
+        lib.filter (l: l != "" && !(lib.hasPrefix "#" l) && !(lib.hasPrefix "command = " l)) (
+          lib.splitString "\n" text
+        );
     in
     {
       tests.hm-proot-home = {
@@ -111,6 +143,170 @@
             installs = true;
             stub = true;
             failed = [ ];
+          };
+        };
+
+        # saarthi-node's shape (EXP-20261207-k9yf4e): one command, restart on failure after 5 s,
+        # after agenix, which the launcher mounts before dinit starts.
+        test-dinit-translates-a-daemon = {
+          expr =
+            let
+              d = translate [ "node" ] {
+                node =
+                  hmUnit
+                    {
+                      After = [ "agenix.service" ];
+                      Wants = [ "agenix.service" ];
+                    }
+                    {
+                      ExecStart = [ "/bin/node --home %h --sock %t/node.sock" ];
+                      Restart = "on-failure";
+                      RestartSec = 5;
+                    };
+              };
+            in
+            {
+              inherit (d) problems;
+              node = lines d.texts.node;
+              boot = lines d.texts.boot;
+            };
+          expected = {
+            problems = { };
+            node = [
+              "type = process"
+              "restart = on-failure"
+              "restart-delay = 5"
+              "logfile = /ssd/alice/state/log/node.log"
+            ];
+            boot = [
+              "type = internal"
+              "waits-for = node"
+            ];
+          };
+        };
+
+        # A oneshot becomes a scripted service; dependencies between translated services keep
+        # their kind; targets are dropped.
+        test-dinit-translates-dependencies = {
+          expr =
+            let
+              d = translate [ "prep" "app" ] {
+                prep = hmUnit { } {
+                  Type = "oneshot";
+                  ExecStart = [
+                    "/bin/a"
+                    "/bin/b"
+                  ];
+                };
+                app =
+                  hmUnit
+                    {
+                      Requires = [ "prep.service" ];
+                      After = [
+                        "prep.service"
+                        "network-online.target"
+                      ];
+                    }
+                    {
+                      ExecStart = "/bin/app";
+                      Restart = "always";
+                    };
+              };
+            in
+            {
+              inherit (d) problems;
+              prep = lines d.texts.prep;
+              app = lines d.texts.app;
+            };
+          expected = {
+            problems = { };
+            prep = [
+              "type = scripted"
+              "logfile = /ssd/alice/state/log/prep.log"
+            ];
+            app = [
+              "type = process"
+              "depends-on = prep"
+              "after = prep"
+              "restart = yes"
+              "logfile = /ssd/alice/state/log/app.log"
+            ];
+          };
+        };
+
+        # Whatever does not map faithfully is reported, never dropped: atuin's socket-activated
+        # daemon, notify services, unknown specifiers, command prefixes, units not translated.
+        test-dinit-reports-what-it-cannot-translate = {
+          expr =
+            (translate [ "atuin" "notify" "missing" ] {
+              atuin = hmUnit {
+                Requires = [ "atuin.socket" ];
+                After = [ "agenix.service" ];
+              } { ExecStart = "-/bin/atuin daemon --name %n"; };
+              notify = hmUnit { } {
+                Type = "notify";
+                ExecStart = "/bin/x";
+                RestartSteps = 3;
+              };
+            }).problems;
+          expected = {
+            atuin = [
+              "command prefix in `-/bin/atuin daemon --name %n` is not translated"
+              "specifier %n is not translated"
+              "depends on atuin.socket, which neither dinit nor the launcher runs"
+            ];
+            notify = [
+              "Service.RestartSteps is not translated"
+              "Type=notify is not translated"
+            ];
+            missing = [ "is not a systemd.user.services entry" ];
+          };
+        };
+
+        # In the module: the launcher gets the services' directory and dinit, a command to talk
+        # to it, and an untranslatable unit fails the evaluation.
+        test-services-in-the-module = {
+          expr =
+            let
+              h = eval {
+                imports = [ on ];
+                systemd.user.services.node = hmUnit { } { ExecStart = "/bin/node"; };
+                neusis.proot-home.services = [ "node" ];
+              };
+            in
+            {
+              names = builtins.attrNames h.neusis.proot-home.dinitServices;
+              dinitDir =
+                builtins.length (
+                  builtins.split "DD=/nix/store/[a-z0-9]+-neusis-dinit-services DI=/nix/store/[a-z0-9]+-dinit-" h.neusis.proot-home.launcherText
+                ) > 1;
+              command = lib.elem "neusis-services" (map lib.getName h.home.packages);
+              none = lib.hasInfix "DD= DI=" launcher;
+            };
+          expected = {
+            names = [
+              "boot"
+              "node"
+            ];
+            dinitDir = true;
+            command = true;
+            none = true;
+          };
+        };
+
+        test-untranslatable-service-fails = {
+          expr =
+            (eval {
+              imports = [ on ];
+              systemd.user.services.n = hmUnit { } {
+                Type = "forking";
+                ExecStart = "/bin/n";
+              };
+              neusis.proot-home.services = [ "n" ];
+            }).home.activation.neusisProotHomeLauncher.data;
+          expectedError = {
+            type = "ThrownError";
+            msg = "neusis.proot-home.services: n: Type=forking is not translated";
           };
         };
 

@@ -26,6 +26,14 @@
       home = config.home.homeDirectory;
       q = lib.escapeShellArg;
       bindBack = map (p: "${home}/${p}") cfg.bindBack;
+      dinit = import ./_proot-home/dinit.nix {
+        inherit lib pkgs home;
+        units = config.systemd.user.services;
+        names = cfg.services;
+        user = config.home.username;
+        logDir = "${cfg.stateDir}/log";
+      };
+      hasServices = cfg.services != [ ];
       fill =
         text:
         lib.replaceStrings
@@ -36,6 +44,9 @@
             "@proot@"
             "@nix@"
             "@nixCommandsDir@"
+            "@stateDir@"
+            "@dinitServices@"
+            "@dinit@"
             "@bindBack@"
             "@bindBackText@"
             "@nixConfig@"
@@ -50,6 +61,9 @@
             cfg.proot
             cfg.nix
             cfg.nixCommandsDir
+            cfg.stateDir
+            (if hasServices then "${dinit.dir}" else "")
+            (if hasServices then "${pkgs.dinit}" else "")
             (lib.concatMapStringsSep " " q bindBack)
             (lib.concatMapStringsSep ", " (p: "~/${p}") cfg.bindBack)
             cfg.nixConfig
@@ -102,12 +116,34 @@
           example = "/ssd/kumar/proot-exp/bin/nix";
           description = "A static nix outside the store.";
         };
+        stateDir = lib.mkOption {
+          type = lib.types.str;
+          example = "/ssd/kumar/.neusis";
+          description = ''
+            The machine's own state on a local disk: the services' supervisor (its socket, pid
+            and `log/`) and, by default, `nixCommandsDir`.
+          '';
+        };
         nixCommandsDir = lib.mkOption {
           type = lib.types.str;
-          example = "/ssd/kumar/.neusis/nixcmds";
+          default = "${cfg.stateDir}/nixcmds";
+          defaultText = lib.literalExpression ''"''${config.neusis.proot-home.stateDir}/nixcmds"'';
           description = ''
             Where the launcher keeps a hard link to `nix` and the legacy commands as symlinks
             to it: on the same filesystem as `nix`.
+          '';
+        };
+        services = lib.mkOption {
+          type = lib.types.listOf lib.types.str;
+          default = [ ];
+          example = [ "saarthi-node" ];
+          description = ''
+            `systemd.user.services` to run, as dinit services inside the swap (there is no
+            systemd in proot; EXP-20261207-k9yf4e). The launcher starts dinit detached at login
+            when it is not running, and again after a switch that changed them;
+            `neusis-services` (dinitctl) controls it. A unit that does not translate
+            faithfully fails the evaluation (`_proot-home/dinit.nix` lists what does). Units
+            not listed are not run.
           '';
         };
         bindBack = lib.mkOption {
@@ -151,6 +187,11 @@
           readOnly = true;
           description = "The launcher as a store file, for the first install on a machine.";
         };
+        dinitServices = lib.mkOption {
+          type = lib.types.attrsOf lib.types.str;
+          readOnly = true;
+          description = "The dinit service files the launcher's dinit reads, by name.";
+        };
       };
 
       config = lib.mkIf cfg.enable {
@@ -158,14 +199,26 @@
           launcherText = fill (builtins.readFile ./_proot-home/launcher.sh);
           stubText = fill (builtins.readFile ./_proot-home/bashrc.sh);
           launcher = pkgs.writeScript "neusis-launcher-${cfg.host}" cfg.launcherText;
+          dinitServices = if hasServices then dinit.texts else { };
         };
+
+        home.packages = lib.optional hasServices (
+          pkgs.writeShellScriptBin "neusis-services" ''
+            # this home's services under dinit (homeModules/proot-home.nix), e.g. `neusis-services list`
+            exec ${pkgs.dinit}/bin/dinitctl -u -p ${q "${cfg.stateDir}/dinit.sock"} "$@"
+          ''
+        );
 
         assertions = [
           {
             assertion = lib.all (p: p != "" && !(lib.hasPrefix "/" p) && !(lib.hasInfix ".." p)) cfg.bindBack;
             message = "neusis.proot-home.bindBack: paths are relative to the home directory.";
           }
-        ];
+        ]
+        ++ lib.mapAttrsToList (name: problems: {
+          assertion = false;
+          message = "neusis.proot-home.services: ${name}: ${lib.concatStringsSep "; " problems}.";
+        }) dinit.problems;
 
         # Activation inside proot still reaches the machine's real user systemd over the session
         # bus (EXP-20261204-fb3e1p): never reload or start units there. The launcher mounts

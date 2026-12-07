@@ -7,22 +7,26 @@
 #                             @root@/hosts/@host@/home; the real home's non-dot entries and
 #                             @bindBackText@ are bound back in
 #   launcher switch [flake]   build homeConfigurations."@configName@" of the flake (default
-#                             @flake@) and activate it inside the swap
-# Anything missing gives plain bash with one warning line (switch fails instead).
+#                             @flake@), activate it inside the swap, then remount the secrets
+#                             and (re)start the services with the new launcher
+#   launcher services         mount the secrets again and (re)start the home's services
+# The home's services (neusis.proot-home.services) run under dinit inside the swap, started
+# detached at login when it is not running (EXP-20261207-k9yf4e); `neusis-services` (dinitctl)
+# talks to it. Anything missing gives plain bash with one warning line (switch fails instead).
 set -u
-H=@root@/hosts/@host@ R=@storeDir@ P=@proot@ N=@nix@ C=@nixCommandsDir@
+H=@root@/hosts/@host@ R=@storeDir@ P=@proot@ N=@nix@ C=@nixCommandsDir@ S=@stateDir@
+DD=@dinitServices@ DI=@dinit@
 fallback() {
   echo "neusis: $*; plain bash" >&2
   NEUSIS_ENV=fallback exec bash -i
 }
-if [ "${1-}" = switch ]; then
-  fail() { echo "neusis: $*" >&2; exit 1; }
-else
-  fail() { fallback "$@"; }
-fi
+case ${1-} in
+  switch | services) fail() { echo "neusis: $*" >&2; exit 1; } ;;
+  *) fail() { fallback "$@"; } ;;
+esac
 [ -x "$P" ] || fail "no proot at $P"
 [ -x "$N" ] || fail "no nix at $N"
-mkdir -p "$H/home" "$R/store" "$R/var/nix" "$R/etc" "$C" || fail "cannot make $H/home or $C"
+mkdir -p "$H/home" "$R/store" "$R/var/nix" "$R/etc" "$C" "$S/log" || fail "cannot make $H/home, $C or $S"
 # home-manager's activate looks for nix-env, nix-build and nix-store only beside the file
 # nix-env resolves to, so they are symlinks to a hard link of nix (EXP-20261204-ez0kmz).
 [ "$C/nix" -ef "$N" ] || ln -f "$N" "$C/nix" || fail "cannot link $N into $C (not the same filesystem?)"
@@ -47,22 +51,59 @@ k=$(cat @trustedPublicKeyFiles@ /dev/null 2>/dev/null | tr '\n' ' ')
 extra-trusted-public-keys = $k"
 export NIX_CONFIG
 
-if [ "${1-}" = switch ]; then
-  exec "$P" "${b[@]}" /bin/sh -c '
-    g=$(nix build --no-link --print-out-paths "$1#homeConfigurations.\"$2\".activationPackage") &&
-      exec "$g/activate"' sh "${2:-@flake@}" "@configName@"
-fi
+swap() { "$P" "${b[@]}" "$@"; }
+
+# no systemd inside proot: mount the home's agenix secrets as its user unit would (always
+# after a switch, else only when they are not mounted yet)
+secrets() {
+  swap /bin/sh -c '
+    u=$HOME/.config/systemd/user/agenix.service
+    [ -e "$u" ] && [ -n "${XDG_RUNTIME_DIR-}" ] || exit 0
+    [ "$1" = always ] || [ ! -e "$XDG_RUNTIME_DIR/agenix" ] || exit 0
+    m=$(sed -n "s/^ExecStart=//p" "$u")
+    [ -n "$m" ] && "$m" >/dev/null 2>&1 || echo "neusis: agenix could not mount the secrets" >&2' sh "$1"
+}
+
+# dinit for the home's services, detached and inside the swap; restarted when a switch changed
+# them, stopped when the home has none left
+services() {
+  local pid
+  pid=$(cat "$S/dinit.pid" 2>/dev/null)
+  if [ -n "$pid" ] && grep -qa '/bin/dinit' "/proc/$pid/cmdline" 2>/dev/null; then
+    [ -n "$DD" ] && [ "$(cat "$S/dinit.dir" 2>/dev/null)" = "$DD" ] && return 0
+    "$P" -b "$R:/nix" "$(dirname "$(cat "$S/dinit.bin" 2>/dev/null || echo "$DI/bin/dinit")")/dinitctl" \
+      -u -p "$S/dinit.sock" shutdown >/dev/null 2>&1
+    for _ in 1 2 3 4 5 6 7 8 9 10; do kill -0 "$pid" 2>/dev/null || break; sleep 0.5; done
+    kill -0 "$pid" 2>/dev/null && kill "$pid"
+  fi
+  rm -f "$S/dinit.pid" "$S/dinit.dir" "$S/dinit.bin"
+  [ -n "$DD" ] || return 0
+  setsid nohup "$P" "${b[@]}" "$DI/bin/dinit" -u -q -d "$DD" -p "$S/dinit.sock" -l "$S/log/dinit.log" \
+    </dev/null >/dev/null 2>&1 &
+  echo $! >"$S/dinit.pid"
+  echo "$DD" >"$S/dinit.dir"
+  echo "$DI/bin/dinit" >"$S/dinit.bin"
+}
+
+case ${1-} in
+  switch)
+    swap /bin/sh -c '
+      g=$(nix build --no-link --print-out-paths "$1#homeConfigurations.\"$2\".activationPackage") &&
+        "$g/activate"' sh "${2:-@flake@}" "@configName@" || exit
+    exec "$H/bin/launcher" services
+    ;;
+  services)
+    secrets always
+    services
+    exit 0
+    ;;
+esac
 
 z=$HOME/.nix-profile/bin/zsh
-"$P" "${b[@]}" /bin/sh -c "test -x '$z'" 2>/dev/null ||
+swap /bin/sh -c "test -x '$z'" 2>/dev/null ||
   fallback "no home-manager zsh in this machine's home yet; run $H/bin/launcher switch"
 export SHELL=$z
+secrets missing
+services
 [ $# -eq 0 ] && echo "neusis: @host@'s own home; new directories at the top of ~ stay on @host@" >&2
-# no systemd inside proot: mount the home's agenix secrets as its user unit would
-exec "$P" "${b[@]}" /bin/sh -c '
-  u=$HOME/.config/systemd/user/agenix.service
-  if [ -e "$u" ] && [ -n "${XDG_RUNTIME_DIR-}" ] && [ ! -e "$XDG_RUNTIME_DIR/agenix" ]; then
-    m=$(sed -n "s/^ExecStart=//p" "$u")
-    [ -n "$m" ] && "$m" >/dev/null 2>&1 || echo "neusis: agenix could not mount the secrets" >&2
-  fi
-  z=$1; shift; exec "$z" -l "$@"' sh "$z" "$@"
+exec "$P" "${b[@]}" "$z" -l "$@"
