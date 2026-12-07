@@ -1,6 +1,6 @@
 # Pins anklab's deploy groups (modules/registry/deploy-groups/anklab.nix):
-# canary (rogue) leads, stable (ghost001) trails it by a day, and every
-# member is a machine the lab actually builds.
+# canary (rogue, and curiosity out of CI) leads, stable (ghost001) trails it
+# by a day, and every member is a machine the lab actually builds.
 { self, ... }:
 {
   perSystem =
@@ -23,6 +23,7 @@
               ci
               ;
             machines = map (m: m.hostname) g.machines;
+            notInCi = map (m: m.hostname) g.notInCi;
           }) groups;
           expected = {
             canary = {
@@ -31,7 +32,13 @@
               soakHours = 0;
               pollPeriod = 60;
               ci = true;
-              machines = [ "rogue" ];
+              # curiosity on rogue's branch but out of CI (ADR-0029), so CI never builds its
+              # kernel and it never holds back canary or stable
+              machines = [
+                "rogue"
+                "curiosity"
+              ];
+              notInCi = [ "curiosity" ];
             };
             stable = {
               branch = "deploy/stable";
@@ -40,16 +47,7 @@
               pollPeriod = 60;
               ci = true;
               machines = [ "ghost001" ];
-            };
-            # curiosity alone and out of CI, so CI never builds its kernel and it never holds
-            # back canary or stable
-            live = {
-              branch = "deploy/live";
-              after = null;
-              soakHours = 0;
-              pollPeriod = 60;
-              ci = false;
-              machines = [ "curiosity" ];
+              notInCi = [ ];
             };
           };
         };
@@ -59,7 +57,7 @@
           expected = [ ];
         };
 
-        # What gates.yml builds before promoting each group: not curiosity (live, ci = false).
+        # What gates.yml builds before promoting each group: not curiosity (canary's notInCi).
         test-anklab-ci-matrix = {
           expr = self.neusis.lib.autoUpdate.ciMatrix {
             inherit groups;

@@ -25,7 +25,7 @@ and never renumbered. ADR-0002 to ADR-0014 were backfilled on 2026-11-03 from
 | [ADR-0017](ADR-0017-kalam-zero-inlines-pure-lua-plugins.md) | kalam-zero's single file carries pure-Lua plugins as package.preload entries, starting with oil.nvim | accepted |
 | [ADR-0018](ADR-0018-kalam-zero-no-bundle-inline-mini.md) | kalam-zero has no plugin bundle; it inlines mini's editing set, mini.pick and mini.clue, active on Neovim 0.10+ | accepted |
 | [ADR-0019](ADR-0019-mail-maildir-notmuch-aerc.md) | ank's mail is a local maildir: mbsync syncs it, notmuch indexes it, aerc reads it, agents read it through notmuch | proposed |
-| [ADR-0020](ADR-0020-curiosity-live-disk-host-key-from-a-data-drive.md) | curiosity is a live disk whose host key comes from a data drive in the initrd; its N1X support comes from anvesana | proposed |
+| [ADR-0020](ADR-0020-curiosity-live-disk-host-key-from-a-data-drive.md) | curiosity is a live disk whose host key comes from a data drive in the initrd; its N1X support comes from anvesana | proposed (`live` group superseded by ADR-0029) |
 | [ADR-0021](ADR-0021-concurrent-networks-through-sandhi.md) | Concurrent tailnets come from sandhi (DNS and proxy, both directions, own repo), not the tsmux proxy | accepted |
 | [ADR-0022](ADR-0022-stable-darwin-code-signing-from-agenix-keys.md) | darwin programs that need a privacy grant run a copy signed by a launchd job with rcodesign, from self-signed keys in agenix (a root-only key for system daemons, ank's for ank's programs) | accepted |
 | [ADR-0023](ADR-0023-curiosity-keeps-its-sandhi-identity-on-sparkdata.md) | curiosity keeps ank's sandhi identity on SPARKDATA, restored in the initrd and saved back whenever it changes | proposed |
@@ -34,6 +34,7 @@ and never renumbered. ADR-0002 to ADR-0014 were backfilled on 2026-11-03 from
 | [ADR-0026](ADR-0026-fleet-metrics-hub-on-ghost001.md) | Fleet metrics: anvesana monitor on the nodes, VictoriaMetrics, vmagent and Grafana on ghost001, a keep-list to Grafana Cloud | proposed |
 | [ADR-0027](ADR-0027-lmb-nix-file-cache-moves-to-flash.md) | The LMB Nix file cache moves from Ceph to `/flash`: fetches 2-4x faster | proposed |
 | [ADR-0028](ADR-0028-spark-homes-run-home-manager-behind-a-swapped-home-in-proot.md) | Each spark runs a stock home-manager home behind a swapped `$HOME` in proot, with a per-spark agenix key | proposed |
+| [ADR-0029](ADR-0029-curiosity-follows-canary-out-of-ci.md) | curiosity follows the canary branch with rogue, left out of CI (`notInCi`), instead of its own `live` group | proposed |
 
 Each record:
 

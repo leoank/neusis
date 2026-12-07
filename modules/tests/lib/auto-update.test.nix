@@ -209,6 +209,51 @@
           ];
         };
 
+        # `notInCi` drops one member from the matrix; the group keeps the rest.
+        test-ci-matrix-skips-members-not-in-ci = {
+          expr = au.ciMatrix {
+            groups.canary = group [ ] { } // {
+              machines = [
+                {
+                  hostname = "a";
+                  system = "x86_64-linux";
+                }
+                {
+                  hostname = "l";
+                  system = "aarch64-linux";
+                }
+              ];
+              notInCi = [ { hostname = "l"; } ];
+            };
+            checks.x86_64-linux.nixos-a = null;
+          };
+          expected = [
+            {
+              host = "a";
+              group = "canary";
+              system = "x86_64-linux";
+              checks = [ "nixos-a" ];
+            }
+          ];
+        };
+
+        test-not-in-ci-lists-not-in-ci-members = {
+          expr = au.notInCi {
+            lab1.canary = group [
+              "a"
+              "l"
+            ] { notInCi = [ { hostname = "l"; } ]; };
+          };
+          expected = [ "l" ];
+        };
+
+        test-not-in-ci-must-name-a-member = {
+          expr = au.checkGroups {
+            canary = group [ "a" ] { notInCi = [ { hostname = "x"; } ]; };
+          };
+          expected = [ "deploy group `canary`: `notInCi` names `x`, which is not in its machines" ];
+        };
+
         # A member without a system check would silently skip its gate.
         test-ci-matrix-needs-the-system-check = {
           expr = au.ciMatrix {

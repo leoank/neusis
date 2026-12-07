@@ -52,6 +52,15 @@
         cyclic = lib.filter (n: loops n [ n ]) names;
 
         soakWithoutAfter = lib.filter (n: after n == null && groups.${n}.soakHours > 0) names;
+
+        outsiders = lib.concatMap (
+          n:
+          map (h: "deploy group `${n}`: `notInCi` names `${h}`, which is not in its machines") (
+            lib.subtractLists (map (m: m.hostname) groups.${n}.machines) (
+              map (m: m.hostname) (groups.${n}.notInCi or [ ])
+            )
+          )
+        ) names;
       in
       map (n: "deploy group `${n}`: name must match [a-z0-9][a-z0-9-]*") badNames
       ++ lib.mapAttrsToList (
@@ -60,14 +69,15 @@
       ) repeated
       ++ map (n: "deploy group `${n}`: `after` names unknown group `${after n}`") unknownAfter
       ++ map (n: "deploy group `${n}`: `after` chain loops back to itself") cyclic
-      ++ map (n: "deploy group `${n}`: `soakHours` needs `after`") soakWithoutAfter;
+      ++ map (n: "deploy group `${n}`: `soakHours` needs `after`") soakWithoutAfter
+      ++ outsiders;
 
     # CI build matrix for a lab's deploy groups (docs/auto-update-spec.md
     # §6.3): one entry per member with the flake checks that must build
     # before its group may move — its system (`nixos-<host>` or
     # `darwin-<host>`) and every home on it (`home-<user>@<host>`).
     # `checks` is the flake's `checks` output; only its names are read.
-    # Groups with `ci = false` are left out.
+    # Groups with `ci = false`, and a group's `notInCi` members, are left out.
     ciMatrix =
       { groups, checks }:
       lib.concatMap (
@@ -89,18 +99,27 @@
                 n: n == "${kind}-${host}" || (lib.hasPrefix "home-" n && lib.hasSuffix "@${host}" n)
               ) names;
             }
-        ) groups.${group}.machines
+        ) (ciMembers groups.${group})
       ) (lib.filter (g: groups.${g}.ci or true) (lib.attrNames groups));
 
-    # Hostnames in groups with `ci = false`, across every lab: CI neither
-    # builds nor evaluates them (machines/checks glue, ciMatrix).
+    # A group's members CI builds: all but its `notInCi`.
+    ciMembers =
+      g:
+      let
+        out = map (m: m.hostname) (g.notInCi or [ ]);
+      in
+      lib.filter (m: !(lib.elem m.hostname out)) g.machines;
+
+    # Hostnames CI neither builds nor evaluates, across every lab: members
+    # of groups with `ci = false` and every group's `notInCi`
+    # (machines/checks glue, ciMatrix).
     notInCi =
       deployGroups:
       lib.concatMap (
         groups:
-        lib.concatMap (g: map (m: m.hostname) g.machines) (
-          lib.filter (g: !(g.ci or true)) (lib.attrValues groups)
-        )
+        lib.concatMap (
+          g: map (m: m.hostname) (if g.ci or true then g.notInCi or [ ] else g.machines)
+        ) (lib.attrValues groups)
       ) (lib.attrValues deployGroups);
 
     # OpenSSH `allowed_signers` text for a signer list, restricted to git
