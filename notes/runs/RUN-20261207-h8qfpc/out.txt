@@ -1,0 +1,24 @@
+== setup on lgspark4
+SETUP generation 57hkfvx9am91839x5cnsahyiqw7zl6nz-home-manager-generation
+SETUP activate rc=0 shell-next=/nix/store/z011dkxr73d6rzd2f0xifsjnpr0ixwzl-zsh-5.9.1/bin/zs
+== H1 a new top-level directory inside the swap
+H1 inside: made ~/swaptest-new and $NEUSIS_ROOT/swaptest-in-bound
+H1 lgspark4 outside proot: ~/swaptest-new absent, in-spark-home yes, bound-dir visible
+H1 hex: ~/swaptest-new absent, bound-dir visible
+H1 next login: ~/swaptest-new still-there
+== H2 a signed push from inside the swap
+H2 key: sec readable pub readable
+H2 push rc=0 5 narinfos; hello signed: 1
+H2 hex sees 5 narinfos in the test cache
+== H3 the real home's dot entries (names only)
+H3 real ~: .bash_history .bashrc .cache .config .cshrc .lesshst .local .login .nv .profile .quota .ssh 
+H3 real ~/.config: matplotlib nix 
+H3 real ~/.local: state  share: 
+H3 inside ~: .cache .config .local .neusis-exp3 .nix-defexpr .nix-profile snap .ssh swaptest-new .zshenv .zshrc 
+== H4 login cost, 10 interactive starts each
+H4 10 starts: plain bash s, launcher+hm zsh s, launcher+hm zsh+ls a bound dir s
+== what changed in the real home
+LEAK ~/.local/state/wireplumber
+LEAK ~/.local/state/wireplumber/restore-stream
+LEAK check done
+== cleanup

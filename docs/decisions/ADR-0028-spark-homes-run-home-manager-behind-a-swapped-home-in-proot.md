@@ -50,8 +50,12 @@ machines and from the other sparks. Three layouts were tried on lgspark4 under a
   back. Each shared dotfile is a deliberate bind line in the launcher.
 - **Only inside proot:** what runs on a spark outside the launcher's proot sees the real home
   and none of the spark's home.
-- **Untested before H6:** whether a top-level directory created inside the swap lands in the
-  spark's home or the real one. A follow-up experiment settles that, the binds back the home
-  needs, and the login time.
+- **New top-level directories stay on the spark** (EXP-20261207-h8n9nd). A directory made at
+  the top of `~` inside the swap lands in that spark's home, so shared work goes inside an
+  existing real directory. The launcher's login message says so.
+- **Binds back:** besides the non-dot entries, `~/.ssh` and `~/.config/nix` are the only real
+  dot entries the home needs. A signed push from inside the swap works.
+- **Login cost:** the launcher into home-manager's zsh costs about 0.17 s per start
+  (EXP-20261207-h8n9nd).
 - Supersedes nothing. The redirect's assertion module from EXP-20261204-ez0kmz is not carried
   into neusis.
