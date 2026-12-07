@@ -554,6 +554,19 @@
 
         # The OCI CLI's credentials are files at ~/.oci with the secret's mode, not symlinks
         # (it checks with lstat and warns on a symlink's 0755).
+        # GNOME-only stylix files stay off darwin: a sourceless xdg.dataFile entry (the shell
+        # theme's onChange hook, guarded below the entry) failed rogue's whole evaluation.
+        test-no-gnome-shell-theme-file = {
+          expr = {
+            integrated = cfg.home-manager.users.ank.xdg.dataFile ? "themes/Stylix/gnome-shell/gnome-shell.css";
+            standalone = home.xdg.dataFile ? "themes/Stylix/gnome-shell/gnome-shell.css";
+          };
+          expected = {
+            integrated = false;
+            standalone = false;
+          };
+        };
+
         # The lab's Ceph share is mounted by hand (`smb-lmb-cephfs mount|umount`), not kept
         # mounted by an agent: a kept mount raised a notification on every network change.
         test-lmb-cephfs-on-demand = {
