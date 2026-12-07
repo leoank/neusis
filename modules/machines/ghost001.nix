@@ -101,17 +101,12 @@
         # The root disk is 100 GB and holds the store, and this host also builds for others
         # (distributed-builds): collect garbage during a build when less than 5 GB is free,
         # up to 15 GB free, on top of the weekly collection in nix-settings.
+        # Builds unpack and compile on the root disk, nix's default, not on /srv: a build's
+        # burst drains at the volume's ~50 MB/s and holds every synced write behind it for
+        # seconds, which on /srv stalled the saarthi hub's SQLite (EXP-20261207-mpedww).
         nix.settings = {
           min-free = 5 * 1024 * 1024 * 1024;
           max-free = 15 * 1024 * 1024 * 1024;
-          # Builds (ghost001's own and other hosts') unpack and compile on the 100 GB data
-          # volume rather than the root. If /srv is not mounted the directory is made on
-          # the root and builds still run.
-          build-dir = "/srv/nix-build";
-        };
-        systemd.services.nix-daemon = {
-          after = [ "srv.mount" ];
-          preStart = "mkdir -p -m 0755 /srv/nix-build";
         };
         # Collect daily, keeping 3 days rather than nix-settings' weekly 15: comin redeploys
         # from git, so an old generation is cheap to rebuild and costs GBs to keep here.

@@ -181,10 +181,10 @@
             # cloudflared connector fed by the agenix tunnel token
             tunnel = cfg.neusis.services.cloudflare-tunnel.enable;
             tunnelToken = cfg.neusis.services.cloudflare-tunnel.tokenFile == cfg.age.secrets.cfTunnelToken.path;
-            # GC during builds on the 50 GB root
-            inherit (cfg.nix.settings) min-free max-free build-dir;
-            buildDirMade = lib.hasInfix "mkdir -p -m 0755 /srv/nix-build" cfg.systemd.services.nix-daemon.preStart;
-            buildDirAfterSrv = builtins.elem "srv.mount" cfg.systemd.services.nix-daemon.after;
+            # GC during builds on the 100 GB root
+            inherit (cfg.nix.settings) min-free max-free;
+            # builds stay off /srv, where they stalled the hub's SQLite (EXP-20261207-mpedww)
+            buildsOffSrv = !(cfg.nix.settings ? build-dir);
             gc = {
               inherit (cfg.nix.gc) automatic dates options;
             };
@@ -219,9 +219,7 @@
             tunnelToken = true;
             min-free = 5 * 1024 * 1024 * 1024;
             max-free = 15 * 1024 * 1024 * 1024;
-            build-dir = "/srv/nix-build";
-            buildDirMade = true;
-            buildDirAfterSrv = true;
+            buildsOffSrv = true;
             gc = {
               automatic = true;
               dates = [ "daily" ];
