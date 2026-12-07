@@ -103,6 +103,7 @@
               # curiosity's tests check their absence), with the auth-key tool
               authkeyTool = t.hasPkg "neusis-ts-authkey" home.home.packages;
               routesTool = t.hasPkg "neusis-ts-routes" home.home.packages;
+              devicesTool = t.hasPkg "neusis-ts-devices" home.home.packages;
               adminClients = builtins.filter (n: builtins.hasAttr n home.age.secrets) [
                 "runxiTsClientId"
                 "runxiTsClientSecret"
@@ -135,6 +136,7 @@
               ];
               authkeyTool = true;
               routesTool = true;
+              devicesTool = true;
               adminClients = [
                 "runxiTsClientId"
                 "runxiTsClientSecret"
