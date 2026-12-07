@@ -1,6 +1,7 @@
 # Tests for nixosModules/darwinModules.smb-mount (agnosticModules/smb-mount.nix): on NixOS a
 # cifs automount fed by a credentials unit; on Darwin a per-user agent that mounts through
-# macOS's mounter and links the mount point, plus a root daemon for the link's parent.
+# macOS's mounter and links the mount point (or, on demand, the same script on PATH),
+# plus a root daemon for the link's parent.
 { self, ... }:
 {
   perSystem =
@@ -92,7 +93,7 @@
 
         test-darwin-agent-mounts-and-a-daemon-makes-the-links-parent = {
           expr = {
-            runs = lib.hasSuffix "/bin/neusis-smb-mount-lab" (builtins.head agent.ProgramArguments);
+            runs = lib.hasSuffix "/bin/smb-lab" (builtins.head agent.ProgramArguments);
             inherit (agent) RunAtLoad StartInterval;
             daemon = darwin.launchd.daemons.neusis-smb-mount-dir-lab.serviceConfig.ProgramArguments;
             failed = t.failedAssertions darwin;
@@ -106,6 +107,35 @@
               "-c"
               "/bin/mkdir -p /Volumes/lmb && /usr/sbin/chown ank /Volumes/lmb"
             ];
+            failed = [ ];
+          };
+        };
+
+        test-darwin-on-demand-puts-the-script-on-path-instead-of-an-agent = {
+          expr =
+            let
+              d = t.evalDarwin {
+                modules = [
+                  self.darwinModules.smb-mount
+                  {
+                    neusis.services.smb-mount.mounts.lab = share // {
+                      mountPoint = "/Volumes/lmb/cephfs";
+                      onDemand = true;
+                    };
+                  }
+                ];
+              };
+            in
+            {
+              agent = d.launchd.user.agents ? neusis-smb-mount-lab;
+              onPath = t.hasPkg "smb-lab" d.environment.systemPackages;
+              daemon = d.launchd.daemons ? neusis-smb-mount-dir-lab;
+              failed = t.failedAssertions d;
+            };
+          expected = {
+            agent = false;
+            onPath = true;
+            daemon = true;
             failed = [ ];
           };
         };

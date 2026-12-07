@@ -59,7 +59,8 @@ Scientific Computing policy forbids a user process that listens on a port.
 | `/scratch` | Lustre, shared; **files deleted after 90 days**; `mkdir /scratch/$USER` on hex/hal/max | job data only |
 | `/flash` | SSD over NFS (33 TB), backed up, meant for workloads with very many files; `/net/flash/flash/<user>` on the sparks, hex and cluster nodes (autofs); a directory is made by Scientific Computing on request. `du` under-reports right after writes | the binary cache (`/net/flash/flash/kumar/nix-cache`, ADR-0027) |
 
-On rogue the Ceph share is mounted at `/Volumes/lmb/cephfs` (on curiosity: `/mnt/lmb/cephfs`) by
+On rogue the Ceph share is mounted at `/Volumes/lmb/cephfs` on demand, with `smb-lmb-cephfs mount`
+(and `smb-lmb-cephfs umount` when done; on curiosity it is automounted at `/mnt/lmb/cephfs`), by
 the `smb-mount` neusis module, the password from the `mailMrclmb` agenix secret.
 
 ## Nix on a spark: proot-termux

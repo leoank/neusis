@@ -18,7 +18,9 @@
 # on stdin. That mounter picks the mount point (/Volumes/<directory>), so `mountPoint` is a
 # link to it, which the agent keeps current. It runs at login and every `interval` seconds,
 # and remounts when the share is gone or stops answering (a tailnet drop). A root launchd
-# daemon recreates the link's parent at boot, owned by `owner`.
+# daemon recreates the link's parent at boot, owned by `owner`. With `onDemand` there is no
+# agent: the same script is on PATH as `smb-<name> mount|umount|status`, so the share is
+# mounted only while needed (macOS notifies on every network change that drops a mount).
 { ... }:
 {
   flake.agnosticModules.smb-mount =
@@ -83,6 +85,14 @@
               default = 300;
               description = "Darwin: seconds between checks of the mount.";
             };
+            onDemand = lib.mkOption {
+              type = lib.types.bool;
+              default = false;
+              description = ''
+                Darwin: no agent keeping the share mounted; `smb-<name> mount|umount|status` on
+                PATH mounts and unmounts it by hand.
+              '';
+            };
             url = lib.mkOption {
               type = lib.types.str;
               readOnly = true;
@@ -100,11 +110,12 @@
       credFile = name: "/run/neusis-smb/${name}.cred";
       unitName = name: "neusis-smb-cred-${name}";
 
-      # Darwin: mount if needed, through macOS's mounter, and point mountPoint at the mount
+      # Darwin: `mount` (the default) mounts if needed, through macOS's mounter, and points
+      # mountPoint at the mount; `umount` unmounts and drops the link; `status` says where.
       darwinMount =
         name: m:
         pkgs.writeShellApplication {
-          name = "neusis-smb-mount-${name}";
+          name = "smb-${name}";
           runtimeInputs = [
             pkgs.coreutils
             pkgs.gnused
@@ -122,6 +133,30 @@
             }
 
             dir=$(where)
+            case "''${1:-mount}" in
+              mount) ;;
+              umount | unmount)
+                if [ -z "$dir" ]; then
+                  echo "not mounted"
+                elif timeout 15 ls "$dir" >/dev/null 2>&1; then
+                  # answering: a plain unmount, which refuses while files are open
+                  /usr/sbin/diskutil unmount "$dir"
+                else
+                  echo "$dir does not answer; unmounting by force" >&2
+                  /sbin/umount -f "$dir" || /usr/sbin/diskutil unmount force "$dir"
+                fi
+                [ -L "$link" ] && [ -z "$(where)" ] && rm -f "$link"
+                exit 0
+                ;;
+              status)
+                if [ -n "$dir" ]; then echo "mounted at $dir ($link)"; else echo "not mounted"; fi
+                exit 0
+                ;;
+              *)
+                echo "usage: smb-${name} [mount|umount|status]" >&2
+                exit 2
+                ;;
+            esac
             # mounted but not answering (the tailnet dropped): unmount, so it is mounted afresh
             if [ -n "$dir" ] && ! timeout 15 ls "$dir" >/dev/null 2>&1; then
               echo "$dir does not answer; unmounting" >&2
@@ -215,6 +250,10 @@
           ) cfg.mounts;
         }
         // lib.optionalAttrs isDarwin {
+          environment.systemPackages = lib.mapAttrsToList darwinMount (
+            lib.filterAttrs (_: m: m.onDemand) cfg.mounts
+          );
+
           launchd.user.agents = lib.mapAttrs' (
             n: m:
             lib.nameValuePair "neusis-smb-mount-${n}" {
@@ -226,7 +265,7 @@
                 StandardErrorPath = "/tmp/neusis-smb-mount-${n}.log";
               };
             }
-          ) cfg.mounts;
+          ) (lib.filterAttrs (_: m: !m.onDemand) cfg.mounts);
 
           # the link's parent, owned by the owner; /Volumes is root's and may be tidied at boot
           launchd.daemons = lib.mapAttrs' (

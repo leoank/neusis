@@ -59,7 +59,9 @@
           certFile = ../secrets/common/neusisCodesignSystem.crt;
         };
         # LMB Ceph: macOS mounts it under /Volumes; /Volumes/lmb/cephfs links there. The password
-        # is the LMB account's, the mail bundle's home secret (no copy in the keychain).
+        # is the LMB account's, the mail bundle's home secret (no copy in the keychain). Mounted
+        # on demand (`smb-lmb-cephfs mount` / `umount`): kept mounted, every network change that
+        # dropped it raised a macOS "connection interrupted" notification.
         neusis.services.smb-mount.mounts.lmb-cephfs = {
           server = "cephfs.lmb.internal";
           share = "cephfs";
@@ -68,9 +70,7 @@
           owner = "ank";
           passwordFile = config.home-manager.users.ank.age.secrets.mailMrclmb.path;
           mountPoint = "/Volumes/lmb/cephfs";
-          # The share goes through bbaum-pc-5's subnet route; when a stall there makes macOS drop
-          # it ("connection interrupted"), it comes back within a minute instead of five.
-          interval = 60;
+          onDemand = true;
         };
         programs.zsh.enable = true;
         neusis.services.secrets = {

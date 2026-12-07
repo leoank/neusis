@@ -554,6 +554,22 @@
 
         # The OCI CLI's credentials are files at ~/.oci with the secret's mode, not symlinks
         # (it checks with lstat and warns on a symlink's 0755).
+        # The lab's Ceph share is mounted by hand (`smb-lmb-cephfs mount|umount`), not kept
+        # mounted by an agent: a kept mount raised a notification on every network change.
+        test-lmb-cephfs-on-demand = {
+          expr = {
+            inherit (cfg.neusis.services.smb-mount.mounts.lmb-cephfs) onDemand mountPoint;
+            agent = cfg.launchd.user.agents ? neusis-smb-mount-lmb-cephfs;
+            onPath = t.hasPkg "smb-lmb-cephfs" cfg.environment.systemPackages;
+          };
+          expected = {
+            onDemand = true;
+            mountPoint = "/Volumes/lmb/cephfs";
+            agent = false;
+            onPath = true;
+          };
+        };
+
         test-oci-credentials-are-files = {
           expr = map (n: {
             inherit (home.age.secrets.${n}) path symlink mode;
