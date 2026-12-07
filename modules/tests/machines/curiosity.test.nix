@@ -86,10 +86,17 @@
             {
               checksFirst = lib.hasInfix ''"$ge" info user-theme@gnome-shell-extensions.gcampax.github.com'' hook;
               noStylixActivator = !(lib.hasInfix "stylix-activate-gnome" hook);
+              # no sourceless entry on rogue, where stylix writes no shell theme (it broke
+              # darwin-rogue's evaluation and with it the gates)
+              rogueHasNone =
+                !(self.homeConfigurations."ank@rogue".config.xdg.dataFile
+                  ? "themes/Stylix/gnome-shell/gnome-shell.css"
+                );
             };
           expected = {
             checksFirst = true;
             noStylixActivator = true;
+            rogueHasNone = true;
           };
         };
 
