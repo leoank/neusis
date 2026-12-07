@@ -18,6 +18,7 @@
             "hammerspoon"
             "mail-sync"
             "mpd"
+            "proot-home"
             "qmd-reindex"
             "rmpc"
             "secrets"

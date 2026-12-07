@@ -1,0 +1,199 @@
+# A home-manager home behind a swapped $HOME in proot (ADR-0028), for machines without root
+# whose home directory is shared with other machines: the LMB sparks (docs/lmb/compute.md).
+#
+# Each machine keeps its home in <root>/hosts/<host>/home on the shared home; a launcher at
+# <root>/hosts/<host>/bin/launcher enters proot with the machine's own store bound to /nix and
+# that directory bound over $HOME, binding the real home's non-dot entries, `bindBack` and
+# <root> back in. home-manager runs unchanged inside, so every file it or any program writes in
+# ~ stays on the machine; the other machines see the shared home untouched
+# (EXP-20261204-fb3e1p, EXP-20261207-h8n9nd).
+#
+# The launcher and the ~/.bashrc stub run outside proot, where the store is not visible, so
+# activation writes them as plain files into <root> (bound back, so on the shared home).
+# Bootstrap on a new machine (docs/lmb/compute.md): build `config.neusis.proot-home.launcher`,
+# copy it to <root>/hosts/<host>/bin/launcher and run `launcher switch`.
+{ ... }:
+{
+  flake.homeModules.proot-home =
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    let
+      cfg = config.neusis.proot-home;
+      home = config.home.homeDirectory;
+      q = lib.escapeShellArg;
+      bindBack = map (p: "${home}/${p}") cfg.bindBack;
+      fill =
+        text:
+        lib.replaceStrings
+          [
+            "@host@"
+            "@root@"
+            "@storeDir@"
+            "@proot@"
+            "@nix@"
+            "@nixCommandsDir@"
+            "@bindBack@"
+            "@bindBackText@"
+            "@nixConfig@"
+            "@trustedPublicKeyFiles@"
+            "@flake@"
+            "@configName@"
+          ]
+          [
+            cfg.host
+            cfg.root
+            cfg.storeDir
+            cfg.proot
+            cfg.nix
+            cfg.nixCommandsDir
+            (lib.concatMapStringsSep " " q bindBack)
+            (lib.concatMapStringsSep ", " (p: "~/${p}") cfg.bindBack)
+            cfg.nixConfig
+            (lib.concatMapStringsSep " " q cfg.trustedPublicKeyFiles)
+            cfg.flake
+            cfg.configName
+          ]
+          text;
+      dir = "${cfg.root}/hosts/${cfg.host}";
+    in
+    {
+      options.neusis.proot-home = {
+        enable = lib.mkEnableOption "this home behind a swapped $HOME in proot (ADR-0028)";
+        host = lib.mkOption {
+          type = lib.types.str;
+          example = "lgspark4";
+          description = "The machine's short host name (`hostname -s`), which names its directory.";
+        };
+        configName = lib.mkOption {
+          type = lib.types.str;
+          example = "ank@lgspark4";
+          description = "The flake's `homeConfigurations` entry `launcher switch` builds.";
+        };
+        flake = lib.mkOption {
+          type = lib.types.str;
+          default = "github:leoank/neusis";
+          description = "The flake `launcher switch` builds from when given none.";
+        };
+        root = lib.mkOption {
+          type = lib.types.str;
+          default = "${home}/.neusis";
+          defaultText = lib.literalExpression ''"''${config.home.homeDirectory}/.neusis"'';
+          description = ''
+            The directory on the real home holding the stub (`bashrc`) and each machine's
+            `hosts/<host>/{home,bin/launcher,disable}`. Bound back into every swap.
+          '';
+        };
+        storeDir = lib.mkOption {
+          type = lib.types.str;
+          example = "/ssd/kumar/proot-exp/store-termux";
+          description = "The machine's own store root on a local disk, bound to /nix.";
+        };
+        proot = lib.mkOption {
+          type = lib.types.str;
+          example = "/ssd/kumar/proot-exp/bin/termux/bin/proot";
+          description = "proot outside the store (it runs before /nix is bound).";
+        };
+        nix = lib.mkOption {
+          type = lib.types.str;
+          example = "/ssd/kumar/proot-exp/bin/nix";
+          description = "A static nix outside the store.";
+        };
+        nixCommandsDir = lib.mkOption {
+          type = lib.types.str;
+          example = "/ssd/kumar/.neusis/nixcmds";
+          description = ''
+            Where the launcher keeps a hard link to `nix` and the legacy commands as symlinks
+            to it: on the same filesystem as `nix`.
+          '';
+        };
+        bindBack = lib.mkOption {
+          type = lib.types.listOf lib.types.str;
+          default = [ ".ssh" ];
+          example = [
+            ".ssh"
+            ".config/nix"
+          ];
+          description = ''
+            Dot entries of the real home (relative to it) bound back into the swap, besides
+            every non-dot entry. Everything else in the real home's dot entries is hidden.
+          '';
+        };
+        nixConfig = lib.mkOption {
+          type = lib.types.lines;
+          default = "";
+          example = "substituters = https://cache.nixos.org";
+          description = "More nix.conf lines for nix inside the swap (NIX_CONFIG).";
+        };
+        trustedPublicKeyFiles = lib.mkOption {
+          type = lib.types.listOf lib.types.str;
+          default = [ ];
+          description = ''
+            Files outside the store holding public keys to trust (`extra-trusted-public-keys`),
+            read by the launcher at each start; a missing file is skipped.
+          '';
+        };
+        launcherText = lib.mkOption {
+          type = lib.types.str;
+          readOnly = true;
+          description = "The launcher script.";
+        };
+        stubText = lib.mkOption {
+          type = lib.types.str;
+          readOnly = true;
+          description = "The ~/.bashrc stub.";
+        };
+        launcher = lib.mkOption {
+          type = lib.types.package;
+          readOnly = true;
+          description = "The launcher as a store file, for the first install on a machine.";
+        };
+      };
+
+      config = lib.mkIf cfg.enable {
+        neusis.proot-home = {
+          launcherText = fill (builtins.readFile ./_proot-home/launcher.sh);
+          stubText = fill (builtins.readFile ./_proot-home/bashrc.sh);
+          launcher = pkgs.writeScript "neusis-launcher-${cfg.host}" cfg.launcherText;
+        };
+
+        assertions = [
+          {
+            assertion = lib.all (p: p != "" && !(lib.hasPrefix "/" p) && !(lib.hasInfix ".." p)) cfg.bindBack;
+            message = "neusis.proot-home.bindBack: paths are relative to the home directory.";
+          }
+        ];
+
+        # Activation inside proot still reaches the machine's real user systemd over the session
+        # bus (EXP-20261204-fb3e1p): never reload or start units there. The launcher mounts
+        # agenix itself.
+        home.activation.reloadSystemd = lib.mkForce (lib.hm.dag.entryAfter [ "linkGeneration" ] "");
+
+        # Outside the launcher, $HOME is the real shared home: activating there would link this
+        # machine's files into it for every machine to see. (activate's preamble, which runs
+        # before any entry, may still make ~/.nix-defexpr and the profile directory there.)
+        home.activation.neusisProotHomeGuard =
+          lib.hm.dag.entryBefore
+            [
+              "checkFilesChanged"
+              "checkLinkTargets"
+              "writeBoundary"
+            ]
+            ''
+              if [ "''${NEUSIS_PROOT_HOME-}" != ${q dir} ]; then
+                errorEcho "neusis: activate this home through ${dir}/bin/launcher switch, not directly"
+                exit 1
+              fi
+            '';
+
+        # The launcher and the stub as plain files on the real home (bound back into the swap).
+        home.activation.neusisProotHomeLauncher = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+          run install -D -m 0755 ${cfg.launcher} ${q "${dir}/bin/launcher"}
+          run install -D -m 0644 ${pkgs.writeText "bashrc" cfg.stubText} ${q "${cfg.root}/bashrc"}
+        '';
+      };
+    };
+}
