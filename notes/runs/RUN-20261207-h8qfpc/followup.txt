@@ -1,0 +1,2 @@
+H4 activate rc=0
+H4 per start, mean of 10: plain bash .001s; launcher into hm zsh .171s; same plus ls of a bound dir .161s; bash with the real ~/.bashrc .011s

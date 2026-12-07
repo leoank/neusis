@@ -1,0 +1,15 @@
+Starting Home Manager activation
+Activating checkExistingGpuDrivers
+This non-NixOS system is not yet set up to use the GPU
+with Nix packages. To set up GPU drivers, run
+  sudo /nix/store/xrjpzhjc9cql6ipw7axwqmah3ygs9xk6-non-nixos-gpu/bin/non-nixos-gpu-setup
+Activating checkFilesChanged
+Activating checkLinkTargets
+Activating writeBoundary
+Creating new profile generation
+Activating installPackages
+installing 'home-manager-path'
+Activating linkGeneration
+Creating home file links in /lmb/home/kumar
+Activating onFilesChange
+Activating reloadSystemd

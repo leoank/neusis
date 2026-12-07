@@ -99,3 +99,4 @@ rejects a bare link here. Newest last.
 - [[EXP-20261204-evhv4d]] Can a guarded ~/.bashrc stub give an interactive spark login zsh inside the proot Nix env with per-host XDG directories, while leaving non-interactive shells and the x86_64 hosts untouched?
 - [[EXP-20261204-ez0kmz]] Can a standalone home-manager home for kumar run on the sparks from the launcher, with every file under the host's XDG directories, one generation per spark, and direnv layouts kept off NFS?
 - [[EXP-20261204-fb3e1p]] Stock home-manager behind proot binds on a spark: per-file binds or a swapped HOME, against the XDG redirect, and agenix home secrets with a per-spark key
+- [[EXP-20261207-h8n9nd]] Under the swapped HOME on a spark: where a new top-level directory lands, whether the cache push works with the signing key bound back, which real dotfiles need binding back, and what the launcher costs at login
