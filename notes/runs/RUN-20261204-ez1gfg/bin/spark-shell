@@ -1,0 +1,30 @@
+#!/bin/bash
+# Started by the neusis stub on a spark (v2, EXP-20261204-ez0kmz): zsh inside proot-termux with
+# this host's XDG directories, home-manager's zsh when this host has a home-manager profile,
+# else the bootstrap zsh linked at hosts/<host>/zsh. Arguments go to zsh (`spark-shell -c cmd`).
+# Any missing piece gives plain bash with one warning line.
+h=$(hostname -s) NR=${NEUSIS_ROOT:-$HOME/.neusis}
+H=$NR/hosts/$h E=/ssd/$USER/proot-exp
+R=$E/store-termux P=$E/bin/termux/bin/proot
+fallback() { echo "neusis: $*; plain bash" >&2; NEUSIS_ENV=fallback exec bash -i; }
+[ -x "$P" ] || fallback "no proot at $P"
+mkdir -p "$H/config" "$H/data" "$H/state" "$R/cache" "$R/etc" "$R/store" "$R/var/nix"
+export PROOT_TMP_DIR=$R
+inproot() { "$P" -b "$R:/nix" "$@"; }
+z=$H/state/nix/profile/bin/zsh                     # home-manager's, through the profile
+inproot /bin/sh -c "test -x '$z'" 2>/dev/null || {
+  z=$(readlink "$H/zsh")/bin/zsh || fallback "no zsh link in $H"
+  [ -x "$R${z#/nix}" ] || fallback "${z%/bin/zsh} is not in this spark's store"
+}
+export NEUSIS_ENV=$h NEUSIS_ROOT=$NR SHELL=$z
+export XDG_CONFIG_HOME=$H/config XDG_DATA_HOME=$H/data XDG_STATE_HOME=$H/state XDG_CACHE_HOME=$R/cache
+export ZDOTDIR=$XDG_CONFIG_HOME/zsh NIX_USER_CONF_FILES=$R/etc/nix.conf
+export PATH=$XDG_STATE_HOME/nix/profile/bin:/ssd/$USER/hm-exp/nixcmds:$E/bin:$PATH
+export NIX_CONFIG="experimental-features = nix-command flakes
+use-xdg-base-directories = true
+sandbox = false
+max-jobs = auto
+store = local
+substituters = file:///net/flash/flash/kumar/nix-cache https://cache.nixos.org https://cache.nixos-cuda.org
+trusted-public-keys = cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M= $(cat "$HOME/.config/nix/lmb-cache-1.pub" 2>/dev/null)"
+exec "$P" -b "$R:/nix" "$z" -l "$@"

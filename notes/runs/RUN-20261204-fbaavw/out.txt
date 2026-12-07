@@ -1,0 +1,74 @@
+== key and dummy secret
+KEY 700 /ssd/kumar/.neusis-exp-key
+KEY 600 /ssd/kumar/.neusis-exp-key/key
+KEY dummy sha256 0e54507dd241f2e7708e68fa73090a87bba4c6f0e2afe01d5033cedd7ff32ae6
+== evaluate here: the generation and its top-level names (for layout A)
+TOP .nix-profile .zshenv .zshrc 
+== setup on lgspark4
+SETUP zsh /nix/store/z011dkxr73d6rzd2f0xifsjnpr0ixwzl-zsh-5.9.1; generation isfzfs3adq4134vhg4f1hwpbn6fn5acm-home-manager-generation built in 2s
+SETUP log: building '/nix/store/iwfyx7s5i27b8lmm237siym4afrnwf5g-home-manager-files.drv'...
+SETUP log: building '/nix/store/22yqgg2yzy0qy2w4r6iamd9xp9g2dxnq-home-manager-generation.drv'...
+== layout B
+B activate rc=0 0s
+echo "B login shell=$SHELL zsh=${ZSH_VERSION:-none} prompt=$(print -P "$PROMPT" 2>/dev/null)"
+echo "B zshrc=$(readlink ~/.zshrc | cut -c1-60) nix-profile=$(readlink ~/.nix-profile)"
+echo "B secret=$( [ "$(sha256sum < $XDG_RUNTIME_DIR/agenix/dummy 2>/dev/null | cut -c1-64)" = 0e54507dd241f2e7708e68fa73090a87bba4c6f0e2afe01d5033cedd7ff32ae6 ] && echo matches || echo MISSING-or-WRONG) at $(readlink -f $XDG_RUNTIME_DIR/agenix 2>/dev/null)"
+echo "B shared: ssh-entries=$(ls ~/.ssh 2>/dev/null | wc -l) snap=$(test -d ~/snap && echo yes || echo no) real-cache-pub=$(test -e ~/.config/nix/lmb-cache-1.pub && echo visible || echo hidden)"
+cp -r "$NEUSIS_ROOT/proj-src" "$NEUSIS_ROOT/proj-B" && cd "$NEUSIS_ROOT/proj-B" && direnv allow . 2>/dev/null; echo "B direnv cowsay=$(direnv exec . cowsay moo 2>/dev/null | grep -c moo) dotdirenv=$(ls -a | grep -c "^\.direnv$")"; cd
+exit
+[1m[7m%[27m[1m[0m                                                                                [0m[27m[24m[Jlgspark4(hm)% [K[?2004heecho "B login shell=$SHELL zsh=${ZSH_VERSION:-none} prompt=$(print [K  -P "$PROMPT" 2>/dev/null)"[?2004l
+B login shell=/lmb/home/kumar/.nix-profile/bin/zsh zsh=5.9.1 prompt=lgspark4(hm)% 
+[1m[7m%[27m[1m[0m                                                                                [0m[27m[24m[Jlgspark4(hm)% [K[?2004heecho "B zshrc=$(readlink ~/.zshrc | cut -c1-60) nix-profile=$(read [Kllink ~/.nix-profile)"[?2004l
+B zshrc=/nix/store/0khvwypmyzy7dw7lhzbavxm4aclyq2iv-home-manager-fil nix-profile=/lmb/home/kumar/.local/state/nix/profiles/profile
+[1m[7m%[27m[1m[0m                                                                                [0m[27m[24m[Jlgspark4(hm)% [K[?2004heecho "B secret=$( [ "$(sha256sum < $XDG_RUNTIME_DIR/agenix/dummy 2 [K>>/dev/null | cut -c1-64)" = 0e54507dd241f2e7708e68fa73090a87bba4c6f0e2afe01d5033 [Kccedd7ff32ae6 ] && echo matches || echo MISSING-or-WRONG) at $(readlink -f $XDG_R [KUUNTIME_DIR/agenix 2>/dev/null)"[?2004l
+B secret=matches at /run/user/27937/agenix.d/1
+[1m[7m%[27m[1m[0m                                                                                [0m[27m[24m[Jlgspark4(hm)% [K[?2004heecho "B shared: ssh-entries=$(ls ~/.ssh 2>/dev/null | wc -l) snap= [K$$(test -d ~/snap && echo yes || echo no) real-cache-pub=$(test -e ~/.config/nix/ [Kllmb-cache-1.pub && echo visible || echo hidden)"[?2004l
+B shared: ssh-entries=3 snap=yes real-cache-pub=hidden
+[1m[7m%[27m[1m[0m                                                                                [0m[27m[24m[Jlgspark4(hm)% [K[?2004hccp -r "$NEUSIS_ROOT/proj-src" "$NEUSIS_ROOT/proj-B" && cd "$NEUSIS [K__ROOT/proj-B" && direnv allow . 2>/dev/null; echo "B direnv cowsay=$(direnv exec [K  . cowsay moo 2>/dev/null | grep -c moo) dotdirenv=$(ls -a | grep -c "^\.direnv$ [K"")"; cd[?2004l
+[31mdirenv: error /lmb/home/kumar/.neusis-exp2/proj-B/.envrc is blocked. Run `direnv allow` to approve its content[0m
+B direnv cowsay=1 dotdirenv=0
+[0mdirenv: unloading
+[1m[7m%[27m[1m[0m                                                                                [0m[27m[24m[Jlgspark4(hm)% [K[?2004heexit[?2004l
+Connection to lgspark4 closed.
+B real-home-on-hex: (none listed = clean)
+B leak check done
+== layout A
+proot warning: can't sanitize binding "/lmb/home/kumar/.neusis-exp2/hosts/lgspark4/home/.nix-profile": No such file or directory
+proot warning: can't sanitize binding "/lmb/home/kumar/.neusis-exp2/hosts/lgspark4/home/.zshenv": No such file or directory
+proot warning: can't sanitize binding "/lmb/home/kumar/.neusis-exp2/hosts/lgspark4/home/.zshrc": No such file or directory
+A activate rc=0 0s
+echo "A login shell=$SHELL zsh=${ZSH_VERSION:-none} prompt=$(print -P "$PROMPT" 2>/dev/null)"
+echo "A zshrc=$(readlink ~/.zshrc | cut -c1-60) nix-profile=$(readlink ~/.nix-profile)"
+echo "A secret=$( [ "$(sha256sum < $XDG_RUNTIME_DIR/agenix/dummy 2>/dev/null | cut -c1-64)" = 0e54507dd241f2e7708e68fa73090a87bba4c6f0e2afe01d5033cedd7ff32ae6 ] && echo matches || echo MISSING-or-WRONG) at $(readlink -f $XDG_RUNTIME_DIR/agenix 2>/dev/null)"
+echo "A shared: ssh-entries=$(ls ~/.ssh 2>/dev/null | wc -l) snap=$(test -d ~/snap && echo yes || echo no) real-cache-pub=$(test -e ~/.config/nix/lmb-cache-1.pub && echo visible || echo hidden)"
+cp -r "$NEUSIS_ROOT/proj-src" "$NEUSIS_ROOT/proj-A" && cd "$NEUSIS_ROOT/proj-A" && direnv allow . 2>/dev/null; echo "A direnv cowsay=$(direnv exec . cowsay moo 2>/dev/null | grep -c moo) dotdirenv=$(ls -a | grep -c "^\.direnv$")"; cd
+exit
+proot warning: can't sanitize binding "/lmb/home/kumar/.neusis-exp2/hosts/lgspark4/home/.nix-profile": No such file or directory
+proot warning: can't sanitize binding "/lmb/home/kumar/.neusis-exp2/hosts/lgspark4/home/.zshenv": No such file or directory
+proot warning: can't sanitize binding "/lmb/home/kumar/.neusis-exp2/hosts/lgspark4/home/.zshrc": No such file or directory
+[1m[7m%[27m[1m[0m                                                                                [0m[27m[24m[Jlgspark4(hm)% [K[?2004heecho "A login shell=$SHELL zsh=${ZSH_VERSION:-none} prompt=$(print [K  -P "$PROMPT" 2>/dev/null)"[?2004l
+A login shell=/lmb/home/kumar/.nix-profile/bin/zsh zsh=5.9.1 prompt=lgspark4(hm)% 
+[1m[7m%[27m[1m[0m                                                                                [0m[27m[24m[Jlgspark4(hm)% [K[?2004heecho "A zshrc=$(readlink ~/.zshrc | cut -c1-60) nix-profile=$(read [Kllink ~/.nix-profile)"[?2004l
+A zshrc=/nix/store/0khvwypmyzy7dw7lhzbavxm4aclyq2iv-home-manager-fil nix-profile=/lmb/home/kumar/.local/state/nix/profiles/profile
+[1m[7m%[27m[1m[0m                                                                                [0m[27m[24m[Jlgspark4(hm)% [K[?2004heecho "A secret=$( [ "$(sha256sum < $XDG_RUNTIME_DIR/agenix/dummy 2 [K>>/dev/null | cut -c1-64)" = 0e54507dd241f2e7708e68fa73090a87bba4c6f0e2afe01d5033 [Kccedd7ff32ae6 ] && echo matches || echo MISSING-or-WRONG) at $(readlink -f $XDG_R [KUUNTIME_DIR/agenix 2>/dev/null)"[?2004l
+A secret=matches at /run/user/27937/agenix.d/1
+[1m[7m%[27m[1m[0m                                                                                [0m[27m[24m[Jlgspark4(hm)% [K[?2004heecho "A shared: ssh-entries=$(ls ~/.ssh 2>/dev/null | wc -l) snap= [K$$(test -d ~/snap && echo yes || echo no) real-cache-pub=$(test -e ~/.config/nix/ [Kllmb-cache-1.pub && echo visible || echo hidden)"[?2004l
+A shared: ssh-entries=3 snap=yes real-cache-pub=hidden
+[1m[7m%[27m[1m[0m                                                                                [0m[27m[24m[Jlgspark4(hm)% [K[?2004hccp -r "$NEUSIS_ROOT/proj-src" "$NEUSIS_ROOT/proj-A" && cd "$NEUSIS [K__ROOT/proj-A" && direnv allow . 2>/dev/null; echo "A direnv cowsay=$(direnv exec [K  . cowsay moo 2>/dev/null | grep -c moo) dotdirenv=$(ls -a | grep -c "^\.direnv$ [K"")"; cd[?2004l
+[31mdirenv: error /lmb/home/kumar/.neusis-exp2/proj-A/.envrc is blocked. Run `direnv allow` to approve its content[0m
+A direnv cowsay=1 dotdirenv=0
+[0mdirenv: unloading
+[1m[7m%[27m[1m[0m                                                                                [0m[27m[24m[Jlgspark4(hm)% [K[?2004heexit[?2004l
+Connection to lgspark4 closed.
+A real-home-on-hex: /lmb/home/kumar/.nix-profile /lmb/home/kumar/.zshenv /lmb/home/kumar/.zshrc (none listed = clean)
+A LEAK ~
+A LEAK ~/.zshrc
+A LEAK ~/.zshenv
+A LEAK ~/.nix-profile
+A LEAK ~/.zcompdump
+A LEAK ~/.zsh_history
+A LEAK ~/.nix-defexpr
+A LEAK ~/.nix-defexpr/channels_root
+A LEAK ~/.nix-defexpr/channels
+A leak check done
+== cleanup

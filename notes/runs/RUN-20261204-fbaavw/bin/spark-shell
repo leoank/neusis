@@ -1,0 +1,41 @@
+#!/bin/bash
+# EXP-20261204-fb3e1p launcher: a stock home-manager home behind proot binds.
+#   NEUSIS_VARIANT=B (default): $HOME is bound to hosts/<host>/home; the real home's non-dot
+#     entries, ~/.ssh and the neusis root are bound back in.
+#   NEUSIS_VARIANT=A: ~/.config, ~/.local, ~/.cache and each name in hosts/<host>/topfiles are
+#     bound to hosts/<host>/home/<name>.
+# At login it runs agenix's mount script once (no systemd inside proot). Arguments go to zsh.
+h=$(hostname -s) NR=${NEUSIS_ROOT:-$HOME/.neusis}
+H=$NR/hosts/$h E=/ssd/$USER/proot-exp
+R=$E/store-termux P=$E/bin/termux/bin/proot v=${NEUSIS_VARIANT:-B}
+fallback() { echo "neusis: $*; plain bash" >&2; NEUSIS_ENV=fallback exec bash -i; }
+[ -x "$P" ] || fallback "no proot at $P"
+mkdir -p "$H/home" "$R/cache" "$R/etc" "$R/store" "$R/var/nix"
+b=(-b "$R:/nix")
+case $v in
+  A) mkdir -p "$H/home/.config" "$H/home/.local"
+     b+=(-b "$H/home/.config:$HOME/.config" -b "$H/home/.local:$HOME/.local" -b "$R/cache:$HOME/.cache")
+     while read -r n; do [ -n "$n" ] && b+=(-b "$H/home/$n:$HOME/$n"); done <"$H/topfiles" ;;
+  B) for x in "$HOME"/* "$HOME/.ssh" "$NR"; do [ -e "$x" ] && b+=(-b "$x:$x"); done
+     b=(-b "$R:/nix" -b "$H/home:$HOME" "${b[@]:2}") ;;
+  *) fallback "unknown NEUSIS_VARIANT $v" ;;
+esac
+export PROOT_TMP_DIR=$R NEUSIS_ENV=$h NEUSIS_ROOT=$NR NEUSIS_VARIANT=$v NIX_USER_CONF_FILES=$R/etc/nix.conf
+unset XDG_CONFIG_HOME XDG_DATA_HOME XDG_STATE_HOME XDG_CACHE_HOME ZDOTDIR
+export PATH=$HOME/.nix-profile/bin:/ssd/$USER/bind-exp/nixcmds:$E/bin:$PATH
+export NIX_CONFIG="experimental-features = nix-command flakes
+sandbox = false
+max-jobs = auto
+store = local
+substituters = file:///net/flash/flash/kumar/nix-cache https://cache.nixos.org https://cache.nixos-cuda.org
+trusted-public-keys = cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M= $(cat "$HOME/.config/nix/lmb-cache-1.pub" 2>/dev/null)"
+z=$HOME/.nix-profile/bin/zsh
+"$P" "${b[@]}" /bin/sh -c "test -x '$z'" 2>/dev/null || z=$(readlink "$H/zsh")/bin/zsh
+[ -x "$R${z#/nix}" ] || [ "$z" = "$HOME/.nix-profile/bin/zsh" ] || fallback "no zsh for $h"
+export SHELL=$z
+exec "$P" "${b[@]}" /bin/sh -c '
+  u=$HOME/.config/systemd/user/agenix.service
+  if [ -e "$u" ] && [ ! -e "${XDG_RUNTIME_DIR:-/nonexistent}/agenix" ]; then
+    m=$(sed -n "s/^ExecStart=//p" "$u"); [ -n "$m" ] && "$m" >/dev/null 2>&1
+  fi
+  z=$1; shift; exec "$z" -l "$@"' sh "$z" "$@"

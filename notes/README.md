@@ -95,3 +95,7 @@ rejects a bare link here. Newest last.
 - [[EXP-20261203-07bzhm]] Do the guide's templates (docs/lmb/spark-nix.sh, nix-job.sbatch) use and fill the Ceph cache on /cephfs2, so a second job gets its dev shell from Ceph?
 - [[EXP-20261203-ct89yt]] Can ghost001 move to a 100 GB boot volume and a 100 GB /srv data volume through the oci-anklab stack without replacing the instance or losing /srv?
 - [[EXP-20261203-hsfh03]] what does curiosity's built-in keyboard send? The Fn row gives its media functions and Fn gives F1–F12, swapped by a firmware Fn lock on Fn+Esc; Copilot is Shift+Meta+F23, the ISO keys 102ND and BACKSLASH: kanata there without custom.kbd's F row (concluded positive, draft for ank)
+- [[EXP-20261204-eh53pk]] Is /flash a better home than /cephfs2 for the spark Nix binary cache: reachable everywhere the cache is used, and faster to push to and fetch from?
+- [[EXP-20261204-evhv4d]] Can a guarded ~/.bashrc stub give an interactive spark login zsh inside the proot Nix env with per-host XDG directories, while leaving non-interactive shells and the x86_64 hosts untouched?
+- [[EXP-20261204-ez0kmz]] Can a standalone home-manager home for kumar run on the sparks from the launcher, with every file under the host's XDG directories, one generation per spark, and direnv layouts kept off NFS?
+- [[EXP-20261204-fb3e1p]] Stock home-manager behind proot binds on a spark: per-file binds or a swapped HOME, against the XDG redirect, and agenix home secrets with a per-spark key

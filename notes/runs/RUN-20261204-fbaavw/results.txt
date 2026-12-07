@@ -1,0 +1,32 @@
+KEY 700 /ssd/kumar/.neusis-exp-key
+KEY 600 /ssd/kumar/.neusis-exp-key/key
+KEY dummy sha256 0e54507dd241f2e7708e68fa73090a87bba4c6f0e2afe01d5033cedd7ff32ae6
+TOP .nix-profile .zshenv .zshrc 
+SETUP zsh /nix/store/z011dkxr73d6rzd2f0xifsjnpr0ixwzl-zsh-5.9.1; generation isfzfs3adq4134vhg4f1hwpbn6fn5acm-home-manager-generation built in 2s
+SETUP log: building '/nix/store/iwfyx7s5i27b8lmm237siym4afrnwf5g-home-manager-files.drv'...
+SETUP log: building '/nix/store/22yqgg2yzy0qy2w4r6iamd9xp9g2dxnq-home-manager-generation.drv'...
+B activate rc=0 0s
+B login shell=/lmb/home/kumar/.nix-profile/bin/zsh zsh=5.9.1 prompt=lgspark4(hm)% 
+B zshrc=/nix/store/0khvwypmyzy7dw7lhzbavxm4aclyq2iv-home-manager-fil nix-profile=/lmb/home/kumar/.local/state/nix/profiles/profile
+B secret=matches at /run/user/27937/agenix.d/1
+B shared: ssh-entries=3 snap=yes real-cache-pub=hidden
+B direnv cowsay=1 dotdirenv=0
+B real-home-on-hex: (none listed = clean)
+B leak check done
+A activate rc=0 0s
+A login shell=/lmb/home/kumar/.nix-profile/bin/zsh zsh=5.9.1 prompt=lgspark4(hm)% 
+A zshrc=/nix/store/0khvwypmyzy7dw7lhzbavxm4aclyq2iv-home-manager-fil nix-profile=/lmb/home/kumar/.local/state/nix/profiles/profile
+A secret=matches at /run/user/27937/agenix.d/1
+A shared: ssh-entries=3 snap=yes real-cache-pub=hidden
+A direnv cowsay=1 dotdirenv=0
+A real-home-on-hex: /lmb/home/kumar/.nix-profile /lmb/home/kumar/.zshenv /lmb/home/kumar/.zshrc (none listed = clean)
+A LEAK ~
+A LEAK ~/.zshrc
+A LEAK ~/.zshenv
+A LEAK ~/.nix-profile
+A LEAK ~/.zcompdump
+A LEAK ~/.zsh_history
+A LEAK ~/.nix-defexpr
+A LEAK ~/.nix-defexpr/channels_root
+A LEAK ~/.nix-defexpr/channels
+A leak check done

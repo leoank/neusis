@@ -1,0 +1,35 @@
+H1 homeConfigurations.lgspark4 evaluates
+H1 homeConfigurations.lgspark5 evaluates
+H1 leaky fails: shared home: files outside ~/.neusis-exp/hosts/lgspark4: .zshenv
+SETUP lgspark4 bootstrap zsh /nix/store/z011dkxr73d6rzd2f0xifsjnpr0ixwzl-zsh-5.9.1
+SETUP lgspark5 bootstrap zsh /nix/store/z011dkxr73d6rzd2f0xifsjnpr0ixwzl-zsh-5.9.1
+H2 first lgspark4 build 1s activate 0s rc=0 gen=biy924fvy4vkshlkndwsgd3sc382gk72-home-manager-generation
+H2 first log: Creating home file links in /lmb/home/kumar
+H2 first log: Activating onFilesChange
+H2 first log: Activating reloadSystemd
+H2 login lgspark4 shell=/lmb/home/kumar/.neusis-exp/hosts/lgspark4/state/nix/profile/bin/zsh
+H2 login lgspark4 prompt=lgspark4(hm)% 
+H2 login lgspark4 session-vars=1 git-config=
+H2 login lgspark4 tools: /lmb/home/kumar/.neusis-exp/hosts/lgspark4/state/nix/profile/bin/hello /lmb/home/kumar/.neusis-exp/hosts/lgspark4/state/nix/profile/bin/rg /lmb/home/kumar/.neusis-exp/hosts/lgspark4/state/nix/profile/bin/direnv 
+H2 first lgspark5 build 1s activate 1s rc=0 gen=4lqyhviqqi9c1zhprbrzi77ixz6pd3af-home-manager-generation
+H2 first log: Creating home file links in /lmb/home/kumar
+H2 first log: Activating onFilesChange
+H2 first log: Activating reloadSystemd
+H2 again lgspark4 build 0s activate 1s rc=0 gen=biy924fvy4vkshlkndwsgd3sc382gk72-home-manager-generation
+H2 again log: Creating home file links in /lmb/home/kumar
+H2 again log: Activating onFilesChange
+H2 again log: Activating reloadSystemd
+H3 lgspark4 profile -> /lmb/home/kumar/.neusis-exp/hosts/lgspark4/state/nix/profiles/profile hm-gens: home-manager home-manager-1-link profile profile-1-link 
+H3 lgspark5 profile -> /lmb/home/kumar/.neusis-exp/hosts/lgspark5/state/nix/profiles/profile hm-gens: home-manager home-manager-1-link profile profile-1-link 
+H4 lgspark4 cowsay first=1 (7s) again=1 (0s) dotdirenv-in-project=0 layouts=1
+H4 log: building '/nix/store/sifh4z2caqydybax4khkfphkm83dfxni-nix-shell-env.drv'...
+H4 log: [0mdirenv: nix-direnv: Renewed cache
+H5 lgspark4 shell=zsh env=lgspark4 prompt=lgspark4(hm)% 
+LEAK ~
+LEAK ~/.local/state/wireplumber
+LEAK ~/.local/state/wireplumber/restore-stream
+LEAK ~/ssd
+LEAK ~/ssd/kumar
+LEAK ~/ssd/kumar/proot-exp
+LEAK ~/ssd/kumar/proot-exp/store-termux
+LEAK check done

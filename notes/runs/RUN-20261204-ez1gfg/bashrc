@@ -1,0 +1,15 @@
+# neusis spark stub, sourced from the shared ~/.bashrc on every LMB machine (EXP-20261204-evhv4d).
+# On an aarch64 spark it turns an interactive bash into zsh inside the Nix environment.
+# Everywhere else, and for every non-interactive shell (ssh commands, scp, rsync, jobs), it
+# returns at once. `touch $NEUSIS_ROOT/hosts/<host>/disable` keeps plain bash on that host.
+case $- in *i*) ;; *) return 0 ;; esac
+[ -z "${NEUSIS_ENV-}" ] || return 0
+[ "$(uname -m)" = aarch64 ] || return 0
+__nh=$(hostname -s)
+case $__nh in lgspark*) ;; *) unset __nh; return 0 ;; esac
+__nr=${NEUSIS_ROOT:-$HOME/.neusis}
+if [ ! -e "$__nr/hosts/$__nh/disable" ]; then
+  if [ -x "$__nr/bin/spark-shell" ]; then exec "$__nr/bin/spark-shell"; fi
+  echo "neusis: $__nr/bin/spark-shell is missing; staying in bash" >&2
+fi
+unset __nh __nr
