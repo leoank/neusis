@@ -12,7 +12,8 @@ author: agent:claude
 protocols: []
 materials: []
 tags: [ghost001, saarthi, storage, nix]
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-07}
 ---
 
 ## Question
