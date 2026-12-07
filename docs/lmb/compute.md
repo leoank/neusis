@@ -129,9 +129,19 @@ machines in the registry's `homes`: no system, user `kumar`, `/lmb/home/kumar`.
   the launcher lands in that spark's home. Put shared work inside an existing real directory.
 - **The real home's other dot entries are hidden inside.** Bind more back with
   `neusis.proot-home.bindBack`.
-- **Bundles:** the shell, the editor (kalam), neusis-cli and the agents. No daemons, because
-  proot has no systemd. The saarthi node waits for its tokens and a way to start it from the
-  launcher.
+- **Bundles:** the shell, the editor (kalam), neusis-cli and the agents. The saarthi node
+  waits for its tokens.
+- **Daemons:** proot has no systemd, and `systemd --user` does not start by hand on a spark
+  (EXP-20261207-k9yf4e).
+  - The home lists the user services to run in `neusis.proot-home.services`.
+  - They are translated into dinit services (`homeModules/_proot-home/dinit.nix`).
+  - The launcher starts dinit detached inside the swap at login, when it is not running, and
+    again after a `switch` that changed the services. It survives logout: the session stays
+    `closing`, which also keeps kumar's real user manager up.
+  - `neusis-services list` (dinitctl) shows the services. Logs are in `/ssd/kumar/.neusis/log`.
+  - A unit that does not translate faithfully fails the evaluation: socket activation, timers,
+    `Type=notify` or `forking`, other specifiers.
+  - atuin's socket-activated daemon is off on the sparks; atuin writes its history itself.
 - **Secrets:** gh's token and atuin's key and session only (`secrets-base`). They are
   decrypted with the spark's own key `/ssd/kumar/.neusis/id_ed25519` (0600, in a 0700
   directory), whose public half is `modules/secrets/ank/<spark>UserKey.pub` and whose rekeyed

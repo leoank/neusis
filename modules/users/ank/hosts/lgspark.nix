@@ -30,6 +30,10 @@ let
       age.rekey.localStorageDir = ../../../secrets/rekeyed + "/hm/ank-${name}";
       age.identityPaths = [ "/ssd/kumar/.neusis/id_ed25519" ];
 
+      # atuin's daemon is socket-activated (systemd_socket), which the spark's supervisor does
+      # not do; without it atuin writes its history itself.
+      programs.atuin.daemon.enable = lib.mkForce false;
+
       neusis.proot-home = {
         enable = true;
         host = name;
@@ -37,7 +41,7 @@ let
         storeDir = "/ssd/kumar/proot-exp/store-termux";
         proot = "/ssd/kumar/proot-exp/bin/termux/bin/proot";
         nix = "/ssd/kumar/proot-exp/bin/nix";
-        nixCommandsDir = "/ssd/kumar/.neusis/nixcmds";
+        stateDir = "/ssd/kumar/.neusis";
         # ssh, and the lab cache's signing key, so a spark pushes with the key jobs use
         # (ADR-0028; EXP-20261207-h8n9nd)
         bindBack = [

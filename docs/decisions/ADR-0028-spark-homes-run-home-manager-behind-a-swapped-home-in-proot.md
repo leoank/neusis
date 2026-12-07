@@ -64,7 +64,11 @@ machines and from the other sparks. Three layouts were tried on lgspark4 under a
     `/lmb/home/kumar`.
   - **What a spark gets:** terminal-life, kalam, neusis-cli and the agents. Of the home
     secrets, only gh and atuin (`secrets-base`; Ank, 2026-12-07).
-  - **saarthi** (Ank wants the node on the sparks) needs each spark's node and client tokens
-    on the hub, and a way for the launcher to keep the daemon running without systemd.
+  - **Daemons:** `neusis.proot-home.services` translates the chosen systemd user services
+    into dinit services, which the launcher runs detached inside the swap (EXP-20261207-k9yf4e:
+    `systemd --user` does not start by hand; detached processes survive logout; dinit 3 MB
+    against process-compose's 48 MB).
+  - **saarthi** (Ank wants the node on the sparks) then needs only each spark's node and client
+    tokens, on the hub and as home secrets.
 - Supersedes nothing. The redirect's assertion module from EXP-20261204-ez0kmz is not carried
   into neusis.
