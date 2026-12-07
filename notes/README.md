@@ -101,3 +101,4 @@ rejects a bare link here. Newest last.
 - [[EXP-20261204-fb3e1p]] Stock home-manager behind proot binds on a spark: per-file binds or a swapped HOME, against the XDG redirect, and agenix home secrets with a per-spark key
 - [[EXP-20261207-h8n9nd]] Under the swapped HOME on a spark: where a new top-level directory lands, whether the cache push works with the signing key bound back, which real dotfiles need binding back, and what the launcher costs at login
 - [[EXP-20261207-k9yf4e]] Can a user-level supervisor stand in for systemd on a spark: does a daemon started detached from the launcher survive logout and a dropped ssh, and how do dinit and process-compose handle ordering, restarts and cost inside proot, against systemd --user itself?
+- [[EXP-20261207-mpedww]] Do nix builds writing in /srv/nix-build slow small synced writes on ghost001's /srv volume, where the saarthi hub's SQLite lives, and does the same load on the root disk leave /srv alone?

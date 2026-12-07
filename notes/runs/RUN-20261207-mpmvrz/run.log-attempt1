@@ -1,0 +1,9 @@
+== case A (none)
+== case B (srv)
+== case C (root)
+dd: failed to open '~/exp-mpedww/big': No such file or directory
+sync: error opening '/home/ank/exp-mpedww/big': No such file or directory
+stat: cannot statx '/home/ank/exp-mpedww/big': No such file or directory
+Traceback (most recent call last):
+  File "<stdin>", line 13, in <module>
+ValueError: not enough values to unpack (expected 3, got 2)
