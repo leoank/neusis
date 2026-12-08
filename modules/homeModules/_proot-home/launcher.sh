@@ -15,9 +15,9 @@
 # The home's services (neusis.proot-home.services) run under dinit inside the swap, started
 # detached at login when it is not running (EXP-20261207-k9yf4e); `neusis-services` (dinitctl)
 # talks to it. Anything missing gives plain bash with one warning line (switch fails instead).
-# Inside the home it is `launcher` on PATH. There it does everything but start or stop dinit,
-# which would then run under that shell's proot rather than detached from it; the next login
-# restarts dinit if the services changed.
+# Inside the home it is `launcher` on PATH. There it runs without a second proot and does
+# everything but start or stop dinit, which would then run under that shell's proot rather
+# than detached from it; the next login restarts dinit if the services changed.
 set -u
 H=@root@/hosts/@host@ R=@storeDir@ P=@proot@ N=@nix@ C=@nixCommandsDir@ S=@stateDir@
 DD=@dinitServices@ DI=@dinit@
@@ -57,7 +57,13 @@ k=$(cat @trustedPublicKeyFiles@ /dev/null 2>/dev/null | tr '\n' ' ')
 extra-trusted-public-keys = $k"
 export NIX_CONFIG
 
-swap() { "$P" "${b[@]}" "$@"; }
+# Inside the home this already is the swap, so run directly: proot under proot stops at the first
+# fork in a ptrace stop (seen on lgspark1, 2026-12-08).
+if [ -n "$inside" ]; then
+  swap() { "$@"; }
+else
+  swap() { "$P" "${b[@]}" "$@"; }
+fi
 
 # no systemd inside proot: mount the home's agenix secrets as its user unit would (always
 # after a switch, else only when they are not mounted yet)
@@ -125,4 +131,5 @@ export SHELL=$z
 secrets missing
 services
 [ $# -eq 0 ] && echo "neusis: @host@'s own home; new directories at the top of ~ stay on @host@" >&2
+[ -n "$inside" ] && exec "$z" -l "$@"
 exec "$P" "${b[@]}" "$z" -l "$@"
