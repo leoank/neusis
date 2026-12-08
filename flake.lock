@@ -979,11 +979,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796662355,
-        "narHash": "sha256-DscCVELAoYQbjyHazTsi6cbxX4NZn3sn4eN95bqJnBE=",
+        "lastModified": 1796685832,
+        "narHash": "sha256-I8nIYN4yGzBQq/KHfbFRxTe6dkex8fMHVb8CnRVZ7VQ=",
         "owner": "leoank",
         "repo": "nitya",
-        "rev": "b0b4e938b0f602032d0581152ed9c94096bc7258",
+        "rev": "d4f8a712ad626f11fb74bb656309628aa2b246ee",
         "type": "github"
       },
       "original": {
