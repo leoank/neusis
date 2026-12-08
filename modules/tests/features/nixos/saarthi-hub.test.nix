@@ -39,6 +39,11 @@
                       type = lib.types.str;
                       default = "/run/agenix/${name}";
                     };
+                    # agenix-rekey's: the secrets key names a generator
+                    generator = lib.mkOption {
+                      type = lib.types.nullOr (lib.types.attrsOf lib.types.anything);
+                      default = null;
+                    };
                   };
                 }
               )
@@ -68,6 +73,11 @@
             nodeTokens = lib.hasInfix "--node-tokens /run/agenix/saarthiNodeTokens" e;
             clientTokens = lib.hasInfix "--client-tokens /run/agenix/saarthiClientTokens" e;
             claudeTokens = lib.hasInfix "--claude-tokens /run/agenix/saarthiClaudeTokens" e;
+            # the key Claude tokens from the admin page are sealed under: made by a generator
+            # (32 bytes; agenix-rekey's own `hex` is 24, which the hub refuses), owned by the hub
+            secretsKey = lib.hasInfix "--secrets-key-file /run/agenix/saarthiSecretsKey" e;
+            secretsKeyOwner = cfg.age.secrets.saarthiSecretsKey.owner;
+            secretsKeyGenerated = cfg.age.secrets.saarthiSecretsKey.generator ? script;
             usageProbe = lib.hasInfix "--usage-probe-node ghost001 --usage-probe-minutes 30" e;
             ntfyFlag = lib.hasInfix "--ntfy http://127.0.0.1:2586/saarthi" e;
             secretOwner = cfg.age.secrets.saarthiNodeTokens.owner;
@@ -78,6 +88,17 @@
             ntfyListen = cfg.services.ntfy-sh.settings.listen-http;
             ntfyBaseUrl = cfg.services.ntfy-sh.settings.base-url;
             firewallClosed = (cfg.networking.firewall.allowedTCPPorts or [ ]) == [ ];
+            # the admin page: HTTPS on :7701 of the host's tailnet name, with the certificate
+            # a daily timer copies into the data directory before the hub starts; set through
+            # the module's admin options, so its assertions check them
+            admin = lib.hasInfix (
+              "--admin-listen 0.0.0.0:7701 --admin-origin https://${cfg.networking.hostName}.tail27b080.ts.net:7701"
+              + " --admin-cert /srv/saarthi/admin.crt --admin-key /srv/saarthi/admin.key"
+            ) e;
+            adminOptions = cfg.services.saarthi-hub.admin.listen != null && cfg.services.saarthi-hub.extraArgs == [ ];
+            adminPortOnTailnet = cfg.networking.firewall.interfaces.tailscale0.allowedTCPPorts;
+            certTimer = cfg.systemd.timers.saarthi-hub-admin-cert.timerConfig.OnCalendar;
+            hubAfterCert = builtins.elem "saarthi-hub-admin-cert.service" cfg.systemd.services.saarthi-hub.after;
           };
           expected = {
             hubOn = true;
@@ -86,6 +107,9 @@
             nodeTokens = true;
             clientTokens = true;
             claudeTokens = true;
+            secretsKey = true;
+            secretsKeyOwner = "saarthi-hub";
+            secretsKeyGenerated = true;
             usageProbe = true;
             ntfyFlag = true;
             secretOwner = "saarthi-hub";
@@ -94,6 +118,11 @@
             ntfyListen = ":2586";
             ntfyBaseUrl = "http://ghost001:2586";
             firewallClosed = true;
+            admin = true;
+            adminOptions = true;
+            adminPortOnTailnet = [ 7701 ];
+            certTimer = "daily";
+            hubAfterCert = true;
           };
         };
       };

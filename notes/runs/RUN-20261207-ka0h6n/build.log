@@ -1,0 +1,6 @@
+this path will be fetched (188.9 KiB download, 703.7 KiB unpacked):
+  /nix/store/8gvkh0zpnns8bb8zyrirq783paxbg09y-dinit-0.22.0
+copying path '/nix/store/8gvkh0zpnns8bb8zyrirq783paxbg09y-dinit-0.22.0' from 'https://cache.nixos.org'...
+this path will be fetched (8.5 MiB download, 39.7 MiB unpacked):
+  /nix/store/bfclwllhqqkgpd9w6x8kzwnl4khkdbrx-process-compose-1.110.0
+copying path '/nix/store/bfclwllhqqkgpd9w6x8kzwnl4khkdbrx-process-compose-1.110.0' from 'https://cache.nixos.org'...

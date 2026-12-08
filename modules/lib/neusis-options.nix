@@ -344,6 +344,16 @@ let
             build the commit themselves.
           '';
         };
+        notInCi = mkOption {
+          type = types.listOf machineType;
+          default = [ ];
+          description = ''
+            Members CI leaves out, as `ci = false` does for a whole group:
+            no checks and no matrix entry, so the group moves without
+            them and they build the commit themselves. Each must also be
+            in `machines`.
+          '';
+        };
       };
     }
   );

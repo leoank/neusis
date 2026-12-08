@@ -270,7 +270,7 @@ in
         neusis.services.auto-update.notify.environmentFile = config.age.secrets.autoUpdateNotify.path;
         # comin here also deploys heads signed on curiosity (pushed to testing-curiosity); added to
         # the registry signers, which are all every other host trusts. CI promotes only heads the
-        # registry signers signed, so deploy/live never moves to a commit signed here.
+        # registry signers signed, so deploy/canary never moves to a commit signed here.
         neusis.services.auto-update.signers = [
           {
             principal = "ank@leoank.me";
@@ -300,7 +300,7 @@ in
     { system, lib, ... }:
     {
       # legacyPackages, not packages: every package is a `pkg-*` check, and CI must not build
-      # the ISO (its deploy group has `ci = false`). `nix build .#curiosity-live` finds it here.
+      # the ISO (curiosity is in its deploy group's `notInCi`). `nix build .#curiosity-live` finds it here.
       legacyPackages = lib.optionalAttrs (system == "aarch64-linux") {
         curiosity-live =
           (self.nixosConfigurations.curiosity.extendModules {

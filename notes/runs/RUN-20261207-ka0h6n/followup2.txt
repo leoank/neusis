@@ -1,0 +1,8 @@
+G1 before logout, kumar's sessions: 8102 (this one: 8102)
+G1 user manager active since: Mon 2026-12-07 17:36:47 GMT
+G2 back after 151 s, this session: 8104
+G2   other session 8102: State=closing
+G2 user manager active since: Mon 2026-12-07 17:36:47 GMT (not restarted: it ran through the window)
+G2 hb-bare biggest gap 2s over the window, last beat 1s ago
+G2 hb-dinit biggest gap 3s over the window, last beat 0s ago
+G2 cleaned

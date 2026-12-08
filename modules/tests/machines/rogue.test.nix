@@ -103,6 +103,7 @@
               # curiosity's tests check their absence), with the auth-key tool
               authkeyTool = t.hasPkg "neusis-ts-authkey" home.home.packages;
               routesTool = t.hasPkg "neusis-ts-routes" home.home.packages;
+              devicesTool = t.hasPkg "neusis-ts-devices" home.home.packages;
               adminClients = builtins.filter (n: builtins.hasAttr n home.age.secrets) [
                 "runxiTsClientId"
                 "runxiTsClientSecret"
@@ -135,6 +136,7 @@
               ];
               authkeyTool = true;
               routesTool = true;
+              devicesTool = true;
               adminClients = [
                 "runxiTsClientId"
                 "runxiTsClientSecret"
@@ -213,6 +215,55 @@
             '';
           };
         };
+
+        # ADR-0022, EXP-20261207-spatnj: the node runs saarthi from a copy signed as
+        # dev.leoank.saarthi with ank's key, made by a launchd agent of his, which signs the
+        # current build and restarts the node, so the Local Network grant survives updates.
+        test-saarthi-node-runs-a-signed-copy =
+          let
+            copy = "/Users/ank/Library/Application Support/neusis/signed/dev.leoank.saarthi/saarthi";
+            upstream = lib.getExe self.inputs.saarthi.packages.aarch64-darwin.saarthi;
+            pkg = home.services.saarthi-node.package;
+            # the build's text, read without building it
+            wrapper = pkg.drvAttrs.text;
+            job = home.launchd.agents.saarthi-sign;
+            script = builtins.unsafeDiscardStringContext (lib.last job.config.ProgramArguments);
+            has = s: lib.hasInfix s script;
+          in
+          {
+            expr = {
+              mainProgram = pkg.meta.mainProgram;
+              # the copy first, the store build until the agent has made it
+              execsCopy = lib.hasInfix ''copy=${lib.escapeShellArg copy}'' wrapper && lib.hasInfix ''exec "$copy"'' wrapper;
+              fallsBack = lib.hasInfix "exec ${builtins.unsafeDiscardStringContext upstream} " wrapper;
+              # the node and the shell holder start through this package
+              nodeRunsIt = lib.hasInfix (builtins.unsafeDiscardStringContext (lib.getExe pkg)) (
+                builtins.unsafeDiscardStringContext (lib.last home.launchd.agents.saarthi-node.config.ProgramArguments)
+              );
+              runAtLoad = job.config.RunAtLoad;
+              oneShot = !(job.config ? KeepAlive) || job.config.KeepAlive == null;
+              signsUpstream = has "rcodesign sign" && has "program=${builtins.unsafeDiscardStringContext upstream}";
+              identifier = has "--binary-identifier dev.leoank.saarthi ";
+              key = has "key=/Users/ank/.config/neusis/codesign-ank.pem";
+              keyPath = home.age.secrets.neusisCodesignAnk.path;
+              keyFile = home.age.secrets.neusisCodesignAnk.rekeyFile;
+              restartsNode = has "timeout 20 /bin/launchctl kickstart -k \"gui/$(id -u)/org.nix-community.home.saarthi-node\"";
+            };
+            expected = {
+              mainProgram = "saarthi";
+              execsCopy = true;
+              fallsBack = true;
+              nodeRunsIt = true;
+              runAtLoad = true;
+              oneShot = true;
+              signsUpstream = true;
+              identifier = true;
+              key = true;
+              keyPath = "/Users/ank/.config/neusis/codesign-ank.pem";
+              keyFile = ../../secrets/ank/neusisCodesignAnk.age;
+              restartsNode = true;
+            };
+          };
 
         # gclb-sync clones ank's own repos side by side under ~/workspace/repos/leoank.
         test-bootstrap-repos-clone-ank-projects = {

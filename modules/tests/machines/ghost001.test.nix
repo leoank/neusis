@@ -181,10 +181,10 @@
             # cloudflared connector fed by the agenix tunnel token
             tunnel = cfg.neusis.services.cloudflare-tunnel.enable;
             tunnelToken = cfg.neusis.services.cloudflare-tunnel.tokenFile == cfg.age.secrets.cfTunnelToken.path;
-            # GC during builds on the 50 GB root
-            inherit (cfg.nix.settings) min-free max-free build-dir;
-            buildDirMade = lib.hasInfix "mkdir -p -m 0755 /srv/nix-build" cfg.systemd.services.nix-daemon.preStart;
-            buildDirAfterSrv = builtins.elem "srv.mount" cfg.systemd.services.nix-daemon.after;
+            # GC during builds on the 100 GB root
+            inherit (cfg.nix.settings) min-free max-free;
+            # builds stay off /srv, where they stalled the hub's SQLite (EXP-20261207-mpedww)
+            buildsOffSrv = !(cfg.nix.settings ? build-dir);
             gc = {
               inherit (cfg.nix.gc) automatic dates options;
             };
@@ -219,9 +219,7 @@
             tunnelToken = true;
             min-free = 5 * 1024 * 1024 * 1024;
             max-free = 15 * 1024 * 1024 * 1024;
-            build-dir = "/srv/nix-build";
-            buildDirMade = true;
-            buildDirAfterSrv = true;
+            buildsOffSrv = true;
             gc = {
               automatic = true;
               dates = [ "daily" ];
@@ -357,6 +355,9 @@
               ntfy = cfg.services.ntfy-sh.enable;
               ntfyLocalTopic = lib.hasInfix "--ntfy http://127.0.0.1:2586/saarthi" e;
               claudeTokens = lib.hasInfix "--claude-tokens ${cfg.age.secrets.saarthiClaudeTokens.path}" e;
+              secretsKey = lib.hasInfix "--secrets-key-file ${cfg.age.secrets.saarthiSecretsKey.path}" e;
+              # the admin page's origin: passkeys are bound to it, so it must not drift
+              adminOrigin = lib.hasInfix "--admin-origin https://ghost001.tail27b080.ts.net:7701" e;
               # Neither the hub nor ntfy opens a host port: tailnet only.
               noOpenPorts =
                 !(builtins.elem 7700 (cfg.networking.firewall.allowedTCPPorts or [ ]))
@@ -371,6 +372,8 @@
             ntfy = true;
             ntfyLocalTopic = true;
             claudeTokens = true;
+            secretsKey = true;
+            adminOrigin = true;
             noOpenPorts = true;
           };
         };

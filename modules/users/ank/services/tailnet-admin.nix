@@ -14,6 +14,13 @@
 # previous one. Then `agenix rekey -a` and commit; machines that already
 # joined keep working, the key only matters for a new join or a logged-out
 # identity.
+#
+#   neusis-ts-devices <runxi|leoank> list
+#   neusis-ts-devices <runxi|leoank> prune [--match REGEX] [--older-than DAYS] [--apply]
+#   neusis-ts-devices <runxi|leoank> rename <name> <new-name>
+#
+# lists the devices and clears out what test runs and reinstalls leave behind
+# (the `devices` script below says what `prune` deletes).
 { ... }:
 {
   flake.neusis.users.ank.hmBundles.tailnet-admin =
@@ -230,6 +237,137 @@
           echo "enabled routes: set to the $(grep -c . "$work/advertised") advertised"
         '';
       };
+
+      # neusis-ts-devices: list a tailnet's devices, prune the offline leftovers, rename one.
+      # `prune` deletes, among offline devices only: older copies of a hostname that has a newer
+      # or online device (a reinstall, or an embedded node that rejoined as <name>-1, -2, …),
+      # those whose name matches --match (test nodes), and those unseen for --older-than days;
+      # then gives a kept device that Tailscale renamed <hostname>-N its plain hostname back when
+      # that name is free (a name given on purpose is left alone). A dry run
+      # unless --apply.
+      devices = pkgs.writeShellApplication {
+        name = "neusis-ts-devices";
+        runtimeInputs = [
+          pkgs.curl
+          pkgs.jq
+          pkgs.coreutils
+          pkgs.util-linux
+        ];
+        text = ''
+          usage() {
+            cat >&2 <<EOF
+          usage: neusis-ts-devices <${lib.concatStringsSep "|" profiles}> list
+                 neusis-ts-devices <${lib.concatStringsSep "|" profiles}> prune [--match REGEX] [--older-than DAYS] [--apply]
+                 neusis-ts-devices <${lib.concatStringsSep "|" profiles}> rename <name> <new-name>
+          EOF
+            exit 2
+          }
+          die() { echo "neusis-ts-devices: $*" >&2; exit 1; }
+
+          [ $# -ge 2 ] || usage
+          profile=$1 action=$2
+          shift 2
+          case "$profile" in ${lib.concatStringsSep "|" profiles}) ;; *) usage ;; esac
+          id_file="${dir}/''${profile}TsClientId"
+          secret_file="${dir}/''${profile}TsClientSecret"
+          [ -r "$id_file" ] && [ -r "$secret_file" ] || die "no admin client for $profile in ${dir}"
+
+          api=https://api.tailscale.com/api/v2
+          # call METHOD PATH [JSON]: the response body; fails with Tailscale's message
+          call() {
+            local out status
+            out=$(curl -s -w '\n%{http_code}' -X "$1" "$api$2" -H "Authorization: Bearer $token" \
+              ''${3:+-H "Content-Type: application/json" -d "$3"}) || die "could not reach the Tailscale API"
+            status=''${out##*$'\n'}
+            out=''${out%$'\n'*}
+            case "$status" in
+              2*) printf '%s' "$out" ;;
+              *) die "$1 $2: HTTP $status: $(printf '%s' "$out" | jq -r '.message // .' 2>/dev/null | head -c 300)" ;;
+            esac
+          }
+
+          token=$(curl -s -X POST "$api/oauth/token" \
+            -d "client_id=$(cat "$id_file")" -d "client_secret=$(cat "$secret_file")" | jq -r '.access_token // empty')
+          [ -n "$token" ] || die "the $profile admin client was refused an OAuth token"
+
+          # the devices as {id, name (MagicDNS short name), hostname, os, online, lastSeen, days, tags}
+          devs=$(call GET "/tailnet/-/devices?fields=all" | jq -c '[.devices[] | {
+            id: .nodeId, name: (.name | split(".")[0]), hostname, os,
+            online: (.connectedToControl // false), lastSeen: (.lastSeen // ""),
+            days: (if .lastSeen then (now - (.lastSeen | sub("\\.[0-9]+"; "") | fromdateiso8601)) / 86400 | floor else 0 end),
+            tags: (.tags // [])
+          }]')
+
+          case "$action" in
+            list)
+              [ $# -eq 0 ] || usage
+              printf '%s' "$devs" | jq -r 'sort_by(.name)[] |
+                [.name, .os, (if .online then "online" else "offline" end), .lastSeen[:16], (.tags | join(","))] | @tsv' |
+                column -t -s $'\t'
+              ;;
+
+            prune)
+              match="" older=0 apply=0
+              while [ $# -gt 0 ]; do
+                case "$1" in
+                  --match) match=''${2:?}; shift 2 ;;
+                  --older-than) older=''${2:?}; shift 2 ;;
+                  --apply) apply=1; shift ;;
+                  *) usage ;;
+                esac
+              done
+              plan=$(printf '%s' "$devs" | jq -c --arg re "$match" --argjson older "$older" '
+                . as $all
+                # per hostname, newest first: online before offline, then by last seen
+                | [group_by(.hostname)[] | sort_by([.online, .lastSeen]) | reverse] as $groups
+                | [$groups[] | .[0] as $k | .[1:][] | select(.online | not)
+                    | . + {why: "older copy of \($k.name)"}] as $dups
+                | [$all[] | select(.online | not)
+                    | if $re != "" and (.name | test($re)) then . + {why: "matches \($re)"}
+                      elif $older > 0 and .days > $older then . + {why: "unseen \(.days) days"}
+                      else empty end] as $hits
+                | ($dups + $hits | unique_by(.id)) as $del
+                | ([$del[].id]) as $gone
+                | [$all[] | select(.id as $i | $gone | index($i) | not)] as $kept
+                | {
+                    delete: ($del | sort_by(.name)),
+                    # only the suffix Tailscale adds (<hostname>-N), not a name given on purpose
+                    rename: [$kept[]
+                      | select(.hostname | test("^[a-z0-9]([a-z0-9-]*[a-z0-9])?$"))
+                      | .hostname as $h
+                      | select(.name | test("^\($h)-[0-9]+$"))
+                      | select([$kept[] | select(.name == $h)] | length == 0)
+                      | {id, from: .name, to: .hostname}]
+                  }')
+              printf '%s' "$plan" | jq -r '.delete[] | "delete  \(.name)  (\(.os), \(.why))"'
+              printf '%s' "$plan" | jq -r '.rename[] | "rename  \(.from) -> \(.to)"'
+              n=$(printf '%s' "$plan" | jq '(.delete | length) + (.rename | length)')
+              if [ "$n" = 0 ]; then echo "nothing to prune"; exit 0; fi
+              if [ "$apply" = 0 ]; then echo "dry run: --apply to make these changes"; exit 0; fi
+              for id in $(printf '%s' "$plan" | jq -r '.delete[].id'); do
+                call DELETE "/device/$id" >/dev/null
+              done
+              printf '%s' "$plan" | jq -c '.rename[]' | while read -r r; do
+                call POST "/device/$(printf '%s' "$r" | jq -r .id)/name" "$(printf '%s' "$r" | jq -c '{name: .to}')" >/dev/null
+              done
+              echo "done: $(printf '%s' "$plan" | jq '.delete | length') deleted, $(printf '%s' "$plan" | jq '.rename | length') renamed"
+              ;;
+
+            rename)
+              [ $# -eq 2 ] || usage
+              from=$1 to=$2
+              ids=$(printf '%s' "$devs" | jq -r --arg n "$from" '.[] | select(.name == $n) | .id')
+              [ "$(printf '%s\n' "$ids" | grep -c .)" = 1 ] || die "want one device named $from, found: ''${ids:-none}"
+              taken=$(printf '%s' "$devs" | jq --arg n "$to" '[.[] | select(.name == $n)] | length')
+              [ "$taken" = 0 ] || die "$to is taken"
+              call POST "/device/$ids/name" "$(jq -cn --arg n "$to" '{name: $n}')" >/dev/null
+              echo "$from -> $to"
+              ;;
+
+            *) usage ;;
+          esac
+        '';
+      };
     in
     {
       age.secrets = lib.listToAttrs (
@@ -253,6 +391,7 @@
       home.packages = [
         authkey
         routes
+        devices
       ];
     };
 }

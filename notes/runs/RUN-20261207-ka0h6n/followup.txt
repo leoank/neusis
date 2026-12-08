@@ -1,0 +1,14 @@
+F1 systemd --user in proot, debug log:
+F1 exit 1
+F1 the same outside proot, for comparison:
+F1 exit 1; leftovers: 0
+F2 process-compose process list:
+F2   daemon
+F3 session of the detached sleep: 0::/user.slice/user-27937.slice/session-8096.scope
+F3 from a new session, 20 s after the first logged out:
+F3   session 8080: Remote=yes Leader=383326 State=active 
+F3   session 8096: Remote=yes Leader=387475 State=closing 
+F3   session 8097: Remote=yes Leader=387772 State=active 
+F3   user: State=active Sessions=8097 8096 8080 
+F3   detached sleep alive: yes, in 0::/user.slice/user-27937.slice/session-8096.scope
+F3 cleaned

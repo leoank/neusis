@@ -86,10 +86,17 @@
             {
               checksFirst = lib.hasInfix ''"$ge" info user-theme@gnome-shell-extensions.gcampax.github.com'' hook;
               noStylixActivator = !(lib.hasInfix "stylix-activate-gnome" hook);
+              # no sourceless entry on rogue, where stylix writes no shell theme (it broke
+              # darwin-rogue's evaluation and with it the gates)
+              rogueHasNone =
+                !(self.homeConfigurations."ank@rogue".config.xdg.dataFile
+                  ? "themes/Stylix/gnome-shell/gnome-shell.css"
+                );
             };
           expected = {
             checksFirst = true;
             noStylixActivator = true;
+            rogueHasNone = true;
           };
         };
 
@@ -104,6 +111,21 @@
             curiosity = "no";
             rogue = "titlebar-only";
           };
+        };
+
+        # comin follows rogue's canary branch (ADR-0029), not a branch of its own, and builds
+        # each commit here: CI leaves curiosity out.
+        test-comin-follows-canary = {
+          expr = map (r: {
+            branch = r.branches.main.name;
+            testing = r.branches.testing.name;
+          }) cfg.services.comin.remotes;
+          expected = [
+            {
+              branch = "deploy/canary";
+              testing = "testing-curiosity";
+            }
+          ];
         };
 
         # kanata with the shared custom.kbd on every keyboard (no devices: kanata finds them).

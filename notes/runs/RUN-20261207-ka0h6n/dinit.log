@@ -1,0 +1,8 @@
+dinit: service prep started.
+dinit: service daemon started.
+dinit: service boot started.
+dinit: Service daemon terminated due to signal 9
+dinit: service boot stopped.
+dinit: service daemon stopped.
+dinit: service daemon started.
+dinit: service boot started.
