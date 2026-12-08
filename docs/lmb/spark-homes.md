@@ -286,8 +286,16 @@ built its own home in a few minutes; lgspark1's launcher took 15 minutes, mostly
   The retry worked. Public forges fail; the lab cache only helps once a spark has pushed.
 - **No `launcher` on PATH at first.** The launcher lived only at its full path, so `launcher
   switch` inside the home was "command not found" (Ank, 2026-12-08). The home now puts a
-  `launcher` command on PATH. Run from inside, the launcher runs nested in proot (about 0.15 s),
-  and it leaves dinit alone there. The same day `launcher exit` was added. The stub had
+  `launcher` command on PATH. Run from inside, the launcher runs its commands directly (no
+  second proot) and leaves dinit alone.
+  - The first version ran a second proot inside the first. **proot under proot stops at the
+    first fork** (both processes in a ptrace stop, 0% CPU), so `launcher switch` from inside
+    hung for 16 minutes. A nested `-c echo` had passed, because it never forks; test nesting
+    with something that forks.
+  - The switch hands over to the new launcher (`exec … services`) after setting
+    `NEUSIS_PROOT_HOME`. So a switch from outside first took itself to be inside and skipped
+    the restart of changed services. It now clears the variable unless the switch began
+    inside. The same day `launcher exit` was added. The stub had
   `exec`'d the launcher, so there was no bash to go back to; it now runs it as a child.
 - **Agent-side traps:**
   - `$?` after `$(date)` inside an `echo` reports the date's status, not the command's (it
