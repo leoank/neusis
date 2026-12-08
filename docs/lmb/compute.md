@@ -112,6 +112,9 @@ p some-command        # anything else that needs /nix in view
 
 ## ank's home on a spark: home-manager behind a swapped $HOME
 
+The full story (experiments, design, incidents, operating notes and open work) is in
+[`spark-homes.md`](spark-homes.md); this section is the short version.
+
 **Status:** installed on lgspark1, 4 and 5 (2026-12-08); the `~/.bashrc` line is not added yet.
 ADR-0028; tested under a test root in EXP-20261204-fb3e1p and EXP-20261207-h8n9nd.
 
