@@ -112,8 +112,8 @@ p some-command        # anything else that needs /nix in view
 
 ## ank's home on a spark: home-manager behind a swapped $HOME
 
-**Status:** in neusis, not yet installed on a spark (the first install waits for the spark
-keys' rekey). ADR-0028; tested under a test root in EXP-20261204-fb3e1p and EXP-20261207-h8n9nd.
+**Status:** installed on lgspark1, 4 and 5 (2026-12-08); the `~/.bashrc` line is not added yet.
+ADR-0028; tested under a test root in EXP-20261204-fb3e1p and EXP-20261207-h8n9nd.
 
 The sparks share kumar's NFS home with hex and the cluster, so a home-manager home cannot live
 in it directly. neusis builds `ank@lgspark1`, `ank@lgspark4` and `ank@lgspark5`. These are home-only
