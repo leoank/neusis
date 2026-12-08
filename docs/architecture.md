@@ -21,6 +21,8 @@ day-by-day history before 2026-11-03 is `porting.md`.
 - **Registries** (`modules/registry/`): machines (system, roles, host keys), users,
   builders, deploy groups and signers, grouped by lab (`anklab`, `cslab`, …). The source
   of truth for who and what exists.
+  A lab's machines are `nixos`, `darwin` or `homes`. A `homes` machine is one without root
+  (the LMB sparks), where only users' standalone homes are built (ADR-0028).
 - **Machines** (`modules/machines/<host>.nix`): one file per host, importing modules and
   features; `_`-prefixed files are shared snippets.
 - **Users** (`modules/users/<user>/`): home bundles (`hmBundles.<name>`) and a

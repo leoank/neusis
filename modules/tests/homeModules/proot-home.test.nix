@@ -1,0 +1,358 @@
+# Tests for flake.homeModules.proot-home: a home behind a swapped $HOME in proot (ADR-0028).
+{ self, ... }:
+{
+  perSystem =
+    { lib, testPkgs, ... }:
+    let
+      t = self.neusis.lib.tests;
+      eval =
+        extra:
+        t.evalHm {
+          pkgs = testPkgs;
+          modules = [
+            self.homeModules.proot-home
+            extra
+          ];
+        };
+      on = {
+        neusis.proot-home = {
+          enable = true;
+          host = "box1";
+          configName = "alice@box1";
+          storeDir = "/ssd/alice/store";
+          proot = "/ssd/alice/bin/proot";
+          nix = "/ssd/alice/bin/nix";
+          stateDir = "/ssd/alice/state";
+          nixCommandsDir = "/ssd/alice/nixcmds";
+          bindBack = [
+            ".ssh"
+            ".config/nix"
+          ];
+          nixConfig = "substituters = https://cache.example";
+          trustedPublicKeyFiles = [ "/home/alice/.config/nix/cache.pub" ];
+        };
+      };
+      home = eval on;
+      hd = home.home.homeDirectory; # /Users/alice on darwin, /home/alice elsewhere
+      launcher = home.neusis.proot-home.launcherText;
+      stub = home.neusis.proot-home.stubText;
+      has = s: lib.hasInfix s launcher;
+      unfilled = text: builtins.length (builtins.split "@[A-Za-z]+@" text) > 1;
+
+      # the translator alone, on units shaped like home-manager's
+      translate =
+        names: units:
+        import ../../homeModules/_proot-home/dinit.nix {
+          inherit lib names units;
+          pkgs = testPkgs;
+          home = "/home/alice";
+          user = "alice";
+          logDir = "/ssd/alice/state/log";
+        };
+      hmUnit = unit: service: {
+        Unit = {
+          Description = "x";
+          Documentation = [ ];
+          X-Restart-Triggers = [ ];
+          X-SwitchMethod = null;
+        }
+        // unit;
+        Service = {
+          Environment = [ ];
+        }
+        // service;
+        Install.WantedBy = [ "default.target" ];
+      };
+      # what a dinit service file says, without its comment and command (a store path)
+      lines =
+        text:
+        lib.filter (l: l != "" && !(lib.hasPrefix "#" l) && !(lib.hasPrefix "command = " l)) (
+          lib.splitString "\n" text
+        );
+    in
+    {
+      tests.hm-proot-home = {
+        # Off, nothing is installed and activation is not guarded.
+        test-disabled-changes-nothing = {
+          expr =
+            let
+              off = eval { };
+            in
+            {
+              launcher = off.home.activation ? neusisProotHomeLauncher;
+              guard = off.home.activation ? neusisProotHomeGuard;
+            };
+          expected = {
+            launcher = false;
+            guard = false;
+          };
+        };
+
+        # The swap: the store on /nix, the machine's home over $HOME, the real home's non-dot
+        # entries, bindBack and the root bound back in (EXP-20261204-fb3e1p).
+        test-launcher-binds-the-swap = {
+          expr = {
+            store = has ''b=(-b "$R:/nix" -b "$H/home:$HOME")'';
+            back = has ''for x in "$HOME"/* ${hd}/.ssh ${hd}/.config/nix "${hd}/.neusis"; do'';
+            dirs = has "H=${hd}/.neusis/hosts/box1 R=/ssd/alice/store P=/ssd/alice/bin/proot N=/ssd/alice/bin/nix C=/ssd/alice/nixcmds";
+            switch = has ''sh "''${2:-github:leoank/neusis}" "alice@box1"'';
+            nixConfig = has "substituters = https://cache.example";
+            keys = has "k=$(cat /home/alice/.config/nix/cache.pub /dev/null";
+            unfilled = unfilled launcher || unfilled stub;
+          };
+          expected = {
+            store = true;
+            back = true;
+            dirs = true;
+            switch = true;
+            nixConfig = true;
+            keys = true;
+            unfilled = false;
+          };
+        };
+
+        # The stub only execs a machine's launcher where one exists and it is not disabled.
+        test-stub-execs-only-an-installed-launcher = {
+          expr = {
+            path = lib.hasInfix "__nl=${hd}/.neusis/hosts/$__nh/bin/launcher" stub;
+            guarded = lib.hasInfix ''if [ -x "$__nl" ] && [ ! -e "${hd}/.neusis/hosts/$__nh/disable" ]; then'' stub;
+            interactiveOnly = lib.hasInfix "case $- in *i*) ;; *) return 0 ;; esac" stub;
+          };
+          expected = {
+            path = true;
+            guarded = true;
+            interactiveOnly = true;
+          };
+        };
+
+        # Activation never reaches the machine's real systemd (EXP-20261204-fb3e1p), refuses to
+        # run outside the launcher, and writes the launcher and stub as plain files.
+        test-activation = {
+          expr = {
+            reload = home.home.activation.reloadSystemd.data;
+            guard = lib.hasInfix ''"''${NEUSIS_PROOT_HOME-}" != ${hd}/.neusis/hosts/box1 '' home.home.activation.neusisProotHomeGuard.data;
+            guardFirst = lib.elem "writeBoundary" home.home.activation.neusisProotHomeGuard.before;
+            installs = lib.hasInfix "${hd}/.neusis/hosts/box1/bin/launcher" home.home.activation.neusisProotHomeLauncher.data;
+            stub = lib.hasInfix "${hd}/.neusis/bashrc" home.home.activation.neusisProotHomeLauncher.data;
+            failed = t.failedAssertions home;
+          };
+          expected = {
+            reload = "";
+            guard = true;
+            guardFirst = true;
+            installs = true;
+            stub = true;
+            failed = [ ];
+          };
+        };
+
+        # saarthi-node's shape (EXP-20261207-k9yf4e): one command, restart on failure after 5 s,
+        # after agenix, which the launcher mounts before dinit starts.
+        test-dinit-translates-a-daemon = {
+          expr =
+            let
+              d = translate [ "node" ] {
+                node =
+                  hmUnit
+                    {
+                      After = [ "agenix.service" ];
+                      Wants = [ "agenix.service" ];
+                    }
+                    {
+                      ExecStart = [ "/bin/node --home %h --sock %t/node.sock" ];
+                      Restart = "on-failure";
+                      RestartSec = 5;
+                    };
+              };
+            in
+            {
+              inherit (d) problems;
+              node = lines d.texts.node;
+              boot = lines d.texts.boot;
+            };
+          expected = {
+            problems = { };
+            node = [
+              "type = process"
+              "restart = on-failure"
+              "restart-delay = 5"
+              "logfile = /ssd/alice/state/log/node.log"
+            ];
+            boot = [
+              "type = internal"
+              "waits-for = node"
+            ];
+          };
+        };
+
+        # systemd expands ${VAR} in a command wherever it stands, inside quotes too, which bash
+        # does not: agenix's secret paths are ${XDG_RUNTIME_DIR}/agenix/<name>, and saarthi-node's
+        # command is a quoted `bash -c`. Such a line is expanded at start, then parsed; others
+        # are left to bash as they are.
+        test-dinit-expands-variables-as-systemd = {
+          expr =
+            let
+              d = translate [ "node" "prep" ] {
+                node = hmUnit { } {
+                  ExecStart = "/bin/bash -c '/bin/node --token-file \${XDG_RUNTIME_DIR}/agenix/t --sock %t/s'";
+                };
+                prep = hmUnit { } {
+                  Type = "oneshot";
+                  ExecStart = "/bin/prep $HOME";
+                };
+              };
+              last = text: lib.last (lines text);
+            in
+            {
+              node = last d.scripts.node;
+              nodeExpands = lib.hasInfix "_sd() {" d.scripts.node;
+              prep = last d.scripts.prep;
+              prepExpands = lib.hasInfix "_sd() {" d.scripts.prep;
+            };
+          expected = {
+            node = "eval \"exec $(_sd '/bin/bash -c '\\''/bin/node --token-file \${XDG_RUNTIME_DIR}/agenix/t --sock \${XDG_RUNTIME_DIR}/s'\\''')\"";
+            nodeExpands = true;
+            prep = "/bin/prep $HOME";
+            prepExpands = false;
+          };
+        };
+
+        # A oneshot becomes a scripted service; dependencies between translated services keep
+        # their kind; targets are dropped.
+        test-dinit-translates-dependencies = {
+          expr =
+            let
+              d = translate [ "prep" "app" ] {
+                prep = hmUnit { } {
+                  Type = "oneshot";
+                  ExecStart = [
+                    "/bin/a"
+                    "/bin/b"
+                  ];
+                };
+                app =
+                  hmUnit
+                    {
+                      Requires = [ "prep.service" ];
+                      After = [
+                        "prep.service"
+                        "network-online.target"
+                      ];
+                    }
+                    {
+                      ExecStart = "/bin/app";
+                      Restart = "always";
+                    };
+              };
+            in
+            {
+              inherit (d) problems;
+              prep = lines d.texts.prep;
+              app = lines d.texts.app;
+            };
+          expected = {
+            problems = { };
+            prep = [
+              "type = scripted"
+              "logfile = /ssd/alice/state/log/prep.log"
+            ];
+            app = [
+              "type = process"
+              "depends-on = prep"
+              "after = prep"
+              "restart = yes"
+              "logfile = /ssd/alice/state/log/app.log"
+            ];
+          };
+        };
+
+        # Whatever does not map faithfully is reported, never dropped: atuin's socket-activated
+        # daemon, notify services, unknown specifiers, command prefixes, units not translated.
+        test-dinit-reports-what-it-cannot-translate = {
+          expr =
+            (translate [ "atuin" "notify" "missing" ] {
+              atuin = hmUnit {
+                Requires = [ "atuin.socket" ];
+                After = [ "agenix.service" ];
+              } { ExecStart = "-/bin/atuin daemon --name %n"; };
+              notify = hmUnit { } {
+                Type = "notify";
+                ExecStart = "/bin/x";
+                RestartSteps = 3;
+              };
+            }).problems;
+          expected = {
+            atuin = [
+              "command prefix in `-/bin/atuin daemon --name %n` is not translated"
+              "specifier %n is not translated"
+              "depends on atuin.socket, which neither dinit nor the launcher runs"
+            ];
+            notify = [
+              "Service.RestartSteps is not translated"
+              "Type=notify is not translated"
+            ];
+            missing = [ "is not a systemd.user.services entry" ];
+          };
+        };
+
+        # In the module: the launcher gets the services' directory and dinit, a command to talk
+        # to it, and an untranslatable unit fails the evaluation.
+        test-services-in-the-module = {
+          expr =
+            let
+              h = eval {
+                imports = [ on ];
+                systemd.user.services.node = hmUnit { } { ExecStart = "/bin/node"; };
+                neusis.proot-home.services = [ "node" ];
+              };
+            in
+            {
+              names = builtins.attrNames h.neusis.proot-home.dinitServices;
+              dinitDir =
+                builtins.length (
+                  builtins.split "DD=/nix/store/[a-z0-9]+-neusis-dinit-services DI=/nix/store/[a-z0-9]+-dinit-" h.neusis.proot-home.launcherText
+                ) > 1;
+              command = lib.elem "neusis-services" (map lib.getName h.home.packages);
+              none = lib.hasInfix "DD= DI=" launcher;
+            };
+          expected = {
+            names = [
+              "boot"
+              "node"
+            ];
+            dinitDir = true;
+            command = true;
+            none = true;
+          };
+        };
+
+        test-untranslatable-service-fails = {
+          expr =
+            (eval {
+              imports = [ on ];
+              systemd.user.services.n = hmUnit { } {
+                Type = "forking";
+                ExecStart = "/bin/n";
+              };
+              neusis.proot-home.services = [ "n" ];
+            }).home.activation.neusisProotHomeLauncher.data;
+          expectedError = {
+            type = "ThrownError";
+            msg = "neusis.proot-home.services: n: Type=forking is not translated";
+          };
+        };
+
+        test-bind-back-paths-must-be-relative = {
+          expr =
+            (eval {
+              imports = [ on ];
+              neusis.proot-home.bindBack = lib.mkForce [ "/etc" ];
+            }).home.activation.neusisProotHomeLauncher.data;
+          expectedError = {
+            type = "ThrownError";
+            msg = "paths are relative to the home directory";
+          };
+        };
+      };
+    };
+}

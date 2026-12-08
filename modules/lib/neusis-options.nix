@@ -274,6 +274,19 @@ let
           typically a reference like `self.neusis.machines.<name>`.
         '';
       };
+      homes = mkOption {
+        type = types.listOf machineType;
+        default = [ ];
+        description = ''
+          Machines in this lab where neusis manages only users' homes:
+          no system configuration, only a standalone home-manager
+          configuration `<user>@<host>` for each user with a
+          `machineToBundlesMap.<host>` entry (machines without root,
+          such as a shared cluster's nodes). `hostPubkey` is the
+          machine's ssh host key, for the record; nothing is encrypted
+          to it.
+        '';
+      };
     };
   };
 

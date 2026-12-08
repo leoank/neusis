@@ -110,6 +110,78 @@ p some-command        # anything else that needs /nix in view
   `notes/runs/RUN-20261202-paxmsn/remote.sh` (but call deviceQuery at
   `<out>/1_Utilities/deviceQuery/deviceQuery`).
 
+## ank's home on a spark: home-manager behind a swapped $HOME
+
+The full story (experiments, design, incidents, operating notes and open work) is in
+[`spark-homes.md`](spark-homes.md); this section is the short version.
+
+**Status:** installed on lgspark1, 4 and 5 (2026-12-08); the `~/.bashrc` line is not added yet.
+ADR-0028; tested under a test root in EXP-20261204-fb3e1p and EXP-20261207-h8n9nd.
+
+The sparks share kumar's NFS home with hex and the cluster, so a home-manager home cannot live
+in it directly. neusis builds `ank@lgspark1`, `ank@lgspark4` and `ank@lgspark5`. These are home-only
+machines in the registry's `homes`: no system, user `kumar`, `/lmb/home/kumar`.
+`homeModules/proot-home.nix` runs each one behind a swapped `$HOME`:
+- `~/.neusis/hosts/<spark>/bin/launcher` enters proot with the spark's store on `/nix` and
+  `~/.neusis/hosts/<spark>/home` bound over `$HOME`.
+- It binds back the real home's non-dot entries, `~/.ssh`, `~/.config/nix` (the cache key, so
+  pushes work) and `~/.neusis`.
+- home-manager and everything else then write only into the spark's own home. hex and the
+  cluster see the shared home unchanged.
+- **Top-level directories stay on the spark.** A new directory at the top of `~` made inside
+  the launcher lands in that spark's home. Put shared work inside an existing real directory.
+- **The real home's other dot entries are hidden inside.** Bind more back with
+  `neusis.proot-home.bindBack`.
+- **Bundles:** the shell, the editor (kalam), neusis-cli and the agents. saarthi's node and
+  its shell holder run on the sparks that have their own tokens (lgspark1 so far; the list is
+  in `users/ank/hosts/lgspark.nix`). They are minted from the hub's admin page, so nothing on
+  the hub changes. The node reaches the hub through its own leoank tailnet identity. `saarthi
+  ctl` names `ghost001`, which a spark reaches only if it is on the tailnet itself.
+- **Daemons:** proot has no systemd, and `systemd --user` does not start by hand on a spark
+  (EXP-20261207-k9yf4e).
+  - The home lists the user services to run in `neusis.proot-home.services`.
+  - They are translated into dinit services (`homeModules/_proot-home/dinit.nix`).
+  - The launcher starts dinit detached inside the swap at login, when it is not running, and
+    again after a `switch` that changed the services. It survives logout: the session stays
+    `closing`, which also keeps kumar's real user manager up.
+  - `neusis-services list` (dinitctl) shows the services. Logs are in `/ssd/kumar/.neusis/log`.
+  - A unit that does not translate faithfully fails the evaluation: socket activation, timers,
+    `Type=notify` or `forking`, other specifiers.
+  - `${VAR}` in a command is expanded at start as systemd would, inside quotes too (agenix's
+    secret paths are `${XDG_RUNTIME_DIR}/agenix/<name>`).
+  - atuin's socket-activated daemon is off on the sparks; atuin writes its history itself.
+- **Secrets:** gh's token and atuin's key and session (`secrets-base`), and saarthi's node and
+  client tokens and tailnet key where its node runs. They are
+  decrypted with the spark's own key `/ssd/kumar/.neusis/id_ed25519` (0600, in a 0700
+  directory), whose public half is `modules/secrets/ank/<spark>UserKey.pub` and whose rekeyed
+  files are under `rekeyed/hm/ank-<spark>`. The host keys are root-only. The launcher mounts
+  the secrets at login into `$XDG_RUNTIME_DIR/agenix`. A new or replaced key needs
+  `agenix rekey` (Ank).
+- Activation through `launcher switch` only. Activating elsewhere refuses to run: outside the
+  swap, `$HOME` is the shared home.
+- A login costs about 0.17 s more than plain bash (EXP-20261207-h8n9nd).
+
+**First install on a spark** (once per spark; the launcher then rewrites itself at each switch):
+
+```bash
+. /cephfs/kumar/nix-tools/templates/spark-nix.sh
+h=$(hostname -s)
+l=$(nix build --no-link --print-out-paths "github:leoank/neusis#homeConfigurations.\"ank@$h\".config.neusis.proot-home.launcher")
+install -D -m 0755 /ssd/kumar/proot-exp/store-termux${l#/nix} ~/.neusis/hosts/$h/bin/launcher
+~/.neusis/hosts/$h/bin/launcher switch      # build and activate ank@<spark>
+~/.neusis/hosts/$h/bin/launcher             # a login zsh in the spark's home
+```
+
+**Every interactive login** becomes that zsh once `~/.bashrc` sources the stub the activation
+writes:
+`[ -r ~/.neusis/bashrc ] && . ~/.neusis/bashrc` (Ank adds the line).
+- The stub does nothing on machines without a launcher, in non-interactive shells, or inside
+  the launcher.
+- `touch ~/.neusis/hosts/<spark>/disable` turns it off for one spark.
+
+Later updates: `launcher switch` from any shell on the spark (`launcher switch path:<checkout>`
+for an unpushed tree).
+
 ## Nix in a SLURM job: nix-user-chroot
 
 The cluster allows user namespaces, so `nix-user-chroot` binds a store to a real `/nix`: native

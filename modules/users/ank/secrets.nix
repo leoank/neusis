@@ -1,7 +1,9 @@
 { self, ... }:
 {
-  # Secrets bundle — agenix-rekey home secrets (personal tokens).
-  flake.neusis.users.ank.hmBundles.secrets =
+  # The base of ank's home secrets: agenix-rekey set up with his key (or the machine's user
+  # key), the gh token and atuin's sync key and session. Machines that should hold only these
+  # (the LMB sparks, hosts/lgspark.nix) take this bundle alone; `secrets` adds the rest.
+  flake.neusis.users.ank.hmBundles.secrets-base =
     {
       config,
       lib,
@@ -52,6 +54,37 @@
         Wants = [ "agenix.service" ];
         After = [ "agenix.service" ];
       };
+    };
+
+  # gh logs in with the ghauthToken home secret, read by gh itself at each run: a login that
+  # survives without `gh auth login` on the machine and keeps the token out of every shell's
+  # environment. git's https credential helper goes through gh too. For machines without a
+  # login of their own (curiosity's live disk, the LMB sparks).
+  flake.neusis.users.ank.hmBundles.gh-token-login =
+    { config, pkgs, ... }:
+    let
+      token = config.age.secrets.ghauthToken.path;
+    in
+    {
+      programs.gh.package = pkgs.symlinkJoin {
+        name = "gh-${pkgs.gh.version}";
+        inherit (pkgs.gh) version meta;
+        paths = [ pkgs.gh ];
+        nativeBuildInputs = [ pkgs.makeWrapper ];
+        postBuild = ''
+          wrapProgram $out/bin/gh --run '
+            if [ -z "''${GH_TOKEN-}" ] && [ -r ${token} ]; then
+              GH_TOKEN=$(<${token}); export GH_TOKEN
+            fi'
+        '';
+      };
+    };
+
+  # Secrets bundle — all of ank's agenix-rekey home secrets (personal tokens).
+  flake.neusis.users.ank.hmBundles.secrets =
+    { config, ... }:
+    {
+      imports = [ self.neusis.users.ank.hmBundles.secrets-base ];
 
       # Oracle Cloud operator credentials for the terranix stacks
       # (docs/cloud-terranix-plan.md, "Operator prerequisites"): the API

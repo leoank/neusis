@@ -16,6 +16,7 @@
             labs = builtins.attrNames r.machines;
             darwin = map (m: m.hostname) r.machines.anklab.darwin;
             nixos = map (m: m.hostname) r.machines.anklab.nixos;
+            homes = map (m: m.hostname) r.machines.anklab.homes;
             declared = builtins.attrNames self.neusis.machines;
             outputs = builtins.attrNames self.darwinConfigurations;
             nixosOutputs = builtins.attrNames self.nixosConfigurations;
@@ -27,9 +28,18 @@
               "ghost001"
               "curiosity"
             ];
+            # ank's home only: the LMB sparks (ADR-0028)
+            homes = [
+              "lgspark1"
+              "lgspark4"
+              "lgspark5"
+            ];
             declared = [
               "curiosity"
               "ghost001"
+              "lgspark1"
+              "lgspark4"
+              "lgspark5"
               "rogue"
             ];
             outputs = [ "rogue" ];
@@ -156,6 +166,9 @@
             ank = [
               "curiosity"
               "ghost001"
+              "lgspark1"
+              "lgspark4"
+              "lgspark5"
               "rogue"
             ];
           };

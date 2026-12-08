@@ -346,7 +346,8 @@ in
     # ---- Top-level flake outputs builder ----
 
     # Build `{ nixosConfigurations, darwinConfigurations,
-    # homeConfigurations }` from a registry of machines.
+    # homeConfigurations }` from a registry of machines. A registry's
+    # `homes` machines get home configurations only.
     # `homeConfigurations` are keyed `<username>@<hostname>` and
     # produced for every (user, host) pair where the user has a
     # `machineToBundlesMap.<hostname>` entry.
@@ -355,9 +356,12 @@ in
         machineRegistries,
       }:
       let
-        machinesIn = key: lib.concatMap (r: r.${key}) (lib.attrValues machineRegistries);
+        # `or [ ]`: a registry given as a plain attrset (not through the option
+        # type's defaults) may lack a platform, `homes` most of all.
+        machinesIn = key: lib.concatMap (r: r.${key} or [ ]) (lib.attrValues machineRegistries);
         nixosMachines = machinesIn "nixos";
         darwinMachines = machinesIn "darwin";
+        homeMachines = machinesIn "homes";
 
         mkSystemPair =
           builder: machine:
@@ -418,7 +422,7 @@ in
           ) (lib.concatMap concatAllUsers machine.userRegistries);
 
         homeConfigurations = builtins.listToAttrs (
-          lib.concatMap hmPairsFor (nixosMachines ++ darwinMachines)
+          lib.concatMap hmPairsFor (nixosMachines ++ darwinMachines ++ homeMachines)
         );
       in
       {

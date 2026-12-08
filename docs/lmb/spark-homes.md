@@ -1,0 +1,336 @@
+# ank's homes on the LMB sparks: how they were built, how they work, what is left
+
+A reference for agents and humans who pick this work up. It covers how ank's neusis home came
+to run on the DGX Sparks of the MRC LMB (`lgspark1`, `lgspark4`, `lgspark5`): what was tried,
+what the design is and why, how to operate it, what went wrong on the way, and the open work.
+For Nix on the lab's machines in general (proot, the binary cache, SLURM jobs) read
+[`compute.md`](compute.md) first. This page assumes it.
+
+**Status (2026-12-08):** installed and in use on lgspark1, 4 and 5. Every interactive ssh login
+to a spark lands in that spark's own home-manager zsh. saarthi's node runs on lgspark1.
+Decision: [ADR-0028](../decisions/ADR-0028-spark-homes-run-home-manager-behind-a-swapped-home-in-proot.md).
+Phase: `notes/phases/PHS-20261202-jt9nf7-nix-on-lgspark1-without-root.md`. Session pages:
+`AGS-20261207-heqxa4` and the logs `notes/log/2026/2026-12-0{7,8}.agent-claude.md`.
+
+Ground rules that still hold (from Ank, recorded in the phase page and in compute.md):
+
+- Never write internal addresses (IPs, the lab's internal DNS domain, NFS/SMB server names)
+  into notes, logs or docs. `/net/flash/flash/kumar` is allowed. Filter `.lmb.internal` out of
+  anything a spark prints before it lands in the repo.
+- No nix-daemon on the sparks, nothing system-wide, and the binary cache stays personal.
+- Secrets are agenix only. Agents never decrypt or print them; `agenix edit` and `agenix rekey`
+  are Ank's.
+- Rebuilds and switches of Ank's machines are his. On the sparks, the agent installs and
+  switches with his go-ahead.
+- Don't use curiosity as a build machine. Builds happen on the sparks themselves.
+- LMB accounts lock out: never retry a failing password.
+
+## The problem
+
+The sparks are aarch64 Ubuntu boxes with **no root, no unprivileged user namespaces**
+(AppArmor), and a **home directory on NFS shared with every other LMB machine**: the x86_64
+submit hosts (hex, hal, max) and the cluster nodes. A home-manager home cannot live in that
+home directly:
+
+- its dotfiles would apply on x86_64 machines that cannot run them;
+- each spark has its own Nix store on its local `/ssd`, so profile links and generations from
+  one spark would point at paths another spark does not have.
+
+So each spark needs its own home, and the shared home must look unchanged to every other
+machine.
+
+## The design
+
+```
+ssh lgspark4 ─▶ bash ─▶ ~/.bashrc ─▶ ~/.neusis/bashrc (stub; interactive only, sparks only)
+                                      │ exec
+                                      ▼
+            ~/.neusis/hosts/lgspark4/bin/launcher (plain bash, outside proot)
+                                      │ proot-termux with:
+                                      │   /ssd/kumar/proot-exp/store-termux  ─bind─▶ /nix
+                                      │   ~/.neusis/hosts/lgspark4/home      ─bind─▶ $HOME
+                                      │   real ~/<non-dot entries>, ~/.ssh, ~/.config/nix,
+                                      │   ~/.neusis                          ─bound back─▶ same path
+                                      ▼
+                 zsh -l from home-manager (~/.nix-profile/bin/zsh), inside proot
+                 + agenix secrets in $XDG_RUNTIME_DIR/agenix (mounted by the launcher)
+                 + dinit running the home's services, detached (if it has any)
+```
+
+### The swapped `$HOME`
+
+The launcher binds `~/.neusis/hosts/<spark>/home` over `/lmb/home/kumar` inside proot.
+home-manager and every program then write their dotfiles into the spark's own directory. Seen
+from outside proot, that is a subdirectory of the shared home, and nothing else changes.
+
+- **Bound back in:** the real home's top-level non-dot entries (`workspace`, `snap`, …), so
+  work directories are shared; `~/.ssh`; `~/.config/nix` (the cache's signing key, so a spark
+  pushes with the key the jobs use); and `~/.neusis`.
+- **New top-level directories made inside the swap stay on that spark.** To share something,
+  put it inside an existing real directory such as `~/workspace` (EXP-20261207-h8n9nd).
+- **The username is unchanged** (`kumar`, `/lmb/home/kumar`). Only the contents of `$HOME`
+  differ per spark.
+- **Login cost:** about 0.17 s over plain bash; the full launcher round trip measured 0.59 s.
+- **The stub** (`~/.neusis/bashrc`, written by activation, sourced from the real `~/.bashrc` by
+  the line `[ -r ~/.neusis/bashrc ] && . ~/.neusis/bashrc`, which Ank added on 2026-12-08):
+  - It acts only in an interactive shell, only on a host with a launcher, and only outside the
+    launcher. `ssh spark cmd`, scp, rsync, SLURM jobs and hex are untouched.
+  - `touch ~/.neusis/hosts/<spark>/disable` turns it off for one spark.
+  - If proot or nix is missing, the launcher falls back to plain bash with a one-line warning.
+
+### The Nix environment inside
+
+- **Binaries outside the store:** proot-termux is `/ssd/kumar/proot-exp/bin/termux/bin/proot`
+  and static nix 2.35.6 is `/ssd/kumar/proot-exp/bin/nix`, on each spark. They were built by
+  `notes/runs/RUN-20261202-jxehjd/bins/flake.nix` and **are not provisioned by neusis**.
+- **The store:** `/ssd/kumar/proot-exp/store-termux`, bound to `/nix`. Same store paths as
+  Hydra, so the public caches work.
+- **nix.conf:** `NIX_CONFIG` is set by the launcher:
+  - `store = local` and `sandbox = false`;
+  - the lab cache `file:///net/flash/flash/kumar/nix-cache` first (ADR-0027), then the public
+    caches (cache.nixos.org, cache.nixos-cuda.org);
+  - the lab key from `~/.config/nix/lmb-cache-1.pub`.
+- **Legacy commands:** home-manager's `activate` looks for `nix-env`, `nix-build` and
+  `nix-store` only beside the file `nix-env` resolves to. So `/ssd/kumar/.neusis/nixcmds/`
+  holds a hard link to nix and symlinks named after the legacy commands (EXP-20261204-ez0kmz).
+- **Activation never touches the real systemd.** Inside proot the user bus of the real user
+  manager is still reachable, and stock activation would reload *its* units. The module forces
+  `home.activation.reloadSystemd` to a no-op (EXP-20261204-fb3e1p). Activation outside the
+  launcher refuses to run (a guard), because there `$HOME` is the shared home.
+
+### Secrets
+
+- **Bundles:** the sparks get only `secrets-base` (gh token, atuin key and session), plus
+  saarthi's node and client tokens and the leoank tailnet key where saarthi runs. They don't get
+  the full `secrets` bundle (Ank, 2026-12-07).
+- **Per-spark keys:** each spark has its own user key `/ssd/kumar/.neusis/id_ed25519` (0600 in a
+  0700 directory, on local disk, never on NFS), because the host keys are root-only. The public
+  halves are `modules/secrets/ank/lgspark<N>UserKey.pub`, and the rekeyed files are under
+  `modules/secrets/rekeyed/hm/ank-lgspark<N>/`.
+- **Mounting:** there is no systemd in proot, so the launcher runs the agenix unit's
+  `ExecStart` itself inside the swap. It does this at login if the secrets are not mounted yet,
+  and always after `launcher switch`. They land in `$XDG_RUNTIME_DIR/agenix`.
+- **gh** logs in from the `ghauthToken` secret through a wrapper that sets `GH_TOKEN` from the
+  file at each run: the `gh-token-login` bundle in `users/ank/secrets.nix`, shared with
+  curiosity. git's https credential helper goes through gh.
+
+### Daemons: dinit in place of systemd
+
+`systemd --user` does not start by hand on a spark, even outside proot (EXP-20261207-k9yf4e).
+That experiment also showed that a process started detached with `setsid` survives logout. The
+logind session stays `closing`, which keeps the real user manager up, so `/run/user/<uid>` and
+the mounted secrets stay too. dinit (3 MB) was picked over process-compose (48 MB).
+
+- **Choosing services:** `neusis.proot-home.services = [ "<name>" … ]` picks systemd user
+  services the home already defines. `modules/homeModules/_proot-home/dinit.nix` translates
+  them into dinit services.
+- **What translates:** `ExecStart`, `ExecStartPre`, `Environment`, `EnvironmentFile`,
+  `WorkingDirectory`, `Type` (simple/exec → process, oneshot → scripted), `RemainAfterExit`,
+  `Restart` (no/always/on-failure), `RestartSec`.
+- **Dependencies and specifiers:** `Requires`/`Wants`/`After` between translated services;
+  `%h`, `%u`, `%%`, and `%t` in commands. `${VAR}` in a command is filled in at start from the
+  environment, inside quotes too, as systemd does. That matters because agenix paths are
+  literally `${XDG_RUNTIME_DIR}/agenix/<name>`, often inside a quoted `bash -c`.
+- **What fails evaluation:** anything that does not translate faithfully, with the reason.
+  That covers socket activation, timers, `Type=notify`/`forking`, other specifiers and command
+  prefixes. Nothing is dropped silently. Targets and `agenix.service` (the launcher does it)
+  are dropped deliberately.
+- **When dinit starts:** the launcher starts it detached inside the swap at login if it isn't
+  running. After a switch it restarts dinit only if the set of services changed, and stops it
+  when none are left. State is in `/ssd/kumar/.neusis/` (`dinit.sock`, `dinit.pid`, `log/`).
+- **`neusis-services`** (dinitctl on that socket) is on PATH inside: `neusis-services list`,
+  `neusis-services restart <name>`.
+- atuin's daemon is socket-activated, so it is off on the sparks; atuin writes its history
+  itself.
+
+### saarthi on lgspark1
+
+- **What runs:** `saarthi-node` and `saarthi-shells` under dinit.
+- **Reaching the hub:** the node joins Ank's leoank tailnet in userspace as
+  `saarthi-lgspark1`, which works from the lab network, and reaches the hub on ghost001 as
+  `saarthi-hub`.
+- **Tokens:** minted on the hub's admin page, so the hub's own config does not list them.
+  They are kept as `saarthiLgspark1{Node,Client}Token.age`.
+- **Which sparks get it:** the host bundle in `users/ank/hosts/lgspark.nix` imports the saarthi
+  bundles for the sparks in its `withSaarthi` list.
+- **`saarthi ctl`:** its token file gets a fixed path, `~/.config/saarthi/client-token`,
+  because ctl reads the path as written and expands only `~`.
+
+## Operating it
+
+| task | how |
+|---|---|
+| open a spark's home | `ssh lgspark<N>` (interactive), or `~/.neusis/hosts/<spark>/bin/launcher` |
+| run one command inside | `~/.neusis/hosts/<spark>/bin/launcher -c '<cmd>'` |
+| update a spark | inside or outside: `launcher switch` (builds `github:leoank/neusis`, so push first) or `launcher switch path:<checkout on the spark>` |
+| an unpushed tree | `git archive HEAD` → copy to the spark → untar into `/ssd/kumar/neusis-src` → `launcher switch path:/ssd/kumar/neusis-src` (how the 2026-12-08 installs were done) |
+| services | `neusis-services list`, `neusis-services restart <name>`; logs in `/ssd/kumar/.neusis/log/` |
+| after rotating a secret | `launcher switch` remounts it, but running services keep the old value: `neusis-services restart <name>` |
+| turn the login hand-over off on one spark | `touch ~/.neusis/hosts/<spark>/disable` |
+| first install on a spark | compute.md, "First install on a spark": build `…config.neusis.proot-home.launcher`, install it as `~/.neusis/hosts/<spark>/bin/launcher`, run `launcher switch` |
+
+**Adding saarthi to lgspark4 or lgspark5:**
+1. Mint a node token and a client token for the spark on the hub's admin page.
+2. Save each with `agenix edit modules/secrets/ank/saarthiLgspark<N>NodeToken.age` (and the
+   `ClientToken` one). Put **only the token** (`sn_…` / `sc_…`) in each file, not the hub's
+   `<name> <token>` line.
+3. Add the spark to `withSaarthi` in `users/ank/hosts/lgspark.nix`, and update
+   `modules/tests/machines/lgspark.test.nix`.
+4. Run `agenix rekey`, commit, then `launcher switch` on the spark.
+
+**Adding a spark** (say lgspark2, once it answers again):
+1. Make sure `/ssd/kumar/proot-exp/{bin,store-termux}` exist there (compute.md).
+2. Create its user key in `/ssd/kumar/.neusis` (0600 in 0700) and commit the `.pub` as
+   `modules/secrets/ank/lgspark<N>UserKey.pub`.
+3. Add its host key to `modules/machines/lgspark.nix`.
+4. Add it to `sparks` in `users/ank/hosts/lgspark.nix` and to the list in `users/ank/ank.nix`.
+5. Ank rekeys. Then do the first install.
+
+## Where the code is
+
+| file | what |
+|---|---|
+| `modules/homeModules/proot-home.nix` | the module: options, launcher and stub, guard, `reloadSystemd` no-op, dinit wiring, `neusis-services` |
+| `modules/homeModules/_proot-home/launcher.sh` | the launcher (template; `@…@` filled by the module) |
+| `modules/homeModules/_proot-home/bashrc.sh` | the `~/.bashrc` stub |
+| `modules/homeModules/_proot-home/dinit.nix` | systemd user services → dinit services |
+| `modules/lib/neusis-options.nix`, `modules/lib/neusisOS.nix` | the registry's `homes`: home-only machines, no system |
+| `modules/machines/lgspark.nix` | the sparks in the anklab registry (aarch64-linux, host keys) |
+| `modules/users/ank/hosts/lgspark.nix` | `host-lgspark<N>`: kumar, keys, proot paths, nix.conf, services, saarthi |
+| `modules/users/ank/ank.nix` | which bundles the sparks get |
+| `modules/users/ank/secrets.nix` | `secrets-base`, `gh-token-login` |
+| `modules/tests/homeModules/proot-home.test.nix`, `modules/tests/machines/lgspark.test.nix` | tests |
+
+## How we got here
+
+Everything was tried by experiment first (`notes/experiments/`). Most conclusions are still
+drafts awaiting Ank's approval (see "Pending").
+
+**The store (2026-12-02/03, phase items S0–S8):**
+
+| experiment | finding |
+|---|---|
+| EXP-20261202-jvnbcp | No root, no userns (AppArmor), no setuid Apptainer, `/ssd` persistent at the same path on every spark. |
+| EXP-20261202-jvnbjz | Only the **termux fork** of proot works: upstream 5.4/5.5 break `test -x`. |
+| EXP-20261202-p70j2j | proot-termux behaves the same on lgspark1, 4 and 5; same store paths everywhere. |
+| EXP-20261202-paxkzz | ptrace costs 2.3x on configure-heavy builds, 1.4x on compiling; CUDA works with the driver libraries bound in (PyTorch 18.6 TFLOP/s on the GB10). |
+| EXP-20261202-k46pnt | curiosity as the sparks' Hydra: abandoned (Ank: the sparks build). |
+| EXP-20261202-pfp5z8, -psew1a | The x86_64 cluster: nix-user-chroot inside SLURM jobs, GPUs included. |
+| EXP-20261202-paxk6w, -rabxdn, -szdwjv, -t0spmm, EXP-20261203-07bzhm | Sharing builds. A signed file cache (ADR-0025) beats `nix copy` over ssh and Attic; it gets a prune script and job templates. |
+| EXP-20261204-eh53pk | `/flash` beats Ceph for the cache, 2.3–3.6x faster fetches (ADR-0027). |
+
+Scientific Computing (2026-12-03/04) declined user namespaces and will not run a nix-daemon,
+so proot-termux stays. They provided `/net/flash/flash/kumar`.
+
+**The shared home (2026-12-04..07, phase items H1–H6):**
+
+| experiment | finding | consequence |
+|---|---|---|
+| EXP-20261204-evhv4d | A guarded `~/.bashrc` stub can hand interactive logins on sparks to a launcher, leaving hex and non-interactive shells alone (~3 ms). | The stub design. |
+| EXP-20261204-ez0kmz | A home with every file redirected into per-host XDG directories works, but home-manager still links some files under `~` (the cache home's `.keep`), and its `activate` needs the legacy nix commands beside `nix-env`. | The redirect leaks; the nixcmds hard link. |
+| EXP-20261204-fb3e1p | Layout B, a **swapped `$HOME`** in proot, runs a stock home with nothing in the real home. Per-file binds (layout A) leaked six files. A per-spark user key decrypts agenix. Activation inside proot reached the real user systemd. | ADR-0028: the swap; `reloadSystemd` a no-op; per-spark keys. |
+| EXP-20261207-h8n9nd | Under the swap, new top-level directories stay per spark; only `~/.ssh` and `~/.config/nix` need binding back; a signed cache push works inside; 0.17 s per login. | The bind list. |
+| EXP-20261207-k9yf4e | `systemd --user` won't start by hand; `setsid` daemons survive logout; dinit and process-compose both order and restart. | dinit, started by the launcher. |
+
+Ank's decisions on 2026-12-07:
+- go with the swapped home;
+- keep the cache's signing key as a plain file in the shared home, so jobs keep pushing;
+- give the sparks only gh and atuin secrets;
+- target lgspark1, 4 and 5;
+- run the saarthi node there too.
+
+**The implementation** (branch `neusis/spark-home`, merged 2026-12-08). Commits in order:
+
+| commit | what |
+|---|---|
+| e6d9962 | the registry's `homes` (home-only machines) |
+| 0ef5300 | `homeModules.proot-home` (launcher, stub, guard) |
+| 40e157f | `ank@lgspark{1,4,5}`, `secrets-base`, per-spark keys |
+| b764cf8 | the dinit translator and the launcher's services |
+| 6cb3521 | state in `/ssd/kumar/.neusis`; atuin daemon off |
+| 02f49d7 | `${VAR}` expansion in translated commands |
+| 7315ccc | saarthi on lgspark1 |
+| 4406c9d | Ank's rekey |
+| 68a7440 | `gh-token-login` |
+| a5b02d7, a77fc77 | lgspark1's saarthi tokens: rotated, then fixed to hold the bare tokens |
+
+**The installs (2026-12-08):** lgspark4 first (no saarthi), then lgspark1 and 5. Each spark
+built its own home in a few minutes; lgspark1's launcher took 15 minutes, mostly fetching.
+
+## What went wrong, and the lessons
+
+- **A literal `${XDG_RUNTIME_DIR}` in the node's token path.** systemd fills in `${VAR}` in
+  `ExecStart` even inside quotes; bash does not. The first translator passed saarthi-node's
+  quoted `bash -c` through unchanged, so the node would have read a literal
+  `${XDG_RUNTIME_DIR}/…` path. It was caught by reading the generated command before
+  installing. Now translated commands are expanded at start, with a test.
+- **gh logged out after the first install**, although the token was mounted. The wrapper that
+  logs gh in from the secret lived only in curiosity's host bundle. It was moved into the
+  shared `gh-token-login` bundle; curiosity's derivation came out identical.
+- **`unknown node token` from the hub**, twice. The first time Ank rotated the token. The cause
+  was the files' format: they held the hub's token-list lines (`lgspark1 sn_…`), and the node
+  sent the whole line. It was found by checking the file's shape (length, where `sn_` starts,
+  the space) without printing it, against saarthi's source (`mint` = prefix + 43 characters).
+  A token file holds the bare token.
+- **A rotated secret is not picked up by a running service.** The switch remounted it, but the
+  node kept the old token in memory. `neusis-services restart`. The systemd machines have the
+  same gap.
+- **The first lgspark4 build failed** because codeberg.org returned 503 for a neovim plugin.
+  The retry worked. Public forges fail; the lab cache only helps once a spark has pushed.
+- **Agent-side traps:**
+  - `$?` after `$(date)` inside an `echo` reports the date's status, not the command's (it
+    printed "exit 0" for a failed switch).
+  - The default shell's `sed` is GNU, so no `-i ''`.
+  - `bash -ic` on a spark now execs the interactive zsh and waits; test a login by piping
+    commands into `ssh -tt`.
+  - `pgrep -f` matches the ssh command that runs it.
+  - An ssh session whose client is killed stays active while its remote command runs, which
+    spoiled the first logout test in k9yf4e.
+  - `git apply --unidiff-zero` misplaced hunks when undoing nixfmt's reformatting of untouched
+    code. Filter formatter changes per hunk and check the test count.
+  - The `yajna run --script` stub left a stray `RUN-STUB` to move and fix by hand.
+- **Leaks into the real home** during the experiments (layout A's six files, a stray `~/ssd`)
+  were found by comparing the home's top level with birth times, then removed. The installs
+  were checked the same way: the real home gained only `~/.neusis`.
+
+## Pending
+
+**For Ank:**
+- [ ] Log in to Claude once inside lgspark1's home. The node's usage reporting can't find
+  `~/.claude/.credentials.json`.
+- [ ] Push main so `launcher switch` with no argument (`github:leoank/neusis`) builds the merged
+  config.
+- [ ] saarthi on lgspark4 and lgspark5: mint and save their tokens (bare, see above). The agent
+  wires the rest.
+- [ ] Approve or revise the draft conclusions (`review: pending`). These are ez0kmz, fb3e1p,
+  h8n9nd and k9yf4e (2026-12-04/07), plus the store-phase drafts listed under the phase's D1,
+  and ADR-0025, 0027 and 0028.
+- [ ] Phase items still open: N3 (lgspark1's 5 Gbit/s port, to Scientific Computing), D2b
+  (agenix `$TMPDIR` report upstream), D3 (rogue's Ceph mount across a reboot, then H3), D6, D7
+  (bbaum-pc-5's /24 routes).
+- [ ] The old dangling `~/.nix-profile` in the shared home from 2026-10-19 (phase H2): remove or
+  keep. It is invisible inside the swap.
+
+**Open design work:**
+- [ ] **direnv layouts per spark (phase H5).** A project under `~/workspace` is shared, so its
+  `.direnv/` (nix-direnv's cached shell and GC roots) is shared between sparks whose stores
+  differ. Set `direnv_layout_dir` to a per-spark directory on `/ssd` in the spark homes, with a
+  test. The experiments recommended it, but it is not implemented.
+- [ ] **`saarthi ctl` on the sparks.** Its config names `http://ghost001:7700`, which only a
+  machine on the tailnet resolves. The spark is not on it (only the node's userspace identity
+  is). Needs a saarthi-side way, such as ctl going through the node; this is not a neusis
+  change.
+- [ ] **Push the homes to the lab cache.** Each spark builds and fetches its home separately.
+  A `push_closure` of the activation package after a switch (compute.md) would let the next
+  spark substitute it.
+- [ ] **Services after a reboot.** dinit starts at the next interactive login, not at boot (no
+  linger, no systemd). A spark that reboots runs saarthi only once someone logs in.
+- [ ] **Restart services when their secrets change.** For example, the launcher's switch could
+  restart services whose secret files changed. Today it is a manual `neusis-services restart`.
+- [ ] **The proot and nix binaries are hand-placed** on each spark's `/ssd`, not built or
+  checked by neusis. A new spark needs them first.
+- [ ] **lgspark2** has been down since November; add it when it answers.
+- [ ] **S7c:** rogue offloading aarch64-linux builds to a spark (an ssh-ng builder whose remote
+  nix runs in proot). Untested as a builder.
+- [ ] **Keep-awake** is refused by the spark's logind (no polkit rule). Harmless: a spark does
+  not sleep.
