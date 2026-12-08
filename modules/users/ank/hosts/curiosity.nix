@@ -10,11 +10,12 @@
       pkgs,
       ...
     }:
-    let
-      token = config.age.secrets.ghauthToken.path;
-    in
     {
-      imports = [ self.neusis.users.ank.hmBundles.host ];
+      imports = [
+        self.neusis.users.ank.hmBundles.host
+        # the gh login, from the ghauthToken home secret
+        self.neusis.users.ank.hmBundles.gh-token-login
+      ];
       ank.host.name = "curiosity";
 
       # GNOME draws no title bar for a Wayland client that draws its own, so kitty's hidden
@@ -57,22 +58,6 @@
           IdentityFile = config.age.secrets.curiosityGithubSshKey.path;
           IdentitiesOnly = true;
         };
-      };
-
-      # gh logs in with the ghauthToken home secret, read by gh itself at each run: a login
-      # that survives the live disk's reboots, without the token in every shell's
-      # environment. git's https credential helper goes through gh too.
-      programs.gh.package = pkgs.symlinkJoin {
-        name = "gh-${pkgs.gh.version}";
-        inherit (pkgs.gh) version meta;
-        paths = [ pkgs.gh ];
-        nativeBuildInputs = [ pkgs.makeWrapper ];
-        postBuild = ''
-          wrapProgram $out/bin/gh --run '
-            if [ -z "''${GH_TOKEN-}" ] && [ -r ${token} ]; then
-              GH_TOKEN=$(<${token}); export GH_TOKEN
-            fi'
-        '';
       };
 
       # sandhi's state where machines/curiosity.nix keeps it (/var/lib, restored from and

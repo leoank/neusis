@@ -56,6 +56,30 @@
       };
     };
 
+  # gh logs in with the ghauthToken home secret, read by gh itself at each run: a login that
+  # survives without `gh auth login` on the machine and keeps the token out of every shell's
+  # environment. git's https credential helper goes through gh too. For machines without a
+  # login of their own (curiosity's live disk, the LMB sparks).
+  flake.neusis.users.ank.hmBundles.gh-token-login =
+    { config, pkgs, ... }:
+    let
+      token = config.age.secrets.ghauthToken.path;
+    in
+    {
+      programs.gh.package = pkgs.symlinkJoin {
+        name = "gh-${pkgs.gh.version}";
+        inherit (pkgs.gh) version meta;
+        paths = [ pkgs.gh ];
+        nativeBuildInputs = [ pkgs.makeWrapper ];
+        postBuild = ''
+          wrapProgram $out/bin/gh --run '
+            if [ -z "''${GH_TOKEN-}" ] && [ -r ${token} ]; then
+              GH_TOKEN=$(<${token}); export GH_TOKEN
+            fi'
+        '';
+      };
+    };
+
   # Secrets bundle — all of ank's agenix-rekey home secrets (personal tokens).
   flake.neusis.users.ank.hmBundles.secrets =
     { config, ... }:

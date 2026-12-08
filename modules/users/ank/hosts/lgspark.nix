@@ -27,6 +27,8 @@ let
       imports = [
         self.neusis.users.ank.hmBundles.host
         self.homeModules.proot-home
+        # the gh login, from the ghauthToken home secret
+        self.neusis.users.ank.hmBundles.gh-token-login
       ]
       ++ lib.optionals saarthi [
         self.neusis.users.ank.hmBundles.saarthi-node
