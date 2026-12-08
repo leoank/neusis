@@ -111,17 +111,24 @@
           };
         };
 
-        # The stub only execs a machine's launcher where one exists and it is not disabled.
+        # The stub only runs a machine's launcher where one exists and it is not disabled; when
+        # the launcher ends the shell ends too, unless `launcher exit` left its marker.
         test-stub-execs-only-an-installed-launcher = {
           expr = {
             path = lib.hasInfix "__nl=${hd}/.neusis/hosts/$__nh/bin/launcher" stub;
             guarded = lib.hasInfix ''if [ -x "$__nl" ] && [ ! -e "${hd}/.neusis/hosts/$__nh/disable" ]; then'' stub;
             interactiveOnly = lib.hasInfix "case $- in *i*) ;; *) return 0 ;; esac" stub;
+            exitToBash = lib.hasInfix ''if [ -e "${hd}/.neusis/hosts/$__nh/exit.$$" ]; then'' stub;
+            logoutOtherwise = lib.hasInfix "exit $__nr" stub;
+            launcherExit = has '': >"$H/exit.$NEUSIS_STUB_PID" && kill -HUP "$PPID"'';
           };
           expected = {
             path = true;
             guarded = true;
             interactiveOnly = true;
+            exitToBash = true;
+            logoutOtherwise = true;
+            launcherExit = true;
           };
         };
 

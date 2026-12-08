@@ -10,6 +10,8 @@
 #                             @flake@), activate it inside the swap, then remount the secrets
 #                             and (re)start the services with the new launcher
 #   launcher services         mount the secrets again and (re)start the home's services
+#   launcher exit             in the zsh a login started: end it and drop to that login's bash,
+#                             outside the home (`exit` instead logs out)
 # The home's services (neusis.proot-home.services) run under dinit inside the swap, started
 # detached at login when it is not running (EXP-20261207-k9yf4e); `neusis-services` (dinitctl)
 # talks to it. Anything missing gives plain bash with one warning line (switch fails instead).
@@ -25,7 +27,7 @@ fallback() {
   NEUSIS_ENV=fallback exec bash -i
 }
 case ${1-} in
-  switch | services) fail() { echo "neusis: $*" >&2; exit 1; } ;;
+  switch | services | exit) fail() { echo "neusis: $*" >&2; exit 1; } ;;
   *) fail() { fallback "$@"; } ;;
 esac
 [ -x "$P" ] || fail "no proot at $P"
@@ -105,6 +107,13 @@ case ${1-} in
   services)
     secrets always
     services
+    exit 0
+    ;;
+  exit)
+    # the stub that started this login waits in bash; mark it, then end the shell this ran in
+    [ -n "$inside" ] && [ -n "${NEUSIS_STUB_PID-}" ] ||
+      fail "launcher exit works in the zsh an ssh login opened; here, type exit"
+    : >"$H/exit.$NEUSIS_STUB_PID" && kill -HUP "$PPID"
     exit 0
     ;;
 esac

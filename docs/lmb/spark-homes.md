@@ -76,6 +76,9 @@ from outside proot, that is a subdirectory of the shared home, and nothing else 
   - It acts only in an interactive shell, only on a host with a launcher, and only outside the
     launcher. `ssh spark cmd`, scp, rsync, SLURM jobs and hex are untouched.
   - `touch ~/.neusis/hosts/<spark>/disable` turns it off for one spark.
+  - The stub runs the launcher as a child. When the zsh ends, the stub ends the login
+    (`exit` logs out), unless `launcher exit` asked to drop to the login's plain bash, outside
+    the home. The stub's marker for that is `~/.neusis/hosts/<spark>/exit.<pid>`.
   - If proot or nix is missing, the launcher falls back to plain bash with a one-line warning.
 
 ### The Nix environment inside
@@ -168,7 +171,9 @@ the mounted secrets stay too. dinit (3 MB) was picked over process-compose (48 M
 | an unpushed tree | `git archive HEAD` → copy to the spark → untar into `/ssd/kumar/neusis-src` → `launcher switch path:/ssd/kumar/neusis-src` (how the 2026-12-08 installs were done) |
 | services | `neusis-services list`, `neusis-services restart <name>`; logs in `/ssd/kumar/.neusis/log/` |
 | after rotating a secret | `launcher switch` remounts it, but running services keep the old value: `neusis-services restart <name>` |
-| turn the login hand-over off on one spark | `touch ~/.neusis/hosts/<spark>/disable` |
+| leave the home for plain bash, staying logged in | `launcher exit` in the zsh the login opened (`exit` logs out instead) |
+| plain bash from the start | `ssh -t lgspark<N> bash --norc -i`, or `ssh -t lgspark<N> 'NEUSIS_ENV=off exec bash -i'` (normal `~/.bashrc`) |
+| turn the login hand-over off on one spark | `touch ~/.neusis/hosts/<spark>/disable` (works from inside too: `~/.neusis` is bound back) |
 | first install on a spark | compute.md, "First install on a spark": build `…config.neusis.proot-home.launcher`, install it as `~/.neusis/hosts/<spark>/bin/launcher`, run `launcher switch` |
 
 **Adding saarthi to lgspark4 or lgspark5:**
@@ -282,7 +287,8 @@ built its own home in a few minutes; lgspark1's launcher took 15 minutes, mostly
 - **No `launcher` on PATH at first.** The launcher lived only at its full path, so `launcher
   switch` inside the home was "command not found" (Ank, 2026-12-08). The home now puts a
   `launcher` command on PATH. Run from inside, the launcher runs nested in proot (about 0.15 s),
-  and it leaves dinit alone there.
+  and it leaves dinit alone there. The same day `launcher exit` was added. The stub had
+  `exec`'d the launcher, so there was no bash to go back to; it now runs it as a child.
 - **Agent-side traps:**
   - `$?` after `$(date)` inside an `echo` reports the date's status, not the command's (it
     printed "exit 0" for a failed switch).

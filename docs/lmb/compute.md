@@ -178,6 +178,8 @@ writes:
 - The stub does nothing on machines without a launcher, in non-interactive shells, or inside
   the launcher.
 - `touch ~/.neusis/hosts/<spark>/disable` turns it off for one spark.
+- `launcher exit` in that zsh drops to the login's plain bash, outside the home; `exit` logs
+  out.
 
 Later updates: `launcher switch` inside the home (`launcher` is on PATH there), or the full
 path from any other shell on the spark (`launcher switch path:<checkout>`
