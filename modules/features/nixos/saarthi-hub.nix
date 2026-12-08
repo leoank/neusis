@@ -17,6 +17,15 @@
 #                        requests to it and it adds the token (saarthi ADR-0051), so the hub
 #                        reaches api.anthropic.com for every turn under them, and
 #                        revoking a node's line in saarthiNodeTokens cuts it off.
+#   saarthiSecretsKey    the key the Claude tokens added from the admin page are sealed
+#                        under (saarthi ADR-0082): 32 random bytes as hex, made by agenix-rekey's
+#                        generator (`agenix generate`, then `agenix rekey -a`; nobody types
+#                        it). Made once: a new key leaves the stored Claude tokens unreadable,
+#                        so never regenerate it.
+#
+# The token files above are the hub's bootstrap: people, client and node tokens and Claude
+# tokens can also be added, rotated and revoked from the admin page, where the hub keeps
+# them in its record, and a line in a file can be revoked there too.
 #
 # ntfy is self-hosted and reachable over the tailnet only (its port is not
 # opened on the host firewall or the OCI security list). The hub posts to the
@@ -98,6 +107,13 @@
         owner = "saarthi-hub";
         group = "saarthi-hub";
       };
+      # agenix-rekey's own `hex` generator makes 24 bytes; the hub wants 32
+      age.secrets.saarthiSecretsKey = {
+        rekeyFile = ../../secrets/ank/saarthiSecretsKey.age;
+        generator.script = { pkgs, ... }: "${pkgs.openssl}/bin/openssl rand -hex 32";
+        owner = "saarthi-hub";
+        group = "saarthi-hub";
+      };
 
       services.saarthi-hub = {
         enable = true;
@@ -111,21 +127,19 @@
         nodeTokensFile = config.age.secrets.saarthiNodeTokens.path;
         clientTokensFile = config.age.secrets.saarthiClientTokens.path;
         claudeTokensFile = config.age.secrets.saarthiClaudeTokens.path;
+        secretsKeyFile = config.age.secrets.saarthiSecretsKey.path;
         # a throwaway Haiku turn per Claude account about every half hour keeps
         # every account's usage fresh (saarthi ADR-0043); ghost001 allows headless
         # sessions and has no Claude login of its own
         usageProbeNode = "ghost001";
         ntfy = "http://127.0.0.1:2586/saarthi";
-        extraArgs = [
-          "--admin-listen"
-          "0.0.0.0:${toString adminPort}"
-          "--admin-origin"
-          "https://${adminName}:${toString adminPort}"
-          "--admin-cert"
-          "${dataDir}/admin.crt"
-          "--admin-key"
-          "${dataDir}/admin.key"
-        ];
+        # opened on tailscale0 below, not by the module's openFirewall
+        admin = {
+          listen = "0.0.0.0:${toString adminPort}";
+          origin = "https://${adminName}:${toString adminPort}";
+          certFile = "${dataDir}/admin.crt";
+          keyFile = "${dataDir}/admin.key";
+        };
       };
       networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ adminPort ];
 
