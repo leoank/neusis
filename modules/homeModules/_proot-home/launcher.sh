@@ -13,9 +13,13 @@
 # The home's services (neusis.proot-home.services) run under dinit inside the swap, started
 # detached at login when it is not running (EXP-20261207-k9yf4e); `neusis-services` (dinitctl)
 # talks to it. Anything missing gives plain bash with one warning line (switch fails instead).
+# Inside the home it is `launcher` on PATH. There it does everything but start or stop dinit,
+# which would then run under that shell's proot rather than detached from it; the next login
+# restarts dinit if the services changed.
 set -u
 H=@root@/hosts/@host@ R=@storeDir@ P=@proot@ N=@nix@ C=@nixCommandsDir@ S=@stateDir@
 DD=@dinitServices@ DI=@dinit@
+inside=${NEUSIS_PROOT_HOME:+1}
 fallback() {
   echo "neusis: $*; plain bash" >&2
   NEUSIS_ENV=fallback exec bash -i
@@ -67,9 +71,15 @@ secrets() {
 # dinit for the home's services, detached and inside the swap; restarted when a switch changed
 # them, stopped when the home has none left
 services() {
-  local pid
+  local pid running=
   pid=$(cat "$S/dinit.pid" 2>/dev/null)
-  if [ -n "$pid" ] && grep -qa '/bin/dinit' "/proc/$pid/cmdline" 2>/dev/null; then
+  [ -n "$pid" ] && grep -qa '/bin/dinit' "/proc/$pid/cmdline" 2>/dev/null && running=1
+  if [ -n "$inside" ]; then
+    { [ -n "$running" ] && [ "$(cat "$S/dinit.dir" 2>/dev/null)" = "$DD" ]; } || [ -z "$running$DD" ] ||
+      echo "neusis: the services changed; they restart at your next login to @host@" >&2
+    return 0
+  fi
+  if [ -n "$running" ]; then
     [ -n "$DD" ] && [ "$(cat "$S/dinit.dir" 2>/dev/null)" = "$DD" ] && return 0
     "$P" -b "$R:/nix" "$(dirname "$(cat "$S/dinit.bin" 2>/dev/null || echo "$DI/bin/dinit")")/dinitctl" \
       -u -p "$S/dinit.sock" shutdown >/dev/null 2>&1

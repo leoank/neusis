@@ -326,6 +326,22 @@
           };
         };
 
+        # `launcher` on PATH inside the home, pointing at this machine's launcher outside the
+        # store; from inside, the launcher never starts or stops dinit (it would run under that
+        # shell's proot), it only says the next login will.
+        test-launcher-on-path-inside = {
+          expr = {
+            command = lib.elem "launcher" (map lib.getName home.home.packages);
+            inside = has "inside=\${NEUSIS_PROOT_HOME:+1}";
+            guard = has "restart at your next login to box1";
+          };
+          expected = {
+            command = true;
+            inside = true;
+            guard = true;
+          };
+        };
+
         test-untranslatable-service-fails = {
           expr =
             (eval {

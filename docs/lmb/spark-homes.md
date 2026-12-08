@@ -138,7 +138,8 @@ the mounted secrets stay too. dinit (3 MB) was picked over process-compose (48 M
 - **When dinit starts:** the launcher starts it detached inside the swap at login if it isn't
   running. After a switch it restarts dinit only if the set of services changed, and stops it
   when none are left. State is in `/ssd/kumar/.neusis/` (`dinit.sock`, `dinit.pid`, `log/`).
-- **`neusis-services`** (dinitctl on that socket) is on PATH inside: `neusis-services list`,
+- **`launcher`** (the launcher, which lives outside the store) and **`neusis-services`**
+  (dinitctl on that socket) are on PATH inside: `neusis-services list`,
   `neusis-services restart <name>`.
 - atuin's daemon is socket-activated, so it is off on the sparks; atuin writes its history
   itself.
@@ -162,7 +163,8 @@ the mounted secrets stay too. dinit (3 MB) was picked over process-compose (48 M
 |---|---|
 | open a spark's home | `ssh lgspark<N>` (interactive), or `~/.neusis/hosts/<spark>/bin/launcher` |
 | run one command inside | `~/.neusis/hosts/<spark>/bin/launcher -c '<cmd>'` |
-| update a spark | inside or outside: `launcher switch` (builds `github:leoank/neusis`, so push first) or `launcher switch path:<checkout on the spark>` |
+| update a spark | inside the home: `launcher switch` (builds `github:leoank/neusis`, so push first) or `launcher switch path:<checkout on the spark>`. Outside it (plain bash) the same with the full path `~/.neusis/hosts/<spark>/bin/launcher` |
+| the services after a switch from inside | the switch remounts the secrets but leaves dinit alone (started from inside, dinit would run under your login's proot, not detached). If the services changed it says so; they restart at your next login. A switch from outside proot restarts them at once |
 | an unpushed tree | `git archive HEAD` → copy to the spark → untar into `/ssd/kumar/neusis-src` → `launcher switch path:/ssd/kumar/neusis-src` (how the 2026-12-08 installs were done) |
 | services | `neusis-services list`, `neusis-services restart <name>`; logs in `/ssd/kumar/.neusis/log/` |
 | after rotating a secret | `launcher switch` remounts it, but running services keep the old value: `neusis-services restart <name>` |
@@ -277,6 +279,10 @@ built its own home in a few minutes; lgspark1's launcher took 15 minutes, mostly
   same gap.
 - **The first lgspark4 build failed** because codeberg.org returned 503 for a neovim plugin.
   The retry worked. Public forges fail; the lab cache only helps once a spark has pushed.
+- **No `launcher` on PATH at first.** The launcher lived only at its full path, so `launcher
+  switch` inside the home was "command not found" (Ank, 2026-12-08). The home now puts a
+  `launcher` command on PATH. Run from inside, the launcher runs nested in proot (about 0.15 s),
+  and it leaves dinit alone there.
 - **Agent-side traps:**
   - `$?` after `$(date)` inside an `echo` reports the date's status, not the command's (it
     printed "exit 0" for a failed switch).
@@ -298,8 +304,6 @@ built its own home in a few minutes; lgspark1's launcher took 15 minutes, mostly
 **For Ank:**
 - [ ] Log in to Claude once inside lgspark1's home. The node's usage reporting can't find
   `~/.claude/.credentials.json`.
-- [ ] Push main so `launcher switch` with no argument (`github:leoank/neusis`) builds the merged
-  config.
 - [ ] saarthi on lgspark4 and lgspark5: mint and save their tokens (bare, see above). The agent
   wires the rest.
 - [ ] Approve or revise the draft conclusions (`review: pending`). These are ez0kmz, fb3e1p,

@@ -179,7 +179,8 @@ writes:
   the launcher.
 - `touch ~/.neusis/hosts/<spark>/disable` turns it off for one spark.
 
-Later updates: `launcher switch` from any shell on the spark (`launcher switch path:<checkout>`
+Later updates: `launcher switch` inside the home (`launcher` is on PATH there), or the full
+path from any other shell on the spark (`launcher switch path:<checkout>`
 for an unpushed tree).
 
 ## Nix in a SLURM job: nix-user-chroot

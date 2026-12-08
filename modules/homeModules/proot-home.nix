@@ -202,7 +202,13 @@
           dinitServices = if hasServices then dinit.texts else { };
         };
 
-        home.packages = lib.optional hasServices (
+        home.packages = [
+          # the launcher, as `launcher switch` from inside the home (it lives outside the store)
+          (pkgs.writeShellScriptBin "launcher" ''
+            exec ${q "${dir}/bin/launcher"} "$@"
+          '')
+        ]
+        ++ lib.optional hasServices (
           pkgs.writeShellScriptBin "neusis-services" ''
             # this home's services under dinit (homeModules/proot-home.nix), e.g. `neusis-services list`
             exec ${pkgs.dinit}/bin/dinitctl -u -p ${q "${cfg.stateDir}/dinit.sock"} "$@"
