@@ -68,7 +68,9 @@ machines and from the other sparks. Three layouts were tried on lgspark4 under a
     into dinit services, which the launcher runs detached inside the swap (EXP-20261207-k9yf4e:
     `systemd --user` does not start by hand; detached processes survive logout; dinit 3 MB
     against process-compose's 48 MB).
-  - **saarthi** (Ank wants the node on the sparks) then needs only each spark's node and client
-    tokens, on the hub and as home secrets.
+  - **saarthi** (2026-12-08): the node and its shell holder run under dinit on the sparks
+    with their own tokens (lgspark1 first), minted from the hub's admin page, so the hub's
+    config is unchanged (Ank). The translator expands `${VAR}` as systemd does, since the
+    node's token paths sit inside a quoted `bash -c`.
 - Supersedes nothing. The redirect's assertion module from EXP-20261204-ez0kmz is not carried
   into neusis.

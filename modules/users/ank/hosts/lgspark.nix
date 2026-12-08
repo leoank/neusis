@@ -5,6 +5,10 @@
 # Home secrets: only the `secrets-base` bundle (gh token, atuin), decrypted with the spark's own
 # user key in /ssd/kumar/.neusis (0600 in 0700; the host keys are root-only) and rekeyed to it
 # under rekeyed/hm/ank-<spark>. The launcher mounts them at login (no systemd in proot).
+#
+# saarthi's node, on the sparks that have their tokens (`saarthiLgspark<N>NodeToken` and
+# `…ClientToken`, minted from the hub's admin page, so the hub is not told of them here): with
+# its shell holder, under dinit in the swap, and its tokens and tailnet key as home secrets.
 { self, lib, ... }:
 let
   sparks = [
@@ -12,13 +16,21 @@ let
     "lgspark4"
     "lgspark5"
   ];
+  withSaarthi = [ "lgspark1" ];
   bundle =
     name:
     { config, lib, ... }:
+    let
+      saarthi = lib.elem name withSaarthi;
+    in
     {
       imports = [
         self.neusis.users.ank.hmBundles.host
         self.homeModules.proot-home
+      ]
+      ++ lib.optionals saarthi [
+        self.neusis.users.ank.hmBundles.saarthi-node
+        self.neusis.users.ank.hmBundles.saarthi-node-secrets
       ];
       ank.host.name = name;
 
@@ -34,6 +46,14 @@ let
       # not do; without it atuin writes its history itself.
       programs.atuin.daemon.enable = lib.mkForce false;
 
+      # `saarthi ctl` reads its token file's path as written, so the client token gets a fixed
+      # one (agenix's default is ${XDG_RUNTIME_DIR}/agenix/<name>, which only the node's command
+      # expands). It is a link in the spark's own home, made when the launcher mounts the secrets.
+      age.secrets = lib.mkIf saarthi {
+        "saarthiLgspark${lib.removePrefix "lgspark" name}ClientToken".path =
+          "${config.home.homeDirectory}/.config/saarthi/client-token";
+      };
+
       neusis.proot-home = {
         enable = true;
         host = name;
@@ -42,6 +62,10 @@ let
         proot = "/ssd/kumar/proot-exp/bin/termux/bin/proot";
         nix = "/ssd/kumar/proot-exp/bin/nix";
         stateDir = "/ssd/kumar/.neusis";
+        services = lib.optionals saarthi [
+          "saarthi-node"
+          "saarthi-shells"
+        ];
         # ssh, and the lab cache's signing key, so a spark pushes with the key jobs use
         # (ADR-0028; EXP-20261207-h8n9nd)
         bindBack = [

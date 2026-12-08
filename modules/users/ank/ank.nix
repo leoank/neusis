@@ -83,8 +83,8 @@
       }
       # The LMB sparks (hosts/lgspark.nix, ADR-0028): the shell, the editor and the agents, behind
       # a swapped $HOME in proot; of the home secrets only gh and atuin, with each spark's own key.
-      # No sandhi or nitya: daemons need systemd, which proot does not have. (The saarthi node
-      # waits for the sparks' tokens and a way to run it from the launcher.)
+      # No sandhi or nitya. saarthi's node runs under dinit on the sparks with their own tokens,
+      # which their host bundle imports.
       // lib.genAttrs [ "lgspark1" "lgspark4" "lgspark5" ] (name: [
         self.neusis.features.agnostic.nix-pkgs
         b.kalam-ide

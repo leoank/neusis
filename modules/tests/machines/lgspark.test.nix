@@ -1,6 +1,6 @@
 # Invariants of the LMB sparks (machines/lgspark.nix): home-only machines with ank's home as
 # kumar behind a swapped $HOME in proot (ADR-0028), and home secrets limited to gh and atuin,
-# each spark with its own user key.
+# and saarthi's tokens where its node runs, each spark with its own user key.
 { self, ... }:
 {
   perSystem =
@@ -85,11 +85,16 @@
               dir = lib.hasSuffix "/secrets/rekeyed/hm/ank-${name}" (toString c.age.rekey.localStorageDir);
             }
           ) sparks;
-          expected = map (_: {
+          expected = map (name: {
             secrets = [
               "atuinKey"
               "atuinSession"
               "ghauthToken"
+            ]
+            ++ lib.optionals (name == "lgspark1") [
+              "saarthiLgspark1ClientToken"
+              "saarthiLgspark1NodeToken"
+              "saarthiNodeTailnetKey"
             ];
             ids = [ "/ssd/kumar/.neusis/id_ed25519" ];
             key = true;
@@ -97,15 +102,53 @@
           }) sparks;
         };
 
-        # No daemons that need systemd (proot has none).
-        test-no-daemons = {
-          expr = {
-            saarthi = h4.services.saarthi-node.enable or false;
-            sandhi = h4.services.sandhi.enable or false;
-          };
+        # saarthi's node where the spark has its tokens (lgspark1): it and its shell holder under
+        # dinit, with the spark's tokens, `saarthi ctl` on a client token at a path it reads as
+        # written. Elsewhere no services, and no sandhi on any (it needs systemd).
+        test-saarthi-where-its-tokens-are = {
+          expr =
+            let
+              h1 = home "lgspark1";
+            in
+            {
+              node = {
+                inherit (h1.services.saarthi-node) enable name hub;
+                token = h1.services.saarthi-node.tokenFile == h1.age.secrets.saarthiLgspark1NodeToken.path;
+              };
+              dinit = builtins.attrNames h1.neusis.proot-home.dinitServices;
+              ctlToken =
+                lib.hasInfix ''token_file = "/lmb/home/kumar/.config/saarthi/client-token"''
+                  h1.xdg.configFile."saarthi/ctl.toml".text;
+              lgspark4 = {
+                saarthi = h4.services.saarthi-node.enable or false;
+                services = h4.neusis.proot-home.services;
+              };
+              sandhi = map (n: (home n).services.sandhi.enable or false) sparks;
+              failed = t.failedAssertions h1;
+            };
           expected = {
-            saarthi = false;
-            sandhi = false;
+            node = {
+              enable = true;
+              name = "lgspark1";
+              hub = "http://saarthi-hub:7700";
+              token = true;
+            };
+            dinit = [
+              "boot"
+              "saarthi-node"
+              "saarthi-shells"
+            ];
+            ctlToken = true;
+            lgspark4 = {
+              saarthi = false;
+              services = [ ];
+            };
+            sandhi = [
+              false
+              false
+              false
+            ];
+            failed = [ ];
           };
         };
       };
