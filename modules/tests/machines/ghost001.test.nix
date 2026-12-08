@@ -431,9 +431,14 @@
                 "nityaServerTsAuthKey"
                 "nityaDelegateKey"
               ];
+              # Microsoft calendars through nitya's Entra app (nitya ADR-0019)
+              microsoft = lib.hasInfix "--microsoft-client-id fafa5d61-7a93-4d6d-8b0d-5adcb3c978e0" (
+                builtins.unsafeDiscardStringContext s.ExecStart
+              );
             };
           expected = {
             on = true;
+            microsoft = true;
             creds = [
               "authkey:${cfg.age.secrets.nityaServerTsAuthKey.path}"
               "delegate-key:${cfg.age.secrets.nityaDelegateKey.path}"

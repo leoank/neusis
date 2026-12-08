@@ -172,6 +172,9 @@
           rekeyFile = ../secrets/ank/nityaGoogleClient.age;
           owner = "ank";
         };
+        # nitya's Entra app registration (nitya ADR-0019), a public client and so not a secret:
+        # the server syncs Microsoft 365 and Outlook.com calendars with it.
+        services.nitya-server.microsoftClientId = "fafa5d61-7a93-4d6d-8b0d-5adcb3c978e0";
 
         # The 100 GB block volume from the `oci-anklab` stack (formatted
         # by hand with `mkfs.ext4 -L data`; moved from a 150 GB one on
