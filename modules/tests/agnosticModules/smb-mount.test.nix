@@ -157,6 +157,38 @@
             agents = [ ];
           };
         };
+
+        # The docs site renders every option under a placeholder name (`<name>`); `url`'s default
+        # once looked itself up in cfg.mounts by that name and failed the docs build from
+        # 2026-12-02 to 2026-12-08. It reads its own submodule now, with a defaultText for the docs.
+        test-options-render-for-the-docs = {
+          expr =
+            let
+              sys = self.inputs.nixpkgs.lib.nixosSystem {
+                inherit (t) specialArgs;
+                modules = [
+                  t.fixtures.nixosBase
+                  { nixpkgs.hostPlatform = "x86_64-linux"; }
+                  self.nixosModules.smb-mount
+                ];
+              };
+              docs = lib.optionAttrSetToDocList sys.options.neusis.services.smb-mount;
+              url = lib.findFirst (o: lib.hasSuffix ".url" o.name) null docs;
+            in
+            {
+              rendered = builtins.stringLength (builtins.toJSON docs) > 0;
+              urlName = url.name;
+              urlDefault = url.default.text;
+              # and a real mount still derives it
+              derived = nixos.neusis.services.smb-mount.mounts.lab.url;
+            };
+          expected = {
+            rendered = true;
+            urlName = "neusis.services.smb-mount.mounts.<name>.url";
+            urlDefault = ''"//''${server}/''${share}[/''${path}]"'';
+            derived = "//smb.example.org/cephfs/kumar";
+          };
+        };
       };
     };
 }

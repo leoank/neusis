@@ -37,7 +37,7 @@
       isDarwin = options ? launchd;
 
       mountType = lib.types.submodule (
-        { name, ... }:
+        { config, ... }:
         {
           options = {
             server = lib.mkOption {
@@ -96,11 +96,12 @@
             url = lib.mkOption {
               type = lib.types.str;
               readOnly = true;
-              default =
-                let
-                  m = cfg.mounts.${name};
-                in
-                "//${m.server}/${m.share}${lib.optionalString (m.path != "") "/${m.path}"}";
+              # from the submodule's own values, not cfg.mounts.${name}: the docs evaluate the
+              # option under a placeholder name that is not in cfg.mounts
+              default = "//${config.server}/${config.share}${
+                lib.optionalString (config.path != "") "/${config.path}"
+              }";
+              defaultText = lib.literalExpression ''"//''${server}/''${share}[/''${path}]"'';
               description = "The share as //server/share[/path] (derived).";
             };
           };
