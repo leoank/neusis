@@ -10,7 +10,9 @@
 #            translated with it; targets are dropped, and so are the units the launcher does
 #            itself (`handled`: agenix, mounted before dinit starts). Description, Documentation
 #            and home-manager's X-* keys are ignored, and so is Install (`names` chooses).
-#   %h %u %% everywhere, %t (XDG_RUNTIME_DIR) in commands.
+#   %h %u %% everywhere, %t (XDG_RUNTIME_DIR) in commands. ${VAR} in a command is expanded at
+#   start from the service's environment, inside quotes too, as systemd does (agenix's secret
+#   paths are ${XDG_RUNTIME_DIR}/agenix/<name>, often inside a quoted `bash -c`).
 {
   lib,
   pkgs,
@@ -53,7 +55,26 @@ let
       )
     );
   specs = lib.replaceStrings [ "%%" "%h" "%u" ] [ "%" home user ];
-  execSpecs = s: lib.replaceStrings [ "%t" ] [ "$XDG_RUNTIME_DIR" ] (specs s);
+  execSpecs = s: lib.replaceStrings [ "%t" ] [ "\${XDG_RUNTIME_DIR}" ] (specs s);
+  # a command line for bash, prefixed (`exec `); with ${VAR} in it, expanded first by `_sd`
+  command =
+    prefix: l:
+    let
+      c = execSpecs l;
+    in
+    if lib.hasInfix "\${" c then ''eval "${prefix}$(_sd ${lib.escapeShellArg c})"'' else prefix + c;
+  # systemd's ${VAR}: replaced by the variable's value wherever it stands, before bash parses
+  expandVars = ''
+    _sd() {
+      local s=$1 o= m n
+      while [[ $s =~ \$\{([A-Za-z_][A-Za-z0-9_]*)\} ]]; do
+        m=''${BASH_REMATCH[0]} n=''${BASH_REMATCH[1]}
+        o+=''${s%%"$m"*}''${!n-}
+        s=''${s#*"$m"}
+      done
+      printf '%s' "$o$s"
+    }
+  '';
 
   deps = u: k: list (u.Unit.${k} or null);
   isOurs = d: lib.hasSuffix ".service" d && lib.elem (lib.removeSuffix ".service" d) names;
@@ -134,11 +155,12 @@ let
         )
       );
 
-  wrapper =
+  scriptOf =
     name:
     let
       s = units.${name}.Service;
       oneshot = (s.Type or null) == "oneshot";
+      cmds = list (s.ExecStartPre or null) ++ list s.ExecStart;
       envFile =
         f:
         if lib.hasPrefix "-" f then
@@ -146,9 +168,10 @@ let
         else
           ". ${lib.escapeShellArg (specs f)}";
     in
-    pkgs.writeShellScript "dinit-${name}" ''
+    ''
       # ${name}.service of home-manager, under dinit (homeModules/proot-home.nix)
       ${lib.optionalString oneshot "set -e"}
+      ${lib.optionalString (lib.any (l: lib.hasInfix "\${" (execSpecs l)) cmds) expandVars}
       ${lib.concatMapStringsSep "\n" (e: "export ${lib.escapeShellArg (specs e)}") (
         list (s.Environment or null)
       )}
@@ -160,14 +183,15 @@ let
       ${lib.optionalString (set (
         s.WorkingDirectory or null
       )) "cd ${lib.escapeShellArg (specs s.WorkingDirectory)}"}
-      ${lib.concatMapStringsSep "\n" execSpecs (list (s.ExecStartPre or null))}
+      ${lib.concatMapStringsSep "\n" (command "") (list (s.ExecStartPre or null))}
       ${
         if oneshot then
-          lib.concatMapStringsSep "\n" execSpecs (list s.ExecStart)
+          lib.concatMapStringsSep "\n" (command "") (list s.ExecStart)
         else
-          "exec ${execSpecs (lib.head (list s.ExecStart))}"
+          command "exec " (lib.head (list s.ExecStart))
       }
     '';
+  wrapper = name: pkgs.writeShellScript "dinit-${name}" (scriptOf name);
 
   textOf =
     name:
@@ -202,6 +226,8 @@ let
 in
 rec {
   problems = lib.filterAttrs (_: p: p != [ ]) (lib.genAttrs names problemsOf);
+  # each service's wrapper script, as text
+  scripts = lib.genAttrs names scriptOf;
   # `boot` starts at dinit's start and waits for every service, so one failing does not stop it
   texts = lib.genAttrs names textOf // {
     boot =

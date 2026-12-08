@@ -185,6 +185,38 @@
           };
         };
 
+        # systemd expands ${VAR} in a command wherever it stands, inside quotes too, which bash
+        # does not: agenix's secret paths are ${XDG_RUNTIME_DIR}/agenix/<name>, and saarthi-node's
+        # command is a quoted `bash -c`. Such a line is expanded at start, then parsed; others
+        # are left to bash as they are.
+        test-dinit-expands-variables-as-systemd = {
+          expr =
+            let
+              d = translate [ "node" "prep" ] {
+                node = hmUnit { } {
+                  ExecStart = "/bin/bash -c '/bin/node --token-file \${XDG_RUNTIME_DIR}/agenix/t --sock %t/s'";
+                };
+                prep = hmUnit { } {
+                  Type = "oneshot";
+                  ExecStart = "/bin/prep $HOME";
+                };
+              };
+              last = text: lib.last (lines text);
+            in
+            {
+              node = last d.scripts.node;
+              nodeExpands = lib.hasInfix "_sd() {" d.scripts.node;
+              prep = last d.scripts.prep;
+              prepExpands = lib.hasInfix "_sd() {" d.scripts.prep;
+            };
+          expected = {
+            node = "eval \"exec $(_sd '/bin/bash -c '\\''/bin/node --token-file \${XDG_RUNTIME_DIR}/agenix/t --sock \${XDG_RUNTIME_DIR}/s'\\''')\"";
+            nodeExpands = true;
+            prep = "/bin/prep $HOME";
+            prepExpands = false;
+          };
+        };
+
         # A oneshot becomes a scripted service; dependencies between translated services keep
         # their kind; targets are dropped.
         test-dinit-translates-dependencies = {
