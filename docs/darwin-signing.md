@@ -13,7 +13,9 @@ from the PEM key and certificate, re-signs only when the store program changed, 
 fails a switch: with no key it keeps the previous signed copy, or runs the program unsigned
 and warns in the job's log.
 
-Only kanata uses it so far (`neusis.services.kanata.darwin.signing`).
+Two programs use it: kanata, a root daemon (`neusis.services.kanata.darwin.signing`, the
+system key), and saarthi's node on rogue, a launchd agent of ank's (the `saarthi-node-secrets`
+bundle in `modules/users/ank/services/saarthi.nix`, ank's home key).
 
 ## Create the system signing key (once)
 
@@ -58,3 +60,38 @@ Then `agenix rekey -a`, commit, and switch.
    the signed copy above (⇧⌘G for the path), then
    `sudo launchctl kickstart -k system/org.nixos.kanata-default`.
 4. After the next kanata rebuild the keys keep working with no trip to System Settings.
+
+## saarthi's node (ank's key)
+
+The node is ank's launchd agent, so it is signed by an agent of his with a home secret,
+`neusisCodesignAnk` (ADR-0022: any process of ank's can read it, which is accepted for Local
+Network but not for kanata's Input Monitoring). The agent `saarthi-sign` signs the saarthi
+build as `dev.leoank.saarthi` into
+`~/Library/Application Support/neusis/signed/dev.leoank.saarthi/saarthi` and restarts the
+node. `services.saarthi-node.package` is a small wrapper whose `bin/saarthi` execs that copy
+(the store build until the first signing), so the node, the shell holder and `saarthi` on
+PATH all run the signed copy.
+
+Create the key once, from the neusis checkout (the same recipe as the system key, with a
+home secret; the private key goes straight into agenix):
+
+```bash
+d=$(mktemp -d)
+nix shell nixpkgs#openssl -c openssl req -x509 -newkey rsa:2048 -nodes -days 7300 \
+  -keyout "$d/key.pem" -out modules/secrets/ank/neusisCodesignAnk.crt \
+  -subj "/CN=neusis-codesign-ank" \
+  -addext "keyUsage=critical,digitalSignature" \
+  -addext "extendedKeyUsage=critical,codeSigning" \
+  -addext "basicConstraints=critical,CA:false"
+nix develop -c agenix edit -i "$d/key.pem" modules/secrets/ank/neusisCodesignAnk.age
+rm -rf "$d"
+nix develop -c agenix rekey -a
+```
+
+Then switch. Check:
+
+1. `~/Library/Logs/saarthi-sign.log` says `signed /nix/store/…-saarthi-…/bin/saarthi`.
+2. `codesign -d -r- ~/Library/Application\ Support/neusis/signed/dev.leoank.saarthi/saarthi`
+   shows `identifier "dev.leoank.saarthi" and certificate root = H"…"`.
+3. If macOS asks for Local Network, allow it once. After the next saarthi update it should
+   not ask again (EXP-20261207-spatnj in the notebook).

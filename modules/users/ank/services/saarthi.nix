@@ -4,7 +4,11 @@
 # differs comes from the host bundle (host.nix): the node's name and its tokens
 # (`saarthi<Name>NodeToken`, `saarthi<Name>ClientToken`, also in the hub's token files), where
 # they are decrypted, and whether the hub runs on this machine.
-{ lib, ... }:
+#
+# On macOS with ank's home secrets (rogue) the node runs from a copy of saarthi signed with
+# ank's fixed identity, so its Local Network grant survives saarthi updates (ADR-0022,
+# docs/darwin-signing.md; EXP-20261207-spatnj checks it).
+{ self, lib, ... }:
 let
   # The node's tokens, named after the machine: saarthi<Name>NodeToken, saarthi<Name>ClientToken.
   tokens =
@@ -129,6 +133,7 @@ in
   flake.neusis.users.ank.hmBundles.saarthi-node-secrets =
     {
       config,
+      inputs,
       lib,
       pkgs,
       ...
@@ -137,6 +142,34 @@ in
       h = config.ank.host;
       home = h.secrets == "home";
       inherit (tokens h.name) nodeToken clientToken;
+      # ADR-0022: saarthi signed as dev.leoank.saarthi into a fixed path outside the store,
+      # by a launchd agent of ank's, with the home secret neusisCodesignAnk.
+      saarthi = inputs.saarthi.packages.${pkgs.stdenv.hostPlatform.system}.saarthi;
+      signedDir = "${config.home.homeDirectory}/Library/Application Support/neusis/signed/dev.leoank.saarthi";
+      signedCopy = "${signedDir}/saarthi";
+      # `bin/saarthi` for the node, the shell holder and the PATH: the signed copy once the
+      # agent has made it (before the first signing, the store build). It names the build,
+      # so a saarthi update still changes the node's agent and home-manager reloads it.
+      signedSaarthi = pkgs.writeShellScriptBin "saarthi" ''
+        copy=${lib.escapeShellArg signedCopy}
+        [ -x "$copy" ] && exec "$copy" "$@"
+        exec ${lib.getExe saarthi} "$@"
+      '';
+      signScript = self.neusis.lib.darwinSigning.mkSignScript {
+          inherit pkgs;
+          name = "saarthi";
+          program = lib.getExe saarthi;
+          identifier = "dev.leoank.saarthi";
+          keyFile = config.age.secrets.neusisCodesignAnk.path;
+          certFile = ../../../secrets/ank/neusisCodesignAnk.crt;
+          dir = signedDir;
+          # the node's program is bash, always there, so a kickstart cannot hang on a
+          # missing executable as kanata's did; bounded anyway
+          onChange = ''
+            ${pkgs.coreutils}/bin/timeout 20 /bin/launchctl kickstart -k "gui/$(id -u)/org.nix-community.home.saarthi-node" \
+              || warn "could not restart the node"
+          '';
+        };
       # Explicit stable paths on Darwin: the default agenix path is under
       # `$(getconf DARWIN_USER_TEMP_DIR)`, which a quoted launchd argument would not expand.
       at =
@@ -177,6 +210,32 @@ in
             path = "${config.home.homeDirectory}/.config/saarthi/sandbox-claude-token";
           };
         })
+        # ank's code-signing key (neusis-codesign-ank, ADR-0022), at a fixed path: the sign
+        # agent's script quotes it, so the default's $(getconf …) would not expand.
+        (lib.mkIf (home && pkgs.stdenv.isDarwin) {
+          neusisCodesignAnk = {
+            rekeyFile = ../../../secrets/ank/neusisCodesignAnk.age;
+            path = "${config.home.homeDirectory}/.config/neusis/codesign-ank.pem";
+          };
+        })
       ];
+
+      # A job of its own, not an activation step: home agenix decrypts the key in a launchd
+      # agent of its own, at login and beside activation. Its program names the saarthi
+      # build, so an update reloads (and so reruns) it.
+      services.saarthi-node.package = lib.mkIf (home && pkgs.stdenv.isDarwin) signedSaarthi;
+      launchd.agents.saarthi-sign = lib.mkIf (home && pkgs.stdenv.isDarwin) {
+        enable = true;
+        config = {
+          # inline, as the node's own agent is: bash from the store, like the node's
+          ProgramArguments = [
+            "${pkgs.bash}/bin/bash"
+            "-c"
+            signScript
+          ];
+          RunAtLoad = true;
+          StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/saarthi-sign.log";
+        };
+      };
     };
 }
