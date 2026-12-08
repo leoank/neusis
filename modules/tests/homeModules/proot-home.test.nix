@@ -342,12 +342,15 @@
             inside = has "inside=\${NEUSIS_PROOT_HOME:+1}";
             # no proot under proot: it stops at the first fork
             direct = has ''swap() { "$@"; }'' && has ''[ -n "$inside" ] && exec "$z" -l "$@"'';
+            # a switch from outside hands its services step to the new launcher as outside
+            switchOutside = has ''[ -n "$inside" ] || unset NEUSIS_PROOT_HOME'';
             guard = has "restart at your next login to box1";
           };
           expected = {
             command = true;
             inside = true;
             direct = true;
+            switchOutside = true;
             guard = true;
           };
         };

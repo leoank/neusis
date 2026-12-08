@@ -108,6 +108,9 @@ case ${1-} in
     swap /bin/sh -c '
       g=$(nix build --no-link --print-out-paths "$1#homeConfigurations.\"$2\".activationPackage") &&
         "$g/activate"' sh "${2:-@flake@}" "@configName@" || exit
+    # the new launcher's own `services`, inside only if this switch was (the setup above set
+    # NEUSIS_PROOT_HOME either way)
+    [ -n "$inside" ] || unset NEUSIS_PROOT_HOME
     exec "$H/bin/launcher" services
     ;;
   services)
