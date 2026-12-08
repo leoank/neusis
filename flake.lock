@@ -1349,11 +1349,11 @@
         "yajna": "yajna"
       },
       "locked": {
-        "lastModified": 1796685620,
-        "narHash": "sha256-MzcCwxmrFn5e5M//PrICM1KPRW5xVZGtMLzY0loXrUg=",
+        "lastModified": 1796726942,
+        "narHash": "sha256-+4UahOg2AL5B4QP4f6XHzsFZO0V/b3V/p4jf7+SJkI0=",
         "owner": "leoank",
         "repo": "saarthi",
-        "rev": "a45e9f9011f55099f281d4fbb0c57c02813eaa4d",
+        "rev": "da05711ce308f5d8cbb95ce3b470de671cf2735f",
         "type": "github"
       },
       "original": {
