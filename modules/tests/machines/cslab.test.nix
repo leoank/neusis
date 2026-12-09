@@ -17,6 +17,34 @@
     in
     {
       tests.machine-cslab = {
+        # Each server's user key comes from its generator and stays an intermediary secret (never
+        # decrypted onto the server); the home's secrets are encrypted to it and decrypted with it
+        # from ~/.config/neusis. Nothing else is deployed yet.
+        test-user-key = {
+          expr = map (
+            n:
+            let
+              h = home n;
+            in
+            {
+              pubkey = h.age.rekey.hostPubkey;
+              intermediary = h.age.secrets."${n}UserKey".intermediary;
+              generated = h.age.secrets."${n}UserKey".generator != null;
+              identity = h.age.identityPaths;
+              store = baseNameOf h.age.rekey.localStorageDir;
+              deployed = lib.attrNames (lib.filterAttrs (_: s: !s.intermediary) h.age.secrets);
+            }
+          ) servers;
+          expected = map (n: {
+            pubkey = lib.fileContents ../../secrets/ank/${n}UserKey.pub;
+            intermediary = true;
+            generated = true;
+            identity = [ "/home/ank/.config/neusis/id_ed25519" ];
+            store = "ank-${n}";
+            deployed = [ ];
+          }) servers;
+        };
+
         # A home each, and no system.
         test-homes-only = {
           expr = {
@@ -43,15 +71,14 @@
           };
         };
 
-        # ank in /home/ank, each home named after its server; no kitty GUI, no home secrets,
-        # and no saarthi node or sandhi, which need them.
+        # ank in /home/ank, each home named after its server; no kitty GUI, and no saarthi node
+        # or sandhi, which need home secrets.
         test-lean-home-without-secrets = {
           expr = {
             user = oppy.home.username;
             dir = oppy.home.homeDirectory;
             names = map (n: (home n).ank.host.name) servers;
             kitty = oppy.programs.kitty.enable;
-            secrets = oppy ? age;
             saarthi = oppy ? services && oppy.services ? saarthi-node;
             failed = t.failedAssertions oppy;
           };
@@ -60,7 +87,6 @@
             dir = "/home/ank";
             names = servers;
             kitty = false;
-            secrets = false;
             saarthi = false;
             failed = [ ];
           };

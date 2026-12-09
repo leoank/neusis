@@ -1,16 +1,51 @@
 # ank's home on the lab's servers (machines/cslab.nix): user ank in /home/ank on a NixOS
 # system the lab manages. One host bundle per server, `host-<name>`, naming the machine.
-# No home secrets yet (they need a user key on each server), so none of the services that
-# need tokens: saarthi, sandhi.
+#
+# Each server has a user key of its own for ank's home secrets (the host keys are the lab's and
+# root-only): `<name>UserKey`, made by its agenix generator (`agenix generate`) and kept only
+# encrypted to ank's master key, as an intermediary secret that is never decrypted onto the
+# server by agenix. Its private half is put at ~/.config/neusis/id_ed25519 on the server once,
+# by hand; its public half is `secrets/ank/<name>UserKey.pub`. No home secrets are deployed
+# yet, so none of the services that need tokens: saarthi, sandhi.
 { self, lib, ... }:
+let
+  servers = [
+    "oppy"
+    "spirit"
+    "karkinos"
+  ];
+  bundle =
+    name:
+    { config, ... }:
+    {
+      imports = [
+        self.neusis.users.ank.hmBundles.host
+        self.homeModules.secrets
+      ];
+      ank.host.name = name;
+
+      neusis.service.secrets = {
+        userPubkey = lib.fileContents ../../../secrets/ank/${name}UserKey.pub;
+        masterIdentities = [
+          {
+            # STRING path → read at `agenix rekey` time, never stored.
+            identity = "/Users/ank/.ssh/id_ed25519";
+            pubkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFH40XzfXPtcTwJ8FHxHXCaEteylFOwtuw5TaY5CZ5NS ank@leoank.me";
+          }
+        ];
+      };
+      age.rekey.localStorageDir = ../../../secrets/rekeyed + "/hm/ank-${name}";
+      age.identityPaths = [ "${config.home.homeDirectory}/.config/neusis/id_ed25519" ];
+
+      age.secrets."${name}UserKey" = {
+        rekeyFile = ../../../secrets/ank/${name}UserKey.age;
+        generator.script = self.neusis.lib.agenixGenerators.sshKey "ank@${name}";
+        intermediary = true;
+      };
+    };
+in
 {
   flake.neusis.users.ank.hmBundles = lib.listToAttrs (
-    map (
-      name:
-      lib.nameValuePair "host-${name}" {
-        imports = [ self.neusis.users.ank.hmBundles.host ];
-        ank.host.name = name;
-      }
-    ) [ "oppy" "spirit" "karkinos" ]
+    map (name: lib.nameValuePair "host-${name}" (bundle name)) servers
   );
 }
