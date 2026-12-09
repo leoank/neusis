@@ -81,6 +81,14 @@
             keybindings = {
               "kitty_mod+space" = "select_tab";
               "kitty_mod+a" = "goto_tab -1";
+              # sessions, under the kitty_mod+m prefix (free among kitty's defaults); saved
+              # sessions live in ~/.config/kitty/sessions
+              "kitty_mod+m>s" = "save_as_session --save-only --base-dir ~/.config/kitty/sessions";
+              "kitty_mod+m>w" = "save_as_session --save-only .";
+              "kitty_mod+m>o" = "goto_session ~/.config/kitty/sessions";
+              "kitty_mod+m>m" = "goto_session";
+              "kitty_mod+m>a" = "goto_session -1";
+              "kitty_mod+m>q" = "close_session";
             };
           };
           tmux.enable = true;
