@@ -13,6 +13,10 @@
       self.neusis.machines.lgspark1
       self.neusis.machines.lgspark4
       self.neusis.machines.lgspark5
+      # the lab's servers, whose systems the lab manages (machines/cslab.nix)
+      self.neusis.machines.oppy
+      self.neusis.machines.spirit
+      self.neusis.machines.karkinos
     ];
   };
 }

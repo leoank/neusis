@@ -28,19 +28,25 @@
               "ghost001"
               "curiosity"
             ];
-            # ank's home only: the LMB sparks (ADR-0028)
+            # ank's home only: the LMB sparks (ADR-0028) and the lab's servers
             homes = [
               "lgspark1"
               "lgspark4"
               "lgspark5"
+              "oppy"
+              "spirit"
+              "karkinos"
             ];
             declared = [
               "curiosity"
               "ghost001"
+              "karkinos"
               "lgspark1"
               "lgspark4"
               "lgspark5"
+              "oppy"
               "rogue"
+              "spirit"
             ];
             outputs = [ "rogue" ];
             nixosOutputs = [
@@ -166,10 +172,13 @@
             ank = [
               "curiosity"
               "ghost001"
+              "karkinos"
               "lgspark1"
               "lgspark4"
               "lgspark5"
+              "oppy"
               "rogue"
+              "spirit"
             ];
           };
         };

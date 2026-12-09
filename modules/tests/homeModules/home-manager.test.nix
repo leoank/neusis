@@ -61,10 +61,13 @@
           expected = [
             "ank@curiosity"
             "ank@ghost001"
+            "ank@karkinos"
             "ank@lgspark1"
             "ank@lgspark4"
             "ank@lgspark5"
+            "ank@oppy"
             "ank@rogue"
+            "ank@spirit"
           ];
         };
       };
