@@ -1,0 +1,10 @@
+R h1 exit 0 in 5 s; output kgdrcg7aij9dc94xyfysgywm3clg8kzw-s7c-1796828350-21720
+R h1 builder lines: 1; building '/nix/store/h4akbdlb2sqiskpzibvvr0ij55sw0fa3-s7c-1796828350-21720.drv' on 'ssh-ng://kumar@<lgspark4>'...
+R h1 copied to the builder: 2 line(s)
+R h1 content: Linux 7.0.0-1019-nvidia aarch64 <lgspark4> 
+R h2 exit 0 in 43 s; output mnc0j2c4yb2wp5x95fb5ks05dj1361kj-hello-2.12.3
+R h2 builder lines: 1; building '/nix/store/6gd50mlnvq6m4rxd408a71vn7r6mqpc6-hello-2.12.3.drv' on 'ssh-ng://kumar@<lgspark4>'...
+R h2 copied to the builder: 2 line(s)
+R h3 kgdrcg7aij9dc94xyfysgywm3clg8kzw-s7c-1796828350-21720: valid, unsigned
+R h3 mnc0j2c4yb2wp5x95fb5ks05dj1361kj-hello-2.12.3: valid, unsigned
+R nonce 1796828350-21720

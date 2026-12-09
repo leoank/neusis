@@ -4,8 +4,8 @@ type: experiment
 schema_version: 1
 title: Can rogue's nix-daemon offload aarch64-linux builds to a spark through an ssh-ng builder whose remote program is nix daemon in proot, reached with the fleet build key forced to that program?
 project: PRJ-0001
-status: planned           # planned | active | paused | concluded | abandoned
-outcome: null             # null | positive | negative | inconclusive | infra
+status: concluded           # planned | active | paused | concluded | abandoned
+outcome: positive             # null | positive | negative | inconclusive | infra
 influenced_by: []
 created: 2026-12-09
 author: agent:claude
@@ -76,8 +76,36 @@ real compile take?
 ## Runs
 One line per run after its link, what was tried and what it showed; `yajna validate`
 rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261209-ge7t34]] (planned) setup on lgspark4, then a trivial build (H1) and hello from
-  source (H2) with only lgspark4 as builder, outputs checked in rogue's store (H3).
+- [[RUN-20261209-ge7t34]] Only lgspark4 as builder: a trivial build in 5 s (H1), hello compiled
+  from source on the spark in 43 s (H2), both outputs valid on rogue, unsigned (H3). rogue
+  still fetched hello's build inputs into its own store first.
 
 ## Conclusion
-Written when status becomes `concluded`; an agent's draft waits for a human to approve it.
+*Draft by agent:claude, 2026-12-09, for Ank's review.*
+
+**A spark works as rogue's aarch64-linux builder (S7c), through its nix daemon in proot,
+reached with the fleet key forced to that daemon.**
+- **H1:** a trivial build took 5 s.
+- **H2:** hello compiled from source in 43 s, with nothing uploaded to the spark.
+- **H3:** rogue keeps the unsandboxed outputs, unsigned.
+
+**Caveats:**
+- **Inputs are fetched twice.** rogue's daemon realises a derivation's inputs in its own store
+  before dispatching the build, even with `builders-use-substitutes`. A large build costs rogue
+  the download of its inputs as well.
+- **No sandbox.** The spark builds without one, so its outputs are not bit-identical to
+  Hydra's. That's acceptable for rogue's own builds, but a reason to keep the sparks behind
+  curiosity in `speedFactor`, or for one-off use.
+- **The key** is in kumar's `authorized_keys` on the shared home. `restrict` and the forced
+  command make it start only the spark's nix daemon, and only where the wrapper exists (the
+  sparks' `/ssd`). It is the fleet key, so curiosity and ghost001 hold it too.
+
+**For a permanent builder entry (Ank's decision):**
+- **Name resolution.** rogue's daemon (root) can't resolve the sparks' short names; only ank's
+  `~/.ssh/config` maps them, and lab-internal names and addresses stay out of neusis. One way:
+  root's ssh config gets `Host lgspark<N>` aliases from an agenix secret, or a file outside
+  the repo.
+- **The registry.** The builders registry then gets the sparks, opt-in for rogue, with
+  `systems = [ "aarch64-linux" ]` and the host keys from `machines/lgspark.nix`.
+- **The wrapper** must be on each spark used. lgspark1 and lgspark5 don't have it yet, and it
+  could come from the home (proot-home) instead of a hand-written file.
