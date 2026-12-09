@@ -6,9 +6,10 @@
 # user key in /ssd/kumar/.neusis (0600 in 0700; the host keys are root-only) and rekeyed to it
 # under rekeyed/hm/ank-<spark>. The launcher mounts them at login (no systemd in proot).
 #
-# saarthi's node, on the sparks that have their tokens (`saarthiLgspark<N>NodeToken` and
-# `…ClientToken`, minted from the hub's admin page, so the hub is not told of them here): with
-# its shell holder, under dinit in the swap, and its tokens and tailnet key as home secrets.
+# saarthi's node on every spark, with its shell holder, under dinit in the swap; its node token
+# (`saarthiLgspark<N>NodeToken`, minted from the hub's admin page, so the hub is not told of it
+# here) and the tailnet key are home secrets. `saarthi ctl` cannot reach the hub from a spark
+# (no tailnet), so only lgspark1, which has a client token from before, keeps its config.
 { self, lib, ... }:
 let
   sparks = [
@@ -16,12 +17,12 @@ let
     "lgspark4"
     "lgspark5"
   ];
-  withSaarthi = [ "lgspark1" ];
+  withCtl = [ "lgspark1" ];
   bundle =
     name:
     { config, lib, ... }:
     let
-      saarthi = lib.elem name withSaarthi;
+      ctl = lib.elem name withCtl;
     in
     {
       imports = [
@@ -29,12 +30,11 @@ let
         self.homeModules.proot-home
         # the gh login, from the ghauthToken home secret
         self.neusis.users.ank.hmBundles.gh-token-login
-      ]
-      ++ lib.optionals saarthi [
         self.neusis.users.ank.hmBundles.saarthi-node
         self.neusis.users.ank.hmBundles.saarthi-node-secrets
       ];
       ank.host.name = name;
+      ank.host.saarthiCtl = ctl;
 
       home.username = "kumar";
       home.homeDirectory = "/lmb/home/kumar";
@@ -51,7 +51,7 @@ let
       # `saarthi ctl` reads its token file's path as written, so the client token gets a fixed
       # one (agenix's default is ${XDG_RUNTIME_DIR}/agenix/<name>, which only the node's command
       # expands). It is a link in the spark's own home, made when the launcher mounts the secrets.
-      age.secrets = lib.mkIf saarthi {
+      age.secrets = lib.mkIf ctl {
         "saarthiLgspark${lib.removePrefix "lgspark" name}ClientToken".path =
           "${config.home.homeDirectory}/.config/saarthi/client-token";
       };
@@ -64,7 +64,7 @@ let
         proot = "/ssd/kumar/proot-exp/bin/termux/bin/proot";
         nix = "/ssd/kumar/proot-exp/bin/nix";
         stateDir = "/ssd/kumar/.neusis";
-        services = lib.optionals saarthi [
+        services = [
           "saarthi-node"
           "saarthi-shells"
         ];

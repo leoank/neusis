@@ -1,6 +1,6 @@
 # Invariants of the LMB sparks (machines/lgspark.nix): home-only machines with ank's home as
 # kumar behind a swapped $HOME in proot (ADR-0028), and home secrets limited to gh and atuin,
-# and saarthi's tokens where its node runs, each spark with its own user key.
+# and saarthi's node token on each, each spark with its own user key.
 { self, ... }:
 {
   perSystem =
@@ -93,9 +93,9 @@
               "atuinSession"
               "ghauthToken"
             ]
-            ++ lib.optionals (name == "lgspark1") [
-              "saarthiLgspark1ClientToken"
-              "saarthiLgspark1NodeToken"
+            ++ lib.optional (name == "lgspark1") "saarthiLgspark1ClientToken"
+            ++ [
+              "saarthiLgspark${lib.removePrefix "lgspark" name}NodeToken"
               "saarthiNodeTailnetKey"
             ];
             ids = [ "/ssd/kumar/.neusis/id_ed25519" ];
@@ -105,34 +105,37 @@
           }) sparks;
         };
 
-        # saarthi's node where the spark has its tokens (lgspark1): it and its shell holder under
-        # dinit, with the spark's tokens, `saarthi ctl` on a client token at a path it reads as
-        # written. Elsewhere no services, and no sandhi on any (it needs systemd).
-        test-saarthi-where-its-tokens-are = {
-          expr =
+        # saarthi's node on every spark: it and its shell holder under dinit, with the spark's
+        # own node token. `saarthi ctl` only on lgspark1 (a client token at a path ctl reads as
+        # written); the others have no client token and no ctl config. No sandhi on any (it
+        # needs systemd).
+        test-saarthi-on-every-spark = {
+          expr = map (
+            name:
             let
-              h1 = home "lgspark1";
+              c = home name;
+              N = lib.removePrefix "lgspark" name;
             in
             {
               node = {
-                inherit (h1.services.saarthi-node) enable name hub;
-                token = h1.services.saarthi-node.tokenFile == h1.age.secrets.saarthiLgspark1NodeToken.path;
+                inherit (c.services.saarthi-node) enable name hub;
+                token = c.services.saarthi-node.tokenFile == c.age.secrets."saarthiLgspark${N}NodeToken".path;
               };
-              dinit = builtins.attrNames h1.neusis.proot-home.dinitServices;
+              dinit = builtins.attrNames c.neusis.proot-home.dinitServices;
+              ctl = c.xdg.configFile ? "saarthi/ctl.toml";
               ctlToken =
-                lib.hasInfix ''token_file = "/lmb/home/kumar/.config/saarthi/client-token"''
-                  h1.xdg.configFile."saarthi/ctl.toml".text;
-              lgspark4 = {
-                saarthi = h4.services.saarthi-node.enable or false;
-                services = h4.neusis.proot-home.services;
-              };
-              sandhi = map (n: (home n).services.sandhi.enable or false) sparks;
-              failed = t.failedAssertions h1;
-            };
-          expected = {
+                c.xdg.configFile ? "saarthi/ctl.toml"
+                &&
+                  lib.hasInfix ''token_file = "/lmb/home/kumar/.config/saarthi/client-token"''
+                    c.xdg.configFile."saarthi/ctl.toml".text;
+              sandhi = c.services.sandhi.enable or false;
+              failed = t.failedAssertions c;
+            }
+          ) sparks;
+          expected = map (name: {
             node = {
               enable = true;
-              name = "lgspark1";
+              inherit name;
               hub = "http://saarthi-hub:7700";
               token = true;
             };
@@ -141,18 +144,11 @@
               "saarthi-node"
               "saarthi-shells"
             ];
-            ctlToken = true;
-            lgspark4 = {
-              saarthi = false;
-              services = [ ];
-            };
-            sandhi = [
-              false
-              false
-              false
-            ];
+            ctl = name == "lgspark1";
+            ctlToken = name == "lgspark1";
+            sandhi = false;
             failed = [ ];
-          };
+          }) sparks;
         };
       };
     };

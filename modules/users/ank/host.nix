@@ -30,6 +30,15 @@
             (a server without ank's key: ghost001).
           '';
         };
+        saarthiCtl = lib.mkOption {
+          type = lib.types.bool;
+          default = true;
+          description = ''
+            `saarthi ctl` and `saarthi tui` on this machine: their config and the client token
+            `saarthi<Name>ClientToken`. Off where ctl cannot reach the hub anyway (a machine
+            off the tailnet, such as the LMB sparks), which then need no client token.
+          '';
+        };
         runsSaarthiHub = lib.mkOption {
           type = lib.types.bool;
           default = false;

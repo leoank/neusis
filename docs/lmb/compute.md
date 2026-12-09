@@ -133,10 +133,10 @@ machines in the registry's `homes`: no system, user `kumar`, `/lmb/home/kumar`.
 - **The real home's other dot entries are hidden inside.** Bind more back with
   `neusis.proot-home.bindBack`.
 - **Bundles:** the shell, the editor (kalam), neusis-cli and the agents. saarthi's node and
-  its shell holder run on the sparks that have their own tokens (lgspark1 so far; the list is
-  in `users/ank/hosts/lgspark.nix`). They are minted from the hub's admin page, so nothing on
-  the hub changes. The node reaches the hub through its own leoank tailnet identity. `saarthi
-  ctl` names `ghost001`, which a spark reaches only if it is on the tailnet itself.
+  its shell holder run on every spark, each with its own node token minted from the hub's admin
+  page, so nothing on the hub changes. The node reaches the hub through its own leoank tailnet
+  identity. `saarthi ctl` names `ghost001`, which a spark reaches only if it is on the tailnet
+  itself, so it is configured on lgspark1 only.
 - **Daemons:** proot has no systemd, and `systemd --user` does not start by hand on a spark
   (EXP-20261207-k9yf4e).
   - The home lists the user services to run in `neusis.proot-home.services`.
@@ -150,8 +150,8 @@ machines in the registry's `homes`: no system, user `kumar`, `/lmb/home/kumar`.
   - `${VAR}` in a command is expanded at start as systemd would, inside quotes too (agenix's
     secret paths are `${XDG_RUNTIME_DIR}/agenix/<name>`).
   - atuin's socket-activated daemon is off on the sparks; atuin writes its history itself.
-- **Secrets:** gh's token and atuin's key and session (`secrets-base`), and saarthi's node and
-  client tokens and tailnet key where its node runs. They are
+- **Secrets:** gh's token and atuin's key and session (`secrets-base`), and saarthi's node
+  token and tailnet key (and lgspark1's client token). They are
   decrypted with the spark's own key `/ssd/kumar/.neusis/id_ed25519` (0600, in a 0700
   directory), whose public half is `modules/secrets/ank/<spark>UserKey.pub` and whose rekeyed
   files are under `rekeyed/hm/ank-<spark>`. The host keys are root-only. The launcher mounts

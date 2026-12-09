@@ -121,11 +121,13 @@ in
       };
 
       # `saarthi ctl` and `saarthi tui`: the hub (by its system-tailnet name, since ctl does
-      # not go through tsnet) and this machine's client token.
-      xdg.configFile."saarthi/ctl.toml".text = ''
-        hub = "${if h.runsSaarthiHub then "http://127.0.0.1:7700" else "http://ghost001:7700"}"
-        token_file = "${secretPath clientToken}"
-      '';
+      # not go through tsnet) and this machine's client token (unless `ank.host.saarthiCtl` is off).
+      xdg.configFile."saarthi/ctl.toml" = lib.mkIf h.saarthiCtl {
+        text = ''
+          hub = "${if h.runsSaarthiHub then "http://127.0.0.1:7700" else "http://ghost001:7700"}"
+          token_file = "${secretPath clientToken}"
+        '';
+      };
     };
 
   # The node's tokens as home secrets (with the `secrets` bundle, where the home has them;
@@ -156,20 +158,20 @@ in
         exec ${lib.getExe saarthi} "$@"
       '';
       signScript = self.neusis.lib.darwinSigning.mkSignScript {
-          inherit pkgs;
-          name = "saarthi";
-          program = lib.getExe saarthi;
-          identifier = "dev.leoank.saarthi";
-          keyFile = config.age.secrets.neusisCodesignAnk.path;
-          certFile = ../../../secrets/ank/neusisCodesignAnk.crt;
-          dir = signedDir;
-          # the node's program is bash, always there, so a kickstart cannot hang on a
-          # missing executable as kanata's did; bounded anyway
-          onChange = ''
-            ${pkgs.coreutils}/bin/timeout 20 /bin/launchctl kickstart -k "gui/$(id -u)/org.nix-community.home.saarthi-node" \
-              || warn "could not restart the node"
-          '';
-        };
+        inherit pkgs;
+        name = "saarthi";
+        program = lib.getExe saarthi;
+        identifier = "dev.leoank.saarthi";
+        keyFile = config.age.secrets.neusisCodesignAnk.path;
+        certFile = ../../../secrets/ank/neusisCodesignAnk.crt;
+        dir = signedDir;
+        # the node's program is bash, always there, so a kickstart cannot hang on a
+        # missing executable as kanata's did; bounded anyway
+        onChange = ''
+          ${pkgs.coreutils}/bin/timeout 20 /bin/launchctl kickstart -k "gui/$(id -u)/org.nix-community.home.saarthi-node" \
+            || warn "could not restart the node"
+        '';
+      };
       # Explicit stable paths on Darwin: the default agenix path is under
       # `$(getconf DARWIN_USER_TEMP_DIR)`, which a quoted launchd argument would not expand.
       at =
@@ -185,12 +187,16 @@ in
             rekeyFile = ../../../secrets/ank + "/${nodeToken}.age";
           }
           // at "node-token";
-          # `saarthi ctl` and `saarthi tui` on this machine: `<host>-ctl` in the hub's
-          # saarthiClientTokens.
+        })
+        # `saarthi ctl` and `saarthi tui` on this machine: `<host>-ctl` in the hub's
+        # saarthiClientTokens.
+        (lib.mkIf (home && h.saarthiCtl) {
           ${clientToken} = {
             rekeyFile = ../../../secrets/ank + "/${clientToken}.age";
           }
           // at "client-token";
+        })
+        (lib.mkIf home {
           # The node's own identity on ank's leoank tailnet, where the hub has one too
           # (saarthi-hub, ADR-0048), so it reaches the hub whatever tailnet the machine is on.
           # The auth key is anklab's leoank one, used for the first join and if the tailnet

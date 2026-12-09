@@ -7,7 +7,8 @@ For Nix on the lab's machines in general (proot, the binary cache, SLURM jobs) r
 [`compute.md`](compute.md) first. This page assumes it.
 
 **Status (2026-12-08):** installed and in use on lgspark1, 4 and 5. Every interactive ssh login
-to a spark lands in that spark's own home-manager zsh. saarthi's node runs on lgspark1.
+to a spark lands in that spark's own home-manager zsh. saarthi's node runs on all three
+(lgspark4 and 5 from 2026-12-09, once rekeyed and switched).
 Decision: [ADR-0028](../decisions/ADR-0028-spark-homes-run-home-manager-behind-a-swapped-home-in-proot.md).
 Phase: `notes/phases/PHS-20261202-jt9nf7-nix-on-lgspark1-without-root.md`. Session pages:
 `AGS-20261207-heqxa4` and the logs `notes/log/2026/2026-12-0{7,8}.agent-claude.md`.
@@ -104,7 +105,8 @@ from outside proot, that is a subdirectory of the shared home, and nothing else 
 ### Secrets
 
 - **Bundles:** the sparks get only `secrets-base` (gh token, atuin key and session), plus
-  saarthi's node and client tokens and the leoank tailnet key where saarthi runs. They don't get
+  saarthi's node token and the leoank tailnet key, and on lgspark1 also its client token. They
+  don't get
   the full `secrets` bundle (Ank, 2026-12-07).
 - **Per-spark keys:** each spark has its own user key `/ssd/kumar/.neusis/id_ed25519` (0600 in a
   0700 directory, on local disk, never on NFS), because the host keys are root-only. The public
@@ -170,18 +172,21 @@ the mounted secrets stay too. dinit (3 MB) was picked over process-compose (48 M
 - atuin's daemon is socket-activated, so it is off on the sparks; atuin writes its history
   itself.
 
-### saarthi on lgspark1
+### saarthi on the sparks
 
-- **What runs:** `saarthi-node` and `saarthi-shells` under dinit.
+- **What runs:** `saarthi-node` and `saarthi-shells` under dinit, on every spark (the host
+  bundle in `users/ank/hosts/lgspark.nix` imports the saarthi bundles).
 - **Reaching the hub:** the node joins Ank's leoank tailnet in userspace as
-  `saarthi-lgspark1`, which works from the lab network, and reaches the hub on ghost001 as
+  `saarthi-lgspark<N>`, which works from the lab network, and reaches the hub on ghost001 as
   `saarthi-hub`.
-- **Tokens:** minted on the hub's admin page, so the hub's own config does not list them.
-  They are kept as `saarthiLgspark1{Node,Client}Token.age`.
-- **Which sparks get it:** the host bundle in `users/ank/hosts/lgspark.nix` imports the saarthi
-  bundles for the sparks in its `withSaarthi` list.
-- **`saarthi ctl`:** its token file gets a fixed path, `~/.config/saarthi/client-token`,
-  because ctl reads the path as written and expands only `~`.
+- **Tokens:** a node token per spark, `saarthiLgspark<N>NodeToken.age`, minted on the hub's
+  admin page, so the hub's own config does not list them. The file holds **only the token**
+  (`sn_…`), not the hub's `<name> <token>` line (see "What went wrong").
+- **`saarthi ctl`:** it names `ghost001`, which a spark can't reach without the tailnet, so
+  only lgspark1 has it configured (`withCtl`, which sets `ank.host.saarthiCtl`). lgspark1 has
+  a client token from before, `saarthiLgspark1ClientToken.age`, at a fixed path,
+  `~/.config/saarthi/client-token`, because ctl reads the path as written and expands only
+  `~`. lgspark4 and lgspark5 have no client token and no ctl config.
 
 ## Operating it
 
@@ -200,14 +205,10 @@ the mounted secrets stay too. dinit (3 MB) was picked over process-compose (48 M
 | turn the login hand-over off on one spark | `touch ~/.neusis/hosts/<spark>/disable` (works from inside too: `~/.neusis` is bound back) |
 | first install on a spark | compute.md, "First install on a spark": build `…config.neusis.proot-home.launcher`, install it as `~/.neusis/hosts/<spark>/bin/launcher`, run `launcher switch` |
 
-**Adding saarthi to lgspark4 or lgspark5:**
-1. Mint a node token and a client token for the spark on the hub's admin page.
-2. Save each with `agenix edit modules/secrets/ank/saarthiLgspark<N>NodeToken.age` (and the
-   `ClientToken` one). Put **only the token** (`sn_…` / `sc_…`) in each file, not the hub's
-   `<name> <token>` line.
-3. Add the spark to `withSaarthi` in `users/ank/hosts/lgspark.nix`, and update
-   `modules/tests/machines/lgspark.test.nix`.
-4. Run `agenix rekey`, commit, then `launcher switch` on the spark.
+**saarthi on a new spark:** mint a node token for it on the hub's admin page and save it with
+`agenix edit modules/secrets/ank/saarthiLgspark<N>NodeToken.age`, **only the token** (`sn_…`).
+Then `agenix rekey`, commit, and `launcher switch` on the spark. The saarthi bundles come with
+every spark's host bundle.
 
 **Adding a spark** (say lgspark2, once it answers again):
 1. Make sure `/ssd/kumar/proot-exp/{bin,store-termux}` exist there (compute.md).
@@ -342,8 +343,6 @@ built its own home in a few minutes; lgspark1's launcher took 15 minutes, mostly
 **For Ank:**
 - [ ] Log in to Claude once inside lgspark1's home. The node's usage reporting can't find
   `~/.claude/.credentials.json`.
-- [ ] saarthi on lgspark4 and lgspark5: mint and save their tokens (bare, see above). The agent
-  wires the rest.
 - [ ] Approve or revise the draft conclusions (`review: pending`). These are ez0kmz, fb3e1p,
   h8n9nd and k9yf4e (2026-12-04/07), plus the store-phase drafts listed under the phase's D1,
   and ADR-0025, 0027 and 0028.
