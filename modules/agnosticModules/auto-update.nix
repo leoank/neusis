@@ -24,10 +24,12 @@
 # alerts through neusis-notify. The anklab policy (branch from the deploy
 # group, signers, addresses) is `features.agnostic.auto-update`.
 #
-# On darwin the hook also points /nix/var/nix/profiles/system at what a
-# successful deployment activated: comin switches into a profile of its own,
-# and nix-darwin's boot activation applies `profiles/system`, so without this
-# a reboot went back to the last manual switch (rogue, 2026-12-08).
+# On darwin the end of every activation points /nix/var/nix/profiles/system
+# at what it activated: comin switches into a profile of its own, and
+# nix-darwin's boot activation applies `profiles/system`, so without this a
+# reboot went back to the last manual switch (rogue, 2026-12-08). It is an
+# activation step, not the deploy hook, because a deploy that changes comin's
+# own plist restarts comin mid-deploy and the hook never runs (2026-12-09).
 #
 # With `darwin.signing` comin's daemon starts a copy of comin signed with a
 # fixed identity (ADR-0022), so a grant given to it once, App Management for
@@ -162,18 +164,6 @@
             --argjson brew "$brew" \
             '{ time: $time, host: $host, status: $status, sha: $sha, ref: $ref,
                generation: $generation, error: $error, brew: $brew }' >> "$log"
-
-          ${lib.optionalString (options ? launchd) ''
-            # comin switched into its own profile; make the boot activation apply this too
-            if [ "$status" = "done" ]; then
-              profile=/nix/var/nix/profiles/system
-              current=$(readlink -f /run/current-system)
-              if [ "$(readlink -f "$profile")" != "$current" ]; then
-                ${config.nix.package}/bin/nix-env -p "$profile" --set "$current" \
-                  || echo "neusis-auto-update-hook: could not point $profile at $current" >&2
-              fi
-            fi
-          ''}
 
           ${lib.optionalString (cfg.notify.environmentFile != null) ''
             export NTFY_URL=${lib.escapeShellArg cfg.notify.ntfyUrl}
@@ -366,6 +356,19 @@
             system.activationScripts.preActivation.text = lib.mkIf (githubRepo != null) (
               lib.mkBefore "${switchCheck}\n"
             );
+
+            # The boot profile follows what was activated (see the header): last, after
+            # home-manager, so only an activation that got through everything moves it. A
+            # manual darwin-rebuild has set the profile already, and this does nothing.
+            system.activationScripts.postActivation.text = lib.mkAfter ''
+              if [ -z "''${DRY_RUN:-}" ]; then
+                activated=$(readlink -f "$systemConfig")
+                if [ "$(readlink -f /nix/var/nix/profiles/system)" != "$activated" ]; then
+                  echo "pointing the system profile at $activated, so a reboot keeps it" >&2
+                  ${config.nix.package}/bin/nix-env -p /nix/var/nix/profiles/system --set "$activated"
+                fi
+              fi
+            '';
 
             # comin runs the activation as its own child. When the plist
             # changes (any comin, config or nixpkgs bump), nix-darwin's

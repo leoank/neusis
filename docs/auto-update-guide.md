@@ -70,9 +70,12 @@ On darwin a testing deploy **sticks across reboots**. nix-darwin has no
 `testing-rogue` with `switch`, into a profile of its own
 (`system-profiles/comin-N`). nix-darwin activates
 `/nix/var/nix/profiles/system` at boot, which comin never touches, so
-until 2026-12-09 a reboot went back to the last manual switch. The
-deploy hook now points `profiles/system` at what each successful deploy
-activated, so a reboot keeps the last good deploy, from either branch.
+until 2026-12-09 a reboot went back to the last manual switch. The end
+of every activation now points `profiles/system` at what it activated
+(the auto-update module's `postActivation` step), so a reboot keeps the
+last good deploy, from either branch. It is not in the deploy hook: a
+deploy that changes comin's own plist restarts comin mid-deploy, and the
+hook never runs.
 `readlink -f /nix/var/nix/profiles/system` and
 `readlink -f /run/current-system` agree after every successful deploy.
 On NixOS a testing deploy uses `test` and lasts until reboot. Either way,

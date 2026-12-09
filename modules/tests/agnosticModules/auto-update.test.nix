@@ -102,9 +102,6 @@
           in
           pkgs.runCommand "auto-update-hook-darwin" { } ''
             test -x ${cfg.services.comin.postDeploymentCommand}
-            # a successful deployment points the boot profile at what it activated
-            grep -q 'nix-env -p "$profile" --set "$current"' ${cfg.services.comin.postDeploymentCommand}
-            grep -q 'profile=/nix/var/nix/profiles/system' ${cfg.services.comin.postDeploymentCommand}
             touch $out
           '';
       };
@@ -237,6 +234,35 @@
             version = "0.14.0";
             sign = false;
             command = true;
+          };
+        };
+
+        # comin switches into a profile of its own and nix-darwin activates profiles/system at
+        # boot: the end of every activation points that profile at what it activated, after
+        # home-manager, unless it is a dry run (rogue, 2026-12-08). Not on NixOS.
+        test-darwin-activation-keeps-the-boot-profile = {
+          expr =
+            let
+              post = (darwin { }).system.activationScripts.postActivation.text;
+              hmPos = lib.length (lib.splitString "nix-env -p /nix/var/nix/profiles/system" post);
+            in
+            {
+              sets = lib.hasInfix ''nix-env -p /nix/var/nix/profiles/system --set "$activated"'' post;
+              activated = lib.hasInfix ''activated=$(readlink -f "$systemConfig")'' post;
+              dryRun = lib.hasInfix ''if [ -z "''${DRY_RUN:-}" ]'' post;
+              once = hmPos == 2;
+              last = lib.hasSuffix "fi\n" post;
+              nixos = (nixos { }).system ? activationScripts && lib.hasInfix "nix-env -p /nix/var/nix/profiles/system --set" (
+                lib.concatMapStrings (a: a.text or "") (lib.attrValues (nixos { }).system.activationScripts)
+              );
+            };
+          expected = {
+            sets = true;
+            activated = true;
+            dryRun = true;
+            once = true;
+            last = true;
+            nixos = false;
           };
         };
 
