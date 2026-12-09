@@ -129,10 +129,12 @@
               # ── Prompt ────────────────────────────────────────
               # Two-line, classic minimal:
               #
-              #   ~/path/to/project  (main)
+              #   rogue ~/path/to/project  (main)
               #   ❯
               #
-              # `%~` is the cwd (with $HOME → ~). `%(?...)` flips
+              # `%m` is the short hostname, so a shell on another
+              # machine is told apart at a glance. `%~` is the cwd
+              # (with $HOME → ~). `%(?...)` flips
               # the arrow's colour by the last command's exit
               # status. vcs_info supplies the `(branch)` segment —
               # built into zsh, no plugin needed; empty outside a
@@ -144,7 +146,7 @@
               zstyle ':vcs_info:*' enable git
               zstyle ':vcs_info:git:*' formats ' %F{8}(%b)%f'
               setopt prompt_subst
-              PROMPT='%F{blue}%~%f''${vcs_info_msg_0_}
+              PROMPT='%F{magenta}%m%f %F{blue}%~%f''${vcs_info_msg_0_}
               %(?.%F{green}.%F{red})❯%f '
             '';
 
