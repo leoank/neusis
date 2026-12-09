@@ -12,6 +12,7 @@
 #   launcher services         mount the secrets again and (re)start the home's services
 #   launcher exit             in the zsh a login started: end it and drop to that login's bash,
 #                             outside the home (`exit` instead logs out)
+#   launcher help             this list
 # The home's services (neusis.proot-home.services) run under dinit inside the swap, started
 # detached at login when it is not running (EXP-20261207-k9yf4e); `neusis-services` (dinitctl)
 # talks to it. Anything missing gives plain bash with one warning line (switch fails instead).
@@ -22,6 +23,29 @@ set -u
 H=@root@/hosts/@host@ R=@storeDir@ P=@proot@ N=@nix@ C=@nixCommandsDir@ S=@stateDir@
 DD=@dinitServices@ DI=@dinit@
 inside=${NEUSIS_PROOT_HOME:+1}
+case ${1-} in
+  help | -h | --help)
+    cat <<'EOF'
+neusis launcher for @host@: its own home-manager home, behind a swapped $HOME in proot
+(docs/lmb/spark-homes.md in neusis)
+
+  launcher                  a login zsh in @host@'s home (an ssh login opens it for you)
+  launcher -c '<cmd>'       run one command there (any other arguments go to zsh too)
+  launcher switch [flake]   build and activate homeConfigurations."@configName@" of the flake
+                            (default @flake@; path:<checkout> for an unpushed tree), then
+                            remount the secrets; changed services restart now from outside
+                            the home, at your next login from inside it
+  launcher services         remount the secrets and (re)start the home's services
+  launcher exit             from the zsh an ssh login opened: drop to that login's plain bash,
+                            outside the home (`exit` logs out instead)
+  launcher help             this text
+
+  neusis-services list      the home's services under dinit (also restart <name>, ...)
+  touch @root@/hosts/@host@/disable   stop ssh logins on @host@ from opening this home
+EOF
+    exit 0
+    ;;
+esac
 fallback() {
   echo "neusis: $*; plain bash" >&2
   NEUSIS_ENV=fallback exec bash -i

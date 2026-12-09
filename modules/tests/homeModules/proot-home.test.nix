@@ -333,9 +333,41 @@
           };
         };
 
+        # direnv keeps each project's layout on the machine's local disk, never .direnv/ in a
+        # project on the shared home (nix-direnv reuses a cached shell without checking its
+        # store paths exist); null leaves direnv's default.
+        test-direnv-layouts-per-machine = {
+          expr = {
+            option = home.neusis.proot-home.direnvLayoutDir;
+            stdlib = lib.hasInfix "direnv_layout_dir() {\n  echo /ssd/alice/state/direnv/\"\${PWD##*/}-$(printf %s \"$PWD\" |" home.programs.direnv.stdlib;
+            off =
+              (eval {
+                imports = [ on ];
+                neusis.proot-home.direnvLayoutDir = null;
+              }).programs.direnv.stdlib;
+          };
+          expected = {
+            option = "/ssd/alice/state/direnv";
+            stdlib = true;
+            off = "";
+          };
+        };
+
+        # `launcher help` lists the commands, before any check that could fall back to bash.
+        test-launcher-help = {
+          expr = {
+            help = has "  help | -h | --help)";
+            lists = has "launcher exit             from the zsh an ssh login opened";
+          };
+          expected = {
+            help = true;
+            lists = true;
+          };
+        };
+
         # `launcher` on PATH inside the home, pointing at this machine's launcher outside the
-        # store; from inside, it runs without a second proot and never starts or stops dinit (it would run under that
-        # shell's proot), it only says the next login will.
+        # store; from inside, it runs without a second proot and never starts or stops dinit
+        # (it would run under that shell's proot), it only says the next login will.
         test-launcher-on-path-inside = {
           expr = {
             command = lib.elem "launcher" (map lib.getName home.home.packages);

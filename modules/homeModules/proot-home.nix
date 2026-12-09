@@ -124,6 +124,18 @@
             and `log/`) and, by default, `nixCommandsDir`.
           '';
         };
+        direnvLayoutDir = lib.mkOption {
+          type = lib.types.nullOr lib.types.str;
+          default = "${cfg.stateDir}/direnv";
+          defaultText = lib.literalExpression ''"''${config.neusis.proot-home.stateDir}/direnv"'';
+          description = ''
+            Where direnv keeps each project's layout (nix-direnv's cached shell and its GC
+            roots), one directory per project, instead of `.direnv/` inside it. Projects on the
+            shared home are seen by every machine, and nix-direnv reuses a cached shell without
+            checking that its store paths exist, so one machine's `.direnv/` would hand another
+            paths its store lacks. On a local disk, per machine. Null keeps direnv's default.
+          '';
+        };
         nixCommandsDir = lib.mkOption {
           type = lib.types.str;
           default = "${cfg.stateDir}/nixcmds";
@@ -201,6 +213,14 @@
           launcher = pkgs.writeScript "neusis-launcher-${cfg.host}" cfg.launcherText;
           dinitServices = if hasServices then dinit.texts else { };
         };
+
+        # direnv's layouts per machine (`direnvLayoutDir`): <project dir's name>-<sha1 of its path>
+        programs.direnv.stdlib = lib.mkIf (cfg.direnvLayoutDir != null) ''
+          # neusis proot-home: this machine's own layouts, never .direnv/ in a shared project
+          direnv_layout_dir() {
+            echo ${q cfg.direnvLayoutDir}/"''${PWD##*/}-$(printf %s "$PWD" | ${pkgs.coreutils}/bin/sha1sum | ${pkgs.coreutils}/bin/cut -c1-40)"
+          }
+        '';
 
         home.packages = [
           # the launcher, as `launcher switch` from inside the home (it lives outside the store)
