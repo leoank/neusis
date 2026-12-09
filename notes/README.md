@@ -105,3 +105,4 @@ rejects a bare link here. Newest last.
 - [[EXP-20261207-spatnj]] Does saarthi's node on rogue keep its Local Network grant across a saarthi update when it runs from a copy signed as dev.leoank.saarthi?
 - [[EXP-20261209-0daxns]] Does comin on rogue, run from a copy signed as dev.leoank.comin and granted App Management once, update apps macOS has locked, and keep that grant across a comin rebuild?
 - [[EXP-20261209-ep4v62]] Does pushing a spark home's generation closure to the /flash lab cache at switch let another spark substitute everything neusis builds itself, at an acceptable cost in push time and /flash quota?
+- [[EXP-20261209-ge7s2z]] Can rogue's nix-daemon offload aarch64-linux builds to a spark through an ssh-ng builder whose remote program is nix daemon in proot, reached with the fleet build key forced to that program?
