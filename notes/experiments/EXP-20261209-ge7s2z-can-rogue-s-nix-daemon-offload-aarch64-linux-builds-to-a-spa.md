@@ -76,6 +76,8 @@ real compile take?
 ## Runs
 One line per run after its link, what was tried and what it showed; `yajna validate`
 rejects a bare link here. Metric runs also land in results.tsv.
+- [[RUN-20261209-ge7t34]] (planned) setup on lgspark4, then a trivial build (H1) and hello from
+  source (H2) with only lgspark4 as builder, outputs checked in rogue's store (H3).
 
 ## Conclusion
 Written when status becomes `concluded`; an agent's draft waits for a human to approve it.
