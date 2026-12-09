@@ -65,16 +65,18 @@ the same with `testing-ghost001`, and there the next `deploy/stable`
 commit replaces the test deploy. Everything below about `testing-rogue`
 holds for it too; on NixOS a reboot boots the system profile.
 
-A testing deploy lasts **until reboot**. comin runs it with its `test`
-operation, which activates the system without adding it to the system
-profile (`comin status` shows `Operation test` and an empty
-`ProfilePath`), and nix-darwin activates the profile at boot, so a
-reboot brings back the last generation deployed from `deploy/canary`
-or switched by hand. The change sticks once it reaches canary: comin
-then deploys the same output again with `switch`. Push to `main` as well
-whenever you push to `testing-rogue`, and before a reboot check that
-`readlink -f /nix/var/nix/profiles/system` matches
-`readlink -f /run/current-system`.
+On darwin a testing deploy **sticks across reboots**. nix-darwin has no
+`test` (its boot daemon re-applies the system profile), so comin deploys
+`testing-rogue` with `switch`, into a profile of its own
+(`system-profiles/comin-N`). nix-darwin activates
+`/nix/var/nix/profiles/system` at boot, which comin never touches, so
+until 2026-12-09 a reboot went back to the last manual switch. The
+deploy hook now points `profiles/system` at what each successful deploy
+activated, so a reboot keeps the last good deploy, from either branch.
+`readlink -f /nix/var/nix/profiles/system` and
+`readlink -f /run/current-system` agree after every successful deploy.
+On NixOS a testing deploy uses `test` and lasts until reboot. Either way,
+push to `main` as well whenever you push to `testing-rogue`.
 
 **What the switch check refuses.** A manual switch to a *committed*
 revision that neither `deploy/canary` nor `testing-rogue` contains, for

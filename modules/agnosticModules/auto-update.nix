@@ -24,6 +24,15 @@
 # alerts through neusis-notify. The anklab policy (branch from the deploy
 # group, signers, addresses) is `features.agnostic.auto-update`.
 #
+# On darwin the hook also points /nix/var/nix/profiles/system at what a
+# successful deployment activated: comin switches into a profile of its own,
+# and nix-darwin's boot activation applies `profiles/system`, so without this
+# a reboot went back to the last manual switch (rogue, 2026-12-08).
+#
+# With `darwin.signing` comin runs from a copy signed with a fixed identity
+# (ADR-0022), so a grant given to it once, App Management for home-manager's
+# app copies, survives comin rebuilds (EXP-20261209-0daxns).
+#
 # A manual switch first runs neusis-switch-check (a NixOS pre-switch
 # check, a darwin preActivation step): it refuses a commit that no branch
 # comin follows contains yet, since comin would deploy that branch's head
@@ -81,6 +90,45 @@
         fi
       '';
 
+      # ADR-0022: comin from a copy signed as `signing.identifier`, made by a launchd job of
+      # its own. comin's bin/comin is a wrapper (git's config and PATH) around
+      # .comin-wrapped, the process macOS keys a grant on, so that binary is what gets
+      # signed, and the launcher is comin's own wrapper with only its last line changed:
+      # it runs the copy once the job has signed this build. As the daemon (`run`) it waits
+      # for the signing, which at boot and after an update runs beside it; as the CLI it
+      # does not wait. It names the build, so a comin update still changes the plist.
+      cominPackage = inputs.comin.packages.${system}.comin;
+      cominBinary = "${cominPackage}/bin/.comin-wrapped";
+      signing = cfg.darwin.signing;
+      signedDir = "/Library/Application Support/neusis/signed/${signing.identifier}";
+      signedComin =
+        pkgs.runCommand "comin-signed-${cominPackage.version}" { meta.mainProgram = "comin"; }
+          ''
+            wrapper=${cominPackage}/bin/comin
+            # the wrapper ends in this exec, or the launcher would not be comin's setup
+            case "$(tail -n 1 "$wrapper")" in
+              ${lib.escapeShellArg ''exec -a "$0" "${cominBinary}"''}*) ;;
+              *) echo "comin's wrapper does not end in its exec of ${cominBinary}" >&2; exit 1 ;;
+            esac
+            mkdir -p $out/bin
+            head -n -1 "$wrapper" > $out/bin/comin
+            cat >> $out/bin/comin <<'EOF'
+            copy=${lib.escapeShellArg "${signedDir}/comin"}
+            program=${cominBinary}
+            signed() { [ -x "$copy" ] && [ "$(${pkgs.coreutils}/bin/cat "$copy.source" 2>/dev/null)" = "$program signed" ]; }
+            if [ "''${1:-}" = run ]; then
+              n=0
+              while ! signed && [ "$n" -lt 120 ]; do
+                ${pkgs.coreutils}/bin/sleep 1
+                n=$((n + 1))
+              done
+            fi
+            if signed; then exec -a "$0" "$copy" "$@"; fi
+            exec -a "$0" "$program" "$@"
+            EOF
+            chmod +x $out/bin/comin
+          '';
+
       allowedSignersFile = pkgs.writeText "neusis-allowed-signers" (
         self.neusis.lib.autoUpdate.allowedSigners cfg.signers
       );
@@ -134,6 +182,18 @@
             --argjson brew "$brew" \
             '{ time: $time, host: $host, status: $status, sha: $sha, ref: $ref,
                generation: $generation, error: $error, brew: $brew }' >> "$log"
+
+          ${lib.optionalString (options ? launchd) ''
+            # comin switched into its own profile; make the boot activation apply this too
+            if [ "$status" = "done" ]; then
+              profile=/nix/var/nix/profiles/system
+              current=$(readlink -f /run/current-system)
+              if [ "$(readlink -f "$profile")" != "$current" ]; then
+                ${config.nix.package}/bin/nix-env -p "$profile" --set "$current" \
+                  || echo "neusis-auto-update-hook: could not point $profile at $current" >&2
+              fi
+            fi
+          ''}
 
           ${lib.optionalString (cfg.notify.environmentFile != null) ''
             export NTFY_URL=${lib.escapeShellArg cfg.notify.ntfyUrl}
@@ -212,6 +272,27 @@
           description = "One JSON line per deployment is appended here.";
         };
 
+        darwin.signing = {
+          enable = lib.mkEnableOption ''
+            running comin from a copy signed with a fixed identity (Darwin only, ADR-0022),
+            so a grant given to it once (App Management, which home-manager's app copies
+            need) survives comin rebuilds'';
+          keyFile = lib.mkOption {
+            type = lib.types.str;
+            example = "/run/agenix/neusisCodesignSystem";
+            description = "Runtime path to the PEM private key, readable by root only. Never a store path.";
+          };
+          certFile = lib.mkOption {
+            type = lib.types.path;
+            description = "The identity's PEM certificate (public).";
+          };
+          identifier = lib.mkOption {
+            type = lib.types.str;
+            default = "dev.leoank.comin";
+            description = "The code-signing identifier; changing it costs a re-grant.";
+          };
+        };
+
         notify = {
           environmentFile = lib.mkOption {
             type = lib.types.nullOr lib.types.str;
@@ -274,7 +355,7 @@
               # comin's own module prefers `pkgs.comin` (mkDefault); pin the
               # binary to the flake the module comes from so the two agree on
               # the config schema even once nixpkgs carries an older comin.
-              package = inputs.comin.packages.${system}.comin;
+              package = if options ? launchd && signing.enable then signedComin else cominPackage;
               remotes = [
                 {
                   name = "origin";
@@ -314,6 +395,24 @@
             # group abandoned only comin stops; the activation, writing to
             # comin's log file, goes on to copy and load the new plist,
             # which starts the new comin, as systemd does on NixOS.
+            # ADR-0022: signs each comin build into the copy the launcher runs. Its plist names
+            # the build, so a comin update reloads (and so reruns) it. Nothing to restart: the
+            # same activation loads comin's new plist, whose launcher waits for the copy.
+            launchd.daemons.comin-sign = lib.mkIf signing.enable {
+              script = self.neusis.lib.darwinSigning.mkSignScript {
+                inherit pkgs;
+                inherit (signing) identifier keyFile certFile;
+                name = "comin";
+                program = cominBinary;
+                dir = signedDir;
+              };
+              serviceConfig = {
+                Label = "org.neusis.comin-sign";
+                RunAtLoad = true;
+                StandardErrorPath = "/Library/Logs/comin-sign.log";
+              };
+            };
+
             launchd.daemons.comin.serviceConfig = {
               AbandonProcessGroup = true;
               # nix-darwin's activate-user calls grep (comin's module puts
