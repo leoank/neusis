@@ -1,0 +1,5 @@
+this path will be fetched (0.1 KiB download, 0.1 KiB unpacked):
+  /nix/store/1b7cwkxawhgv0x065mr8fa4wvl18m6sf-cachepush-1796827762-15651
+copying path '/nix/store/1b7cwkxawhgv0x065mr8fa4wvl18m6sf-cachepush-1796827762-15651' from 'file:///net/flash/flash/kumar/nix-cache'...
+/nix/store/1b7cwkxawhgv0x065mr8fa4wvl18m6sf-cachepush-1796827762-15651
+cat: /nix/store/1b7cwkxawhgv0x065mr8fa4wvl18m6sf-cachepush-1796827762-15651: No such file or directory

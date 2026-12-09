@@ -1,0 +1,29 @@
+Starting Home Manager activation
+Activating checkExistingGpuDrivers
+This non-NixOS system is not yet set up to use the GPU
+with Nix packages. To set up GPU drivers, run
+  sudo /nix/store/rsbrdyfwvih5yyj8f1f22sf784nlzkna-non-nixos-gpu/bin/non-nixos-gpu-setup
+Activating neusisProotHomeGuard
+Activating checkFilesChanged
+Activating checkLinkTargets
+Activating writeBoundary
+No change so reusing latest profile generation
+Activating migrateGhAccounts
+Activating linkGeneration
+Cleaning up orphan links from /lmb/home/kumar
+Creating home file links in /lmb/home/kumar
+Activating claudeOnboarded
+Activating claudeSettings
+Activating installPackages
+replacing old 'home-manager-path'
+installing 'home-manager-path'
+Activating neusisProotHomeLauncher
+Activating onFilesChange
+Activating reloadSystemd
+neusis: pushing 1 closure(s) to file:///net/flash/flash/kumar/nix-cache
+copying 4 paths...
+copying path '/nix/store/a7b6yhrsfljnxf6zqq56g42mk7gjr5n8-home-manager-generation' to 'file:///net/flash/flash/kumar/nix-cache'...
+copying path '/nix/store/zyxmww8j7qhpw4n4z4piw2dymxf7v0sc-home-manager-path' to 'file:///net/flash/flash/kumar/nix-cache'...
+copying path '/nix/store/kp9g69gyshx6n7j8yr7pawj5ap3yx31i-neusis-launcher-lgspark4' to 'file:///net/flash/flash/kumar/nix-cache'...
+copying path '/nix/store/s46wryk7ymysgqih3j58i2q9yrn79w8s-neusis-cache-push' to 'file:///net/flash/flash/kumar/nix-cache'...
+neusis: pushed

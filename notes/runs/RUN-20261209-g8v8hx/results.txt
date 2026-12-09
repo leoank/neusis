@@ -1,0 +1,11 @@
+R commit 325b008
+R switch lgspark1 exit-line: 
+R switch lgspark1 took 16 s
+R switch lgspark1 generation jdl3rzv01bgzblrjbjrgrzr7lxp47zxy-home-manager-generation in cache: no
+R switch lgspark4 exit-line: 
+R switch lgspark4 took 14 s
+R switch lgspark4 generation a7b6yhrsfljnxf6zqq56g42mk7gjr5n8-home-manager-generation in cache: no
+R push took 57 s: neusis: pushing 1 closure(s) to file:///net/flash/flash/kumar/nix-cache neusis: pushed 
+R pushed /nix/store/1b7cwkxawhgv0x065mr8fa4wvl18m6sf-cachepush-1796827762-15651; narinfo in cache: yes
+R fetch on lgspark5: 1 copy line(s) from the lab cache; content cat: /nix/store/1b7cwkxawhgv0x065mr8fa4wvl18m6sf-cachepush-1796827762-15651: No such file or directory (nonce 1796827762-15651)
+R fetch signature: lmb-cache-1:

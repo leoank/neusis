@@ -1,0 +1,34 @@
+these 5 derivations will be built:
+  /nix/store/00xw0w7602i7nvn9k8m7b0639csaa616-neusis-cache-push.drv
+  /nix/store/r0bv9ks9ari76linsjyl6yzlrw6idi5s-neusis-launcher-lgspark4.drv
+  /nix/store/va3iv2vcqk2fi3bn3v3cbi70g8wciyml-home-manager-path.drv
+  /nix/store/99aj32qjsc20vzyvkmibzp3p6sic6y73-activation-script.drv
+  /nix/store/v5vg1wdvhb9gpclj1m51lrvdsl5i00mx-home-manager-generation.drv
+building '/nix/store/00xw0w7602i7nvn9k8m7b0639csaa616-neusis-cache-push.drv'...
+building '/nix/store/r0bv9ks9ari76linsjyl6yzlrw6idi5s-neusis-launcher-lgspark4.drv'...
+building '/nix/store/va3iv2vcqk2fi3bn3v3cbi70g8wciyml-home-manager-path.drv'...
+building '/nix/store/99aj32qjsc20vzyvkmibzp3p6sic6y73-activation-script.drv'...
+building '/nix/store/v5vg1wdvhb9gpclj1m51lrvdsl5i00mx-home-manager-generation.drv'...
+Starting Home Manager activation
+Activating checkExistingGpuDrivers
+This non-NixOS system is not yet set up to use the GPU
+with Nix packages. To set up GPU drivers, run
+  sudo /nix/store/rsbrdyfwvih5yyj8f1f22sf784nlzkna-non-nixos-gpu/bin/non-nixos-gpu-setup
+Activating neusisProotHomeGuard
+Activating checkFilesChanged
+Activating checkLinkTargets
+Activating writeBoundary
+Creating new profile generation
+Activating migrateGhAccounts
+Activating linkGeneration
+Cleaning up orphan links from /lmb/home/kumar
+Creating home file links in /lmb/home/kumar
+Activating claudeOnboarded
+Activating claudeSettings
+Activating installPackages
+replacing old 'home-manager-path'
+installing 'home-manager-path'
+Activating neusisProotHomeLauncher
+building '/nix/store/hng3kjfndkhh8jwm8f224q9xxbikx9xf-user-environment.drv'...
+Activating onFilesChange
+Activating reloadSystemd

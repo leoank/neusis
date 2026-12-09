@@ -1,0 +1,2 @@
+R second switch lgspark4 took 13 s; neusis: pushing 1 closure(s) to file:///net/flash/flash/kumar/nix-cache neusis: pushed ; generation a7b6yhrsfljnxf6zqq56g42mk7gjr5n8-home-manager-generation in cache: yes
+R second switch lgspark1 took 12 s; neusis: pushing 1 closure(s) to file:///net/flash/flash/kumar/nix-cache neusis: pushed ; generation jdl3rzv01bgzblrjbjrgrzr7lxp47zxy-home-manager-generation in cache: yes

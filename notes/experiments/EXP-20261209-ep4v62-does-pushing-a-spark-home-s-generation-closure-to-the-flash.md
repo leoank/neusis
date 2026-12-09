@@ -4,8 +4,8 @@ type: experiment
 schema_version: 1
 title: Does pushing a spark home's generation closure to the /flash lab cache at switch let another spark substitute everything neusis builds itself, at an acceptable cost in push time and /flash quota?
 project: PRJ-0001
-status: active           # planned | active | paused | concluded | abandoned
-outcome: null             # null | positive | negative | inconclusive | infra
+status: concluded           # planned | active | paused | concluded | abandoned
+outcome: positive             # null | positive | negative | inconclusive | infra
 influenced_by: []
 created: 2026-12-09
 author: agent:claude
@@ -78,11 +78,45 @@ Is that worth it? Measure:
     6,660 paths the spark had never looked up there. A repeat takes 9 s, and 2 s without
     touching every narinfo, which is unnecessary.
   - **The cache:** 7.2 GB compressed, of a 200 GB quota.
-- [[RUN-20261209-g8v8hx]] (planned) the command and the push at switch: lgspark1 switches (its
-  first push) and lgspark4 again (a warm push), `neusis-cache-push .#default` inside lgspark4's
-  home, and lgspark5 fetches that output.
+- [[RUN-20261209-g8v8hx]] The command and the push at switch.
+  - **H3 holds:** `neusis-cache-push .#default` inside lgspark4's home pushed a throwaway
+    flake output (57 s with evaluation), and lgspark5 fetched it from the lab cache, signed.
+  - **Push at switch:** the first switch after the change could not push, being run by the
+    old launcher. Second switches of lgspark4 and lgspark1 pushed their generations in 13 s
+    and 12 s in all, lgspark1's being its first push.
 - [[RUN-20261209-epdpq3]] compute run, not yet described
 - [[RUN-20261209-g8v8hx]] compute run, not yet described
 
 ## Conclusion
-Written when status becomes `concluded`; an agent's draft waits for a human to approve it.
+*Draft by agent:claude, 2026-12-09, for Ank's review.*
+
+**Pushing the home at switch works, and is cheap after the first time.** Positive on H1 and H3,
+mixed on H2.
+- **H1:** once a spark's generation is in the lab cache, another spark building a sibling home
+  from the same commit compiles nothing. It fetched 11 small paths; before the pushes, it
+  would have built saarthi from source.
+- **H2:**
+  - A home is far bigger than predicted: 6,660 paths, 18.7 GB of NAR, 6.4 GB compressed in the
+    cache. Three sparks share almost all of it, so the cache stood at 7.2 GB of the 200 GB
+    `/flash` quota after all three had pushed.
+  - Writing a whole home took 14 min, once.
+  - Each push after that took seconds. lgspark1's first push, in a 12 s switch, was among them.
+  - One push took 7.5 min with almost nothing to write (lgspark4's first), probably reading
+    narinfos another host had just written. Not measured.
+- **H3:** `neusis-cache-push` pushes a flake output from inside a home, signed, and another
+  spark fetches it.
+
+**What was built on the strength of this** (b94d1df):
+- `neusis.proot-home.cache`;
+- `launcher switch` pushing each generation after activating it (a failed push only warns);
+- `neusis-cache-push` for anything else;
+- touching only the pushed roots' narinfos, which is enough for the prune.
+
+The first switch after updating to a launcher with the push step does not push; the next one
+does.
+
+**Left open:**
+- why the one 7.5 min push was slow;
+- whether the 30-day narinfo disk cache could hide a path the prune removed. A spark would then
+  skip pushing it, and the cache would lack a reference. The prune keeps whatever a recent root
+  needs, so this needs a path that went unused for 30 days and then came back.

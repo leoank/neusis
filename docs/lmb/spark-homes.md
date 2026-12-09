@@ -102,10 +102,12 @@ from outside proot, that is a subdirectory of the shared home, and nothing else 
   - `neusis-cache-push <store path | ./result | flake output>…` does the same for anything
     else, for you or an agent, for example `neusis-cache-push .#default` in a project.
   - A failed push only warns; the switch is still done.
-  - **Cost:** a home is about 6,700 paths, 18.7 GB of NAR, 6.4 GB in the cache. The first push
-    from a spark takes minutes (14 min writing a whole home; 7.5 min when the cache already
-    has it, spent asking the cache about each path once over NFS). After that, nix remembers
-    what the cache holds (30 days), and a push takes seconds plus the new paths.
+  - **Cost:** a home is about 6,700 paths, 18.7 GB of NAR, 6.4 GB in the cache, shared almost
+    entirely between the sparks. Writing a whole home took 14 min, once. Later pushes take
+    seconds plus the new paths; lgspark1's first push came within a 12 s switch. One push of an
+    already-cached home took 7.5 min, probably reading narinfos another host had just written.
+  - The first switch after updating to a launcher with the push step does not push (the old
+    launcher runs it); the next one does.
   - Only the pushed paths' narinfos are touched. The prune on lgspark5 keeps everything a
     recently touched path depends on.
 - **Legacy commands:** home-manager's `activate` looks for `nix-env`, `nix-build` and
