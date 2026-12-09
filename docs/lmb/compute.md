@@ -180,6 +180,8 @@ writes:
 - `touch ~/.neusis/hosts/<spark>/disable` turns it off for one spark.
 - `launcher exit` in that zsh drops to the login's plain bash, outside the home; `exit` logs
   out.
+- direnv keeps each project's layout on the spark's `/ssd`, so a flake project in a shared
+  directory never hands one spark's cached shell to another (spark-homes.md).
 
 Later updates: `launcher switch` inside the home (`launcher` is on PATH there), or the full
 path from any other shell on the spark (`launcher switch path:<checkout>`

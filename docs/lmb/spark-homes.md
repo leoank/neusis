@@ -117,6 +117,29 @@ from outside proot, that is a subdirectory of the shared home, and nothing else 
   file at each run: the `gh-token-login` bundle in `users/ank/secrets.nix`, shared with
   curiosity. git's https credential helper goes through gh.
 
+### Projects on the shared home: direnv per spark
+
+Repositories under a shared directory (`~/workspace`, once it is in the real home) are seen by
+every spark. Most are Nix flakes with direnv and nix-direnv. What each part does:
+
+- **`.direnv/`** (nix-direnv's cached shell and its GC roots) would be the conflict.
+  nix-direnv reuses a cached shell when `flake.nix`, `flake.lock` and `.envrc` are unchanged,
+  without checking that its store paths exist. So a shell cached on one spark would be loaded
+  on another whose store lacks those paths.
+  - `neusis.proot-home.direnvLayoutDir` (default `<stateDir>/direnv`, so
+    `/ssd/kumar/.neusis/direnv` on the sparks) gives each machine its own layouts on local
+    disk: one directory per project, `<name>-<sha1 of its path>`. No `.direnv/` is made in the
+    project.
+  - The GC roots then stay in the spark's own store. Checked live on lgspark1 (2026-12-09): a
+    flake dev shell loaded, and the project held only `.envrc`, `flake.nix` and `flake.lock`.
+  - A `.direnv/` left in a project from before is unused; delete it.
+- **`flake.lock`** shared between sparks is what you want: the same inputs everywhere (the
+  same flake gives the same store paths on every spark; EXP-20261202-p70j2j).
+- **`result` links** from `nix build` in a shared project point into the building spark's
+  store only. Use `nix build --no-link` or `-o` somewhere local, or don't rely on them across
+  sparks.
+- Each spark's evaluation cache (`~/.cache/nix`) is already its own, being in the spark's home.
+
 ### Daemons: dinit in place of systemd
 
 `systemd --user` does not start by hand on a spark, even outside proot (EXP-20261207-k9yf4e).
@@ -169,6 +192,7 @@ the mounted secrets stay too. dinit (3 MB) was picked over process-compose (48 M
 | update a spark | inside the home: `launcher switch` (builds `github:leoank/neusis`, so push first) or `launcher switch path:<checkout on the spark>`. Outside it (plain bash) the same with the full path `~/.neusis/hosts/<spark>/bin/launcher` |
 | the services after a switch from inside | the switch remounts the secrets but leaves dinit alone (started from inside, dinit would run under your login's proot, not detached). If the services changed it says so; they restart at your next login. A switch from outside proot restarts them at once |
 | an unpushed tree | `git archive HEAD` → copy to the spark → untar into `/ssd/kumar/neusis-src` → `launcher switch path:/ssd/kumar/neusis-src` (how the 2026-12-08 installs were done) |
+| what the launcher can do | `launcher help` |
 | services | `neusis-services list`, `neusis-services restart <name>`; logs in `/ssd/kumar/.neusis/log/` |
 | after rotating a secret | `launcher switch` remounts it, but running services keep the old value: `neusis-services restart <name>` |
 | leave the home for plain bash, staying logged in | `launcher exit` in the zsh the login opened (`exit` logs out instead) |
@@ -330,10 +354,6 @@ built its own home in a few minutes; lgspark1's launcher took 15 minutes, mostly
   keep. It is invisible inside the swap.
 
 **Open design work:**
-- [ ] **direnv layouts per spark (phase H5).** A project under `~/workspace` is shared, so its
-  `.direnv/` (nix-direnv's cached shell and GC roots) is shared between sparks whose stores
-  differ. Set `direnv_layout_dir` to a per-spark directory on `/ssd` in the spark homes, with a
-  test. The experiments recommended it, but it is not implemented.
 - [ ] **`saarthi ctl` on the sparks.** Its config names `http://ghost001:7700`, which only a
   machine on the tailnet resolves. The spark is not on it (only the node's userspace identity
   is). Needs a saarthi-side way, such as ctl going through the node; this is not a neusis
