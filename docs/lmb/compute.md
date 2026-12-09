@@ -250,7 +250,8 @@ is the default** (chosen 2026-12-02), the ssh copy is for sending a result to on
   `/ssd/kumar/.neusis/bin/nix-daemon-build` (`restrict,command=`), which is nix daemon in proot
   as below, with the lab and public caches. hello from source took 43 s. Tested with
   `--builders`; not in `/etc/nix/machines` yet (root can't resolve the sparks' names, and lab
-  names stay out of neusis). rogue still fetches a build's inputs into its own store first.
+  names stay out of neusis; the plan is a sandhi node on each spark, which names them across
+  the mesh, then the registry entry). rogue still fetches a build's inputs into its own store first.
 - **`nix copy` over ssh into another spark's store**, whose nix runs inside proot:
   `nix copy --to "ssh-ng://<spark>?remote-program=<wrapper>" <path>`, the wrapper being
   `proot -b <store>:/nix nix daemon --stdio --force-trusted` with

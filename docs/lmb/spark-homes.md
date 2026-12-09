@@ -387,7 +387,9 @@ built its own home in a few minutes; lgspark1's launcher took 15 minutes, mostly
 - [ ] **The proot and nix binaries are hand-placed** on each spark's `/ssd`, not built or
   checked by neusis. A new spark needs them first.
 - [ ] **lgspark2** has been down since November; add it when it answers.
-- [ ] **S7c:** rogue offloading aarch64-linux builds to a spark (an ssh-ng builder whose remote
-  nix runs in proot). Untested as a builder.
+- [ ] **S7c:** the sparks as aarch64-linux build machines. Tested from rogue
+  (EXP-20261209-ge7s2z): an ssh-ng builder whose remote nix runs in proot works. Waits on
+  sandhi: first a sandhi node on each spark, for consistent names across the mesh; then the
+  sparks join the builders registry and curiosity leaves it.
 - [ ] **Keep-awake** is refused by the spark's logind (no polkit rule). Harmless: a spark does
   not sleep.
