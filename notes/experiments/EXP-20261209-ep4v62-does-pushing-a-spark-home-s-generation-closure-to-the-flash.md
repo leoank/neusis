@@ -4,7 +4,7 @@ type: experiment
 schema_version: 1
 title: Does pushing a spark home's generation closure to the /flash lab cache at switch let another spark substitute everything neusis builds itself, at an acceptable cost in push time and /flash quota?
 project: PRJ-0001
-status: planned           # planned | active | paused | concluded | abandoned
+status: active           # planned | active | paused | concluded | abandoned
 outcome: null             # null | positive | negative | inconclusive | infra
 influenced_by: []
 created: 2026-12-09
@@ -70,8 +70,14 @@ Is that worth it? Measure:
 - H3: the command's push is fetched by another spark, signature checked.
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
+- [[RUN-20261209-epdpq3]] lgspark5's generation pushed, then lgspark4's.
+  - **H1 holds:** after lgspark5's push, lgspark4's dry run of `ank@lgspark5` builds nothing
+    and fetches 11 paths (469 KiB).
+  - **H2, partly:** the closure is 18.7 GB of NAR (6.4 GB compressed), not 2–6 GB. The first
+    push took 832 s. The sibling push of 12 new paths took 452 s, spent asking the cache about
+    6,660 paths the spark had never looked up there. A repeat takes 9 s, and 2 s without
+    touching every narinfo, which is unnecessary.
+  - **The cache:** 7.2 GB compressed, of a 200 GB quota.
 - [[RUN-20261209-epdpq3]] compute run, not yet described
 
 ## Conclusion

@@ -1,0 +1,12 @@
+these 11 paths will be fetched (469.3 KiB download, 3.8 MiB unpacked):
+  /nix/store/lc7b6gffpjh5lj00yx6wyi82j6f9kyfn-agenix-home-manager-mount-secrets
+  /nix/store/qmc41sckj7zanj6fhqfrq9gxxzrz5y2h-agenix.service
+  /nix/store/8n8db913g7s9hvr55prc9iwyrsyv94nn-dinit-saarthi-node
+  /nix/store/w9qhsykq7dpd84jz21q41448j4llfkrl-dinit-saarthi-node
+  /nix/store/rv1dbpy3hmy7rgdhwz1d295662h3x6d7-home-manager-files
+  /nix/store/g76p4kk17hvhm9a1sv1nirwyz4cxc9c1-home-manager-generation
+  /nix/store/gasav72hv685s1fs3i6qxysxnyyqa65s-home-manager-path
+  /nix/store/klpmllxh9cxdmijas3ylhkv7z9fhnpy5-launcher
+  /nix/store/z1sv0kc1j6n0gb788w1cqzk0g9vw78k8-neusis-dinit-services
+  /nix/store/5z7qwcwc1d706vfh4gyn5nxjaa0qrwwn-neusis-launcher-lgspark5
+  /nix/store/pnrqklzypsav0givsfdbhn2pwwcsfxp4-saarthi-node.service

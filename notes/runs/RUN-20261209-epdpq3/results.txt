@@ -1,0 +1,13 @@
+R commit 5ca0280
+R dry-before built=12 fetched=[0 fetched]
+R push lgspark5 generation g76p4kk17hvhm9a1sv1nirwyz4cxc9c1-home-manager-generation
+R push lgspark5 closure 6660 paths, warning: '--json' without '--json-format' is deprecated; please specify '--json-format 1' or '--json-format 2'. This will become an error in a future release.
+R push lgspark5 cache before: 276 783 2720 (paths, MB compressed, MB NAR)
+R push lgspark5 took 832 s
+R push lgspark5 cache after: 6926 7188 21335
+R dry-after built=0 fetched=[these 11 paths will be fetched (469.3 KiB download, 3.8 MiB unpacked)]
+R push lgspark4 generation 51k2vpsv53kr4xc9k36l6x5dpy1sbh1q-home-manager-generation
+R push lgspark4 closure 6660 paths, warning: '--json' without '--json-format' is deprecated; please specify '--json-format 1' or '--json-format 2'. This will become an error in a future release.
+R push lgspark4 cache before: 6926 7188 21335 (paths, MB compressed, MB NAR)
+R push lgspark4 took 452 s
+R push lgspark4 cache after: 6938 7188 21339

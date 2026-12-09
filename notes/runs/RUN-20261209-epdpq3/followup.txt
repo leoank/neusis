@@ -1,0 +1,4 @@
+R generation 51k2vpsv53kr4xc9k36l6x5dpy1sbh1q-home-manager-generation
+R nix-copy-only 1.989233983 s
+R touch-whole-closure 6.849072538 s
+R touch-root-only .005725258 s
