@@ -184,6 +184,25 @@
             read by the launcher at each start; a missing file is skipped.
           '';
         };
+        cache = {
+          url = lib.mkOption {
+            type = lib.types.nullOr lib.types.str;
+            default = null;
+            example = "file:///net/flash/flash/kumar/nix-cache";
+            description = ''
+              A binary cache the machines share (a `file://` one on shared storage). Set, the
+              home gets `neusis-cache-push`, and `launcher switch` pushes each new generation's
+              closure there, so the next machine on the same commit fetches what this one
+              built (EXP-20261209-ep4v62). The machines list it among their substituters
+              themselves (`nixConfig`).
+            '';
+          };
+          secretKeyFile = lib.mkOption {
+            type = lib.types.str;
+            example = "/lmb/home/kumar/.config/nix/lmb-cache-1.sec";
+            description = "The cache's signing key, outside the store, readable inside the home.";
+          };
+        };
         launcherText = lib.mkOption {
           type = lib.types.str;
           readOnly = true;
@@ -228,6 +247,38 @@
             exec ${q "${dir}/bin/launcher"} "$@"
           '')
         ]
+        ++ lib.optional (cfg.cache.url != null) (
+          pkgs.writeShellScriptBin "neusis-cache-push" ''
+            # neusis-cache-push <store path | ./result link | flake installable>…: push each one's
+            # whole closure to ${cfg.cache.url}, signed, and mark the given paths as just
+            # pushed; the cache's prune keeps everything a recent path depends on
+            # (homeModules/proot-home.nix, EXP-20261209-ep4v62). The first push from a machine
+            # takes minutes: nix asks the cache about every path once, then remembers.
+            set -euo pipefail
+            if [ $# -eq 0 ] || [ "$1" = -h ] || [ "$1" = --help ]; then
+              echo "usage: neusis-cache-push <store path | ./result link | flake installable>..." >&2
+              echo "  e.g. neusis-cache-push .#default    neusis-cache-push ./result" >&2
+              exit 2
+            fi
+            paths=()
+            for a in "$@"; do
+              if [ -e "$a" ] && p=$(readlink -f "$a") && [ "''${p#/nix/store/}" != "$p" ]; then
+                paths+=("$p")
+              else
+                while IFS= read -r p; do paths+=("$p"); done < <(nix build --no-link --print-out-paths "$a")
+              fi
+            done
+            echo "neusis: pushing ''${#paths[@]} closure(s) to ${cfg.cache.url}" >&2
+            nix copy --to ${q "${cfg.cache.url}?compression=zstd&secret-key=${cfg.cache.secretKeyFile}"} "''${paths[@]}"
+            ${lib.optionalString (lib.hasPrefix "file://" cfg.cache.url) ''
+              for p in "''${paths[@]}"; do
+                h=''${p#/nix/store/}
+                touch ${q (lib.removePrefix "file://" cfg.cache.url)}/"''${h%%-*}.narinfo"
+              done
+            ''}
+            echo "neusis: pushed" >&2
+          ''
+        )
         ++ lib.optional hasServices (
           pkgs.writeShellScriptBin "neusis-services" ''
             # this home's services under dinit (homeModules/proot-home.nix), e.g. `neusis-services list`

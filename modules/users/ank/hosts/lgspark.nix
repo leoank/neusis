@@ -81,6 +81,12 @@ let
           trusted-public-keys = cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M=
         '';
         trustedPublicKeyFiles = [ "${config.home.homeDirectory}/.config/nix/lmb-cache-1.pub" ];
+        # each switch pushes its generation there, and `neusis-cache-push` pushes anything else
+        # (EXP-20261209-ep4v62); the key is the one jobs use, bound back with ~/.config/nix
+        cache = {
+          url = "file:///net/flash/flash/kumar/nix-cache";
+          secretKeyFile = "${config.home.homeDirectory}/.config/nix/lmb-cache-1.sec";
+        };
       };
     };
 in

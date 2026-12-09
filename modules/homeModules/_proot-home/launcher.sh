@@ -7,8 +7,9 @@
 #                             @root@/hosts/@host@/home; the real home's non-dot entries and
 #                             @bindBackText@ are bound back in
 #   launcher switch [flake]   build homeConfigurations."@configName@" of the flake (default
-#                             @flake@), activate it inside the swap, then remount the secrets
-#                             and (re)start the services with the new launcher
+#                             @flake@), activate it inside the swap, push it to the shared
+#                             cache if the home has one, then remount the secrets and
+#                             (re)start the services with the new launcher
 #   launcher services         mount the secrets again and (re)start the home's services
 #   launcher exit             in the zsh a login started: end it and drop to that login's bash,
 #                             outside the home (`exit` instead logs out)
@@ -32,15 +33,17 @@ neusis launcher for @host@: its own home-manager home, behind a swapped $HOME in
   launcher                  a login zsh in @host@'s home (an ssh login opens it for you)
   launcher -c '<cmd>'       run one command there (any other arguments go to zsh too)
   launcher switch [flake]   build and activate homeConfigurations."@configName@" of the flake
-                            (default @flake@; path:<checkout> for an unpushed tree), then
-                            remount the secrets; changed services restart now from outside
-                            the home, at your next login from inside it
+                            (default @flake@; path:<checkout> for an unpushed tree), push it
+                            to the shared cache if there is one, then remount the secrets;
+                            changed services restart now from outside the home, at your
+                            next login from inside it
   launcher services         remount the secrets and (re)start the home's services
   launcher exit             from the zsh an ssh login opened: drop to that login's plain bash,
                             outside the home (`exit` logs out instead)
   launcher help             this text
 
   neusis-services list      the home's services under dinit (also restart <name>, ...)
+  neusis-cache-push <path | ./result | .#output>   push closures to the shared cache, signed
   touch @root@/hosts/@host@/disable   stop ssh logins on @host@ from opening this home
 EOF
     exit 0
@@ -131,7 +134,12 @@ case ${1-} in
   switch)
     swap /bin/sh -c '
       g=$(nix build --no-link --print-out-paths "$1#homeConfigurations.\"$2\".activationPackage") &&
-        "$g/activate"' sh "${2:-@flake@}" "@configName@" || exit
+        "$g/activate" || exit
+      # with a shared cache (neusis.proot-home.cache), push the generation so the next machine
+      # on this commit fetches what this one built; a failed push leaves the switch done
+      c=$g/home-path/bin/neusis-cache-push
+      [ ! -x "$c" ] || "$c" "$g" || echo "neusis: the generation was not pushed to the cache" >&2
+      ' sh "${2:-@flake@}" "@configName@" || exit
     # the new launcher's own `services`, inside only if this switch was (the setup above set
     # NEUSIS_PROOT_HOME either way)
     [ -n "$inside" ] || unset NEUSIS_PROOT_HOME

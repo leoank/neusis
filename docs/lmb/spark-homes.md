@@ -95,6 +95,19 @@ from outside proot, that is a subdirectory of the shared home, and nothing else 
   - the lab cache `file:///net/flash/flash/kumar/nix-cache` first (ADR-0027), then the public
     caches (cache.nixos.org, cache.nixos-cuda.org);
   - the lab key from `~/.config/nix/lmb-cache-1.pub`.
+- **Pushing to the lab cache** (`neusis.proot-home.cache`, EXP-20261209-ep4v62):
+  - `launcher switch` pushes each new generation's closure there after activating it, signed
+    with `lmb-cache-1`. The next spark on the same commit then fetches everything a spark built,
+    saarthi and neusis's own packages included, instead of compiling it.
+  - `neusis-cache-push <store path | ./result | flake output>…` does the same for anything
+    else, for you or an agent, for example `neusis-cache-push .#default` in a project.
+  - A failed push only warns; the switch is still done.
+  - **Cost:** a home is about 6,700 paths, 18.7 GB of NAR, 6.4 GB in the cache. The first push
+    from a spark takes minutes (14 min writing a whole home; 7.5 min when the cache already
+    has it, spent asking the cache about each path once over NFS). After that, nix remembers
+    what the cache holds (30 days), and a push takes seconds plus the new paths.
+  - Only the pushed paths' narinfos are touched. The prune on lgspark5 keeps everything a
+    recently touched path depends on.
 - **Legacy commands:** home-manager's `activate` looks for `nix-env`, `nix-build` and
   `nix-store` only beside the file `nix-env` resolves to. So `/ssd/kumar/.neusis/nixcmds/`
   holds a hard link to nix and symlinks named after the legacy commands (EXP-20261204-ez0kmz).
@@ -200,6 +213,7 @@ the mounted secrets stay too. dinit (3 MB) was picked over process-compose (48 M
 | the services after a switch from inside | the switch remounts the secrets but leaves dinit alone (started from inside, dinit would run under your login's proot, not detached). If the services changed it says so; they restart at your next login. A switch from outside proot restarts them at once |
 | an unpushed tree | `git archive HEAD` → copy to the spark → untar into `/ssd/kumar/neusis-src` → `launcher switch path:/ssd/kumar/neusis-src` (how the 2026-12-08 installs were done) |
 | what the launcher can do | `launcher help` |
+| share a build with the other sparks (and jobs) | `neusis-cache-push .#default`, `neusis-cache-push ./result` or a store path; a switch pushes the home itself |
 | services | `neusis-services list`, `neusis-services restart <name>`; logs in `/ssd/kumar/.neusis/log/` |
 | after rotating a secret | `launcher switch` remounts it, but running services keep the old value: `neusis-services restart <name>` |
 | leave the home for plain bash, staying logged in | `launcher exit` in the zsh the login opened (`exit` logs out instead) |
@@ -311,6 +325,11 @@ built its own home in a few minutes; lgspark1's launcher took 15 minutes, mostly
   same gap.
 - **The first lgspark4 build failed** because codeberg.org returned 503 for a neovim plugin.
   The retry worked. Public forges fail; the lab cache only helps once a spark has pushed.
+- **Nothing was pushed to the lab cache.** On 2026-12-09 lgspark4 and lgspark5 both compiled
+  saarthi's Rust dependencies from source at the same time, though lgspark1 had built the same
+  path the day before: `launcher switch` never pushed, and the cache's newest entry was from
+  2026-12-03. After pushing lgspark1's saarthi by hand, both switched in 5 s. Switches now push
+  (EXP-20261209-ep4v62).
 - **No `launcher` on PATH at first.** The launcher lived only at its full path, so `launcher
   switch` inside the home was "command not found" (Ank, 2026-12-08). The home now puts a
   `launcher` command on PATH. Run from inside, the launcher runs its commands directly (no
@@ -359,10 +378,6 @@ built its own home in a few minutes; lgspark1's launcher took 15 minutes, mostly
   machine on the tailnet resolves. The spark is not on it (only the node's userspace identity
   is). Needs a saarthi-side way, such as ctl going through the node; this is not a neusis
   change.
-- [ ] **Push the homes to the lab cache.** Each spark builds and fetches its home separately.
-  A `push_closure` of the activation package after a switch (compute.md) would let the next
-  spark substitute it. On 2026-12-09 lgspark4 and lgspark5 both compiled saarthi's Rust
-  dependencies from source at the same time, though lgspark1 had built saarthi the day before.
 - [ ] **Services after a reboot.** dinit starts at the next interactive login, not at boot (no
   linger, no systemd). A spark that reboots runs saarthi only once someone logs in.
 - [ ] **Restart services when their secrets change.** For example, the launcher's switch could

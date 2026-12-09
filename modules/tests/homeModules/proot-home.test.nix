@@ -353,6 +353,38 @@
           };
         };
 
+        # With a shared cache, `neusis-cache-push` pushes closures signed and marks only the
+        # given paths (the prune keeps what they depend on), and `launcher switch` pushes each
+        # new generation after activating it (EXP-20261209-ep4v62); without one, no command.
+        test-cache-push = {
+          expr =
+            let
+              h = eval {
+                imports = [ on ];
+                neusis.proot-home.cache = {
+                  url = "file:///flash/alice/cache";
+                  secretKeyFile = "/home/alice/.config/nix/cache.sec";
+                };
+              };
+              cmd = lib.findFirst (p: lib.getName p == "neusis-cache-push") null h.home.packages;
+              text = cmd.drvAttrs.text or (builtins.readFile "${cmd}/bin/neusis-cache-push");
+            in
+            {
+              none = lib.any (p: lib.getName p == "neusis-cache-push") home.home.packages;
+              command = cmd != null;
+              signs = lib.hasInfix "nix copy --to 'file:///flash/alice/cache?compression=zstd&secret-key=/home/alice/.config/nix/cache.sec'" text;
+              marksRoots = lib.hasInfix ''touch /flash/alice/cache/"''${h%%-*}.narinfo"'' text;
+              switchPushes = has ''[ ! -x "$c" ] || "$c" "$g" || echo "neusis: the generation was not pushed to the cache" >&2'';
+            };
+          expected = {
+            none = false;
+            command = true;
+            signs = true;
+            marksRoots = true;
+            switchPushes = true;
+          };
+        };
+
         # `launcher help` lists the commands, before any check that could fall back to bash.
         test-launcher-help = {
           expr = {

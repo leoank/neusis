@@ -147,7 +147,12 @@ every interactive ssh login to a spark lands in that spark's own zsh.
 
 **Day to day:**
 - `launcher help` lists the commands.
-- `launcher switch` updates the home; give it `path:<checkout>` for an unpushed tree.
+- `launcher switch` updates the home (`path:<checkout>` for an unpushed tree) and pushes it to
+  the lab cache, so the next spark on that commit fetches instead of compiling. The first push
+  from a spark takes minutes; later ones take seconds.
+- `neusis-cache-push .#default` (or `./result`, or a store path) pushes any build's closure to
+  the lab cache, signed, from inside the home. Use it for anything another spark or a job
+  should not rebuild.
 - `launcher exit` drops to the login's plain bash outside the home; `exit` logs out.
 - `touch ~/.neusis/hosts/<spark>/disable` stops logins on one spark from opening the home.
 - Non-interactive ssh, scp, rsync and SLURM jobs are untouched, and so are hex and the cluster.
@@ -221,7 +226,10 @@ is the default** (chosen 2026-12-02), the ssh copy is for sending a result to on
   sparks' swapped home). Both templates list it first among the substituters and define
   `push_closure <path>…`, which copies whole closures (a file cache refuses a path whose
   references it lacks) and touches their narinfos, marking them as used. Two machines may push
-  at once.
+  at once. Inside a spark home, `neusis-cache-push` does the same, touching only the paths it was
+  given (enough for the prune), and `launcher switch` pushes each home generation
+  (EXP-20261209-ep4v62: a home is 6.4 GB in the cache; the first push from a spark takes
+  minutes, later ones seconds).
   - Name the cache directory exactly. Where `/flash` is not mounted, nix only warns; but under a
     writable parent, a mistyped (or wiped) path silently becomes a new empty cache.
   - **Pruning**: `scripts/nix-file-cache-prune.py /net/flash/flash/kumar/nix-cache --older-than <days>`
