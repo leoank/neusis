@@ -6,9 +6,10 @@ what the design is and why, how to operate it, what went wrong on the way, and t
 For Nix on the lab's machines in general (proot, the binary cache, SLURM jobs) read
 [`compute.md`](compute.md) first. This page assumes it.
 
-**Status (2026-12-08):** installed and in use on lgspark1, 4 and 5. Every interactive ssh login
-to a spark lands in that spark's own home-manager zsh. saarthi's node runs on all three
-(lgspark4 and 5 from 2026-12-09, once rekeyed and switched).
+**Status (2026-12-09):** installed and in use on lgspark1, 4 and 5 since 2026-12-08. Every
+interactive ssh login to a spark lands in that spark's own home-manager zsh. `~/workspace` is in
+the shared home, so every spark sees the same repositories. saarthi's node runs on lgspark1,
+and on lgspark4 and 5 from 2026-12-09.
 Decision: [ADR-0028](../decisions/ADR-0028-spark-homes-run-home-manager-behind-a-swapped-home-in-proot.md).
 Phase: `notes/phases/PHS-20261202-jt9nf7-nix-on-lgspark1-without-root.md`. Session pages:
 `AGS-20261207-heqxa4` and the logs `notes/log/2026/2026-12-0{7,8}.agent-claude.md`.
@@ -121,7 +122,8 @@ from outside proot, that is a subdirectory of the shared home, and nothing else 
 
 ### Projects on the shared home: direnv per spark
 
-Repositories under a shared directory (`~/workspace`, once it is in the real home) are seen by
+Repositories under a shared directory (`~/workspace`, in the real home since 2026-12-09; it was
+first made inside lgspark1's home by mistake and moved with a rename) are seen by
 every spark. Most are Nix flakes with direnv and nix-direnv. What each part does:
 
 - **`.direnv/`** (nix-direnv's cached shell and its GC roots) would be the conflict.
@@ -341,8 +343,8 @@ built its own home in a few minutes; lgspark1's launcher took 15 minutes, mostly
 ## Pending
 
 **For Ank:**
-- [ ] Log in to Claude once inside lgspark1's home. The node's usage reporting can't find
-  `~/.claude/.credentials.json`.
+- [ ] Log in to Claude once inside each spark's home (each has its own `~/.claude`). The
+  node's usage reporting can't find `~/.claude/.credentials.json` until then.
 - [ ] Approve or revise the draft conclusions (`review: pending`). These are ez0kmz, fb3e1p,
   h8n9nd and k9yf4e (2026-12-04/07), plus the store-phase drafts listed under the phase's D1,
   and ADR-0025, 0027 and 0028.
@@ -359,7 +361,8 @@ built its own home in a few minutes; lgspark1's launcher took 15 minutes, mostly
   change.
 - [ ] **Push the homes to the lab cache.** Each spark builds and fetches its home separately.
   A `push_closure` of the activation package after a switch (compute.md) would let the next
-  spark substitute it.
+  spark substitute it. On 2026-12-09 lgspark4 and lgspark5 both compiled saarthi's Rust
+  dependencies from source at the same time, though lgspark1 had built saarthi the day before.
 - [ ] **Services after a reboot.** dinit starts at the next interactive login, not at boot (no
   linger, no systemd). A spark that reboots runs saarthi only once someone logs in.
 - [ ] **Restart services when their secrets change.** For example, the launcher's switch could

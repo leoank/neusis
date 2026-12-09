@@ -3,8 +3,9 @@
 How to run Nix-based projects on the MRC LMB scientific computing machines (the DGX Spark
 `lgspark*` boxes and the SLURM cluster), without root, and the traps found on the way. Every
 claim here was tested; the experiment that rests it is named in brackets (`notes/experiments/`,
-phase PHS-20261202-jt9nf7). Status: **draft of 2026-12-02**; the shared cache is a signed file
-cache on `/flash` (see "Sharing builds between machines").
+phase PHS-20261202-jt9nf7). Updated 2026-12-09. The shared binary cache is a signed file cache
+on `/flash` (see "Sharing builds between machines"). On the sparks, ank's home-manager home runs
+behind a swapped `$HOME` in proot (below, and in full in [`spark-homes.md`](spark-homes.md)).
 
 Never write internal addresses (IPs, the lab's internal DNS domain, server names of the NFS
 and SMB services) into notes, logs or docs; refer to hosts by their short names.
@@ -51,13 +52,24 @@ Scientific Computing policy forbids a user process that listens on a port.
 
 ## Storage
 
+From Scientific Computing's data-storage page
+(<https://www.mrc-lmb.cam.ac.uk/scicomp/index.php?id=data-storage>, read 2026-12-09) and our
+own checks. **No person-identifiable data anywhere on their systems (GDPR).** Usage and quotas
+are on the user dashboard linked from that page; `/public/com/cephusage.sh` on hex/hal prints
+the Ceph usage.
+
 | path | what | use it for |
 |---|---|---|
-| `$HOME` (`/lmb/home/<user>`) | NFS, the **same home on every machine** (aarch64 and x86_64), 100 GB quota | source, config; **never** a Nix store or `~/.cache/nix` |
-| `/ssd` | local NVMe | the Nix store on a spark; per-job scratch on a node |
-| `/cephfs/<user>`, `/cephfs2/<user>` | Ceph, shared, nightly backups; slow with many small files and with >100k files in one directory; `/cephfs` is "very full", put new data on `/cephfs2`; quota 20 TB and 10M files across both (`/public/com/cdu <dir>` for usage, not `du`) | tools and flakes jobs read (`/cephfs/kumar/nix-tools`) |
-| `/scratch` | Lustre, shared; **files deleted after 90 days**; `mkdir /scratch/$USER` on hex/hal/max | job data only |
-| `/flash` | SSD over NFS (33 TB), backed up, meant for workloads with very many files; `/net/flash/flash/<user>` on the sparks, hex and cluster nodes (autofs); a directory is made by Scientific Computing on request. `du` under-reports right after writes | the binary cache (`/net/flash/flash/kumar/nix-cache`, ADR-0027) |
+| `$HOME` (`/lmb/home/<user>`) | NFS, the **same home on every Linux machine** (sparks, hex/hal/max, the cluster; aarch64 and x86_64), 100 GB quota. Small data only, and don't process data in it with more than 4–6 cores | source, config; **never** a Nix store or `~/.cache/nix` |
+| `/ssd` | local NVMe. On a spark persistent (3.4 TB, `1777`). On a cluster node per job, deleted when the job ends | the Nix store and per-spark state on a spark; per-job scratch on a node |
+| `/cephfs/<user>`, `/cephfs2/<user>` | Ceph, shared. Quota **20 TB and 10M files** across both (a group directory has its own). Slow with many small files and with >100k files in one directory. `/cephfs` is "very full": put new data on `/cephfs2`. Nightly backups kept 30 days: `/cephfs-backup`, `/cephfs2-backup` on hex/hal/max, older ones under `.snap/`. Use `/public/com/cdu <dir>` for usage, not `du`. Using a group directory and a personal one at once counts as abuse | tools and flakes jobs read (`/cephfs/kumar/nix-tools`) |
+| `/flash` | SSD over NFS (38 TB per the page; the export shows 33 TB), for workloads with very many small files. **Quota 200 GB to start.** Nightly snapshots kept 30 days. `/net/flash/flash/<user>` on the sparks, hex and cluster nodes (autofs). A directory is made by Scientific Computing on request. `du` under-reports right after writes | the binary cache (`/net/flash/flash/kumar/nix-cache`, ADR-0027; 714 MB on 2026-12-09). Keep the prune (below) running so it stays under the quota |
+| `/scratch` | parallel FS, shared, **not backed up**. **Files deleted after 90 days** (a cleaner runs daily and emails warnings weekly). Quota on the dashboard. `mkdir /scratch/$USER` on hex/hal/max | data a cluster job is processing, only while it is processing; copy results elsewhere and delete |
+| `/teraraid`, `/teraraid2`–`4` | nearline storage for pre-publication data, 11 TB default quota across them. **Not reachable from the cluster.** `mkdir /teraraid4/$USER` | larger data kept near the desktops, not job input |
+| `/atg_import/<user>` | the lab's gateway for data from outside (Globus for large transfers, rsync for small). **Deleted after 10 days**; read it from hex or hal | bringing external data in, then move it |
+
+Also on the page: Istore (IT's 2 PB archive cluster), bare hard drives from stores, and tape
+(unused since 2020) for archiving.
 
 On rogue the Ceph share is mounted at `/Volumes/lmb/cephfs` on demand, with `smb-lmb-cephfs mount`
 (and `smb-lmb-cephfs umount` when done; on curiosity it is automounted at `/mnt/lmb/cephfs`), by
@@ -112,54 +124,33 @@ p some-command        # anything else that needs /nix in view
 
 ## ank's home on a spark: home-manager behind a swapped $HOME
 
-The full story (experiments, design, incidents, operating notes and open work) is in
-[`spark-homes.md`](spark-homes.md); this section is the short version.
+The short version; everything else (design, operating table, incidents, open work) is in
+[`spark-homes.md`](spark-homes.md). ADR-0028.
 
-**Status:** installed on lgspark1, 4 and 5 (2026-12-08); the `~/.bashrc` line is not added yet.
-ADR-0028; tested under a test root in EXP-20261204-fb3e1p and EXP-20261207-h8n9nd.
+**Status:** in use on lgspark1, 4 and 5 since 2026-12-08. The `~/.bashrc` line is in place, so
+every interactive ssh login to a spark lands in that spark's own zsh.
 
-The sparks share kumar's NFS home with hex and the cluster, so a home-manager home cannot live
-in it directly. neusis builds `ank@lgspark1`, `ank@lgspark4` and `ank@lgspark5`. These are home-only
-machines in the registry's `homes`: no system, user `kumar`, `/lmb/home/kumar`.
-`homeModules/proot-home.nix` runs each one behind a swapped `$HOME`:
-- `~/.neusis/hosts/<spark>/bin/launcher` enters proot with the spark's store on `/nix` and
-  `~/.neusis/hosts/<spark>/home` bound over `$HOME`.
-- It binds back the real home's non-dot entries, `~/.ssh`, `~/.config/nix` (the cache key, so
-  pushes work) and `~/.neusis`.
-- home-manager and everything else then write only into the spark's own home. hex and the
-  cluster see the shared home unchanged.
-- **Top-level directories stay on the spark.** A new directory at the top of `~` made inside
-  the launcher lands in that spark's home. Put shared work inside an existing real directory.
-- **The real home's other dot entries are hidden inside.** Bind more back with
-  `neusis.proot-home.bindBack`.
-- **Bundles:** the shell, the editor (kalam), neusis-cli and the agents. saarthi's node and
-  its shell holder run on every spark, each with its own node token minted from the hub's admin
-  page, so nothing on the hub changes. The node reaches the hub through its own leoank tailnet
-  identity. `saarthi ctl` names `ghost001`, which a spark reaches only if it is on the tailnet
-  itself, so it is configured on lgspark1 only.
-- **Daemons:** proot has no systemd, and `systemd --user` does not start by hand on a spark
-  (EXP-20261207-k9yf4e).
-  - The home lists the user services to run in `neusis.proot-home.services`.
-  - They are translated into dinit services (`homeModules/_proot-home/dinit.nix`).
-  - The launcher starts dinit detached inside the swap at login, when it is not running, and
-    again after a `switch` that changed the services. It survives logout: the session stays
-    `closing`, which also keeps kumar's real user manager up.
-  - `neusis-services list` (dinitctl) shows the services. Logs are in `/ssd/kumar/.neusis/log`.
-  - A unit that does not translate faithfully fails the evaluation: socket activation, timers,
-    `Type=notify` or `forking`, other specifiers.
-  - `${VAR}` in a command is expanded at start as systemd would, inside quotes too (agenix's
-    secret paths are `${XDG_RUNTIME_DIR}/agenix/<name>`).
-  - atuin's socket-activated daemon is off on the sparks; atuin writes its history itself.
-- **Secrets:** gh's token and atuin's key and session (`secrets-base`), and saarthi's node
-  token and tailnet key (and lgspark1's client token). They are
-  decrypted with the spark's own key `/ssd/kumar/.neusis/id_ed25519` (0600, in a 0700
-  directory), whose public half is `modules/secrets/ank/<spark>UserKey.pub` and whose rekeyed
-  files are under `rekeyed/hm/ank-<spark>`. The host keys are root-only. The launcher mounts
-  the secrets at login into `$XDG_RUNTIME_DIR/agenix`. A new or replaced key needs
-  `agenix rekey` (Ank).
-- Activation through `launcher switch` only. Activating elsewhere refuses to run: outside the
-  swap, `$HOME` is the shared home.
-- A login costs about 0.17 s more than plain bash (EXP-20261207-h8n9nd).
+- **What it is:** `ank@lgspark<N>`, home-only machines in the registry (no system; user
+  `kumar`, `/lmb/home/kumar`). The launcher `~/.neusis/hosts/<spark>/bin/launcher` enters proot
+  with the spark's store on `/nix` and its own home `~/.neusis/hosts/<spark>/home` bound over
+  `$HOME`.
+- **Shared and per spark:** the real home's non-dot entries (`~/workspace`, …), `~/.ssh`,
+  `~/.config/nix` and `~/.neusis` are bound back in and shared. Everything else in `~` is the
+  spark's own, and so is a new top-level directory made inside.
+- **Flake projects in `~/workspace`:** direnv keeps each project's layout on the spark's
+  `/ssd`, so no spark loads another's cached dev shell.
+- **What runs there:** the shell, the editor (kalam), neusis-cli and the agents. saarthi's node
+  and shell holder run under dinit, a supervisor started by the launcher (no systemd in proot).
+  Logs are in `/ssd/kumar/.neusis/log`; `neusis-services list` shows them.
+- **Secrets:** gh, atuin, saarthi's node token and the leoank tailnet key. They are decrypted
+  with the spark's own key `/ssd/kumar/.neusis/id_ed25519` and mounted by the launcher.
+
+**Day to day:**
+- `launcher help` lists the commands.
+- `launcher switch` updates the home; give it `path:<checkout>` for an unpushed tree.
+- `launcher exit` drops to the login's plain bash outside the home; `exit` logs out.
+- `touch ~/.neusis/hosts/<spark>/disable` stops logins on one spark from opening the home.
+- Non-interactive ssh, scp, rsync and SLURM jobs are untouched, and so are hex and the cluster.
 
 **First install on a spark** (once per spark; the launcher then rewrites itself at each switch):
 
@@ -169,23 +160,11 @@ h=$(hostname -s)
 l=$(nix build --no-link --print-out-paths "github:leoank/neusis#homeConfigurations.\"ank@$h\".config.neusis.proot-home.launcher")
 install -D -m 0755 /ssd/kumar/proot-exp/store-termux${l#/nix} ~/.neusis/hosts/$h/bin/launcher
 ~/.neusis/hosts/$h/bin/launcher switch      # build and activate ank@<spark>
-~/.neusis/hosts/$h/bin/launcher             # a login zsh in the spark's home
 ```
 
-**Every interactive login** becomes that zsh once `~/.bashrc` sources the stub the activation
-writes:
-`[ -r ~/.neusis/bashrc ] && . ~/.neusis/bashrc` (Ank adds the line).
-- The stub does nothing on machines without a launcher, in non-interactive shells, or inside
-  the launcher.
-- `touch ~/.neusis/hosts/<spark>/disable` turns it off for one spark.
-- `launcher exit` in that zsh drops to the login's plain bash, outside the home; `exit` logs
-  out.
-- direnv keeps each project's layout on the spark's `/ssd`, so a flake project in a shared
-  directory never hands one spark's cached shell to another (spark-homes.md).
-
-Later updates: `launcher switch` inside the home (`launcher` is on PATH there), or the full
-path from any other shell on the spark (`launcher switch path:<checkout>`
-for an unpushed tree).
+Then the line `[ -r ~/.neusis/bashrc ] && . ~/.neusis/bashrc` in the real `~/.bashrc` (once,
+for all sparks; it is there). The spark also needs its user key and `proot-exp` first; see
+"Adding a spark" in spark-homes.md.
 
 ## Nix in a SLURM job: nix-user-chroot
 
@@ -254,7 +233,7 @@ is the default** (chosen 2026-12-02), the ssh copy is for sending a result to on
     references (EXP-20261202-szdwjv). Never delete a narinfo by hand: consumers then rebuild
     every cached path that refers to it, while the dry run still promises a fetch.
   - **Attic** was tried as the alternative (EXP-20261202-t0spmm): it runs on a spark without
-    root (`/ssd/kumar/attic`, stopped; data kept) and skips paths the public caches sign (116 of
+    root (`/ssd/kumar/attic`; stopped, and its data deleted on 2026-12-03) and skips paths the public caches sign (116 of
     the PyTorch env's 117), but it replaces our signatures with its own key, serves a chunked
     NAR at about 20 MB/s per download, and needs a process kept alive. Not in use.
 - **`nix copy` over ssh into another spark's store**, whose nix runs inside proot:
@@ -271,9 +250,11 @@ A spark or a job pushing to this cache and another fetching from it is tested en
 
 - rogue's PATH has GNU coreutils from nix ahead of macOS's: scripts that need BSD `stat -f`,
   `date -v` or `touch -t` must call `/usr/bin/stat`, `/bin/date`, `/usr/bin/touch`.
-- Home-manager agenix secrets on darwin live in `$TMPDIR` (`/var/folders/…/T`), which macOS
-  cleans of files unread for days: a secret can vanish (`launchctl kickstart
-  gui/$(id -u)/org.nix-community.home.activate-agenix` brings it back; EXP-20261202-kw4ca5).
-- Upstreams such as savannah fail often; a store outside `/nix/store` that must build from
+- Home-manager agenix secrets on darwin used to live in `$TMPDIR` (`/var/folders/…/T`), which
+  macOS cleans of files unread for three days, so secrets vanished (EXP-20261202-kw4ca5). Fixed
+  2026-12-04: `homeModules/secrets` puts them in `~/.config/agenix`. The report to agenix
+  upstream is still Ank's.
+- Upstreams such as savannah and codeberg fail often (codeberg answered 503 during the first
+  spark-home build; a retry worked); a store outside `/nix/store` that must build from
   source can take fixed-output sources from cache.nixos.org instead (their path depends only on
   store dir, name and hash; see EXP-20261202-k46pnt).
