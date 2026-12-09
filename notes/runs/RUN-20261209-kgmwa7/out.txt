@@ -1,0 +1,24 @@
+== 1 switch lgspark4 to the working tree
+R base commit 42a08b3, changed files 9
+copied
+R switch exit-lines: neusis: pushing 1 closure(s) to file:///net/flash/flash/kumar/nix-cache neusis: pushed  in 16 s
+== 2 after the switch
+R cron: * * * * * /lmb/home/kumar/.neusis/hosts/lgspark4/bin/launcher tick >>/ssd/kumar/.neusis/log/tick.log 2>&1 # neusis-tick
+R secrets: /ssd/kumar/.neusis/agenix.d/1
+atuinKey atuinSession ghauthToken saarthiLgspark4NodeToken saarthiNodeTailnetKey 751
+R dinit.dir: …-neusis-dinit-services …-agenix-home-manager-mount-secrets/bin/agenix-home-manager-mount-secrets
+R node: 2026-12-09T17:47:21.864693Z  INFO saarthi_node::link: registered with the hub node_id=410c877838ec457f8447f8e5c84013c0 resending=0
+== 3 dinit down, the tick restarts it
+down
+R dinit back after 33 s: pid 552240; started by cron: systemd
+R services: [[+]     ] boot [{+}     ] saarthi-node (pid: 552243) [{+}     ] saarthi-shells (pid: 552244) 
+R node: 2026-12-09T17:48:20.659753Z  INFO saarthi_node::link: registered with the hub node_id=410c877838ec457f8447f8e5c84013c0 r
+== 4 signature check
+signers: ank@leoank.me 349938074+neusis-auto-updates-ci-bot[bot]@users.noreply.github.com 
+verify 9b1ffb0 rc=0
+verify 4f295a1 rc=1
+R verify canary 9b1ffb0 and root 4f295a1: verify 9b1ffb0 rc=0 verify 4f295a1 rc=1 
+== 5 quiet ticks
+R tick.log: 0
+R update.seen: 9b1ffb0
+source removed

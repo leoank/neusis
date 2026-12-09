@@ -1,0 +1,29 @@
+R followup h3 took 22 s: == 2026-12-09T17:22:01+00:00 tick switch USER=unset LOGNAME=kumar neusis: pushing 1 closure(s) to file:///net/flash/flash/kumar/nix-cache neusis: pushed done switch rc=0 
+R followup h3 node after: running
+cron lines left: 0
+== 2026-12-09T17:22:01+00:00 tick switch USER=unset LOGNAME=kumar
+Starting Home Manager activation
+Activating checkExistingGpuDrivers
+This non-NixOS system is not yet set up to use the GPU
+with Nix packages. To set up GPU drivers, run
+  sudo /nix/store/rsbrdyfwvih5yyj8f1f22sf784nlzkna-non-nixos-gpu/bin/non-nixos-gpu-setup
+Activating neusisProotHomeGuard
+Activating checkFilesChanged
+Activating checkLinkTargets
+Activating writeBoundary
+No change so reusing latest profile generation
+Activating migrateGhAccounts
+Activating linkGeneration
+Cleaning up orphan links from /lmb/home/kumar
+Creating home file links in /lmb/home/kumar
+Activating claudeOnboarded
+Activating claudeSettings
+Activating installPackages
+replacing old 'home-manager-path'
+installing 'home-manager-path'
+Activating neusisProotHomeLauncher
+Activating onFilesChange
+Activating reloadSystemd
+neusis: pushing 1 closure(s) to file:///net/flash/flash/kumar/nix-cache
+neusis: pushed
+done switch rc=0

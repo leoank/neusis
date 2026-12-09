@@ -4,8 +4,9 @@ type: experiment
 schema_version: 1
 title: Can a cron job on a spark, outside any login, keep the proot home's services and their secrets up after a reboot, and switch the home to a new commit like comin?
 project: PRJ-0001
-status: planned           # planned | active | paused | concluded | abandoned
-outcome: null             # null | positive | negative | inconclusive | infra
+status: concluded         # planned | active | paused | concluded | abandoned
+review: pending
+outcome: positive         # null | positive | negative | inconclusive | infra
 influenced_by: []
 created: 2026-12-09
 author: agent:claude
@@ -75,7 +76,36 @@ On lgspark4, which only Ank and agents use:
 ## Runs
 One line per run after its link, what was tried and what it showed; `yajna validate`
 rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261209-jyxab7]] compute run, not yet described
+- [[RUN-20261209-jyxab7]] cron ticks on lgspark4. H1 and H2 hold: the launcher runs from
+  cron without a session, and a tick restarted dinit and saarthi-node (registered in 2 s) with
+  the secrets on `/ssd`. H3 failed in activation only because cron sets no `USER`; with it
+  exported (`followup.sh`), a switch to a GitHub rev from cron took 22 s.
+- [[RUN-20261209-kgmwa7]] the built version on lgspark4: the switch installed the cron line
+  and mounted the secrets on `/ssd`; a stopped dinit came back within 33 s with no login; the
+  tick's signature check passes canary's signed head and fails an unsigned commit; ticks with
+  nothing to do log nothing.
+- [[RUN-20261209-kgmwa7]] compute run, not yet described
 
 ## Conclusion
-Written when status becomes `concluded`; an agent's draft waits for a human to approve it.
+*Draft by agent:claude, 2026-12-09, for Ank's review.*
+
+**Positive: kumar's crontab is a sound base for keeping a spark's home running and updated.**
+- Cron runs kumar's jobs on the spark outside any login. The NFS home is readable
+  (`sec=sys`), and proot and nix work with cron's bare environment.
+- A tick that finds dinit down mounts the secrets and starts it, and the services outlive the
+  job. With the secrets on `/ssd` they no longer depend on `/run/user`, which logind removes
+  when kumar's last session ends.
+- A switch from cron fetches from GitHub and activates, once the launcher sets `USER`.
+
+**What this supports building:**
+- each spark's secrets on `/ssd/kumar/.neusis` (`age.secretsDir`);
+- the launcher setting `USER` when it is missing;
+- `launcher tick`: run by cron, it starts the services if they are down and, when the
+  followed branch moved, switches to it;
+- restarting the services when a switch changed their secrets.
+
+**Built and checked** ([[RUN-20261209-kgmwa7]]): all four, on lgspark4. The update itself
+(a switch triggered by canary moving) is first exercised when canary carries this change.
+
+**Not tested:** an actual reboot (cron's `@reboot` or the first tick after one); the tick
+stands in for it by finding dinit stopped.

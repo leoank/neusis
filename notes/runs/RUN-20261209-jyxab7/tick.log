@@ -1,0 +1,13 @@
+== 2026-12-09T17:18:01+00:00 tick probe
+env XDG_RUNTIME_DIR=unset HOME=/lmb/home/kumar PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin https_proxy=unset kumar-sessions=1 run-user=yes
+nix (Nix) 2.35.6
+done probe rc=0
+== 2026-12-09T17:19:01+00:00 tick services
+env XDG_RUNTIME_DIR=unset HOME=/lmb/home/kumar PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin https_proxy=unset kumar-sessions=0 run-user=yes
+done services rc=0
+== 2026-12-09T17:21:01+00:00 tick switch
+env XDG_RUNTIME_DIR=unset HOME=/lmb/home/kumar PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin https_proxy=unset kumar-sessions=0 run-user=yes
+unpacking 'github:leoank/neusis/ccb4b6fa02d4f201ac785527e799886346d343c5' into the Git cache...
+Starting Home Manager activation
+/nix/store/a7b6yhrsfljnxf6zqq56g42mk7gjr5n8-home-manager-generation/activate: line 54: USER: unbound variable
+done switch rc=1

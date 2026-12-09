@@ -1,0 +1,11 @@
+R h1 == 2026-12-09T17:18:01+00:00 tick probe env XDG_RUNTIME_DIR=unset HOME=/lmb/home/kumar PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin https_proxy=unset kumar-sessions=1 run-user=yes nix (Nix) 2.35.6 done probe rc=0 
+R h2 before: dinit pid 518046, node pid 538800
+R h2 tick done after 54 s: == 2026-12-09T17:19:01+00:00 tick services env XDG_RUNTIME_DIR=unset HOME=/lmb/home/kumar PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin https_proxy=unset kumar-sessions=0 run-user=yes done services rc=0 
+R h2 a minute later: dinit 540817 alive, node running
+R h2 secrets: /ssd/kumar/.neusis/run/agenix.d/2
+R h2 dinit: [[+]     ] boot [{+}     ] saarthi-node (pid: 540820) [{+}     ] saarthi-shells (pid: 540821) 
+R h2 node log since: 2026/12/09 17:19:02 Authkey is set; but state is NoState. Ignoring authkey. Re-run with TSNET_FORCE_LOGIN=1 to force use of authkey. 2026/12/09 17:19:02 AuthLoop: state is Starting; done 2026-12-09T17:19:02.770915Z  INFO saarthi_tailnet: on the tailnet tailnet=hub hostname=saarthi-lgspark4 ips=<tailnet addresses> 2026-12-09T17:19:03.616543Z  INFO saarthi_node::link: registered with the hub node_id=410c877838ec457f8447f8e5c84013c0 resending=0 
+R h3 took 64 s: env XDG_RUNTIME_DIR=unset HOME=/lmb/home/kumar PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin https_proxy=unset kumar-sessions=0 run-user=yes done switch rc=1 
+R h3 generation: /nix/store/a7b6yhrsfljnxf6zqq56g42mk7gjr5n8-home-manager-generation
+R followup h3 took 22 s: == 2026-12-09T17:22:01+00:00 tick switch USER=unset LOGNAME=kumar neusis: pushing 1 closure(s) to file:///net/flash/flash/kumar/nix-cache neusis: pushed done switch rc=0 
+R followup h3 node after: running
