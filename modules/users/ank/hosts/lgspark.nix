@@ -4,7 +4,13 @@
 #
 # Home secrets: only the `secrets-base` bundle (gh token, atuin), decrypted with the spark's own
 # user key in /ssd/kumar/.neusis (0600 in 0700; the host keys are root-only) and rekeyed to it
-# under rekeyed/hm/ank-<spark>. The launcher mounts them at login (no systemd in proot).
+# under rekeyed/hm/ank-<spark>. The launcher mounts them (no systemd in proot) into
+# /ssd/kumar/.neusis/agenix, beside that key, not under /run/user, which logind removes when
+# kumar's last session on the spark ends: cron starts the services without one.
+#
+# Cron runs `launcher tick` every minute: it restarts the services after a reboot, and follows
+# deploy/canary like comin on rogue, switching to a head signed by an anklab signer
+# (EXP-20261209-jygrnc).
 #
 # saarthi's node on every spark, with its shell holder, under dinit in the swap; its node token
 # (`saarthiLgspark<N>NodeToken`, minted from the hub's admin page, so the hub is not told of it
@@ -43,6 +49,8 @@ let
       neusis.service.secrets.userPubkey = lib.fileContents ../../../secrets/ank/${name}UserKey.pub;
       age.rekey.localStorageDir = ../../../secrets/rekeyed + "/hm/ank-${name}";
       age.identityPaths = [ "/ssd/kumar/.neusis/id_ed25519" ];
+      age.secretsDir = "/ssd/kumar/.neusis/agenix";
+      age.secretsMountPoint = "/ssd/kumar/.neusis/agenix.d";
 
       # atuin's daemon is socket-activated (systemd_socket), which the spark's supervisor does
       # not do; without it atuin writes its history itself.
@@ -86,6 +94,13 @@ let
         cache = {
           url = "file:///net/flash/flash/kumar/nix-cache";
           secretKeyFile = "${config.home.homeDirectory}/.config/nix/lmb-cache-1.sec";
+        };
+        tick.schedule = "* * * * *";
+        # canary, with rogue (registry/deploy-groups/anklab.nix); CI does not build these homes,
+        # each spark builds its own and pushes it to the lab cache
+        autoUpdate = {
+          branch = "deploy/canary";
+          signers = self.neusis.registry.signers.anklab;
         };
       };
     };

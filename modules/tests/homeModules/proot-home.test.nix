@@ -419,6 +419,71 @@
           };
         };
 
+        # `launcher tick` from cron (EXP-20261209-jygrnc): the launcher keeps its marked crontab
+        # line, restarts services that are down, and with autoUpdate switches to the branch's
+        # head once a listed signer signed it; off, no line, and no git in the launcher.
+        test-tick-and-auto-update = {
+          expr =
+            let
+              h = eval {
+                imports = [ on ];
+                neusis.proot-home = {
+                  tick.schedule = "*/5 * * * *";
+                  autoUpdate = {
+                    branch = "deploy/canary";
+                    signers = [
+                      {
+                        principal = "alice@example.org";
+                        key = "ssh-ed25519 AAAA";
+                      }
+                    ];
+                  };
+                };
+              };
+              l = h.neusis.proot-home.launcherText;
+              signersFile = lib.head (
+                builtins.match ".*gpg.ssh.allowedSignersFile=(/nix/store/[a-z0-9]+-neusis-allowed-signers).*" l
+              );
+            in
+            {
+              cronLine = lib.hasInfix ''want="*/5 * * * * $H/bin/launcher tick >>$S/log/tick.log 2>&1 # neusis-tick"'' l;
+              ticks = lib.hasInfix "  tick)" l && lib.hasInfix "[ -z \"deploy/canary\" ] || update" l;
+              follows = lib.hasInfix ''ls-remote "https://github.com/leoank/neusis.git" "refs/heads/deploy/canary"'' l;
+              verifies = lib.hasInfix "verify-commit" l;
+              signers = signersFile == "${testPkgs.writeText "neusis-allowed-signers" "alice@example.org ssh-ed25519 AAAA\n"}";
+              switchesOutside = lib.hasInfix ''NEUSIS_PROOT_HOME= "$H/bin/launcher" switch "github:leoank/neusis/$head"'' l;
+              user = lib.hasInfix "export USER=\${USER:-$(id -un)}" l;
+              offNoLine = lib.hasInfix ''[ -z "" ] || want='' launcher;
+              offNoUpdate = lib.hasInfix "[ -z \"\" ] || update" launcher && !(lib.hasInfix "/bin/git " launcher);
+            };
+          expected = {
+            cronLine = true;
+            ticks = true;
+            follows = true;
+            verifies = true;
+            signers = true;
+            switchesOutside = true;
+            user = true;
+            offNoLine = true;
+            offNoUpdate = true;
+          };
+        };
+
+        test-auto-update-needs-signers = {
+          expr =
+            (eval {
+              imports = [ on ];
+              neusis.proot-home = {
+                tick.schedule = "* * * * *";
+                autoUpdate.branch = "main";
+              };
+            }).home.activation.neusisProotHomeLauncher.data;
+          expectedError = {
+            type = "ThrownError";
+            msg = "neusis.proot-home.autoUpdate: needs tick.schedule and at least one signer";
+          };
+        };
+
         test-untranslatable-service-fails = {
           expr =
             (eval {

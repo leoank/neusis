@@ -55,8 +55,11 @@ ssh lgspark4 ─▶ bash ─▶ ~/.bashrc ─▶ ~/.neusis/bashrc (stub; interac
                                       │   ~/.neusis                          ─bound back─▶ same path
                                       ▼
                  zsh -l from home-manager (~/.nix-profile/bin/zsh), inside proot
-                 + agenix secrets in $XDG_RUNTIME_DIR/agenix (mounted by the launcher)
+                 + agenix secrets in /ssd/kumar/.neusis/agenix (mounted by the launcher)
                  + dinit running the home's services, detached (if it has any)
+
+  cron, every minute ── launcher tick ──▶ starts dinit if it is down (after a reboot);
+                                         switches to deploy/canary's new head, if signed
 ```
 
 ### The swapped `$HOME`
@@ -129,8 +132,14 @@ from outside proot, that is a subdirectory of the shared home, and nothing else 
   halves are `modules/secrets/ank/lgspark<N>UserKey.pub`, and the rekeyed files are under
   `modules/secrets/rekeyed/hm/ank-lgspark<N>/`.
 - **Mounting:** there is no systemd in proot, so the launcher runs the agenix unit's
-  `ExecStart` itself inside the swap. It does this at login if the secrets are not mounted yet,
-  and always after `launcher switch`. They land in `$XDG_RUNTIME_DIR/agenix`.
+  `ExecStart` itself inside the swap. It does this at login or tick if the secrets are not
+  mounted yet, and always after `launcher switch`.
+- **Where they land:** `/ssd/kumar/.neusis/agenix` (`age.secretsDir`), on the spark's disk
+  beside the key that decrypts them, so they add no exposure the key doesn't. Not agenix's
+  default `$XDG_RUNTIME_DIR/agenix`: logind removes `/run/user/<uid>` when kumar's last
+  session on the spark ends, and cron, which starts the services after a reboot, has no session
+  at all (EXP-20261209-jygrnc). `/dev/shm` is no alternative, as `RemoveIPC` empties it at the
+  same moment.
 - **gh** logs in from the `ghauthToken` secret through a wrapper that sets `GH_TOKEN` from the
   file at each run: the `gh-token-login` bundle in `users/ank/secrets.nix`, shared with
   curiosity. git's https credential helper goes through gh.
@@ -180,14 +189,41 @@ the mounted secrets stay too. dinit (3 MB) was picked over process-compose (48 M
   That covers socket activation, timers, `Type=notify`/`forking`, other specifiers and command
   prefixes. Nothing is dropped silently. Targets and `agenix.service` (the launcher does it)
   are dropped deliberately.
-- **When dinit starts:** the launcher starts it detached inside the swap at login if it isn't
-  running. After a switch it restarts dinit only if the set of services changed, and stops it
-  when none are left. State is in `/ssd/kumar/.neusis/` (`dinit.sock`, `dinit.pid`, `log/`).
+- **When dinit starts:** the launcher starts it detached inside the swap at login, or at a
+  cron tick, if it isn't running. After a switch it restarts dinit if the services changed, or
+  their secrets did (agenix's mount script, whose store path changes with any secret), and
+  stops it when none are left. State is in `/ssd/kumar/.neusis/` (`dinit.sock`, `dinit.pid`,
+  `dinit.dir`, `log/`).
 - **`launcher`** (the launcher, which lives outside the store) and **`neusis-services`**
   (dinitctl on that socket) are on PATH inside: `neusis-services list`,
   `neusis-services restart <name>`.
 - atuin's daemon is socket-activated, so it is off on the sparks; atuin writes its history
   itself.
+
+### Cron: after a reboot, and updates like comin
+
+There is no linger and no root, so nothing of kumar's starts at boot except kumar's crontab,
+which is per machine (no `cron.allow`/`cron.deny` on the sparks). Cron jobs run outside any
+login session, with the NFS home readable (`sec=sys`); `launcher` needs only `USER`, which it
+sets (EXP-20261209-jygrnc).
+
+- **The line:** `neusis.proot-home.tick.schedule = "* * * * *"`. The launcher writes it into the
+  spark's crontab, marked `# neusis-tick`, at the next login, switch or `launcher services`,
+  and leaves the rest of the crontab alone. Null removes it.
+- **`launcher tick`** (under `flock`, so ticks never overlap):
+  1. with `autoUpdate.branch` (`deploy/canary` on the sparks, rogue's group): `git ls-remote`
+     for the head. A new head is fetched into `/ssd/kumar/.neusis/update.git` and checked with
+     `git verify-commit` against the anklab signers (`registry/signers/anklab.nix`), as comin
+     does. Signed, the tick runs `launcher switch github:leoank/neusis/<rev>`; not signed, it
+     logs that and never tries that head again. A failed switch is tried again after an hour.
+  2. remounts missing secrets and starts dinit if it is down, or restarts it if the services
+     or secrets changed (a switch from inside the home left them for this).
+- **State:** `update.seen` (the last head handled), `tick.lock`, `log/tick.log` (quiet when
+  there is nothing to do; trimmed at 1 MB).
+- **A manual switch** (`launcher switch path:…` to try a tree) stays until canary moves; then
+  the tick switches to canary.
+- **Updating a spark onto this the first time** takes one switch run by hand: the launcher
+  that writes the cron line comes with the switch.
 
 ### saarthi on the sparks
 
@@ -203,7 +239,11 @@ the mounted secrets stay too. dinit (3 MB) was picked over process-compose (48 M
   only lgspark1 has it configured (`withCtl`, which sets `ank.host.saarthiCtl`). lgspark1 has
   a client token from before, `saarthiLgspark1ClientToken.age`, at a fixed path,
   `~/.config/saarthi/client-token`, because ctl reads the path as written and expands only
-  `~`. lgspark4 and lgspark5 have no client token and no ctl config.
+  `~`. lgspark4 and lgspark5 have no client token and no ctl config, and ctl is not planned
+  for the sparks.
+- **Claude's credentials:** no Claude login on the sparks. Their Claude token comes through
+  the hub. Until it does, the node's usage poll warns every five minutes that
+  `~/.claude/.credentials.json` is missing.
 
 ## Operating it
 
@@ -212,12 +252,14 @@ the mounted secrets stay too. dinit (3 MB) was picked over process-compose (48 M
 | open a spark's home | `ssh lgspark<N>` (interactive), or `~/.neusis/hosts/<spark>/bin/launcher` |
 | run one command inside | `~/.neusis/hosts/<spark>/bin/launcher -c '<cmd>'` |
 | update a spark | inside the home: `launcher switch` (builds `github:leoank/neusis`, so push first) or `launcher switch path:<checkout on the spark>`. Outside it (plain bash) the same with the full path `~/.neusis/hosts/<spark>/bin/launcher` |
-| the services after a switch from inside | the switch remounts the secrets but leaves dinit alone (started from inside, dinit would run under your login's proot, not detached). If the services changed it says so; they restart at your next login. A switch from outside proot restarts them at once |
+| the services after a switch from inside | the switch remounts the secrets but leaves dinit alone (started from inside, dinit would run under your login's proot, not detached). If the services or their secrets changed it says so; the next cron tick restarts them, within a minute. A switch from outside proot restarts them at once |
+| updates | automatic: cron follows `deploy/canary` (signed heads only); what it did: `/ssd/kumar/.neusis/log/tick.log` |
+| after a reboot | nothing to do: the next tick (within a minute) starts the services |
 | an unpushed tree | `git archive HEAD` → copy to the spark → untar into `/ssd/kumar/neusis-src` → `launcher switch path:/ssd/kumar/neusis-src` (how the 2026-12-08 installs were done) |
 | what the launcher can do | `launcher help` |
 | share a build with the other sparks (and jobs) | `neusis-cache-push .#default`, `neusis-cache-push ./result` or a store path; a switch pushes the home itself |
 | services | `neusis-services list`, `neusis-services restart <name>`; logs in `/ssd/kumar/.neusis/log/` |
-| after rotating a secret | `launcher switch` remounts it, but running services keep the old value: `neusis-services restart <name>` |
+| after rotating a secret | commit and push the rekey; the switch (cron's, once canary has it, or yours) remounts it and restarts the services |
 | leave the home for plain bash, staying logged in | `launcher exit` in the zsh the login opened (`exit` logs out instead) |
 | plain bash from the start | `ssh -t lgspark<N> bash --norc -i`, or `ssh -t lgspark<N> 'NEUSIS_ENV=off exec bash -i'` (normal `~/.bashrc`) |
 | turn the login hand-over off on one spark | `touch ~/.neusis/hosts/<spark>/disable` (works from inside too: `~/.neusis` is bound back) |
@@ -281,6 +323,7 @@ so proot-termux stays. They provided `/net/flash/flash/kumar`.
 | EXP-20261204-fb3e1p | Layout B, a **swapped `$HOME`** in proot, runs a stock home with nothing in the real home. Per-file binds (layout A) leaked six files. A per-spark user key decrypts agenix. Activation inside proot reached the real user systemd. | ADR-0028: the swap; `reloadSystemd` a no-op; per-spark keys. |
 | EXP-20261207-h8n9nd | Under the swap, new top-level directories stay per spark; only `~/.ssh` and `~/.config/nix` need binding back; a signed cache push works inside; 0.17 s per login. | The bind list. |
 | EXP-20261207-k9yf4e | `systemd --user` won't start by hand; `setsid` daemons survive logout; dinit and process-compose both order and restart. | dinit, started by the launcher. |
+| EXP-20261209-jygrnc | kumar's crontab runs the launcher outside any session; a tick restarts dinit with the secrets on `/ssd`; a switch to a GitHub rev works from cron once `USER` is set. | `launcher tick` every minute, secrets on `/ssd`, the signed canary follow. |
 
 Ank's decisions on 2026-12-07:
 - go with the swapped home;
@@ -364,26 +407,16 @@ built its own home in a few minutes; lgspark1's launcher took 15 minutes, mostly
 ## Pending
 
 **For Ank:**
-- [ ] Log in to Claude once inside each spark's home (each has its own `~/.claude`). The
-  node's usage reporting can't find `~/.claude/.credentials.json` until then.
 - [ ] Approve or revise the draft conclusions (`review: pending`). These are ez0kmz, fb3e1p,
   h8n9nd and k9yf4e (2026-12-04/07), plus the store-phase drafts listed under the phase's D1,
   and ADR-0025, 0027 and 0028.
 - [ ] Phase items still open: N3 (lgspark1's 5 Gbit/s port, to Scientific Computing), D2b
   (agenix `$TMPDIR` report upstream), D3 (rogue's Ceph mount across a reboot, then H3), D6, D7
   (bbaum-pc-5's /24 routes).
-- [ ] The old dangling `~/.nix-profile` in the shared home from 2026-10-19 (phase H2): remove or
-  keep. It is invisible inside the swap.
 
 **Open design work:**
-- [ ] **`saarthi ctl` on the sparks.** Its config names `http://ghost001:7700`, which only a
-  machine on the tailnet resolves. The spark is not on it (only the node's userspace identity
-  is). Needs a saarthi-side way, such as ctl going through the node; this is not a neusis
-  change.
-- [ ] **Services after a reboot.** dinit starts at the next interactive login, not at boot (no
-  linger, no systemd). A spark that reboots runs saarthi only once someone logs in.
-- [ ] **Restart services when their secrets change.** For example, the launcher's switch could
-  restart services whose secret files changed. Today it is a manual `neusis-services restart`.
+- [ ] **An actual reboot** has not happened yet; the tick was tested against a stopped dinit.
+  Check `log/tick.log` and the node after the first one.
 - [ ] **The proot and nix binaries are hand-placed** on each spark's `/ssd`, not built or
   checked by neusis. A new spark needs them first.
 - [ ] **lgspark2** has been down since November; add it when it answers.

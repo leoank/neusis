@@ -34,6 +34,14 @@
         logDir = "${cfg.stateDir}/log";
       };
       hasServices = cfg.services != [ ];
+      # agenix, when the home uses it: where its secrets are, and its mount script, whose path
+      # changes with any secret (the launcher restarts the services then)
+      secretsDir = config.age.secretsDir or "";
+      secretsMount = toString (lib.toList (config.systemd.user.services.agenix.Service.ExecStart or [ ]));
+      update = cfg.autoUpdate.branch != null;
+      allowedSigners = pkgs.writeText "neusis-allowed-signers" (
+        lib.concatMapStrings (x: "${x.principal} ${x.key}\n") cfg.autoUpdate.signers
+      );
       fill =
         text:
         lib.replaceStrings
@@ -53,6 +61,15 @@
             "@trustedPublicKeyFiles@"
             "@flake@"
             "@configName@"
+            "@secretsDir@"
+            "@secretsNeedSession@"
+            "@secretsMount@"
+            "@tickSchedule@"
+            "@updateBranch@"
+            "@updateUrl@"
+            "@allowedSigners@"
+            "@git@"
+            "@sshKeygen@"
           ]
           [
             cfg.host
@@ -70,6 +87,15 @@
             (lib.concatMapStringsSep " " q cfg.trustedPublicKeyFiles)
             cfg.flake
             cfg.configName
+            secretsDir
+            (if lib.hasInfix "XDG_RUNTIME_DIR" secretsDir then "1" else "")
+            secretsMount
+            (if cfg.tick.schedule != null then cfg.tick.schedule else "")
+            (if update then cfg.autoUpdate.branch else "")
+            cfg.autoUpdate.url
+            (if update then "${allowedSigners}" else "")
+            (if update then "${pkgs.git}/bin/git" else "")
+            (if update then "${pkgs.openssh}/bin/ssh-keygen" else "")
           ]
           text;
       dir = "${cfg.root}/hosts/${cfg.host}";
@@ -203,6 +229,56 @@
             description = "The cache's signing key, outside the store, readable inside the home.";
           };
         };
+        tick.schedule = lib.mkOption {
+          type = lib.types.nullOr lib.types.str;
+          default = null;
+          example = "* * * * *";
+          description = ''
+            When the machine's crontab runs `launcher tick`, which starts the services if they
+            are down (after a reboot, with no login) and does `autoUpdate`. The launcher adds
+            the line, marked `# neusis-tick`, at its next login, switch or `launcher services`,
+            and removes it when this is null. Cron runs outside any login session, so the
+            secrets must not live under `$XDG_RUNTIME_DIR`: set `age.secretsDir` to a directory
+            of the machine's (EXP-20261209-jygrnc).
+          '';
+        };
+        autoUpdate = {
+          branch = lib.mkOption {
+            type = lib.types.nullOr lib.types.str;
+            default = null;
+            example = "deploy/canary";
+            description = ''
+              Follow this branch of `url` like comin: each tick, when its head moved and a
+              `signers` key signed it, `launcher switch` to `<flake>/<rev>` (so `flake` must
+              take a revision that way, as `github:` does). A head is tried once, a failed
+              switch again after an hour; a manual switch stays until the branch moves.
+              Needs `tick.schedule`.
+            '';
+          };
+          url = lib.mkOption {
+            type = lib.types.str;
+            default = "https://github.com/leoank/neusis.git";
+            description = "The git remote `flake` comes from, for the branch's head and its signature.";
+          };
+          signers = lib.mkOption {
+            type = lib.types.listOf (
+              lib.types.submodule {
+                options = {
+                  principal = lib.mkOption {
+                    type = lib.types.str;
+                    description = "The committer email the key signs as.";
+                  };
+                  key = lib.mkOption {
+                    type = lib.types.str;
+                    description = "`<type> <base64>` of the ssh public key.";
+                  };
+                };
+              }
+            );
+            default = [ ];
+            description = "Who may sign a head the home switches to (`git verify-commit`, ssh keys).";
+          };
+        };
         launcherText = lib.mkOption {
           type = lib.types.str;
           readOnly = true;
@@ -287,6 +363,10 @@
         );
 
         assertions = [
+          {
+            assertion = !update || (cfg.tick.schedule != null && cfg.autoUpdate.signers != [ ]);
+            message = "neusis.proot-home.autoUpdate: needs tick.schedule and at least one signer.";
+          }
           {
             assertion = lib.all (p: p != "" && !(lib.hasPrefix "/" p) && !(lib.hasInfix ".." p)) cfg.bindBack;
             message = "neusis.proot-home.bindBack: paths are relative to the home directory.";

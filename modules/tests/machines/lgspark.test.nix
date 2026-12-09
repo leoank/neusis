@@ -70,6 +70,40 @@
           };
         };
 
+        # Cron keeps each spark's services up and follows canary signed (EXP-20261209-jygrnc):
+        # the secrets live on /ssd, not under /run/user, which needs a login session; the
+        # launcher restarts the services when agenix's mount script (any secret) changes.
+        test-tick-follows-canary = {
+          expr = map (
+            name:
+            let
+              c = home name;
+              p = c.neusis.proot-home;
+              l = p.launcherText;
+            in
+            {
+              inherit (p.tick) schedule;
+              inherit (p.autoUpdate) branch;
+              signers = map (x: x.principal) p.autoUpdate.signers;
+              secretsDir = c.age.secretsDir;
+              noSession = lib.hasInfix "[ -z \"\" ] || [ -n \"\${XDG_RUNTIME_DIR-}\" ] || exit 0" l;
+              mountChecked = lib.hasInfix "[ ! -e \"/ssd/kumar/.neusis/agenix\" ]" l;
+              restartsOnSecrets = lib.hasInfix (builtins.unsafeDiscardStringContext "SM=${toString (lib.toList c.systemd.user.services.agenix.Service.ExecStart)}\n") l;
+              nodeToken = lib.hasPrefix "/ssd/kumar/.neusis/agenix/" c.age.secrets."saarthi${lib.toUpper (lib.substring 0 1 name)}${lib.substring 1 (-1) name}NodeToken".path;
+            }
+          ) sparks;
+          expected = map (_: {
+            schedule = "* * * * *";
+            branch = "deploy/canary";
+            signers = map (x: x.principal) self.neusis.registry.signers.anklab;
+            secretsDir = "/ssd/kumar/.neusis/agenix";
+            noSession = true;
+            mountChecked = true;
+            restartsOnSecrets = true;
+            nodeToken = true;
+          }) sparks;
+        };
+
         # Only gh (with its login) and atuin, decrypted with each spark's own key (the host keys are root-only)
         # and rekeyed apart from the other homes.
         test-secrets-per-spark-key = {

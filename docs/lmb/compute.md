@@ -143,11 +143,17 @@ every interactive ssh login to a spark lands in that spark's own zsh.
   and shell holder run under dinit, a supervisor started by the launcher (no systemd in proot).
   Logs are in `/ssd/kumar/.neusis/log`; `neusis-services list` shows them.
 - **Secrets:** gh, atuin, saarthi's node token and the leoank tailnet key. They are decrypted
-  with the spark's own key `/ssd/kumar/.neusis/id_ed25519` and mounted by the launcher.
+  with the spark's own key `/ssd/kumar/.neusis/id_ed25519` and mounted by the launcher into
+  `/ssd/kumar/.neusis/agenix`, not `/run/user`, which disappears with kumar's last session.
+- **Cron:** kumar's crontab on each spark runs `launcher tick` every minute. It starts the
+  services after a reboot, and follows `deploy/canary` like comin, switching only to heads an
+  anklab signer signed. Its log is `/ssd/kumar/.neusis/log/tick.log`.
 
 **Day to day:**
 - `launcher help` lists the commands.
-- `launcher switch` updates the home (`path:<checkout>` for an unpushed tree) and pushes it to
+- Updates arrive by themselves within a minute of `deploy/canary` moving.
+- `launcher switch` updates the home by hand (`path:<checkout>` for an unpushed tree; canary's
+  next move replaces it) and pushes it to
   the lab cache, so the next spark on that commit fetches instead of compiling. The first push
   from a spark takes minutes; later ones take seconds.
 - `neusis-cache-push .#default` (or `./result`, or a store path) pushes any build's closure to

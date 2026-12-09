@@ -13,6 +13,9 @@
 #   launcher services         mount the secrets again and (re)start the home's services
 #   launcher exit             in the zsh a login started: end it and drop to that login's bash,
 #                             outside the home (`exit` instead logs out)
+#   launcher tick             run by cron (neusis.proot-home.tick): start the services if they
+#                             are down, and with autoUpdate switch to the followed branch's head
+#                             once it moved, if a trusted signer signed it (EXP-20261209-jygrnc)
 #   launcher help             this list
 # The home's services (neusis.proot-home.services) run under dinit inside the swap, started
 # detached at login when it is not running (EXP-20261207-k9yf4e); `neusis-services` (dinitctl)
@@ -22,7 +25,7 @@
 # than detached from it; the next login restarts dinit if the services changed.
 set -u
 H=@root@/hosts/@host@ R=@storeDir@ P=@proot@ N=@nix@ C=@nixCommandsDir@ S=@stateDir@
-DD=@dinitServices@ DI=@dinit@
+DD=@dinitServices@ DI=@dinit@ SM=@secretsMount@
 inside=${NEUSIS_PROOT_HOME:+1}
 case ${1-} in
   help | -h | --help)
@@ -40,6 +43,9 @@ neusis launcher for @host@: its own home-manager home, behind a swapped $HOME in
   launcher services         remount the secrets and (re)start the home's services
   launcher exit             from the zsh an ssh login opened: drop to that login's plain bash,
                             outside the home (`exit` logs out instead)
+  launcher tick             what cron runs (@tickSchedule@): restart the services if they are
+                            down; follow @updateBranch@ (none if empty) when its head is signed
+                            by a trusted signer. Log: @stateDir@/log/tick.log
   launcher help             this text
 
   neusis-services list      the home's services under dinit (also restart <name>, ...)
@@ -54,7 +60,7 @@ fallback() {
   NEUSIS_ENV=fallback exec bash -i
 }
 case ${1-} in
-  switch | services | exit) fail() { echo "neusis: $*" >&2; exit 1; } ;;
+  switch | services | exit | tick) fail() { echo "neusis: $*" >&2; exit 1; } ;;
   *) fail() { fallback "$@"; } ;;
 esac
 [ -x "$P" ] || fail "no proot at $P"
@@ -72,6 +78,8 @@ for x in "$HOME"/* @bindBack@ "@root@"; do
   [ -e "$x" ] && b+=(-b "$x:$x")
 done
 
+# cron sets LOGNAME and HOME but not USER, which home-manager's activate needs
+export USER=${USER:-$(id -un)}
 export PROOT_TMP_DIR=$R NEUSIS_ENV=@host@ NEUSIS_PROOT_HOME=$H NIX_USER_CONF_FILES=$R/etc/nix.conf
 unset XDG_CONFIG_HOME XDG_DATA_HOME XDG_STATE_HOME XDG_CACHE_HOME ZDOTDIR
 export PATH=$HOME/.nix-profile/bin:$C:$PATH
@@ -93,29 +101,45 @@ else
 fi
 
 # no systemd inside proot: mount the home's agenix secrets as its user unit would (always
-# after a switch, else only when they are not mounted yet)
+# after a switch, else only when they are not mounted yet). Secrets under $XDG_RUNTIME_DIR
+# need a login session; a directory of their own (age.secretsDir) does not.
 secrets() {
   swap /bin/sh -c '
     u=$HOME/.config/systemd/user/agenix.service
-    [ -e "$u" ] && [ -n "${XDG_RUNTIME_DIR-}" ] || exit 0
-    [ "$1" = always ] || [ ! -e "$XDG_RUNTIME_DIR/agenix" ] || exit 0
+    [ -e "$u" ] || exit 0
+    [ -z "@secretsNeedSession@" ] || [ -n "${XDG_RUNTIME_DIR-}" ] || exit 0
+    [ "$1" = always ] || [ ! -e "@secretsDir@" ] || exit 0
     m=$(sed -n "s/^ExecStart=//p" "$u")
     [ -n "$m" ] && "$m" >/dev/null 2>&1 || echo "neusis: agenix could not mount the secrets" >&2' sh "$1"
 }
 
+# this machine's crontab runs `launcher tick` (neusis.proot-home.tick), or not when unset; the
+# line is marked, so the rest of the crontab is left alone
+cron() {
+  local want= cur
+  command -v crontab >/dev/null || return 0
+  [ -z "@tickSchedule@" ] || want="@tickSchedule@ $H/bin/launcher tick >>$S/log/tick.log 2>&1 # neusis-tick"
+  cur=$(crontab -l 2>/dev/null)
+  [ "$(printf '%s\n' "$cur" | grep -F '# neusis-tick')" = "$want" ] && return 0
+  { [ -z "$cur" ] || printf '%s\n' "$cur" | grep -vF '# neusis-tick'; [ -z "$want" ] || echo "$want"; } | crontab - ||
+    echo "neusis: could not update the crontab" >&2
+}
+
 # dinit for the home's services, detached and inside the swap; restarted when a switch changed
-# them, stopped when the home has none left
+# them or their secrets (agenix's mount script then differs), stopped when the home has none left
 services() {
-  local pid running=
+  local pid running= want=
+  [ -z "$DD" ] || want="$DD $SM"
   pid=$(cat "$S/dinit.pid" 2>/dev/null)
   [ -n "$pid" ] && grep -qa '/bin/dinit' "/proc/$pid/cmdline" 2>/dev/null && running=1
   if [ -n "$inside" ]; then
-    { [ -n "$running" ] && [ "$(cat "$S/dinit.dir" 2>/dev/null)" = "$DD" ]; } || [ -z "$running$DD" ] ||
-      echo "neusis: the services changed; they restart at your next login to @host@" >&2
+    { [ -n "$running" ] && [ "$(cat "$S/dinit.dir" 2>/dev/null)" = "$want" ]; } || [ -z "$running$DD" ] ||
+      echo "neusis: the services or their secrets changed; they restart at your next login to @host@" >&2
     return 0
   fi
+  cron
   if [ -n "$running" ]; then
-    [ -n "$DD" ] && [ "$(cat "$S/dinit.dir" 2>/dev/null)" = "$DD" ] && return 0
+    [ -n "$DD" ] && [ "$(cat "$S/dinit.dir" 2>/dev/null)" = "$want" ] && return 0
     "$P" -b "$R:/nix" "$(dirname "$(cat "$S/dinit.bin" 2>/dev/null || echo "$DI/bin/dinit")")/dinitctl" \
       -u -p "$S/dinit.sock" shutdown >/dev/null 2>&1
     for _ in 1 2 3 4 5 6 7 8 9 10; do kill -0 "$pid" 2>/dev/null || break; sleep 0.5; done
@@ -126,11 +150,53 @@ services() {
   setsid nohup "$P" "${b[@]}" "$DI/bin/dinit" -u -q -d "$DD" -p "$S/dinit.sock" -l "$S/log/dinit.log" \
     </dev/null >/dev/null 2>&1 &
   echo $! >"$S/dinit.pid"
-  echo "$DD" >"$S/dinit.dir"
+  echo "$want" >"$S/dinit.dir"
   echo "$DI/bin/dinit" >"$S/dinit.bin"
 }
 
+# like comin (EXP-20261209-jygrnc): when @updateBranch@ has a new head, fetch it, check that a
+# trusted signer signed it, and switch to it. A head is tried once; a failed switch again after
+# an hour. A manual `launcher switch` stays until the branch moves.
+update() {
+  local head seen
+  head=$(swap @git@ ls-remote "@updateUrl@" "refs/heads/@updateBranch@" 2>/dev/null | cut -f1)
+  [ -n "$head" ] || return 0
+  seen=$(cat "$S/update.seen" 2>/dev/null)
+  [ "$seen" = "$head" ] && return 0
+  [ "$seen" = "$head failed" ] && [ -z "$(find "$S/update.seen" -mmin +60)" ] && return 0
+  echo "neusis: $(date -Is) @updateBranch@ is at $head"
+  if ! swap /bin/sh -c '
+    [ -d "$1" ] || @git@ init -q --bare "$1" || exit
+    @git@ -C "$1" fetch -q --depth 1 "$2" "$3" &&
+      @git@ -C "$1" -c gpg.ssh.allowedSignersFile=@allowedSigners@ -c gpg.ssh.program=@sshKeygen@ \
+        verify-commit "$3"' sh "$S/update.git" "@updateUrl@" "$head"; then
+    echo "neusis: $head is not signed by a trusted signer, or could not be fetched; not switching"
+    echo "$head" >"$S/update.seen"
+    return 0
+  fi
+  # the new launcher's switch, from outside (this process set NEUSIS_PROOT_HOME); it restarts
+  # what changed itself
+  if NEUSIS_PROOT_HOME= "$H/bin/launcher" switch "@flake@/$head"; then
+    echo "$head" >"$S/update.seen"
+    echo "neusis: $(date -Is) switched to $head"
+    exit 0
+  fi
+  echo "$head failed" >"$S/update.seen"
+  echo "neusis: $(date -Is) the switch to $head failed; trying again in an hour"
+}
+
 case ${1-} in
+  tick)
+    [ -z "$inside" ] || fail "launcher tick is cron's, outside the home"
+    exec 9>"$S/tick.lock"
+    flock -n 9 || exit 0
+    f=$S/log/tick.log
+    [ ! -f "$f" ] || [ "$(stat -c %s "$f")" -lt 1000000 ] || { tail -c 500000 "$f" >"$f.0" && mv -f "$f.0" "$f"; }
+    [ -z "@updateBranch@" ] || update
+    secrets missing
+    services
+    exit 0
+    ;;
   switch)
     swap /bin/sh -c '
       g=$(nix build --no-link --print-out-paths "$1#homeConfigurations.\"$2\".activationPackage") &&
