@@ -162,9 +162,11 @@
           };
         };
 
-        # ADR-0022: with darwin.signing the daemon starts a launcher that runs comin from a
-        # copy signed with a fixed identity, which a launchd job of its own signs from each
-        # comin build, so App Management granted to it once survives comin updates.
+        # ADR-0022: with darwin.signing the daemon starts a copy of comin's real binary (behind
+        # its nixpkgs wrapper) signed with a fixed identity, itself, with the wrapper's
+        # environment: macOS judges a grant on the program launchd starts. A launchd job of
+        # its own signs each comin build and reloads comin, so App Management granted to the
+        # copy once survives comin updates.
         test-darwin-signing-runs-a-signed-comin =
           let
             cfg = darwin {
@@ -174,43 +176,48 @@
                 certFile = ../_fixtures/placeholder.age;
               };
             };
-            upstream = builtins.unsafeDiscardStringContext "${inputs.comin.packages.aarch64-darwin.comin}/bin/.comin-wrapped";
-            launcher = builtins.unsafeDiscardStringContext cfg.services.comin.package.drvAttrs.buildCommand;
+            binary = builtins.unsafeDiscardStringContext "${inputs.comin.packages.aarch64-darwin.comin}/bin/.comin-wrapped";
+            sc = cfg.launchd.daemons.comin.serviceConfig;
+            env = sc.EnvironmentVariables;
             job = cfg.launchd.daemons.comin-sign;
             script = builtins.unsafeDiscardStringContext job.script;
             has = s: lib.hasInfix s script;
-            copy = "/Library/Application Support/neusis/signed/dev.leoank.comin/comin";
           in
           {
             expr = {
-              mainProgram = cfg.services.comin.package.meta.mainProgram;
-              # the daemon starts the launcher, which names the build
-              daemonRunsLauncher = lib.hasInfix (builtins.unsafeDiscardStringContext (
-                lib.getExe cfg.services.comin.package
-              )) (builtins.unsafeDiscardStringContext cfg.launchd.daemons.comin.command);
-              execsCopy = lib.hasInfix "copy=${lib.escapeShellArg copy}" launcher && lib.hasInfix ''exec -a "$0" "$copy" "$@"'' launcher;
-              # comin's own wrapper (git's config and PATH), with only its exec replaced
-              keepsWrapper = lib.hasInfix "head -n -1 \"$wrapper\"" launcher;
-              namesBuild = lib.hasInfix "program=${upstream}" launcher;
-              # only the daemon waits for the signing
-              waitsAsDaemon = lib.hasInfix ''if [ "''${1:-}" = run ]'' launcher;
-              signsUpstream = has "rcodesign sign" && has "program=${upstream}";
+              # started directly, not through /bin/sh or a wrapper
+              program = builtins.head sc.ProgramArguments;
+              args = lib.drop 1 (lib.take 3 sc.ProgramArguments);
+              command = cfg.launchd.daemons.comin.command;
+              # the wrapper's git config and git on PATH
+              gitConfig = lib.hasSuffix "-comin-git.config" env.GIT_CONFIG_SYSTEM;
+              gitOnPath = lib.hasInfix "-git-" env.PATH;
+              namesBuild = builtins.unsafeDiscardStringContext env.NEUSIS_COMIN_BUILD == binary;
+              signsBinary = has "rcodesign sign" && has "program=${binary}";
               identifier = has "--binary-identifier dev.leoank.comin ";
               key = has "key=/run/agenix/neusisCodesignSystem";
+              # reloads rather than kickstarts, which hangs on a parked daemon
+              reloads =
+                has "launchctl bootout system/com.github.nlewo.comin"
+                && has "launchctl bootstrap system /Library/LaunchDaemons/com.github.nlewo.comin.plist";
               label = job.serviceConfig.Label;
               runAtLoad = job.serviceConfig.RunAtLoad;
               failed = t.failedAssertions cfg;
             };
             expected = {
-              mainProgram = "comin";
-              daemonRunsLauncher = true;
-              execsCopy = true;
-              keepsWrapper = true;
+              program = "/Library/Application Support/neusis/signed/dev.leoank.comin/comin";
+              args = [
+                "run"
+                "--config"
+              ];
+              command = "";
+              gitConfig = true;
+              gitOnPath = true;
               namesBuild = true;
-              waitsAsDaemon = true;
-              signsUpstream = true;
+              signsBinary = true;
               identifier = true;
               key = true;
+              reloads = true;
               label = "org.neusis.comin-sign";
               runAtLoad = true;
               failed = [ ];
@@ -221,10 +228,15 @@
           expr = {
             version = lib.getVersion (darwin { }).services.comin.package;
             sign = (darwin { }).launchd.daemons ? comin-sign;
+            # comin's module's own command, through /bin/sh
+            command = lib.hasSuffix "/bin/comin" (
+              lib.head (lib.splitString " " (darwin { }).launchd.daemons.comin.command)
+            );
           };
           expected = {
             version = "0.14.0";
             sign = false;
+            command = true;
           };
         };
 

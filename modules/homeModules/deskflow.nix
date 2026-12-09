@@ -57,27 +57,18 @@
       label = "org.nix-community.home.deskflow";
       signing = cfg.darwin.signing;
       # macOS with signing: nixpkgs' app wraps the real deskflow-core in a launcher that sets
-      # QT_PLUGIN_PATH; macOS keys the grant on the process, which is the real binary, so
-      # that is what gets signed, and the service sets the plugin path itself.
+      # QT_PLUGIN_PATH. macOS keys the grant on the program launchd starts (through a
+      # launcher's exec it was refused, 2026-12-09), so the real binary is signed and the
+      # agent starts the copy itself, with the plugin path the wrapper would set.
       macos = "${cfg.package}/Deskflow.app/Contents/MacOS";
       signedCore = "${config.home.homeDirectory}/Library/Application Support/neusis/signed/${signing.identifier}/deskflow-core";
-      signedLauncher = pkgs.writeShellScript "deskflow-core" ''
-        export QT_PLUGIN_PATH=${
-          lib.makeSearchPath pkgs.qt6.qtbase.qtPluginPrefix [
-            pkgs.qt6.qtbase
-            pkgs.qt6.qttools
-          ]
-        }''${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}
-        copy=${lib.escapeShellArg signedCore}
-        # the copy once the agent has signed this build; the store's until then
-        if [ -x "$copy" ] && [ "$(${pkgs.coreutils}/bin/cat "$copy.source" 2>/dev/null)" = ${lib.escapeShellArg "${macos}/.deskflow-core-wrapped signed"} ]; then
-          exec "$copy" "$@"
-        fi
-        exec ${lib.escapeShellArg "${macos}/deskflow-core"} "$@"
-      '';
+      qtPluginPath = lib.makeSearchPath pkgs.qt6.qtbase.qtPluginPrefix [
+        pkgs.qt6.qtbase
+        pkgs.qt6.qttools
+      ];
       core =
         if isDarwin && signing.enable then
-          "${signedLauncher}"
+          signedCore
         else if isDarwin then
           "${cfg.darwinApp}/Contents/MacOS/deskflow-core"
         else
@@ -473,9 +464,13 @@
                     name = "deskflow-core";
                     program = "${macos}/.deskflow-core-wrapped";
                     dir = builtins.dirOf signedCore;
+                    # a reload, not `kickstart -k`: before the first signing launchd parks
+                    # the agent waiting for the copy, and a kickstart hangs (kanata, 2026-11-27)
                     onChange = ''
-                      ${pkgs.coreutils}/bin/timeout 20 /bin/launchctl kickstart -k "gui/$(id -u)/${label}" \
-                        || warn "could not restart deskflow"
+                      ${pkgs.coreutils}/bin/timeout 20 /bin/launchctl bootout "gui/$(id -u)/${label}" || true
+                      ${pkgs.coreutils}/bin/timeout 20 /bin/launchctl bootstrap "gui/$(id -u)" \
+                        ${lib.escapeShellArg "${config.home.homeDirectory}/Library/LaunchAgents/${label}.plist"} \
+                        || warn "could not reload deskflow"
                     '';
                   })
                 ];
@@ -498,6 +493,11 @@
                 RunAtLoad = true;
                 KeepAlive = true;
                 ProcessType = "Interactive";
+                EnvironmentVariables = lib.mkIf signing.enable {
+                  QT_PLUGIN_PATH = qtPluginPath;
+                  # the build the copy should be, so an update changes the plist
+                  NEUSIS_DESKFLOW_BUILD = "${macos}/.deskflow-core-wrapped";
+                };
                 StandardOutPath = "${config.home.homeDirectory}/Library/Logs/deskflow.log";
                 StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/deskflow.log";
               };

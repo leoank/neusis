@@ -29,9 +29,9 @@
 # and nix-darwin's boot activation applies `profiles/system`, so without this
 # a reboot went back to the last manual switch (rogue, 2026-12-08).
 #
-# With `darwin.signing` comin runs from a copy signed with a fixed identity
-# (ADR-0022), so a grant given to it once, App Management for home-manager's
-# app copies, survives comin rebuilds (EXP-20261209-0daxns).
+# With `darwin.signing` comin's daemon starts a copy of comin signed with a
+# fixed identity (ADR-0022), so a grant given to it once, App Management for
+# home-manager's app copies, survives comin rebuilds (EXP-20261209-0daxns).
 #
 # A manual switch first runs neusis-switch-check (a NixOS pre-switch
 # check, a darwin preActivation step): it refuses a commit that no branch
@@ -92,42 +92,22 @@
 
       # ADR-0022: comin from a copy signed as `signing.identifier`, made by a launchd job of
       # its own. comin's bin/comin is a wrapper (git's config and PATH) around
-      # .comin-wrapped, the process macOS keys a grant on, so that binary is what gets
-      # signed, and the launcher is comin's own wrapper with only its last line changed:
-      # it runs the copy once the job has signed this build. As the daemon (`run`) it waits
-      # for the signing, which at boot and after an update runs beside it; as the CLI it
-      # does not wait. It names the build, so a comin update still changes the plist.
+      # .comin-wrapped, so that binary is what gets signed, and the daemon starts the copy
+      # itself, with the wrapper's environment: macOS judges a grant on the program launchd
+      # starts, not one it is handed to by exec (deskflow's Accessibility, 2026-12-09).
       cominPackage = inputs.comin.packages.${system}.comin;
       cominBinary = "${cominPackage}/bin/.comin-wrapped";
       signing = cfg.darwin.signing;
       signedDir = "/Library/Application Support/neusis/signed/${signing.identifier}";
-      signedComin =
-        pkgs.runCommand "comin-signed-${cominPackage.version}" { meta.mainProgram = "comin"; }
-          ''
-            wrapper=${cominPackage}/bin/comin
-            # the wrapper ends in this exec, or the launcher would not be comin's setup
-            case "$(tail -n 1 "$wrapper")" in
-              ${lib.escapeShellArg ''exec -a "$0" "${cominBinary}"''}*) ;;
-              *) echo "comin's wrapper does not end in its exec of ${cominBinary}" >&2; exit 1 ;;
-            esac
-            mkdir -p $out/bin
-            head -n -1 "$wrapper" > $out/bin/comin
-            cat >> $out/bin/comin <<'EOF'
-            copy=${lib.escapeShellArg "${signedDir}/comin"}
-            program=${cominBinary}
-            signed() { [ -x "$copy" ] && [ "$(${pkgs.coreutils}/bin/cat "$copy.source" 2>/dev/null)" = "$program signed" ]; }
-            if [ "''${1:-}" = run ]; then
-              n=0
-              while ! signed && [ "$n" -lt 120 ]; do
-                ${pkgs.coreutils}/bin/sleep 1
-                n=$((n + 1))
-              done
-            fi
-            if signed; then exec -a "$0" "$copy" "$@"; fi
-            exec -a "$0" "$program" "$@"
-            EOF
-            chmod +x $out/bin/comin
-          '';
+      # what comin's wrapper sets (comin's nix/package.nix): git trusts every repository
+      # owner and runs no hooks
+      cominGitConfig = pkgs.writeText "comin-git.config" ''
+        [safe]
+           directory = *
+        [core]
+           hooksPath = /dev/null
+      '';
+      cominConfigYaml = (import "${inputs.comin}/nix/comin-config.nix" { inherit config pkgs lib; }).cominConfigYaml;
 
       allowedSignersFile = pkgs.writeText "neusis-allowed-signers" (
         self.neusis.lib.autoUpdate.allowedSigners cfg.signers
@@ -355,7 +335,7 @@
               # comin's own module prefers `pkgs.comin` (mkDefault); pin the
               # binary to the flake the module comes from so the two agree on
               # the config schema even once nixpkgs carries an older comin.
-              package = if options ? launchd && signing.enable then signedComin else cominPackage;
+              package = cominPackage;
               remotes = [
                 {
                   name = "origin";
@@ -395,9 +375,12 @@
             # group abandoned only comin stops; the activation, writing to
             # comin's log file, goes on to copy and load the new plist,
             # which starts the new comin, as systemd does on NixOS.
-            # ADR-0022: signs each comin build into the copy the launcher runs. Its plist names
-            # the build, so a comin update reloads (and so reruns) it. Nothing to restart: the
-            # same activation loads comin's new plist, whose launcher waits for the copy.
+            # ADR-0022: signs each comin build into the copy the daemon runs, then reloads
+            # comin onto it. Its plist names the build, so a comin update reloads (and so
+            # reruns) it; that activation has already restarted comin on the old copy (the
+            # daemon's environment names the build too), so it is reloaded once more. A
+            # reload, not `kickstart -k`: before the first signing launchd parks the daemon
+            # waiting for the copy and a kickstart hangs (kanata, 2026-11-27).
             launchd.daemons.comin-sign = lib.mkIf signing.enable {
               script = self.neusis.lib.darwinSigning.mkSignScript {
                 inherit pkgs;
@@ -405,6 +388,11 @@
                 name = "comin";
                 program = cominBinary;
                 dir = signedDir;
+                onChange = ''
+                  ${pkgs.coreutils}/bin/timeout 20 /bin/launchctl bootout system/com.github.nlewo.comin || true
+                  ${pkgs.coreutils}/bin/timeout 20 /bin/launchctl bootstrap system /Library/LaunchDaemons/com.github.nlewo.comin.plist \
+                    || warn "could not reload comin"
+                '';
               };
               serviceConfig = {
                 Label = "org.neusis.comin-sign";
@@ -412,19 +400,34 @@
                 StandardErrorPath = "/Library/Logs/comin-sign.log";
               };
             };
+            launchd.daemons.comin.command = lib.mkIf signing.enable (lib.mkForce "");
 
             launchd.daemons.comin.serviceConfig = {
               AbandonProcessGroup = true;
-              # nix-darwin's activate-user calls grep (comin's module puts
-              # only nix, git and openssh on PATH).
-              EnvironmentVariables.PATH = lib.mkForce (
-                lib.makeBinPath [
-                  config.nix.package
-                  pkgs.git
-                  pkgs.openssh
-                  pkgs.gnugrep
+              ProgramArguments = lib.mkIf signing.enable (
+                [ "${signedDir}/comin" ]
+                ++ lib.optional config.services.comin.debug "--debug"
+                ++ [
+                  "run"
+                  "--config"
+                  "${cominConfigYaml}"
                 ]
               );
+              EnvironmentVariables = {
+                # nix-darwin's activate-user calls grep (comin's module puts
+                # only nix, git and openssh on PATH).
+                PATH = lib.mkForce (
+                  lib.makeBinPath [
+                    config.nix.package
+                    pkgs.git
+                    pkgs.openssh
+                    pkgs.gnugrep
+                  ]
+                );
+                GIT_CONFIG_SYSTEM = lib.mkIf signing.enable "${cominGitConfig}";
+                # the build the copy should be, so a comin update changes the plist
+                NEUSIS_COMIN_BUILD = lib.mkIf signing.enable cominBinary;
+              };
             };
           }
         )

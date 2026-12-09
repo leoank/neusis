@@ -27,6 +27,13 @@ deskflow `deskflow-core` are wrappers that set the environment and exec the real
 (`.comin-wrapped`, `.deskflow-core-wrapped`); macOS sees that one. The modules sign it and
 start it themselves with the same environment.
 
+launchd must start the signed copy itself, as kanata's daemon does. macOS judges the grant
+on the program launchd starts: deskflow started through a bash launcher that exec'd the
+signed copy stayed untrusted with the copy granted Accessibility, and the same copy
+started directly by launchd was trusted (2026-12-09). saarthi's node still starts through
+`/bin/sh` and bash (its module builds the command); its Local Network dialog named saarthi,
+but whether that grant holds is EXP-20261207-spatnj.
+
 ## Create the system signing key (once)
 
 The key for system daemons is root-only on the machine. Create it from the neusis checkout;
@@ -113,8 +120,8 @@ run, macOS locks it, and only a process with App Management may change it; comin
 daemon has none, so a deploy that updated an opened app failed in the copy (2026-12-08).
 With `neusis.services.auto-update.darwin.signing`, the `comin-sign` daemon signs comin as
 `dev.leoank.comin` into `/Library/Application Support/neusis/signed/dev.leoank.comin/comin`,
-and comin's daemon starts comin's own wrapper with only its exec pointed at that copy (it
-waits up to two minutes for the signing at boot and after a comin update).
+and comin's daemon starts that copy directly, with the git config and PATH comin's wrapper
+would set; after signing a new build the job reloads comin onto it.
 
 Grant it once: System Settings → Privacy & Security → App Management, `+`, ⇧⌘G, the path
 above. The log is `/Library/Logs/comin-sign.log`. Whether the grant covers the copy that
@@ -125,6 +132,6 @@ comin's activation runs, and survives comin updates, is EXP-20261209-0daxns.
 With `neusis.deskflow.darwin.signing`, deskflow-core comes from nixpkgs instead of the
 cask's app (unnotarized, which Gatekeeper refused on 2026-12-08). The `deskflow-sign` agent
 signs `.deskflow-core-wrapped` as `dev.leoank.deskflow` into
-`~/Library/Application Support/neusis/signed/dev.leoank.deskflow/deskflow-core` and restarts
-the service. Grant that path Accessibility once; the log is
+`~/Library/Application Support/neusis/signed/dev.leoank.deskflow/deskflow-core` and reloads
+the service, which starts that copy directly with the wrapper's QT_PLUGIN_PATH. Grant that path Accessibility once; the log is
 `~/Library/Logs/deskflow-sign.log`.

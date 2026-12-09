@@ -179,10 +179,11 @@
           };
         };
 
-        # macOS with darwin.signing (ADR-0022): the service runs nixpkgs' real deskflow-core
-        # (not the Qt wrapper around it, which would hand the process to an unsigned binary)
-        # from a copy a launchd agent signs with a fixed identity, then restarts the service;
-        # the store's wrapper until it has. Linux ignores the option.
+        # macOS with darwin.signing (ADR-0022): the agent starts a copy of nixpkgs' real
+        # deskflow-core (not the Qt wrapper around it) itself, with the wrapper's plugin path:
+        # macOS judges Accessibility on the program launchd starts, and through a launcher's
+        # exec it was refused (2026-12-09). A launchd agent signs each build with a fixed
+        # identity and reloads the service. Linux ignores the option.
         test-darwin-signing-runs-a-signed-copy =
           let
             signed = deskflow {
@@ -193,9 +194,7 @@
               };
             };
             macos = builtins.unsafeDiscardStringContext "${signed.neusis.deskflow.package}/Deskflow.app/Contents/MacOS";
-            launcher = builtins.unsafeDiscardStringContext (
-              builtins.head signed.launchd.agents.deskflow.config.ProgramArguments
-            );
+            agent = signed.launchd.agents.deskflow.config;
             script = builtins.unsafeDiscardStringContext (
               lib.last signed.launchd.agents.deskflow-sign.config.ProgramArguments
             );
@@ -205,11 +204,13 @@
             expr =
               if isDarwin then
                 {
-                  launcher = lib.hasSuffix "-deskflow-core" launcher;
+                  program = builtins.head agent.ProgramArguments;
+                  qtPlugins = lib.hasInfix "qtbase" agent.EnvironmentVariables.QT_PLUGIN_PATH;
+                  namesBuild = builtins.unsafeDiscardStringContext agent.EnvironmentVariables.NEUSIS_DESKFLOW_BUILD == "${macos}/.deskflow-core-wrapped";
                   signsRealBinary = has "program=${macos}/.deskflow-core-wrapped";
                   identifier = has "--binary-identifier dev.leoank.deskflow ";
                   key = has "key=/Users/alice/.config/neusis/codesign.pem";
-                  restarts = has "launchctl kickstart -k \"gui/$(id -u)/org.nix-community.home.deskflow\"";
+                  reloads = has "launchctl bootout \"gui/$(id -u)/org.nix-community.home.deskflow\"" && has "launchctl bootstrap \"gui/$(id -u)\"";
                   runAtLoad = signed.launchd.agents.deskflow-sign.config.RunAtLoad;
                 }
               else
@@ -219,11 +220,13 @@
             expected =
               if isDarwin then
                 {
-                  launcher = true;
+                  program = "${signed.home.homeDirectory}/Library/Application Support/neusis/signed/dev.leoank.deskflow/deskflow-core";
+                  qtPlugins = true;
+                  namesBuild = true;
                   signsRealBinary = true;
                   identifier = true;
                   key = true;
-                  restarts = true;
+                  reloads = true;
                   runAtLoad = true;
                 }
               else
