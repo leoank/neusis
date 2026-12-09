@@ -103,3 +103,4 @@ rejects a bare link here. Newest last.
 - [[EXP-20261207-k9yf4e]] Can a user-level supervisor stand in for systemd on a spark: does a daemon started detached from the launcher survive logout and a dropped ssh, and how do dinit and process-compose handle ordering, restarts and cost inside proot, against systemd --user itself?
 - [[EXP-20261207-mpedww]] Do nix builds writing in /srv/nix-build slow small synced writes on ghost001's /srv volume, where the saarthi hub's SQLite lives, and does the same load on the root disk leave /srv alone?
 - [[EXP-20261207-spatnj]] Does saarthi's node on rogue keep its Local Network grant across a saarthi update when it runs from a copy signed as dev.leoank.saarthi?
+- [[EXP-20261209-0daxns]] Does comin on rogue, run from a copy signed as dev.leoank.comin and granted App Management once, update apps macOS has locked, and keep that grant across a comin rebuild?

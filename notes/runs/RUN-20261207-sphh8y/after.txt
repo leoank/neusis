@@ -1,0 +1,22 @@
+label: after
+date: 2026-12-08T01:21:48Z
+home generation: home-manager-98-link
+saarthi on PATH: /etc/profiles/per-user/ank/bin/saarthi -> /nix/store/mc163m1aaxnif018lbyh834lds103pla-saarthi/bin/saarthi
+stamp: /nix/store/8q9iy207dw0s8yba5b9n4dh4chsp0jmi-saarthi-0.23.0/bin/saarthi signed
+copy: -r-xr-xr-x 1 ank staff 52842528 Dec  8 01:21 /Users/ank/Library/Application Support/neusis/signed/dev.leoank.saarthi/saarthi
+--- designated requirement
+Executable=/Users/ank/Library/Application Support/neusis/signed/dev.leoank.saarthi/saarthi
+designated => identifier "dev.leoank.saarthi" and certificate root = H"8d7f99f446dbb5b0ce7011fc608e4074c466a04d"
+--- signature
+Identifier=dev.leoank.saarthi
+Signature size=1727
+TeamIdentifier=not set
+verify: ok
+--- node process
+pid: 41275
+Tue Dec  8 01:21:16 2026     /Users/ank/Library/Application Support/neusis/signed/dev.leoank.saarthi/saarthi
+--- node version
+saarthi 0.23.0
+--- sign agent log (tail)
+neusis-sign dev.leoank.saarthi: signed /nix/store/ak37zpqc4ywf4il6c2lxscdd9y0z5yvm-saarthi-0.23.0/bin/saarthi
+neusis-sign dev.leoank.saarthi: signed /nix/store/8q9iy207dw0s8yba5b9n4dh4chsp0jmi-saarthi-0.23.0/bin/saarthi
