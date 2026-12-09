@@ -78,7 +78,11 @@ Is that worth it? Measure:
     6,660 paths the spark had never looked up there. A repeat takes 9 s, and 2 s without
     touching every narinfo, which is unnecessary.
   - **The cache:** 7.2 GB compressed, of a 200 GB quota.
+- [[RUN-20261209-g8v8hx]] (planned) the command and the push at switch: lgspark1 switches (its
+  first push) and lgspark4 again (a warm push), `neusis-cache-push .#default` inside lgspark4's
+  home, and lgspark5 fetches that output.
 - [[RUN-20261209-epdpq3]] compute run, not yet described
+- [[RUN-20261209-g8v8hx]] compute run, not yet described
 
 ## Conclusion
 Written when status becomes `concluded`; an agent's draft waits for a human to approve it.
