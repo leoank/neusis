@@ -216,16 +216,17 @@
           };
         };
 
-        # ADR-0022, EXP-20261207-spatnj: the node runs saarthi from a copy signed as
+        # ADR-0022, EXP-20261207-spatnj: the node runs saarthi-node from a copy signed as
         # dev.leoank.saarthi with ank's key, made by a launchd agent of his, which signs the
-        # current build and restarts the node, so the Local Network grant survives updates.
+        # current build and restarts the node, so the Local Network grant survives updates;
+        # `saarthi`, the client, runs as built (saarthi ADR-0083).
         test-saarthi-node-runs-a-signed-copy =
           let
-            copy = "/Users/ank/Library/Application Support/neusis/signed/dev.leoank.saarthi/saarthi";
-            upstream = lib.getExe self.inputs.saarthi.packages.aarch64-darwin.saarthi;
+            copy = "/Users/ank/Library/Application Support/neusis/signed/dev.leoank.saarthi/saarthi-node";
+            upstream = "${self.inputs.saarthi.packages.aarch64-darwin.saarthi}/bin/saarthi-node";
             pkg = home.services.saarthi-node.package;
-            # the build's text, read without building it
-            wrapper = pkg.drvAttrs.text;
+            # the node's script, read without building it
+            wrapper = pkg.nodeScript.drvAttrs.text;
             job = home.launchd.agents.saarthi-sign;
             script = builtins.unsafeDiscardStringContext (lib.last job.config.ProgramArguments);
             has = s: lib.hasInfix s script;
@@ -237,7 +238,7 @@
               execsCopy = lib.hasInfix ''copy=${lib.escapeShellArg copy}'' wrapper && lib.hasInfix ''exec "$copy"'' wrapper;
               fallsBack = lib.hasInfix "exec ${builtins.unsafeDiscardStringContext upstream} " wrapper;
               # the node and the shell holder start through this package
-              nodeRunsIt = lib.hasInfix (builtins.unsafeDiscardStringContext (lib.getExe pkg)) (
+              nodeRunsIt = lib.hasInfix (builtins.unsafeDiscardStringContext "${pkg}/bin/saarthi-node") (
                 builtins.unsafeDiscardStringContext (lib.last home.launchd.agents.saarthi-node.config.ProgramArguments)
               );
               runAtLoad = job.config.RunAtLoad;

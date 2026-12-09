@@ -1,11 +1,12 @@
-# saarthi node — the daemon that observes and gates this machine's Claude Code sessions and
-# streams them to the hub on ghost001 (saarthi ADR-0041), and puts `saarthi` on PATH for
-# `saarthi run`, `saarthi node hooks` and `saarthi ctl`. One bundle for every machine; what
+# saarthi node — the daemon (`saarthi-node serve`) that observes and gates this machine's
+# Claude Code sessions and streams them to the hub on ghost001 (saarthi ADR-0041), and puts
+# `saarthi` on PATH for `saarthi run`, `saarthi ctl` and `saarthi tui`, and `saarthi-node` for
+# `saarthi-node hooks` (saarthi ADR-0083). One bundle for every machine; what
 # differs comes from the host bundle (host.nix): the node's name and its tokens
 # (`saarthi<Name>NodeToken`, `saarthi<Name>ClientToken`, also in the hub's token files), where
 # they are decrypted, and whether the hub runs on this machine.
 #
-# On macOS with ank's home secrets (rogue) the node runs from a copy of saarthi signed with
+# On macOS with ank's home secrets (rogue) the node runs from a copy of saarthi-node signed with
 # ank's fixed identity, so its Local Network grant survives saarthi updates (ADR-0022,
 # docs/darwin-signing.md; EXP-20261207-spatnj checks it).
 { self, lib, ... }:
@@ -144,23 +145,40 @@ in
       h = config.ank.host;
       home = h.secrets == "home";
       inherit (tokens h.name) nodeToken clientToken;
-      # ADR-0022: saarthi signed as dev.leoank.saarthi into a fixed path outside the store,
-      # by a launchd agent of ank's, with the home secret neusisCodesignAnk.
+      # ADR-0022: the node daemon, saarthi-node, signed as dev.leoank.saarthi into a fixed
+      # path outside the store, by a launchd agent of ank's, with the home secret
+      # neusisCodesignAnk. Since saarthi ADR-0083 the package has two binaries: `saarthi-node`,
+      # the daemon and shell holder, which the Local Network grant is about, and `saarthi`,
+      # what ank types (`saarthi run`, `saarthi ctl`, `saarthi tui`), run as built.
       saarthi = inputs.saarthi.packages.${pkgs.stdenv.hostPlatform.system}.saarthi;
+      daemon = "${saarthi}/bin/saarthi-node";
       signedDir = "${config.home.homeDirectory}/Library/Application Support/neusis/signed/dev.leoank.saarthi";
-      signedCopy = "${signedDir}/saarthi";
-      # `bin/saarthi` for the node, the shell holder and the PATH: the signed copy once the
-      # agent has made it (before the first signing, the store build). It names the build,
-      # so a saarthi update still changes the node's agent and home-manager reloads it.
-      signedSaarthi = pkgs.writeShellScriptBin "saarthi" ''
+      signedCopy = "${signedDir}/saarthi-node";
+      # `bin/saarthi-node` for the node and the shell holder: the signed copy once the agent
+      # has made it (before the first signing, the store build). It names the build, so a
+      # saarthi update still changes the node's agent and home-manager reloads it.
+      nodeScript = pkgs.writeShellScriptBin "saarthi-node" ''
         copy=${lib.escapeShellArg signedCopy}
         [ -x "$copy" ] && exec "$copy" "$@"
-        exec ${lib.getExe saarthi} "$@"
+        exec ${daemon} "$@"
       '';
+      # The package the node module runs and puts on the PATH: that and the client.
+      signedSaarthi = pkgs.symlinkJoin {
+        name = "saarthi";
+        paths = [
+          nodeScript
+          (pkgs.runCommand "saarthi-client" { } ''
+            mkdir -p $out/bin
+            ln -s ${saarthi}/bin/saarthi $out/bin/saarthi
+          '')
+        ];
+        passthru = { inherit nodeScript; };
+        meta.mainProgram = "saarthi";
+      };
       signScript = self.neusis.lib.darwinSigning.mkSignScript {
         inherit pkgs;
-        name = "saarthi";
-        program = lib.getExe saarthi;
+        name = "saarthi-node";
+        program = daemon;
         identifier = "dev.leoank.saarthi";
         keyFile = config.age.secrets.neusisCodesignAnk.path;
         certFile = ../../../secrets/ank/neusisCodesignAnk.crt;
