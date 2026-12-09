@@ -179,6 +179,59 @@
           };
         };
 
+        # macOS with darwin.signing (ADR-0022): the service runs nixpkgs' real deskflow-core
+        # (not the Qt wrapper around it, which would hand the process to an unsigned binary)
+        # from a copy a launchd agent signs with a fixed identity, then restarts the service;
+        # the store's wrapper until it has. Linux ignores the option.
+        test-darwin-signing-runs-a-signed-copy =
+          let
+            signed = deskflow {
+              darwin.signing = {
+                enable = true;
+                keyFile = "/Users/alice/.config/neusis/codesign.pem";
+                certFile = ../_fixtures/placeholder.age;
+              };
+            };
+            macos = builtins.unsafeDiscardStringContext "${signed.neusis.deskflow.package}/Deskflow.app/Contents/MacOS";
+            launcher = builtins.unsafeDiscardStringContext (
+              builtins.head signed.launchd.agents.deskflow.config.ProgramArguments
+            );
+            script = builtins.unsafeDiscardStringContext (
+              lib.last signed.launchd.agents.deskflow-sign.config.ProgramArguments
+            );
+            has = s: lib.hasInfix s script;
+          in
+          {
+            expr =
+              if isDarwin then
+                {
+                  launcher = lib.hasSuffix "-deskflow-core" launcher;
+                  signsRealBinary = has "program=${macos}/.deskflow-core-wrapped";
+                  identifier = has "--binary-identifier dev.leoank.deskflow ";
+                  key = has "key=/Users/alice/.config/neusis/codesign.pem";
+                  restarts = has "launchctl kickstart -k \"gui/$(id -u)/org.nix-community.home.deskflow\"";
+                  runAtLoad = signed.launchd.agents.deskflow-sign.config.RunAtLoad;
+                }
+              else
+                {
+                  sameService = signed.systemd.user.services.deskflow.Service.ExecStart == server.systemd.user.services.deskflow.Service.ExecStart;
+                };
+            expected =
+              if isDarwin then
+                {
+                  launcher = true;
+                  signsRealBinary = true;
+                  identifier = true;
+                  key = true;
+                  restarts = true;
+                  runAtLoad = true;
+                }
+              else
+                {
+                  sameService = true;
+                };
+          };
+
         # deskflow-switch is on PATH; the activation keeps the layout picked at runtime and
         # restarts deskflow only when that layout's files changed.
         test-switch-and-activation = {

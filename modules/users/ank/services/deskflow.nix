@@ -24,13 +24,28 @@ let
 in
 {
   flake.neusis.users.ank.hmBundles.deskflow =
-    { config, lib, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       name = config.ank.host.name;
       isServer = name == server;
     in
     {
       imports = [ self.homeModules.deskflow ];
+
+      # macOS with ank's home key (rogue): deskflow-core from nixpkgs, signed so its
+      # Accessibility grant survives rebuilds (ADR-0022), not the cask's app.
+      neusis.deskflow.darwin.signing =
+        lib.mkIf (pkgs.stdenv.isDarwin && config ? age && config.age.secrets ? neusisCodesignAnk)
+          {
+            enable = true;
+            keyFile = config.age.secrets.neusisCodesignAnk.path;
+            certFile = ../../../secrets/ank/neusisCodesignAnk.crt;
+          };
 
       neusis.deskflow = {
         enable = true;

@@ -13,9 +13,19 @@ from the PEM key and certificate, re-signs only when the store program changed, 
 fails a switch: with no key it keeps the previous signed copy, or runs the program unsigned
 and warns in the job's log.
 
-Two programs use it: kanata, a root daemon (`neusis.services.kanata.darwin.signing`, the
-system key), and saarthi's node on rogue, a launchd agent of ank's (the `saarthi-node-secrets`
-bundle in `modules/users/ank/services/saarthi.nix`, ank's home key).
+Programs using it on rogue:
+
+| Program | Runs as | Grant | Option | Key |
+|---|---|---|---|---|
+| kanata | root daemon | Input Monitoring | `neusis.services.kanata.darwin.signing` | system |
+| comin | root daemon | App Management | `neusis.services.auto-update.darwin.signing` | system |
+| saarthi's node | ank's agent | Local Network | the `saarthi-node-secrets` bundle (`users/ank/services/saarthi.nix`) | ank's |
+| deskflow-core | ank's agent | Accessibility | `neusis.deskflow.darwin.signing` (`users/ank/services/deskflow.nix`) | ank's |
+
+Sign the binary the process runs, not a wrapper in front of it. comin's and nixpkgs'
+deskflow `deskflow-core` are wrappers that set the environment and exec the real binary
+(`.comin-wrapped`, `.deskflow-core-wrapped`); macOS sees that one. The modules sign it and
+start it themselves with the same environment.
 
 ## Create the system signing key (once)
 
@@ -95,3 +105,26 @@ Then switch. Check:
    shows `identifier "dev.leoank.saarthi" and certificate root = H"…"`.
 3. If macOS asks for Local Network, allow it once. After the next saarthi update it should
    not ask again (EXP-20261207-spatnj in the notebook).
+
+## comin (App Management)
+
+home-manager copies GUI apps into `~/Applications/Home Manager Apps`. Once an app there has
+run, macOS locks it, and only a process with App Management may change it; comin's root
+daemon has none, so a deploy that updated an opened app failed in the copy (2026-12-08).
+With `neusis.services.auto-update.darwin.signing`, the `comin-sign` daemon signs comin as
+`dev.leoank.comin` into `/Library/Application Support/neusis/signed/dev.leoank.comin/comin`,
+and comin's daemon starts comin's own wrapper with only its exec pointed at that copy (it
+waits up to two minutes for the signing at boot and after a comin update).
+
+Grant it once: System Settings → Privacy & Security → App Management, `+`, ⇧⌘G, the path
+above. The log is `/Library/Logs/comin-sign.log`. Whether the grant covers the copy that
+comin's activation runs, and survives comin updates, is EXP-20261209-0daxns.
+
+## deskflow-core (Accessibility)
+
+With `neusis.deskflow.darwin.signing`, deskflow-core comes from nixpkgs instead of the
+cask's app (unnotarized, which Gatekeeper refused on 2026-12-08). The `deskflow-sign` agent
+signs `.deskflow-core-wrapped` as `dev.leoank.deskflow` into
+`~/Library/Application Support/neusis/signed/dev.leoank.deskflow/deskflow-core` and restarts
+the service. Grant that path Accessibility once; the log is
+`~/Library/Logs/deskflow-sign.log`.

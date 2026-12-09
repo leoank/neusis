@@ -30,11 +30,12 @@
     # is the fallback path for casks brew-nix can't currently
     # build — retry on each `nix flake update brew-nix brew-api`.
     #
-    #   * `deskflow`   — not in brew-nix's brew-api snapshot.
     #   * `fiji`       — installer-style cask, no output produced.
     #
     # (`whatsapp` used to live here too — now pulled from
-    # fresh-apps.nix instead; see `users/ank/_packages.nix`.)
+    # fresh-apps.nix instead; see `users/ank/_packages.nix`. `deskflow`
+    # too — its unnotarized app was refused by Gatekeeper (2026-12-08);
+    # rogue runs nixpkgs' deskflow-core signed, see users/ank/services/deskflow.nix.)
     casks =
       map
         (n: {
@@ -42,7 +43,6 @@
           greedy = true;
         })
         [
-          "deskflow"
           "fiji"
         ];
     onActivation = {

@@ -32,7 +32,13 @@
 # change across updates, so its Accessibility grant survives them; grant it once in
 # System Settings → Privacy & Security → Accessibility. Do not also run the Deskflow GUI's
 # own core (it listens on the same port).
-{ ... }:
+#
+# Or, with `darwin.signing` (ADR-0022), from nixpkgs: a launchd agent signs the package's
+# deskflow-core with a fixed identity into a fixed path outside the store and restarts the
+# service, which runs that copy, so the grant survives rebuilds without the cask (whose
+# unnotarized app Gatekeeper may refuse). Grant the copy, under
+# ~/Library/Application Support/neusis/signed/<identifier>/, once.
+{ self, ... }:
 {
   flake.homeModules.deskflow =
     {
@@ -48,19 +54,41 @@
       relDir = lib.removePrefix "${config.home.homeDirectory}/" dir;
       certificate =
         if cfg.tls.certificate != null then cfg.tls.certificate else "${dir}/tls/deskflow.pem";
+      label = "org.nix-community.home.deskflow";
+      signing = cfg.darwin.signing;
+      # macOS with signing: nixpkgs' app wraps the real deskflow-core in a launcher that sets
+      # QT_PLUGIN_PATH; macOS keys the grant on the process, which is the real binary, so
+      # that is what gets signed, and the service sets the plugin path itself.
+      macos = "${cfg.package}/Deskflow.app/Contents/MacOS";
+      signedCore = "${config.home.homeDirectory}/Library/Application Support/neusis/signed/${signing.identifier}/deskflow-core";
+      signedLauncher = pkgs.writeShellScript "deskflow-core" ''
+        export QT_PLUGIN_PATH=${
+          lib.makeSearchPath pkgs.qt6.qtbase.qtPluginPrefix [
+            pkgs.qt6.qtbase
+            pkgs.qt6.qttools
+          ]
+        }''${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}
+        copy=${lib.escapeShellArg signedCore}
+        # the copy once the agent has signed this build; the store's until then
+        if [ -x "$copy" ] && [ "$(${pkgs.coreutils}/bin/cat "$copy.source" 2>/dev/null)" = ${lib.escapeShellArg "${macos}/.deskflow-core-wrapped signed"} ]; then
+          exec "$copy" "$@"
+        fi
+        exec ${lib.escapeShellArg "${macos}/deskflow-core"} "$@"
+      '';
       core =
-        if isDarwin then
+        if isDarwin && signing.enable then
+          "${signedLauncher}"
+        else if isDarwin then
           "${cfg.darwinApp}/Contents/MacOS/deskflow-core"
         else
           lib.getExe' cfg.package "deskflow-core";
-      label = "org.nix-community.home.deskflow";
       # Deskflow's clipboard under Wayland goes through the RemoteDesktop portal's clipboard,
       # which libportal has from 0.10.0; built against an older one (nixpkgs has 0.9.1),
       # deskflow leaves it out: input works, the clipboard silently does not (curiosity,
       # 2026-12-02). Until nixpkgs catches up, deskflow is built against 0.11.0, whose own
       # code already carries nixpkgs' qt6.9 patch.
       deskflowPackage =
-        if lib.versionOlder pkgs.libportal.version "0.10.0" then
+        if !isDarwin && lib.versionOlder pkgs.libportal.version "0.10.0" then
           pkgs.deskflow.override {
             libportal = pkgs.libportal.overrideAttrs {
               version = "0.11.0";
@@ -345,13 +373,32 @@
         darwinApp = lib.mkOption {
           type = lib.types.str;
           default = "/Applications/Deskflow.app";
-          description = "macOS: the Deskflow app whose deskflow-core runs (the cask's).";
+          description = "macOS without `darwin.signing`: the Deskflow app whose deskflow-core runs (the cask's).";
         };
         package = lib.mkOption {
           type = lib.types.package;
           default = deskflowPackage;
-          defaultText = lib.literalExpression "pkgs.deskflow, built against libportal 0.11.0 while nixpkgs' is older than 0.10.0";
-          description = "Linux: the Deskflow package whose deskflow-core runs.";
+          defaultText = lib.literalExpression "pkgs.deskflow, on Linux built against libportal 0.11.0 while nixpkgs' is older than 0.10.0";
+          description = "The Deskflow package whose deskflow-core runs (Linux, and macOS with `darwin.signing`).";
+        };
+        darwin.signing = {
+          enable = lib.mkEnableOption ''
+            running deskflow-core from the package, as a copy signed with a fixed identity
+            (macOS only, ADR-0022), so its Accessibility grant survives rebuilds'';
+          keyFile = lib.mkOption {
+            type = lib.types.str;
+            example = "/Users/ank/.config/neusis/codesign-ank.pem";
+            description = "Runtime path to the PEM private key (a home secret's fixed path). Never a store path.";
+          };
+          certFile = lib.mkOption {
+            type = lib.types.path;
+            description = "The identity's PEM certificate (public).";
+          };
+          identifier = lib.mkOption {
+            type = lib.types.str;
+            default = "dev.leoank.deskflow";
+            description = "The code-signing identifier; changing it costs a re-grant.";
+          };
         };
       };
 
@@ -409,6 +456,34 @@
               fi
             '';
           }
+
+          # A job of its own, not activation: the key is a home secret, decrypted by agenix's
+          # own agent at login and beside activation. Its program names the build, so an
+          # update reloads (and so reruns) it.
+          (lib.mkIf (isDarwin && signing.enable) {
+            launchd.agents.deskflow-sign = {
+              enable = true;
+              config = {
+                ProgramArguments = [
+                  "${pkgs.bash}/bin/bash"
+                  "-c"
+                  (self.neusis.lib.darwinSigning.mkSignScript {
+                    inherit pkgs;
+                    inherit (signing) identifier keyFile certFile;
+                    name = "deskflow-core";
+                    program = "${macos}/.deskflow-core-wrapped";
+                    dir = builtins.dirOf signedCore;
+                    onChange = ''
+                      ${pkgs.coreutils}/bin/timeout 20 /bin/launchctl kickstart -k "gui/$(id -u)/${label}" \
+                        || warn "could not restart deskflow"
+                    '';
+                  })
+                ];
+                RunAtLoad = true;
+                StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/deskflow-sign.log";
+              };
+            };
+          })
 
           (lib.mkIf isDarwin {
             launchd.agents.deskflow = {
