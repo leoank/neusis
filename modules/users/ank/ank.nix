@@ -94,14 +94,18 @@
         b.secrets-base
         b."host-${name}"
       ])
-      # The lab's servers (hosts/cslab.nix): a lean server home like ghost001's, without the
-      # services that need tokens (no home secrets there yet).
+      # The lab's servers (hosts/cslab.nix): a lean server home like ghost001's, with saarthi's
+      # node and sandhi, their keys home secrets decrypted with each server's own user key.
       // lib.genAttrs [ "oppy" "spirit" "karkinos" ] (name: [
         self.neusis.features.agnostic.nix-pkgs
         b.kalam-ide
         b.neusis-cli
         b.terminal-life
         b.agent-harness
+        b.saarthi-node
+        b.saarthi-node-secrets
+        b.sandhi
+        b.sandhi-secrets
         b.server
         b."host-${name}"
       ]);

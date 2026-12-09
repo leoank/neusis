@@ -1,6 +1,5 @@
 # Invariants of the lab's servers (machines/cslab.nix): home-only machines, the lab manages
-# their systems; ank's home in /home/ank, a lean server home without the services that need
-# tokens, since it has no home secrets.
+# their systems; ank's home in /home/ank, a lean server home with saarthi's node and sandhi.
 { self, ... }:
 {
   perSystem =
@@ -19,7 +18,7 @@
       tests.machine-cslab = {
         # Each server's user key comes from its generator and stays an intermediary secret (never
         # decrypted onto the server); the home's secrets are encrypted to it and decrypted with it
-        # from ~/.config/neusis. Nothing else is deployed yet.
+        # from ~/.config/neusis: the node's token and the leoank keys of saarthi and sandhi.
         test-user-key = {
           expr = map (
             n:
@@ -41,7 +40,11 @@
             generated = true;
             identity = [ "/home/ank/.config/neusis/id_ed25519" ];
             store = "ank-${n}";
-            deployed = [ ];
+            deployed = lib.sort lib.lessThan [
+              "saarthi${lib.toUpper (lib.substring 0 1 n) + lib.substring 1 (-1) n}NodeToken"
+              "saarthiNodeTailnetKey"
+              "sandhiLeoankTsAuthKey"
+            ];
           }) servers;
         };
 
@@ -71,15 +74,26 @@
           };
         };
 
-        # ank in /home/ank, each home named after its server; no kitty GUI, and no saarthi node
-        # or sandhi, which need home secrets.
+        # ank in /home/ank, each home named after its server; no kitty GUI. saarthi's node and
+        # sandhi as user services that start after agenix, on leoank as <tool>-<server>, and no
+        # `saarthi ctl` config, which could not reach the hub from the lab's tailnet.
         test-lean-home-without-secrets = {
           expr = {
             user = oppy.home.username;
             dir = oppy.home.homeDirectory;
             names = map (n: (home n).ank.host.name) servers;
             kitty = oppy.programs.kitty.enable;
-            saarthi = oppy ? services && oppy.services ? saarthi-node;
+            saarthi = {
+              inherit (oppy.services.saarthi-node) enable name hub;
+              tailnet = oppy.services.saarthi-node.tailnet.enable;
+              afterAgenix = oppy.systemd.user.services.saarthi-node.Unit.After;
+            };
+            sandhi = {
+              inherit (oppy.services.sandhi) enable;
+              hostname = oppy.services.sandhi.backends.leoank.tailnet.hostname;
+              afterAgenix = oppy.systemd.user.services.sandhi.Unit.After;
+            };
+            ctl = oppy.xdg.configFile ? "saarthi/ctl.toml";
             failed = t.failedAssertions oppy;
           };
           expected = {
@@ -87,7 +101,19 @@
             dir = "/home/ank";
             names = servers;
             kitty = false;
-            saarthi = false;
+            saarthi = {
+              enable = true;
+              name = "oppy";
+              hub = "http://saarthi-hub:7700";
+              tailnet = true;
+              afterAgenix = [ "agenix.service" ];
+            };
+            sandhi = {
+              enable = true;
+              hostname = "sandhi-oppy";
+              afterAgenix = [ "agenix.service" ];
+            };
+            ctl = false;
             failed = [ ];
           };
         };

@@ -5,8 +5,12 @@
 # root-only): `<name>UserKey`, made by its agenix generator (`agenix generate`) and kept only
 # encrypted to ank's master key, as an intermediary secret that is never decrypted onto the
 # server by agenix. Its private half is put at ~/.config/neusis/id_ed25519 on the server once,
-# by hand; its public half is `secrets/ank/<name>UserKey.pub`. No home secrets are deployed
-# yet, so none of the services that need tokens: saarthi, sandhi.
+# by hand; its public half is `secrets/ank/<name>UserKey.pub`.
+#
+# saarthi's node (`saarthi<Name>NodeToken`, minted on the hub's admin page) and sandhi run as
+# systemd user services, both on ank's leoank tailnet through their own tsnet identities. No
+# `saarthi ctl` here: it reaches the hub by its system-tailnet name, and these servers are on
+# the lab's tailnet, so no client token either.
 { self, lib, ... }:
 let
   servers = [
@@ -23,6 +27,7 @@ let
         self.homeModules.secrets
       ];
       ank.host.name = name;
+      ank.host.saarthiCtl = false;
 
       neusis.service.secrets = {
         userPubkey = lib.fileContents ../../../secrets/ank/${name}UserKey.pub;
