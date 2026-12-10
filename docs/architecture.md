@@ -21,8 +21,9 @@ day-by-day history before 2026-11-03 is `porting.md`.
 - **Registries** (`modules/registry/`): machines (system, roles, host keys), users,
   builders, deploy groups and signers, grouped by lab (`anklab`, `cslab`, …). The source
   of truth for who and what exists.
-  A lab's machines are `nixos`, `darwin` or `homes`. A `homes` machine is one without root
-  (the LMB sparks), where only users' standalone homes are built (ADR-0028).
+  A lab's machines are `nixos`, `darwin` or `homes`. A `homes` machine is one whose system
+  is not ours (the LMB sparks, without root; the lab's servers, whose systems the lab
+  manages), where only users' standalone homes are built (ADR-0028).
 - **Machines** (`modules/machines/<host>.nix`): one file per host, importing modules and
   features; `_`-prefixed files are shared snippets.
 - **Users** (`modules/users/<user>/`): home bundles (`hmBundles.<name>`) and a
@@ -79,7 +80,9 @@ flowchart LR
   (ADR-0011).
 - comin pull deploys from signed `deploy/*` branches (ADR-0012), driven by a GitHub App
   (ADR-0013), with an attic cache planned (ADR-0014). The spark homes, which have no root
-  for comin, follow `deploy/canary` the same way from a cron tick (ADR-0030).
+  for comin, follow `deploy/canary` the same way from a cron tick (ADR-0030); the lab
+  servers' homes from a systemd user timer, also their `testing-<host>` branch, through the
+  same step, `neusis-follow` (ADR-0031).
 - Go for the CLI.
 
 ## Phases

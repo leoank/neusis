@@ -67,9 +67,9 @@
             "@tickSchedule@"
             "@updateBranch@"
             "@updateUrl@"
+            "@updateTesting@"
             "@allowedSigners@"
-            "@git@"
-            "@sshKeygen@"
+            "@follow@"
           ]
           [
             cfg.host
@@ -93,9 +93,9 @@
             (if cfg.tick.schedule != null then cfg.tick.schedule else "")
             (if update then cfg.autoUpdate.branch else "")
             cfg.autoUpdate.url
+            (if update && cfg.autoUpdate.testingBranch != null then cfg.autoUpdate.testingBranch else "")
             (if update then "${allowedSigners}" else "")
-            (if update then "${pkgs.git}/bin/git" else "")
-            (if update then "${pkgs.openssh}/bin/ssh-keygen" else "")
+            (if update then lib.getExe (pkgs.callPackage ./_home-follow { }) else "")
           ]
           text;
       dir = "${cfg.root}/hosts/${cfg.host}";
@@ -253,6 +253,15 @@
               take a revision that way, as `github:` does). A head is tried once, a failed
               switch again after an hour; a manual switch stays until the branch moves.
               Needs `tick.schedule`.
+            '';
+          };
+          testingBranch = lib.mkOption {
+            type = lib.types.nullOr lib.types.str;
+            default = null;
+            example = "testing-lgspark4";
+            description = ''
+              Also follow this branch, as comin follows its testing branch: when its head is on
+              top of `branch`'s, switch to it instead (ADR-0031). Signed the same way.
             '';
           };
           url = lib.mkOption {

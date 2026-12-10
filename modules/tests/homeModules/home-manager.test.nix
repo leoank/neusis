@@ -16,6 +16,7 @@
             "claude-remote"
             "deskflow"
             "hammerspoon"
+            "home-update"
             "mail-sync"
             "mpd"
             "proot-home"

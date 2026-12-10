@@ -36,6 +36,7 @@ and never renumbered. ADR-0002 to ADR-0014 were backfilled on 2026-11-03 from
 | [ADR-0028](ADR-0028-spark-homes-run-home-manager-behind-a-swapped-home-in-proot.md) | Each spark runs a stock home-manager home behind a swapped `$HOME` in proot, with a per-spark agenix key | proposed |
 | [ADR-0029](ADR-0029-curiosity-follows-canary-out-of-ci.md) | curiosity follows the canary branch with rogue, left out of CI (`notInCi`), instead of its own `live` group | proposed |
 | [ADR-0030](ADR-0030-spark-homes-kept-up-and-updated-by-a-cron-tick.md) | The spark homes are kept up and updated by a cron tick that follows `deploy/canary` with signatures checked; their secrets live on the spark's `/ssd` | proposed |
+| [ADR-0031](ADR-0031-standalone-homes-follow-deploy-and-testing-branches-like-comin.md) | Standalone homes follow a deploy branch and their testing branch like comin through one shared step, `neusis-follow`; the lab homes follow `deploy/canary` and `testing-<host>` from a systemd user timer | proposed |
 
 Each record:
 

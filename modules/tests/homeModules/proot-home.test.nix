@@ -420,8 +420,10 @@
         };
 
         # `launcher tick` from cron (EXP-20261209-jygrnc): the launcher keeps its marked crontab
-        # line, restarts services that are down, and with autoUpdate switches to the branch's
-        # head once a listed signer signed it; off, no line, and no git in the launcher.
+        # line, restarts services that are down, and with autoUpdate asks neusis-follow (inside
+        # the swap) for the branch's head, or its testing branch's when on top of it, once a
+        # listed signer signed it, and switches to it from outside (ADR-0031); off, no line, and
+        # no neusis-follow in the launcher.
         test-tick-and-auto-update = {
           expr =
             let
@@ -431,6 +433,7 @@
                   tick.schedule = "*/5 * * * *";
                   autoUpdate = {
                     branch = "deploy/canary";
+                    testingBranch = "testing-spark";
                     signers = [
                       {
                         principal = "alice@example.org";
@@ -441,29 +444,27 @@
                 };
               };
               l = h.neusis.proot-home.launcherText;
-              signersFile = lib.head (
-                builtins.match ".*gpg.ssh.allowedSignersFile=(/nix/store/[a-z0-9]+-neusis-allowed-signers).*" l
-              );
+              pick = builtins.match ''.*head=\$\(swap (/nix/store/[^ ]+) pick "\$S" "https://github.com/leoank/neusis.git" "deploy/canary" "testing-spark" "(/nix/store/[a-z0-9]+-neusis-allowed-signers)"\).*'' l;
             in
             {
               cronLine = lib.hasInfix ''want="*/5 * * * * $H/bin/launcher tick >>$S/log/tick.log 2>&1 # neusis-tick"'' l;
               ticks = lib.hasInfix "  tick)" l && lib.hasInfix "[ -z \"deploy/canary\" ] || update" l;
-              follows = lib.hasInfix ''ls-remote "https://github.com/leoank/neusis.git" "refs/heads/deploy/canary"'' l;
-              verifies = lib.hasInfix "verify-commit" l;
-              signers = signersFile == "${testPkgs.writeText "neusis-allowed-signers" "alice@example.org ssh-ed25519 AAAA\n"}";
+              follows = pick != null && lib.hasSuffix "/bin/neusis-follow" (lib.elemAt pick 0);
+              signers = pick != null && lib.elemAt pick 1 == "${testPkgs.writeText "neusis-allowed-signers" "alice@example.org ssh-ed25519 AAAA\n"}";
+              records = lib.hasInfix ''@follow@'' l == false && lib.hasInfix ''done "$S" "$head" ok'' l && lib.hasInfix ''done "$S" "$head" failed'' l;
               switchesOutside = lib.hasInfix ''NEUSIS_PROOT_HOME= "$H/bin/launcher" switch "github:leoank/neusis/$head"'' l;
               user = lib.hasInfix "export USER=\${USER:-$(id -un)}" l;
               # dinit, started by a tick, must not inherit the tick's lock
               lockNotInherited = lib.hasInfix "</dev/null >/dev/null 2>&1 9>&- &" l;
               offNoLine = lib.hasInfix ''[ -z "" ] || want='' launcher;
-              offNoUpdate = lib.hasInfix "[ -z \"\" ] || update" launcher && !(lib.hasInfix "/bin/git " launcher);
+              offNoUpdate = lib.hasInfix "[ -z \"\" ] || update" launcher && !(lib.hasInfix "-neusis-follow/bin" launcher);
             };
           expected = {
             cronLine = true;
             ticks = true;
             follows = true;
-            verifies = true;
             signers = true;
+            records = true;
             switchesOutside = true;
             user = true;
             lockNotInherited = true;

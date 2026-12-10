@@ -83,7 +83,7 @@
             in
             {
               inherit (p.tick) schedule;
-              inherit (p.autoUpdate) branch;
+              inherit (p.autoUpdate) branch testingBranch;
               signers = map (x: x.principal) p.autoUpdate.signers;
               secretsDir = c.age.secretsDir;
               noSession = lib.hasInfix "[ -z \"\" ] || [ -n \"\${XDG_RUNTIME_DIR-}\" ] || exit 0" l;
@@ -92,9 +92,10 @@
               nodeToken = lib.hasPrefix "/ssd/kumar/.neusis/agenix/" c.age.secrets."saarthi${lib.toUpper (lib.substring 0 1 name)}${lib.substring 1 (-1) name}NodeToken".path;
             }
           ) sparks;
-          expected = map (_: {
+          expected = map (name: {
             schedule = "* * * * *";
             branch = "deploy/canary";
+            testingBranch = "testing-${name}";
             signers = map (x: x.principal) self.neusis.registry.signers.anklab;
             secretsDir = "/ssd/kumar/.neusis/agenix";
             noSession = true;

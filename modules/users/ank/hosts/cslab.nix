@@ -1,5 +1,6 @@
 # ank's home on the lab's servers (machines/cslab.nix): user ank in /home/ank on a NixOS
-# system the lab manages. One host bundle per server, `host-<name>`, naming the machine.
+# system the lab manages. One host bundle per server, `host-<name>`, naming the machine. The home
+# updates itself from deploy/canary or testing-<name> (homeModules/home-update.nix, ADR-0031).
 #
 # Each server has a user key of its own for ank's home secrets (the host keys are the lab's and
 # root-only): `<name>UserKey`, made by its agenix generator (`agenix generate`) and kept only
@@ -25,6 +26,7 @@ let
       imports = [
         self.neusis.users.ank.hmBundles.host
         self.homeModules.secrets
+        self.homeModules.home-update
       ];
       ank.host.name = name;
       ank.host.saarthiCtl = false;
@@ -41,6 +43,17 @@ let
       };
       age.rekey.localStorageDir = ../../../secrets/rekeyed + "/hm/ank-${name}";
       age.identityPaths = [ "${config.home.homeDirectory}/.config/neusis/id_ed25519" ];
+
+      # It updates itself like comin (ADR-0031): deploy/canary, rogue's group, or its own
+      # testing-<name> when that is on top of it, signed by an anklab signer. Only ank's home,
+      # so canary is fine here; CI does not build these homes, each server builds its own.
+      neusis.home-update = {
+        enable = true;
+        configName = "ank@${name}";
+        branch = "deploy/canary";
+        testingBranch = "testing-${name}";
+        signers = self.neusis.registry.signers.anklab;
+      };
 
       age.secrets."${name}UserKey" = {
         rekeyFile = ../../../secrets/ank/${name}UserKey.age;

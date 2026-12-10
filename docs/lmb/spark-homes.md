@@ -211,11 +211,13 @@ sets (EXP-20261209-jygrnc).
   spark's crontab, marked `# neusis-tick`, at the next login, switch or `launcher services`,
   and leaves the rest of the crontab alone. Null removes it.
 - **`launcher tick`** (under `flock`, so ticks never overlap):
-  1. with `autoUpdate.branch` (`deploy/canary` on the sparks, rogue's group): `git ls-remote`
-     for the head. A new head is fetched into `/ssd/kumar/.neusis/update.git` and checked with
-     `git verify-commit` against the anklab signers (`registry/signers/anklab.nix`), as comin
-     does. Signed, the tick runs `launcher switch github:leoank/neusis/<rev>`; not signed, it
-     logs that and never tries that head again. A failed switch is tried again after an hour.
+  1. with `autoUpdate.branch` (`deploy/canary` on the sparks, rogue's group): `neusis-follow`
+     (ADR-0031), run inside the swap, `git ls-remote`s for the head (and `autoUpdate.testingBranch`'s,
+     null on the sparks). A new head's commits are fetched into `/ssd/kumar/.neusis/follow.git`
+     and checked with `git verify-commit` against the anklab signers
+     (`registry/signers/anklab.nix`), as comin does. Signed, the tick runs
+     `launcher switch github:leoank/neusis/<rev>`; not signed, it logs that and never tries that
+     head again. A failed switch is tried again after an hour.
   2. remounts missing secrets and starts dinit if it is down, or restarts it if the services
      or secrets changed (a switch from inside the home left them for this).
 - **State:** `update.seen` (the last head handled), `tick.lock`, `log/tick.log` (quiet when

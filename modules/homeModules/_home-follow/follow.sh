@@ -1,0 +1,70 @@
+# neusis-follow: which commit a standalone home-manager home should switch to, like comin (ADR-0031).
+# Shared by the spark homes' cron tick (homeModules/proot-home.nix, which runs it inside the
+# swap) and the home-update timer (homeModules/home-update.nix).
+#
+#   neusis-follow pick STATE URL BRANCH TESTING SIGNERS
+#     Print the commit to switch to, or nothing. It is BRANCH's head, or TESTING's (empty for
+#     none) when that branch is on top of BRANCH, as comin's testing branch; and only once it
+#     moved, and only if a key in SIGNERS (an ssh allowed-signers file) signed it. A head is
+#     tried once, a failed one again after an hour; one that is not signed is not tried again.
+#   neusis-follow done STATE REV ok|failed
+#     Record how the switch to REV went.
+#
+# STATE holds `update.seen`, the last head handled (or "<rev> failed"), and `follow.git`, a bare
+# repository with the commits only (no trees or blobs), for the ancestry and the signature.
+set -euo pipefail
+
+cmd=${1-}
+shift || true
+case $cmd in
+  pick)
+    state=$1 url=$2 branch=$3 testing=$4 signers=$5
+    mkdir -p "$state"
+    refs=("refs/heads/$branch")
+    [ -z "$testing" ] || refs+=("refs/heads/$testing")
+    heads=$(git ls-remote "$url" "${refs[@]}") || exit 0
+    main=$(awk -v r="refs/heads/$branch" '$2 == r { print $1 }' <<<"$heads")
+    [ -n "$main" ] || exit 0
+    test=""
+    [ -z "$testing" ] || test=$(awk -v r="refs/heads/$testing" '$2 == r { print $1 }' <<<"$heads")
+
+    repo=$state/follow.git
+    [ -d "$repo" ] || git init -q --bare "$repo"
+    want=$main which=$branch
+    if [ -n "$test" ] && [ "$test" != "$main" ]; then
+      if git -C "$repo" fetch -q --filter=tree:0 "$url" "$main" "$test" &&
+        git -C "$repo" merge-base --is-ancestor "$main" "$test"; then
+        want=$test which=$testing
+      fi
+    fi
+
+    seen=$(cat "$state/update.seen" 2>/dev/null || true)
+    [ "$seen" != "$want" ] || exit 0
+    if [ "$seen" = "$want failed" ] && [ -z "$(find "$state/update.seen" -mmin +60)" ]; then
+      exit 0
+    fi
+    echo "neusis: $(date -Is) $which is at $want" >&2
+    if ! { git -C "$repo" fetch -q --filter=tree:0 "$url" "$want" &&
+      git -C "$repo" -c gpg.ssh.allowedSignersFile="$signers" -c gpg.ssh.program=ssh-keygen \
+        verify-commit "$want" 2>/dev/null; }; then
+      echo "neusis: $want is not signed by a trusted signer, or could not be fetched; not switching" >&2
+      echo "$want" >"$state/update.seen"
+      exit 0
+    fi
+    echo "$want"
+    ;;
+  done)
+    state=$1 rev=$2 result=$3
+    if [ "$result" = ok ]; then
+      echo "$rev" >"$state/update.seen"
+      echo "neusis: $(date -Is) switched to $rev" >&2
+    else
+      echo "$rev failed" >"$state/update.seen"
+      echo "neusis: $(date -Is) the switch to $rev failed; trying again in an hour" >&2
+    fi
+    ;;
+  *)
+    echo "usage: neusis-follow pick STATE URL BRANCH TESTING SIGNERS | done STATE REV ok|failed" >&2
+    exit 2
+    ;;
+esac

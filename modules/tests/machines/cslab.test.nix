@@ -16,6 +16,33 @@
     in
     {
       tests.machine-cslab = {
+        # Each home updates itself like comin (ADR-0031): deploy/canary, or its own testing
+        # branch when that is on top of it, signed by an anklab signer, building its own config.
+        test-follows-canary-and-testing = {
+          expr = map (
+            n:
+            let
+              u = (home n).neusis.home-update;
+            in
+            {
+              inherit (u)
+                enable
+                configName
+                branch
+                testingBranch
+                ;
+              signers = map (x: x.principal) u.signers;
+            }
+          ) servers;
+          expected = map (n: {
+            enable = true;
+            configName = "ank@${n}";
+            branch = "deploy/canary";
+            testingBranch = "testing-${n}";
+            signers = map (x: x.principal) self.neusis.registry.signers.anklab;
+          }) servers;
+        };
+
         # Each server's user key comes from its generator and stays an intermediary secret (never
         # decrypted onto the server); the home's secrets are encrypted to it and decrypted with it
         # from ~/.config/neusis: the node's token and the leoank keys of saarthi and sandhi.

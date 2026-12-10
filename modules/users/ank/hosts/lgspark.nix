@@ -9,8 +9,8 @@
 # kumar's last session on the spark ends: cron starts the services without one.
 #
 # Cron runs `launcher tick` every minute: it restarts the services after a reboot, and follows
-# deploy/canary like comin on rogue, switching to a head signed by an anklab signer
-# (EXP-20261209-jygrnc).
+# deploy/canary, or testing-<spark> when that is on top of it, like comin on rogue, switching to a
+# head signed by an anklab signer (EXP-20261209-jygrnc, ADR-0031).
 #
 # saarthi's node on every spark, with its shell holder, under dinit in the swap; its node token
 # (`saarthiLgspark<N>NodeToken`, minted from the hub's admin page, so the hub is not told of it
@@ -100,6 +100,8 @@ let
         # each spark builds its own and pushes it to the lab cache
         autoUpdate = {
           branch = "deploy/canary";
+          # its own testing branch when that is on top of canary, as comin does (ADR-0031)
+          testingBranch = "testing-${name}";
           signers = self.neusis.registry.signers.anklab;
         };
       };

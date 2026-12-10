@@ -15,7 +15,8 @@
 #                             outside the home (`exit` instead logs out)
 #   launcher tick             run by cron (neusis.proot-home.tick): start the services if they
 #                             are down, and with autoUpdate switch to the followed branch's head
-#                             once it moved, if a trusted signer signed it (EXP-20261209-jygrnc)
+#                             (or its testing branch's) once it moved, if a trusted signer
+#                             signed it (EXP-20261209-jygrnc, ADR-0031)
 #   launcher help             this list
 # The home's services (neusis.proot-home.services) run under dinit inside the swap, started
 # detached at login when it is not running (EXP-20261207-k9yf4e); `neusis-services` (dinitctl)
@@ -44,8 +45,9 @@ neusis launcher for @host@: its own home-manager home, behind a swapped $HOME in
   launcher exit             from the zsh an ssh login opened: drop to that login's plain bash,
                             outside the home (`exit` logs out instead)
   launcher tick             what cron runs (@tickSchedule@): restart the services if they are
-                            down; follow @updateBranch@ (none if empty) when its head is signed
-                            by a trusted signer. Log: @stateDir@/log/tick.log
+                            down; follow @updateBranch@ (none if empty), or @updateTesting@
+                            when on top of it, when its head is signed by a trusted signer.
+                            Log: @stateDir@/log/tick.log
   launcher help             this text
 
   neusis-services list      the home's services under dinit (also restart <name>, ...)
@@ -156,35 +158,21 @@ services() {
   echo "$DI/bin/dinit" >"$S/dinit.bin"
 }
 
-# like comin (EXP-20261209-jygrnc): when @updateBranch@ has a new head, fetch it, check that a
-# trusted signer signed it, and switch to it. A head is tried once; a failed switch again after
-# an hour. A manual `launcher switch` stays until the branch moves.
+# like comin (EXP-20261209-jygrnc, ADR-0031): neusis-follow, inside the swap, picks
+# @updateBranch@'s new head, or @updateTesting@'s when that is on top of it, once a trusted signer
+# signed it; this switches to it. A head is tried once; a failed switch again after an hour. A
+# manual `launcher switch` stays until the branch moves.
 update() {
-  local head seen
-  head=$(swap @git@ ls-remote "@updateUrl@" "refs/heads/@updateBranch@" 2>/dev/null | cut -f1)
+  local head
+  head=$(swap @follow@ pick "$S" "@updateUrl@" "@updateBranch@" "@updateTesting@" "@allowedSigners@") || return 0
   [ -n "$head" ] || return 0
-  seen=$(cat "$S/update.seen" 2>/dev/null)
-  [ "$seen" = "$head" ] && return 0
-  [ "$seen" = "$head failed" ] && [ -z "$(find "$S/update.seen" -mmin +60)" ] && return 0
-  echo "neusis: $(date -Is) @updateBranch@ is at $head"
-  if ! swap /bin/sh -c '
-    [ -d "$1" ] || @git@ init -q --bare "$1" || exit
-    @git@ -C "$1" fetch -q --depth 1 "$2" "$3" &&
-      @git@ -C "$1" -c gpg.ssh.allowedSignersFile=@allowedSigners@ -c gpg.ssh.program=@sshKeygen@ \
-        verify-commit "$3"' sh "$S/update.git" "@updateUrl@" "$head"; then
-    echo "neusis: $head is not signed by a trusted signer, or could not be fetched; not switching"
-    echo "$head" >"$S/update.seen"
-    return 0
-  fi
   # the new launcher's switch, from outside (this process set NEUSIS_PROOT_HOME); it restarts
   # what changed itself
   if NEUSIS_PROOT_HOME= "$H/bin/launcher" switch "@flake@/$head"; then
-    echo "$head" >"$S/update.seen"
-    echo "neusis: $(date -Is) switched to $head"
+    swap @follow@ done "$S" "$head" ok
     exit 0
   fi
-  echo "$head failed" >"$S/update.seen"
-  echo "neusis: $(date -Is) the switch to $head failed; trying again in an hour"
+  swap @follow@ done "$S" "$head" failed
 }
 
 case ${1-} in
