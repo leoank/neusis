@@ -47,6 +47,10 @@
           self.neusis.features.agnostic.anvesana-monitor
           # the lab's Ceph share through its SMB gateway (EXP-20261202-mvs0hr)
           self.darwinModules.smb-mount
+          # sandhi's root helper for ank's sandhi: a utun for its TUN and leoank's domain
+          # routed to its DNS (users/ank/services/sandhi.nix, sandhi ADR-0010).
+          inputs.sandhi.darwinModules.sandhi
+          self.neusis.features.darwin.sandhi
         ];
         age.secrets.autoUpdateNotify.rekeyFile = ../secrets/common/auto-update-notify.age;
         neusis.services.auto-update.notify.environmentFile = config.age.secrets.autoUpdateNotify.path;

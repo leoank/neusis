@@ -565,6 +565,31 @@
         # whatever its system tailnet, sshd published inward, `*.leoank` through
         # `sandhi connect` in ~/.ssh/config.d/sandhi, which rogue's hand-written
         # ~/.ssh/config includes by hand (home-manager does not manage it here).
+        # sandhi's TUN (sandhi ADR-0010): the root helper as a launchd daemon for ank, with
+        # leoank's domain, and the daemon told to ask it for a utun.
+        test-sandhi-tun = {
+          expr = {
+            tun = home.services.sandhi.tun;
+            helper = builtins.tail cfg.launchd.daemons.sandhi-helper.serviceConfig.ProgramArguments;
+          };
+          expected = {
+            tun = {
+              device = null;
+              helper = "/var/run/sandhi-helper.sock";
+            };
+            helper = [
+              "--user"
+              "ank"
+              "--dns-port"
+              "53053"
+              "--socket"
+              "/var/run/sandhi-helper.sock"
+              "--domain"
+              "tail73031.ts.net"
+            ];
+          };
+        };
+
         test-sandhi = {
           expr =
             let

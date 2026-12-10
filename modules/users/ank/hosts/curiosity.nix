@@ -17,6 +17,8 @@
         self.neusis.users.ank.hmBundles.gh-token-login
       ];
       ank.host.name = "curiosity";
+      # sandhi's TUN (services/sandhi.nix): machines/curiosity.nix makes sandhi0.
+      ank.host.sandhiTun = true;
 
       # GNOME draws no title bar for a Wayland client that draws its own, so kitty's hidden
       # decorations (terminal-velocity's Linux default) left a window that could be neither

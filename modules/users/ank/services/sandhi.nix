@@ -11,7 +11,28 @@
 # On leoank each dutavas is `sandhi-<host>`, so an old device keeping the bare host name
 # never takes it from it: `ssh sandhi-ghost001.leoank`. The system tailnet (runxi on all
 # three today) is not a sandhi backend: those peers stay reachable as before.
+#
+# Where the host bundle sets `ank.host.sandhiTun`, every port of every leoank peer is reached
+# by its real name by any program (sandhi phase 2): sandhi's DNS answers leoank's domain with
+# an address in 198.19.0.0/16 and its TUN carries the flows. That needs root, given by
+# sandhi's system modules (sandhi ADR-0010) with the `sandhi` features below: on Linux
+# `sandhi0`, its route and rule, and resolved sending the domain to sandhi's DNS (resolved
+# must be on); on darwin the root helper's launchd daemon, which hands sandhi a `utun` and
+# keeps /etc/resolver/<domain>. A machine imports both, `inputs.sandhi.nixosModules.sandhi`
+# or `darwinModules.sandhi` and the feature.
 { ... }:
+let
+  # leoank's MagicDNS domain, so `<peer>.tail73031.ts.net` goes through sandhi; one list for
+  # the daemon and the system's DNS routing, which must agree.
+  domains = [ "tail73031.ts.net" ];
+  system = {
+    networking.sandhi = {
+      enable = true;
+      user = "ank";
+      inherit domains;
+    };
+  };
+in
 {
   flake-file.inputs.sandhi = {
     url = "github:leoank/sandhi";
@@ -43,8 +64,7 @@
       services.sandhi = {
         enable = true;
         backends.leoank = {
-          # leoank's MagicDNS domain, so `<peer>.tail73031.ts.net` goes through sandhi too.
-          domains = [ "tail73031.ts.net" ];
+          inherit domains;
           forwards = [
             {
               port = 22;
@@ -58,6 +78,11 @@
           };
         };
       };
+      # The TUN from what the system made: the device by name on Linux, the root helper's
+      # socket on darwin; the DNS on the modules' default, 127.0.0.1:53053.
+      services.sandhi.tun = lib.mkIf h.sandhiTun (
+        if pkgs.stdenv.isDarwin then { helper = "/var/run/sandhi-helper.sock"; } else { device = "sandhi0"; }
+      );
       # On Linux the agenix user unit decrypts the key, which a first join needs; start after it.
       systemd.user.services.sandhi.Unit = lib.mkIf (home && pkgs.stdenv.isLinux) {
         Wants = [ "agenix.service" ];
@@ -93,4 +118,8 @@
         };
       };
     };
+
+  # What sandhi's TUN needs from root, for ank's sandhi on the machines that import it.
+  flake.neusis.features.nixos.sandhi = system;
+  flake.neusis.features.darwin.sandhi = system;
 }

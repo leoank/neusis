@@ -79,6 +79,10 @@ in
           self.nixosModules.smb-mount
           inputs.bootvine.nixosModules.default
           self.nixosModules.kanata
+          # sandhi0 for ank's sandhi, its route and rule, and leoank's domain routed to its
+          # DNS through resolved (users/ank/services/sandhi.nix, sandhi ADR-0010).
+          inputs.sandhi.nixosModules.sandhi
+          self.neusis.features.nixos.sandhi
         ];
 
         # ---------------------------------------------------------------- boot
@@ -240,6 +244,9 @@ in
             always-show-log-out=true
           '';
         networking.networkmanager.enable = true;
+        # systemd-resolved, with NetworkManager handing it each connection's DNS: per-domain
+        # routing, which sandhi's DNS needs (sandhi ADR-0010), where resolvconf has none.
+        services.resolved.enable = true;
         # eduroam with a University of Cambridge network access token minted for this laptop.
         # Settings from UIS's manual configuration page (help.uis.cam.ac.uk, "Connect to eduroam
         # wifi with other devices"): PEAP + MSCHAPv2, outer identity _token-public@cam.ac.uk, and

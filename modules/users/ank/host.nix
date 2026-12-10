@@ -39,6 +39,16 @@
             off the tailnet, such as the LMB sparks), which then need no client token.
           '';
         };
+        sandhiTun = lib.mkOption {
+          type = lib.types.bool;
+          default = false;
+          description = ''
+            sandhi's TUN front end here: every port of every leoank peer by its real name,
+            for any program. The machine must import sandhi's system module and the
+            `sandhi` feature (users/ank/services/sandhi.nix), which make the device on
+            Linux or run the root helper on darwin.
+          '';
+        };
         runsSaarthiHub = lib.mkOption {
           type = lib.types.bool;
           default = false;

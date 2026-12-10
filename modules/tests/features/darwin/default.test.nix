@@ -37,6 +37,7 @@
             "defaults"
             "linux-builder"
             "nix-homebrew"
+            "sandhi" # users/ank/services/sandhi.nix
             "setup-keyboard"
             "system-defaults"
             "theme"

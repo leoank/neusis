@@ -457,6 +457,27 @@
         # sandhi (users/ank/services/sandhi.nix, ADR-0021): ghost001 on leoank as `sandhi-ghost001`,
         # sshd published inward; its leoank key is a system secret owned by ank (no home
         # secrets here), and the user service runs with nobody logged in (linger).
+        # sandhi's TUN (sandhi ADR-0010): sandhi0 owned by ank, leoank's domain routed through
+        # resolved to sandhi's DNS, and the daemon told to open the device.
+        test-sandhi-tun = {
+          expr = {
+            tun = home.services.sandhi.tun;
+            owner = cfg.systemd.network.netdevs."50-sandhi0".tunConfig.User;
+            inherit (cfg.systemd.network.networks."50-sandhi0") dns domains;
+            resolved = cfg.services.resolved.enable;
+          };
+          expected = {
+            tun = {
+              device = "sandhi0";
+              helper = null;
+            };
+            owner = "ank";
+            dns = [ "127.0.0.1:53053" ];
+            domains = [ "~tail73031.ts.net" ];
+            resolved = true;
+          };
+        };
+
         test-sandhi = {
           expr =
             let

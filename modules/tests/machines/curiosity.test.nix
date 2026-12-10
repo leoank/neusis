@@ -283,6 +283,30 @@
         # live disk's reboots on SPARKDATA (ADR-0023): not ephemeral, kept in
         # /var/lib/sandhi-ank, restored by the initrd, given to ank by tmpfiles, saved back
         # by a path unit.
+        # sandhi's TUN (sandhi ADR-0010): sandhi0 owned by ank, leoank's domain routed through
+        # resolved to sandhi's DNS, and the daemon told to open the device.
+        test-sandhi-tun = {
+          expr = {
+            tun = home.services.sandhi.tun;
+            owner = cfg.systemd.network.netdevs."50-sandhi0".tunConfig.User;
+            inherit (cfg.systemd.network.networks."50-sandhi0") dns domains;
+            resolved = cfg.services.resolved.enable;
+            # NetworkManager leaves the device to networkd
+            unmanaged = cfg.networking.networkmanager.unmanaged;
+          };
+          expected = {
+            tun = {
+              device = "sandhi0";
+              helper = null;
+            };
+            owner = "ank";
+            dns = [ "127.0.0.1:53053" ];
+            domains = [ "~tail73031.ts.net" ];
+            resolved = true;
+            unmanaged = [ "interface-name:sandhi0" ];
+          };
+        };
+
         test-sandhi = {
           expr =
             let

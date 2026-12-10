@@ -53,6 +53,10 @@
           # nitya's server (nitya ADR-0016): `nitya` on leoank, fed the two secrets below.
           inputs.nitya.nixosModules.server
           self.neusis.features.nixos.nitya-server
+          # sandhi0 for ank's sandhi, its route and rule, and leoank's domain routed to its
+          # DNS through resolved (users/ank/services/sandhi.nix, sandhi ADR-0010).
+          inputs.sandhi.nixosModules.sandhi
+          self.neusis.features.nixos.sandhi
           # Public hostnames under leoank.me (cloudflare-leoank stack).
           self.nixosModules.cloudflare-tunnel
           # auto-updates: comin follows ghost001's deploy group (stable,

@@ -9,6 +9,8 @@
       name = "ghost001";
       secrets = "system";
       runsSaarthiHub = true;
+      # sandhi's TUN (services/sandhi.nix): machines/ghost001.nix makes sandhi0.
+      sandhiTun = true;
     };
   };
 }
