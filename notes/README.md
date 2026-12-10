@@ -107,3 +107,4 @@ rejects a bare link here. Newest last.
 - [[EXP-20261209-ep4v62]] Does pushing a spark home's generation closure to the /flash lab cache at switch let another spark substitute everything neusis builds itself, at an acceptable cost in push time and /flash quota?
 - [[EXP-20261209-ge7s2z]] Can rogue's nix-daemon offload aarch64-linux builds to a spark through an ssh-ng builder whose remote program is nix daemon in proot, reached with the fleet build key forced to that program?
 - [[EXP-20261209-jygrnc]] Can a cron job on a spark, outside any login, keep the proot home's services and their secrets up after a reboot, and switch the home to a new commit like comin?
+- [[EXP-20261210-139qnt]] Can the T0 nix-unit suite run in parallel shards to cut its wall time, and which test groups dominate it?

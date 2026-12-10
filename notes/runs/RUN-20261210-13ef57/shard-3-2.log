@@ -1,0 +1,163 @@
+warning: unknown setting 'allowed-users'
+warning: unknown setting 'trusted-users'
+warning: Git tree '/Users/ank/workspace/hub/leoank/neusis/main' is dirty
+✅ agnostic-build-client.test-builders-get-a-short-ssh-connect-timeout
+✅ agnostic-build-client.test-darwin-offers-remote-builders-minus-self
+✅ agnostic-build-client.test-disabled-adds-no-builders
+✅ agnostic-build-client.test-exclude-localhost-off-keeps-self
+✅ agnostic-build-client.test-nixos-offers-remote-builders-minus-self
+✅ agnostic-build-client.test-protocol-and-key-overrides
+✅ disk-alert.test-checks-every-mount-on-a-timer
+✅ disk-alert.test-darwin-fails-an-assertion
+✅ disk-alert.test-defaults-watch-root-and-only-log
+✅ disk-alert.test-disabled-defines-no-unit
+✅ feature-darwin-linux-builder.test-linux-builder-vm
+✅ feature-darwin-linux-builder.test-vm-config-emulates-x86-and-is-sized
+✅ feature-darwin-system-defaults.test-dock-finder-and-global-defaults
+✅ feature-distributed-builds.test-rogue-serves-and-offloads-to-the-linux-builders
+✅ feature-distributed-builds.test-unregistered-host-offers-every-builder
+✅ feature-flake.test-dev-shell-ships-agenix
+✅ feature-flake.test-flake-file-check-is-registered
+✅ feature-flake.test-fresh-apps-input-is-a-flake
+✅ feature-nixos-oci-guest.test-consoles-ntp-and-networkd
+✅ feature-nixos-oci-guest.test-disk-layout-is-growable-ext4-root-plus-esp
+✅ feature-nixos-oci-guest.test-sshd-is-on-and-root-is-key-only
+✅ hm-brew-cask.test-casks-resolve-through-brew-nix-overlay
+✅ hm-brew-cask.test-disabled-adds-nothing
+✅ hm-brew-cask.test-unknown-cask-fails-loudly
+✅ hm-deskflow.test-client-profiles
+✅ hm-deskflow.test-client-profiles-need-a-server
+✅ hm-deskflow.test-darwin-signing-runs-a-signed-copy
+✅ hm-deskflow.test-default-profile-must-exist
+✅ hm-deskflow.test-existing-certificate
+✅ hm-deskflow.test-linux-clipboard-and-log-level
+✅ hm-deskflow.test-server-profiles
+✅ hm-deskflow.test-service
+✅ hm-deskflow.test-switch-and-activation
+✅ hm-hammerspoon.test-config-dir-is-overridable
+✅ hm-hammerspoon.test-darwin-links-bundled-config-recursively
+✅ hm-hammerspoon.test-disabled-links-nothing
+✅ hm-mail-sync.test-disabled-schedules-nothing
+✅ hm-mail-sync.test-needs-mbsync
+✅ hm-mail-sync.test-syncs-then-indexes-every-five-minutes
+✅ hm-mail-sync.test-without-notmuch-only-syncs
+✅ hm-supercharged-git.test-all-tools-declared-and-off-by-default
+✅ hm-supercharged-git.test-allowed-signers-file
+✅ hm-supercharged-git.test-custom-signing-key-and-no-lfs
+✅ hm-supercharged-git.test-disabled-configures-nothing
+✅ hm-supercharged-git.test-enable-sets-identity-signing-lfs-and-gclb
+✅ hm-supercharged-git.test-sign-commits-off-keeps-identity
+✅ hm-supercharged-git-gh-dash.test-installs-gh-dash
+✅ hm-supercharged-git-mergiraf.test-installs-mergiraf-as-git-merge-driver
+✅ hm-supercharged-shell-atuin.test-darwin-daemon-cleans-stale-socket
+✅ hm-supercharged-shell-atuin.test-enables-atuin-daemon-and-zsh
+✅ hm-supercharged-shell-atuin.test-settings-replace-defaults
+✅ hm-supercharged-shell-fzf.test-enables-fzf-with-bat-preview
+✅ hm-supercharged-shell-fzf.test-options-are-overridable
+✅ hm-supercharged-shell-nix-your-shell.test-enables-nix-your-shell-for-zsh
+✅ hm-terminal-velocity-eternal-terminal.test-installs-et
+✅ hm-terminal-velocity-kitty.test-enables-kitty-with-platform-decorations
+✅ hm-terminal-velocity-kitty.test-extra-settings-merge-over-defaults
+✅ hm-terminal-velocity-kitty.test-keybindings-reach-kitty-conf
+✅ hm-terminal-velocity-mosh.test-installs-mosh
+✅ hm-terminal-velocity-wezterm.test-enables-wezterm-with-bundled-lua
+✅ hm-terminal-velocity-wezterm.test-extra-config-is-replaceable
+✅ hm-terminal-velocity-zellij.test-enables-zellij-with-bundled-kdl-files
+✅ hm-terminal-velocity-zellij.test-null-paths-skip-the-files
+✅ infra-cloudflare-leoank.test-ghost001-tunnel-under-leoank-me
+✅ infra-grafana-cloud-leoank.test-dashboards
+✅ infra-grafana-cloud-leoank.test-metrics-write-token
+✅ infra-grafana-cloud-leoank.test-stack-adopted-and-protected
+✅ lib-auto-update.test-a-machine-in-two-groups-is-rejected
+✅ lib-auto-update.test-after-loops-are-rejected
+✅ lib-auto-update.test-after-must-name-a-group
+✅ lib-auto-update.test-allowed-signers-render
+✅ lib-auto-update.test-ci-matrix-lists-system-and-home-checks
+✅ lib-auto-update.test-ci-matrix-needs-the-system-check
+✅ lib-auto-update.test-ci-matrix-skips-groups-out-of-ci
+✅ lib-auto-update.test-ci-matrix-skips-members-not-in-ci
+✅ lib-auto-update.test-empty-groups-are-valid
+✅ lib-auto-update.test-group-names-must-be-ref-safe
+✅ lib-auto-update.test-group-of-a-host
+✅ lib-auto-update.test-not-in-ci-lists-hosts-of-ci-false-groups
+✅ lib-auto-update.test-not-in-ci-lists-not-in-ci-members
+✅ lib-auto-update.test-not-in-ci-must-name-a-member
+✅ lib-auto-update.test-soak-needs-after
+✅ lib-auto-update.test-valid-groups-have-no-problems
+✅ lib-cloud.test-base-image-and-guest-profile-agree-on-the-disk-layout
+✅ lib-cloud.test-base-image-has-no-host-identity
+✅ lib-cloud.test-base-image-is-an-oci-qcow2-for-the-requested-system
+✅ lib-cloud.test-extra-modules-apply
+✅ machine-cslab.test-homes-only
+✅ machine-cslab.test-lean-home-without-secrets
+✅ machine-cslab.test-user-key
+✅ machine-curiosity.test-atuin-shares-the-key-and-session
+✅ machine-curiosity.test-comin-follows-canary
+✅ machine-curiosity.test-desktop-home
+✅ machine-curiosity.test-fingerprint-and-boot-menu
+✅ machine-curiosity.test-gnome-theme-reload-tolerates-a-new-extension
+✅ machine-curiosity.test-installed-disk-and-boot
+✅ machine-curiosity.test-kanata
+✅ machine-curiosity.test-kernel-dev-on-the-image
+✅ machine-curiosity.test-kitty-decorated-under-gnome
+✅ machine-curiosity.test-live-disk
+✅ machine-curiosity.test-missing-host-key-stops-the-boot
+✅ machine-curiosity.test-password-from-the-host-key-secret
+✅ machine-curiosity.test-saarthi-node
+✅ machine-curiosity.test-sandhi
+✅ machine-curiosity.test-serves-builds-but-keeps-its-own-local
+✅ machine-curiosity.test-tailscale-deletes-its-previous-boot
+✅ machine-curiosity.test-windows-partitions-as-on-disk
+✅ machine-ghost001.test-atuin-shares-key-and-session
+✅ machine-ghost001.test-auto-update
+✅ machine-ghost001.test-data-volume-on-srv
+✅ machine-ghost001.test-disk-layout-matches-the-base-image
+✅ machine-ghost001.test-identity
+✅ machine-ghost001.test-lean-server-home
+✅ machine-ghost001.test-nitya-server
+✅ machine-ghost001.test-no-failed-assertions
+✅ machine-ghost001.test-saarthi-hub
+✅ machine-ghost001.test-saarthi-node
+✅ machine-ghost001.test-sandhi
+✅ machine-ghost001.test-services
+✅ machine-ghost001.test-state-versions-are-pinned
+✅ machine-ghost001.test-users-and-homes
+✅ machine-ghost001.test-victoriametrics-on-srv
+✅ machine-lgspark.test-home-behind-the-swap
+✅ machine-lgspark.test-homes-only
+✅ machine-lgspark.test-saarthi-on-every-spark
+✅ machine-lgspark.test-secrets-per-spark-key
+✅ machine-lgspark.test-tick-follows-canary
+✅ pkg-kalam-zero.test-only-oil-and-mini-and-no-providers
+✅ pkg-kalam-zero.test-overrides-base-where-it-must
+✅ registry-deploy-groups.test-anklab-ci-matrix
+✅ registry-deploy-groups.test-anklab-groups
+✅ registry-deploy-groups.test-anklab-groups-pass-the-checks
+✅ registry-deploy-groups.test-curiosity-has-no-checks
+✅ registry-deploy-groups.test-every-member-is-built-by-the-lab
+✅ terranix-oci-image.test-a1-compatibility-and-uefi-capabilities
+✅ terranix-oci-image.test-image-imports-the-object-as-paravirtualized-qcow2
+✅ terranix-oci-image.test-no-images-means-no-resources-at-all
+✅ terranix-oci-image.test-object-is-named-after-the-store-hash
+✅ terranix-oci-provider.test-provider-uses-the-config-profile
+✅ terranix-oci-provider.test-region-and-compartment-come-from-variables
+
+🎉 140/140 successful
+       60.87 real        44.87 user         8.04 sys
+          3654778880  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              244526  page reclaims
+                 148  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+              271976  messages sent
+              246644  messages received
+                   0  signals received
+              326545  voluntary context switches
+               12510  involuntary context switches
+        444397887252  instructions retired
+        133416947823  cycles elapsed
+          3681094776  peak memory footprint

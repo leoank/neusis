@@ -1,0 +1,136 @@
+warning: unknown setting 'allowed-users'
+warning: unknown setting 'trusted-users'
+warning: Git tree '/Users/ank/workspace/hub/leoank/neusis/main' is dirty
+✅ agnostic-auto-update.test-build-timeout-reaches-comin
+✅ agnostic-auto-update.test-darwin-activation-keeps-the-boot-profile
+✅ agnostic-auto-update.test-darwin-comin-follows-the-branch
+✅ agnostic-auto-update.test-darwin-comin-survives-its-own-reload
+✅ agnostic-auto-update.test-darwin-hook-with-homebrew
+✅ agnostic-auto-update.test-darwin-signing-runs-a-signed-comin
+✅ agnostic-auto-update.test-darwin-unsigned-comin-by-default
+✅ agnostic-auto-update.test-disabled-leaves-comin-off
+✅ agnostic-auto-update.test-nixos-comin-follows-the-branch
+✅ agnostic-auto-update.test-no-signers-warns-and-skips-the-check
+✅ agnostic-auto-update.test-notifications-instantiate
+✅ agnostic-auto-update.test-switch-check-on-github
+✅ agnostic-auto-update.test-without-comin
+✅ agnostic-build-server.test-darwin-creates-known-build-user
+✅ agnostic-build-server.test-disabled-creates-no-user
+✅ agnostic-build-server.test-nixos-creates-system-build-user
+✅ agnostic-build-server.test-user-name-uid-and-trust-are-configurable
+✅ cloudflare-tunnel.test-connector-runs-with-the-token-as-a-credential
+✅ cloudflare-tunnel.test-darwin-refuses-to-enable
+✅ cloudflare-tunnel.test-disabled-defines-no-unit
+✅ feature-auto-update.test-a-host-outside-every-group-fails
+✅ feature-auto-update.test-a-machine-can-poll-faster
+✅ feature-auto-update.test-ghost001-follows-stable
+✅ feature-auto-update.test-rogue-follows-canary
+✅ feature-darwin-nix-homebrew.test-taps-for-the-primary-user
+✅ feature-darwin-theme.test-installs-iosevka-nerd-font
+✅ feature-nixos-metrics-hub.test-grafana-cloud-first-victoriametrics-second
+✅ feature-nixos-metrics-hub.test-grafana-on-tailnet-with-dashboards
+✅ feature-nixos-metrics-hub.test-scrapes-nodes-into-victoriametrics
+✅ feature-nixos-nitya-server.test-wires-server-to-agenix-secrets
+✅ feature-nixos-saarthi-hub.test-wires-hub-and-ntfy
+✅ hm-claude-remote.test-darwin-agent-keeps-remote-control-session
+✅ hm-claude-remote.test-disabled-defines-no-agent
+✅ hm-claude-remote.test-profile-derives-agent-and-session-names
+✅ hm-mpd.test-disabled-leaves-mpd-off
+✅ hm-mpd.test-enable-configures-mpd-with-platform-log
+✅ hm-mpd.test-paths-and-extra-config-are-overridable
+✅ hm-qmd-reindex.test-disabled-schedules-nothing
+✅ hm-qmd-reindex.test-schedules-the-chained-command-per-platform
+✅ hm-qmd-reindex.test-subcommands-and-schedule-are-configurable
+✅ hm-secrets.test-darwin-agenix-agent-runs-once-and-clears-unfinished-generations
+✅ hm-secrets.test-darwin-secrets-live-outside-tmpdir
+✅ hm-secrets.test-disabling-after-import-is-rejected
+✅ hm-secrets.test-enable-wires-agenix-rekey-for-the-user
+✅ hm-secrets.test-import-enables-by-default
+✅ hm-secrets.test-secret-paths-resolve-under-agenix-runtime-dir
+✅ hm-supercharged-git-bootstrap-repos.test-auto-run-adds-activation-step
+✅ hm-supercharged-git-bootstrap-repos.test-installs-gclb-sync-with-default-location
+✅ hm-supercharged-git-commitizen.test-installs-cz-with-git-alias
+✅ hm-supercharged-git-gh.test-enables-gh-with-default-extensions
+✅ hm-supercharged-git-gh.test-extensions-are-overridable
+✅ hm-supercharged-git-gitleaks.test-installs-gitleaks
+✅ hm-supercharged-shell.test-all-tools-declared-and-off-by-default
+✅ hm-supercharged-shell.test-disabled-installs-nothing-from-the-bundle
+✅ hm-supercharged-shell.test-enable-installs-curated-bundle
+✅ hm-supercharged-shell.test-extra-packages-are-appended
+✅ hm-supercharged-shell.test-toolchains-can-be-left-out
+✅ hm-supercharged-shell-direnv.test-enables-direnv-with-nix-direnv
+✅ hm-supercharged-shell-nix-search-tv.test-enables-nix-search-tv-with-television-channel
+✅ hm-supercharged-shell-television.test-enables-television-without-zsh-keys
+✅ hm-supercharged-shell-television.test-package-and-zsh-are-overridable
+✅ hm-supercharged-shell-yazi.test-enables-yazi-with-yy-wrapper-and-toggle-pane
+✅ hm-supercharged-shell-yazi.test-package-is-overridable
+✅ hm-supercharged-shell-zoxide.test-enables-zoxide-for-bash-and-zsh
+✅ hm-terminal-velocity.test-all-tools-declared-and-off-by-default
+✅ hm-terminal-velocity.test-import-alone-configures-no-terminal
+✅ hm-terminal-velocity-sesh.test-enables-sesh-standalone-with-tmux-key
+✅ hm-terminal-velocity-sesh.test-package-and-key-are-overridable
+✅ hm-terminal-velocity-sesh.test-works-together-with-tmux
+✅ lib-neusisOS.test-concat-all-users-follows-role-order
+✅ lib-neusisOS.test-darwin-admin-account-gets-home-dir
+✅ lib-neusisOS.test-darwin-locked-account-uses-false-shell
+✅ lib-neusisOS.test-merge-user-configs-concatenates-per-role
+✅ lib-neusisOS.test-mk-dynamic-users-one-module-per-user
+✅ lib-neusisOS.test-mk-neusis-darwin-os-rejects-nixpkgs-override
+✅ lib-neusisOS.test-mk-neusis-darwin-os-wires-identity-and-home-manager
+✅ lib-neusisOS.test-mk-neusis-flake-homes-machines-get-only-homes
+✅ lib-neusisOS.test-mk-neusis-flake-output-names
+✅ lib-neusisOS.test-mk-neusis-flake-standalone-homes-get-identity
+✅ lib-neusisOS.test-mk-neusis-os-initial-password-through-agenix-rekey
+✅ lib-neusisOS.test-mk-neusis-os-locked-only-needs-no-password
+✅ lib-neusisOS.test-mk-neusis-os-no-registries-skips-home-manager
+✅ lib-neusisOS.test-mk-neusis-os-passes-assertions
+✅ lib-neusisOS.test-mk-neusis-os-requires-initial-password-for-login-users
+✅ lib-neusisOS.test-mk-neusis-os-sets-platform-and-hostname
+✅ lib-neusisOS.test-mk-neusis-os-wires-home-manager-from-bundles-map
+✅ lib-neusisOS.test-nixos-admin-account
+✅ lib-neusisOS.test-nixos-locked-account-cannot-login
+✅ lib-neusisOS.test-nixos-regular-has-no-wheel
+✅ lib-neusisOS.test-nixos-users-pass-assertions
+✅ machine-rogue.test-aerc-binds-keep-the-defaults
+✅ machine-rogue.test-auto-update
+✅ machine-rogue.test-bootstrap-repos-clone-ank-projects
+✅ machine-rogue.test-cargo-sweep
+✅ machine-rogue.test-identity
+✅ machine-rogue.test-kanata-runs-signed-copy
+✅ machine-rogue.test-lmb-cephfs-on-demand
+✅ machine-rogue.test-mail
+✅ machine-rogue.test-nitya-node
+✅ machine-rogue.test-no-failed-assertions
+✅ machine-rogue.test-no-gnome-shell-theme-file
+✅ machine-rogue.test-oci-credentials-are-files
+✅ machine-rogue.test-saarthi-node
+✅ machine-rogue.test-saarthi-node-runs-a-signed-copy
+✅ machine-rogue.test-sandhi
+✅ machine-rogue.test-services
+✅ machine-rogue.test-state-versions-are-pinned
+✅ machine-rogue.test-users-and-homes
+✅ smb-mount.test-darwin-agent-mounts-and-a-daemon-makes-the-links-parent
+✅ smb-mount.test-darwin-on-demand-puts-the-script-on-path-instead-of-an-agent
+✅ smb-mount.test-nixos-mounts-cifs-on-access-with-a-credentials-unit
+✅ smb-mount.test-no-mounts-define-nothing
+✅ smb-mount.test-options-render-for-the-docs
+
+🎉 113/113 successful
+       59.07 real        50.39 user         4.56 sys
+          3011395584  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              213510  page reclaims
+                 146  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+              383669  messages sent
+              357948  messages received
+                   0  signals received
+              366388  voluntary context switches
+               16283  involuntary context switches
+        473033425586  instructions retired
+        138524507786  cycles elapsed
+          3012201136  peak memory footprint

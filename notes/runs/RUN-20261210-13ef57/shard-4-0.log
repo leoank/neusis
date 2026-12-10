@@ -1,0 +1,153 @@
+warning: unknown setting 'allowed-users'
+warning: unknown setting 'trusted-users'
+warning: Git tree '/Users/ank/workspace/hub/leoank/neusis/main' is dirty
+✅ agnostic-auto-update.test-build-timeout-reaches-comin
+✅ agnostic-auto-update.test-darwin-activation-keeps-the-boot-profile
+✅ agnostic-auto-update.test-darwin-comin-follows-the-branch
+✅ agnostic-auto-update.test-darwin-comin-survives-its-own-reload
+✅ agnostic-auto-update.test-darwin-hook-with-homebrew
+✅ agnostic-auto-update.test-darwin-signing-runs-a-signed-comin
+✅ agnostic-auto-update.test-darwin-unsigned-comin-by-default
+✅ agnostic-auto-update.test-disabled-leaves-comin-off
+✅ agnostic-auto-update.test-nixos-comin-follows-the-branch
+✅ agnostic-auto-update.test-no-signers-warns-and-skips-the-check
+✅ agnostic-auto-update.test-notifications-instantiate
+✅ agnostic-auto-update.test-switch-check-on-github
+✅ agnostic-auto-update.test-without-comin
+✅ agnostic-hm-system-init.test-bundle-may-override-state-version
+✅ agnostic-hm-system-init.test-darwin-wires-users-from-bundles-map
+✅ agnostic-hm-system-init.test-default-state-version-is-overridable
+✅ agnostic-hm-system-init.test-disabled-wires-nobody
+✅ agnostic-hm-system-init.test-nixos-wires-users-from-bundles-map
+✅ agnostic-hm-system-init.test-unknown-host-maps-nobody
+✅ disk-alert.test-checks-every-mount-on-a-timer
+✅ disk-alert.test-darwin-fails-an-assertion
+✅ disk-alert.test-defaults-watch-root-and-only-log
+✅ disk-alert.test-disabled-defines-no-unit
+✅ feature-anvesana-monitor.test-darwin
+✅ feature-anvesana-monitor.test-nixos
+✅ feature-flake-terranix.test-prefix-guards-relinks-and-loads-secrets
+✅ feature-flake-terranix.test-schema-exports-terranix-modules
+✅ feature-flake-terranix.test-stack-can-override-defaults
+✅ feature-flake-terranix.test-stack-defaults
+✅ feature-hm-mac-app-util.test-adds-trampoline-activation
+✅ feature-hm-mac-app-util.test-exported-hm-features
+✅ feature-mesh.test-ank-mesh-leoank-profile-with-oauth-claims
+✅ feature-mesh.test-anklab-mesh-profiles-from-anklab-secrets
+✅ feature-mesh.test-both-meshes-keep-leoank-as-default
+✅ feature-mesh.test-cslab-mesh-alone-defaults-to-cslab
+✅ feature-nix-pkgs.test-applies-neusis-overlays-and-unfree-on-systems
+✅ feature-nix-pkgs.test-exported-overlays
+✅ feature-nix-pkgs.test-works-in-a-home-too
+✅ flake-modules.test-consumer-machine-builds-through-mk-neusis-flake
+✅ flake-modules.test-default-module-gives-a-consumer-the-lib-and-integration-modules
+✅ flake-modules.test-exported-flake-modules
+✅ hm-secrets.test-darwin-agenix-agent-runs-once-and-clears-unfinished-generations
+✅ hm-secrets.test-darwin-secrets-live-outside-tmpdir
+✅ hm-secrets.test-disabling-after-import-is-rejected
+✅ hm-secrets.test-enable-wires-agenix-rekey-for-the-user
+✅ hm-secrets.test-import-enables-by-default
+✅ hm-secrets.test-secret-paths-resolve-under-agenix-runtime-dir
+✅ hm-supercharged-git-gh.test-enables-gh-with-default-extensions
+✅ hm-supercharged-git-gh.test-extensions-are-overridable
+✅ hm-supercharged-git-gh-dash.test-installs-gh-dash
+✅ hm-supercharged-git-gitleaks.test-installs-gitleaks
+✅ hm-supercharged-shell.test-all-tools-declared-and-off-by-default
+✅ hm-supercharged-shell.test-disabled-installs-nothing-from-the-bundle
+✅ hm-supercharged-shell.test-enable-installs-curated-bundle
+✅ hm-supercharged-shell.test-extra-packages-are-appended
+✅ hm-supercharged-shell.test-toolchains-can-be-left-out
+✅ hm-supercharged-shell-television.test-enables-television-without-zsh-keys
+✅ hm-supercharged-shell-television.test-package-and-zsh-are-overridable
+✅ hm-terminal-velocity.test-all-tools-declared-and-off-by-default
+✅ hm-terminal-velocity.test-import-alone-configures-no-terminal
+✅ hm-terminal-velocity-kitty.test-enables-kitty-with-platform-decorations
+✅ hm-terminal-velocity-kitty.test-extra-settings-merge-over-defaults
+✅ hm-terminal-velocity-kitty.test-keybindings-reach-kitty-conf
+✅ hm-terminal-velocity-zellij.test-enables-zellij-with-bundled-kdl-files
+✅ hm-terminal-velocity-zellij.test-null-paths-skip-the-files
+✅ infra-grafana-cloud-leoank.test-dashboards
+✅ infra-grafana-cloud-leoank.test-metrics-write-token
+✅ infra-grafana-cloud-leoank.test-stack-adopted-and-protected
+✅ infra-oci-anklab.test-ghost001-follows-its-machine-and-the-free-tier
+✅ infra-oci-anklab.test-image-name-matches-the-images-stack
+✅ infra-oci-anklab.test-public-ssh-is-on-and-the-check-exists
+✅ lib-auto-update.test-a-machine-in-two-groups-is-rejected
+✅ lib-auto-update.test-after-loops-are-rejected
+✅ lib-auto-update.test-after-must-name-a-group
+✅ lib-auto-update.test-allowed-signers-render
+✅ lib-auto-update.test-ci-matrix-lists-system-and-home-checks
+✅ lib-auto-update.test-ci-matrix-needs-the-system-check
+✅ lib-auto-update.test-ci-matrix-skips-groups-out-of-ci
+✅ lib-auto-update.test-ci-matrix-skips-members-not-in-ci
+✅ lib-auto-update.test-empty-groups-are-valid
+✅ lib-auto-update.test-group-names-must-be-ref-safe
+✅ lib-auto-update.test-group-of-a-host
+✅ lib-auto-update.test-not-in-ci-lists-hosts-of-ci-false-groups
+✅ lib-auto-update.test-not-in-ci-lists-not-in-ci-members
+✅ lib-auto-update.test-not-in-ci-must-name-a-member
+✅ lib-auto-update.test-soak-needs-after
+✅ lib-auto-update.test-valid-groups-have-no-problems
+✅ lib-neusis-options.test-agnostic-modules-option-exists
+✅ lib-neusis-options.test-deploy-group-branch-is-read-only
+✅ lib-neusis-options.test-deploy-group-defaults
+✅ lib-neusis-options.test-feature-namespaces
+✅ lib-neusis-options.test-lib-namespaces-are-raw
+✅ lib-neusis-options.test-machine-defaults
+✅ lib-neusis-options.test-machine-host-pubkey-is-required
+✅ lib-neusis-options.test-machine-system-must-be-a-string
+✅ lib-neusis-options.test-registry-builders-are-lists-of-attrs
+✅ lib-neusis-options.test-registry-machines-accept-machine-values
+✅ lib-neusis-options.test-registry-users-pass-through-verbatim
+✅ lib-neusis-options.test-signers-are-typed
+✅ lib-neusis-options.test-user-defaults
+✅ lib-neusis-options.test-user-fields-merge-across-modules
+✅ machine-cslab.test-homes-only
+✅ machine-cslab.test-lean-home-without-secrets
+✅ machine-cslab.test-user-key
+✅ machine-lgspark.test-home-behind-the-swap
+✅ machine-lgspark.test-homes-only
+✅ machine-lgspark.test-saarthi-on-every-spark
+✅ machine-lgspark.test-secrets-per-spark-key
+✅ machine-lgspark.test-tick-follows-canary
+✅ package-kalam.test-image-refresh-command
+✅ pkg-kalam-zero.test-only-oil-and-mini-and-no-providers
+✅ pkg-kalam-zero.test-overrides-base-where-it-must
+✅ terranix-cloudflare-tunnel.test-each-service-is-a-proxied-cname-in-its-longest-zone
+✅ terranix-cloudflare-tunnel.test-hostname-outside-every-zone-fails-an-assertion
+✅ terranix-cloudflare-tunnel.test-ingress-rules-end-with-a-catch-all
+✅ terranix-cloudflare-tunnel.test-token-is-a-sensitive-output
+✅ terranix-cloudflare-tunnel.test-tunnel-is-named-after-the-machine-and-managed-remotely
+✅ terranix-oci-instance.test-arm-machine-on-x86-shape-is-refused
+✅ terranix-oci-instance.test-image-is-looked-up-by-name-and-then-ignored
+✅ terranix-oci-instance.test-instance-follows-the-machine-and-the-defaults
+✅ terranix-oci-instance.test-minimal-instance-has-ephemeral-ip-and-nothing-optional
+✅ terranix-oci-instance.test-reserved-ip-data-volume-and-backup-policy
+✅ terranix-oci-instance.test-unknown-network-is-refused
+✅ terranix-oci-instance.test-x86-machine-on-a1-shape-is-refused
+✅ terranix-oci-network.test-public-ssh-off-drops-port-22-but-keeps-icmp-and-tailscale
+✅ terranix-oci-network.test-ssh-allowlist-makes-one-rule-per-cidr
+✅ terranix-oci-network.test-ssh-is-open-from-anywhere-by-default
+✅ terranix-oci-network.test-vcn-subnet-and-routing-hang-together
+✅ terranix-state-encryption.test-passphrase-is-a-sensitive-variable
+✅ terranix-state-encryption.test-state-and-plan-are-enforced
+
+🎉 130/130 successful
+       69.08 real        41.55 user         8.22 sys
+          2221309952  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              147606  page reclaims
+                 163  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+              322839  messages sent
+              287455  messages received
+                   0  signals received
+              367261  voluntary context switches
+               17253  involuntary context switches
+        421172141955  instructions retired
+        126904152346  cycles elapsed
+          2183776392  peak memory footprint

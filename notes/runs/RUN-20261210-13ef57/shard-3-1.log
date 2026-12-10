@@ -1,0 +1,198 @@
+warning: unknown setting 'allowed-users'
+warning: unknown setting 'trusted-users'
+warning: Git tree '/Users/ank/workspace/hub/leoank/neusis/main' is dirty
+✅ agnostic-hm-system-init.test-bundle-may-override-state-version
+✅ agnostic-hm-system-init.test-darwin-wires-users-from-bundles-map
+✅ agnostic-hm-system-init.test-default-state-version-is-overridable
+✅ agnostic-hm-system-init.test-disabled-wires-nobody
+✅ agnostic-hm-system-init.test-nixos-wires-users-from-bundles-map
+✅ agnostic-hm-system-init.test-unknown-host-maps-nobody
+✅ agnostic-kanata.test-darwin-default-keyboard-runs-shipped-kbd
+✅ agnostic-kanata.test-darwin-logs-are-trimmed
+✅ agnostic-kanata.test-darwin-one-daemon-per-keyboard
+✅ agnostic-kanata.test-darwin-signing-runs-a-signed-copy
+✅ agnostic-kanata.test-darwin-synthesized-config-contains-defcfg-and-body
+✅ agnostic-kanata.test-disabled-defines-nothing
+✅ agnostic-kanata.test-nixos-disabled-forwards-nothing
+✅ agnostic-kanata.test-nixos-forwards-to-services-kanata
+✅ agnostic-kanata.test-nixos-null-config-file-lets-nixpkgs-synthesize
+✅ agnostic-re-export-all.test-agnostic-module-set
+✅ agnostic-re-export-all.test-re-exported-to-nixos-and-darwin
+✅ agnostic-secrets.test-darwin-wires-agenix-rekey
+✅ agnostic-secrets.test-disabled-sets-nothing
+✅ agnostic-secrets.test-nixos-wires-agenix-rekey
+✅ agnostic-secrets.test-remote-build-key-only-when-named
+✅ agnostic-secrets.test-root-password-is-nixos-only
+✅ agnostic-secrets.test-storage-base-dir-has-no-default
+✅ agnostic-tailscale.test-autoconnect-off-defines-no-unit
+✅ agnostic-tailscale.test-darwin-enables-daemon-and-launchd-autoconnect
+✅ agnostic-tailscale.test-darwin-takes-over-tailscaleds-resolver-file
+✅ agnostic-tailscale.test-default-profile-must-exist
+✅ agnostic-tailscale.test-disabled-leaves-system-untouched
+✅ agnostic-tailscale.test-force-claim-deletes-offline-conflicts-on-request
+✅ agnostic-tailscale.test-nixos-enables-daemon-and-systemd-autoconnect
+✅ agnostic-tailscale.test-profile-option-defaults
+✅ agnostic-tailscale.test-up-states-accept-routes-and-dns
+✅ feature-anvesana-monitor.test-darwin
+✅ feature-anvesana-monitor.test-nixos
+✅ feature-darwin-defaults.test-composes-without-conflicts
+✅ feature-darwin-defaults.test-exported-darwin-features
+✅ feature-darwin-setup-keyboard.test-caps-to-escape-and-kanata
+✅ feature-flake-terranix.test-prefix-guards-relinks-and-loads-secrets
+✅ feature-flake-terranix.test-schema-exports-terranix-modules
+✅ feature-flake-terranix.test-stack-can-override-defaults
+✅ feature-flake-terranix.test-stack-defaults
+✅ feature-hm-mac-app-util.test-adds-trampoline-activation
+✅ feature-hm-mac-app-util.test-exported-hm-features
+✅ feature-mesh.test-ank-mesh-leoank-profile-with-oauth-claims
+✅ feature-mesh.test-anklab-mesh-profiles-from-anklab-secrets
+✅ feature-mesh.test-both-meshes-keep-leoank-as-default
+✅ feature-mesh.test-cslab-mesh-alone-defaults-to-cslab
+✅ feature-nix-pkgs.test-applies-neusis-overlays-and-unfree-on-systems
+✅ feature-nix-pkgs.test-exported-overlays
+✅ feature-nix-pkgs.test-works-in-a-home-too
+✅ feature-nix-settings.test-darwin-daily-gc-and-trusted-admins
+✅ feature-nix-settings.test-nixos-weekly-gc
+✅ feature-nix-settings.test-registry-pins-every-flake-input
+✅ feature-nixos-nitya-token-probe.test-wires-probe-to-agenix-secrets
+✅ feature-remote-access.test-darwin
+✅ feature-remote-access.test-nixos
+✅ flake-modules.test-consumer-machine-builds-through-mk-neusis-flake
+✅ flake-modules.test-default-module-gives-a-consumer-the-lib-and-integration-modules
+✅ flake-modules.test-exported-flake-modules
+✅ harness.test-darwin-base-evaluates
+✅ harness.test-hm-base-evaluates
+✅ harness.test-hm-home-dir-matches-platform
+✅ harness.test-nixos-base-evaluates
+✅ harness.test-pkg-helpers
+✅ harness.test-test-pkgs-have-overlays
+✅ hm-agent-harness.test-agent-packages-land-in-home
+✅ hm-agent-harness.test-antigravity-alone-provides-gemini-md
+✅ hm-agent-harness.test-antigravity-with-gemini-does-not-double-define-gemini-md
+✅ hm-agent-harness.test-claude-first-run-marked-done
+✅ hm-agent-harness.test-claude-forwards-mcp-servers
+✅ hm-agent-harness.test-claude-settings-installed-as-real-file
+✅ hm-agent-harness.test-claude-under-saarthi-run
+✅ hm-agent-harness.test-claude-wires-settings-and-shared-dirs
+✅ hm-agent-harness.test-custom-shared-dirs-flow-to-every-agent
+✅ hm-agent-harness.test-enable-installs-shared-extras-only
+✅ hm-agent-harness.test-everything-off-by-default
+✅ hm-agent-harness.test-gemini-uses-legacy-config-with-shared-dirs
+✅ hm-agent-harness.test-opencode-wires-settings-and-xdg-dirs
+✅ hm-agent-harness.test-pi-writes-settings-models-and-shared-dirs
+✅ hm-brave.test-disabled-leaves-chromium-off
+✅ hm-brave.test-enable-installs-brave-with-curated-extensions
+✅ hm-brave.test-extra-extensions-and-args-are-appended
+✅ hm-brave.test-use-homebrew-skips-the-package-on-darwin-only
+✅ hm-home-manager.test-exported-home-modules
+✅ hm-home-manager.test-home-configurations-exist-for-registered-users
+✅ hm-proot-home.test-activation
+✅ hm-proot-home.test-auto-update-needs-signers
+✅ hm-proot-home.test-bind-back-paths-must-be-relative
+✅ hm-proot-home.test-cache-push
+✅ hm-proot-home.test-dinit-expands-variables-as-systemd
+✅ hm-proot-home.test-dinit-reports-what-it-cannot-translate
+✅ hm-proot-home.test-dinit-translates-a-daemon
+✅ hm-proot-home.test-dinit-translates-dependencies
+✅ hm-proot-home.test-direnv-layouts-per-machine
+✅ hm-proot-home.test-disabled-changes-nothing
+✅ hm-proot-home.test-launcher-binds-the-swap
+✅ hm-proot-home.test-launcher-help
+✅ hm-proot-home.test-launcher-on-path-inside
+✅ hm-proot-home.test-services-in-the-module
+✅ hm-proot-home.test-stub-execs-only-an-installed-launcher
+✅ hm-proot-home.test-tick-and-auto-update
+✅ hm-proot-home.test-untranslatable-service-fails
+✅ hm-rmpc.test-disabled-leaves-rmpc-off
+✅ hm-rmpc.test-enable-writes-default-ron-config
+✅ hm-rmpc.test-full-config-override-bypasses-structured-options
+✅ hm-rmpc.test-structured-options-substitute-into-config
+✅ hm-rmpc.test-volume-step-is-bounded
+✅ hm-supercharged-git-act.test-installs-act
+✅ hm-supercharged-git-delta.test-enables-delta-with-git-integration
+✅ hm-supercharged-git-delta.test-options-replace-defaults
+✅ hm-supercharged-git-jujutsu.test-enables-jj-with-git-identity
+✅ hm-supercharged-git-jujutsu.test-extra-settings-merge-deeply
+✅ hm-supercharged-git-lazygit.test-enables-lazygit-paging-through-delta
+✅ hm-supercharged-git-multi-account.test-accounts-produce-ssh-aliases-includes-and-url-rewrites
+✅ hm-supercharged-git-multi-account.test-disabled-adds-no-ssh-config
+✅ hm-supercharged-git-pre-commit.test-auto-install-off-leaves-git-init-alone
+✅ hm-supercharged-git-pre-commit.test-installs-pre-commit-with-template-dir
+✅ hm-supercharged-shell-nix-init.test-enables-nix-init-with-maintainers
+✅ hm-terminal-velocity-tmux.test-enables-tmux-with-neusis-defaults
+✅ hm-terminal-velocity-tmux.test-prefix-shell-and-mouse-are-overridable
+✅ image-oci-base.test-esp-is-one-gibibyte
+✅ image-oci-base.test-package-exists-on-linux-systems-only
+✅ image-oci-base.test-qcow2-path-is-inside-the-image
+✅ infra-oci-anklab.test-ghost001-follows-its-machine-and-the-free-tier
+✅ infra-oci-anklab.test-image-name-matches-the-images-stack
+✅ infra-oci-anklab.test-public-ssh-is-on-and-the-check-exists
+✅ infra-oci-images.test-bakes-the-aarch64-base-image
+✅ lib-kalam.test-icons-table-sections
+✅ lib-kalam.test-mk-kalam-variants-names-flavors
+✅ lib-kalam.test-mk-keymap-defaults
+✅ lib-kalam.test-mk-keymap-overrides
+✅ lib-kalam.test-mk-plugin-builds-vim-plugin
+✅ lib-kalam.test-whichkey-spec-drops-empty-and-missing
+✅ lib-kalam.test-whichkey-spec-full
+✅ lib-neusis-options.test-agnostic-modules-option-exists
+✅ lib-neusis-options.test-deploy-group-branch-is-read-only
+✅ lib-neusis-options.test-deploy-group-defaults
+✅ lib-neusis-options.test-feature-namespaces
+✅ lib-neusis-options.test-lib-namespaces-are-raw
+✅ lib-neusis-options.test-machine-defaults
+✅ lib-neusis-options.test-machine-host-pubkey-is-required
+✅ lib-neusis-options.test-machine-system-must-be-a-string
+✅ lib-neusis-options.test-registry-builders-are-lists-of-attrs
+✅ lib-neusis-options.test-registry-machines-accept-machine-values
+✅ lib-neusis-options.test-registry-users-pass-through-verbatim
+✅ lib-neusis-options.test-signers-are-typed
+✅ lib-neusis-options.test-user-defaults
+✅ lib-neusis-options.test-user-fields-merge-across-modules
+✅ machine-registry.test-all-merges-every-lab
+✅ machine-registry.test-builders-are-the-linux-builders-plus-rogue
+✅ machine-registry.test-every-user-has-bundles-for-their-hosts
+✅ machine-registry.test-machines
+✅ machine-registry.test-users
+✅ package-kalam.test-image-refresh-command
+✅ registry-signers.test-anklab-signers
+✅ terranix-cloudflare-provider.test-credentials-are-variables-not-repo-content
+✅ terranix-cloudflare-provider.test-zones-are-looked-up-by-name
+✅ terranix-cloudflare-tunnel.test-each-service-is-a-proxied-cname-in-its-longest-zone
+✅ terranix-cloudflare-tunnel.test-hostname-outside-every-zone-fails-an-assertion
+✅ terranix-cloudflare-tunnel.test-ingress-rules-end-with-a-catch-all
+✅ terranix-cloudflare-tunnel.test-token-is-a-sensitive-output
+✅ terranix-cloudflare-tunnel.test-tunnel-is-named-after-the-machine-and-managed-remotely
+✅ terranix-oci-instance.test-arm-machine-on-x86-shape-is-refused
+✅ terranix-oci-instance.test-image-is-looked-up-by-name-and-then-ignored
+✅ terranix-oci-instance.test-instance-follows-the-machine-and-the-defaults
+✅ terranix-oci-instance.test-minimal-instance-has-ephemeral-ip-and-nothing-optional
+✅ terranix-oci-instance.test-reserved-ip-data-volume-and-backup-policy
+✅ terranix-oci-instance.test-unknown-network-is-refused
+✅ terranix-oci-instance.test-x86-machine-on-a1-shape-is-refused
+✅ terranix-oci-network.test-public-ssh-off-drops-port-22-but-keeps-icmp-and-tailscale
+✅ terranix-oci-network.test-ssh-allowlist-makes-one-rule-per-cidr
+✅ terranix-oci-network.test-ssh-is-open-from-anywhere-by-default
+✅ terranix-oci-network.test-vcn-subnet-and-routing-hang-together
+✅ terranix-state-encryption.test-passphrase-is-a-sensitive-variable
+✅ terranix-state-encryption.test-state-and-plan-are-enforced
+
+🎉 175/175 successful
+       56.43 real        42.95 user         7.29 sys
+          2026979328  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              127198  page reclaims
+                 148  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+              284502  messages sent
+              257522  messages received
+                   0  signals received
+              326778  voluntary context switches
+               11388  involuntary context switches
+        430525926290  instructions retired
+        126962931387  cycles elapsed
+          1991673776  peak memory footprint

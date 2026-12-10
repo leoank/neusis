@@ -1,0 +1,97 @@
+warning: unknown setting 'allowed-users'
+warning: unknown setting 'trusted-users'
+warning: Git tree '/Users/ank/workspace/hub/leoank/neusis/main' is dirty
+✅ agnostic-build-server.test-darwin-creates-known-build-user
+✅ agnostic-build-server.test-disabled-creates-no-user
+✅ agnostic-build-server.test-nixos-creates-system-build-user
+✅ agnostic-build-server.test-user-name-uid-and-trust-are-configurable
+✅ feature-auto-update.test-a-host-outside-every-group-fails
+✅ feature-auto-update.test-a-machine-can-poll-faster
+✅ feature-auto-update.test-ghost001-follows-stable
+✅ feature-auto-update.test-rogue-follows-canary
+✅ feature-darwin-linux-builder.test-linux-builder-vm
+✅ feature-darwin-linux-builder.test-vm-config-emulates-x86-and-is-sized
+✅ feature-darwin-setup-keyboard.test-caps-to-escape-and-kanata
+✅ feature-darwin-system-defaults.test-dock-finder-and-global-defaults
+✅ feature-darwin-theme.test-installs-iosevka-nerd-font
+✅ feature-nix-settings.test-darwin-daily-gc-and-trusted-admins
+✅ feature-nix-settings.test-nixos-weekly-gc
+✅ feature-nix-settings.test-registry-pins-every-flake-input
+✅ hm-agent-harness.test-agent-packages-land-in-home
+✅ hm-agent-harness.test-antigravity-alone-provides-gemini-md
+✅ hm-agent-harness.test-antigravity-with-gemini-does-not-double-define-gemini-md
+✅ hm-agent-harness.test-claude-first-run-marked-done
+✅ hm-agent-harness.test-claude-forwards-mcp-servers
+✅ hm-agent-harness.test-claude-settings-installed-as-real-file
+✅ hm-agent-harness.test-claude-under-saarthi-run
+✅ hm-agent-harness.test-claude-wires-settings-and-shared-dirs
+✅ hm-agent-harness.test-custom-shared-dirs-flow-to-every-agent
+✅ hm-agent-harness.test-enable-installs-shared-extras-only
+✅ hm-agent-harness.test-everything-off-by-default
+✅ hm-agent-harness.test-gemini-uses-legacy-config-with-shared-dirs
+✅ hm-agent-harness.test-opencode-wires-settings-and-xdg-dirs
+✅ hm-agent-harness.test-pi-writes-settings-models-and-shared-dirs
+✅ hm-brew-cask.test-casks-resolve-through-brew-nix-overlay
+✅ hm-brew-cask.test-disabled-adds-nothing
+✅ hm-brew-cask.test-unknown-cask-fails-loudly
+✅ hm-mail-sync.test-disabled-schedules-nothing
+✅ hm-mail-sync.test-needs-mbsync
+✅ hm-mail-sync.test-syncs-then-indexes-every-five-minutes
+✅ hm-mail-sync.test-without-notmuch-only-syncs
+✅ hm-mpd.test-disabled-leaves-mpd-off
+✅ hm-mpd.test-enable-configures-mpd-with-platform-log
+✅ hm-mpd.test-paths-and-extra-config-are-overridable
+✅ hm-rmpc.test-disabled-leaves-rmpc-off
+✅ hm-rmpc.test-enable-writes-default-ron-config
+✅ hm-rmpc.test-full-config-override-bypasses-structured-options
+✅ hm-rmpc.test-structured-options-substitute-into-config
+✅ hm-rmpc.test-volume-step-is-bounded
+✅ hm-supercharged-git-lazygit.test-enables-lazygit-paging-through-delta
+✅ hm-supercharged-git-mergiraf.test-installs-mergiraf-as-git-merge-driver
+✅ hm-supercharged-git-pre-commit.test-auto-install-off-leaves-git-init-alone
+✅ hm-supercharged-git-pre-commit.test-installs-pre-commit-with-template-dir
+✅ hm-supercharged-shell-atuin.test-darwin-daemon-cleans-stale-socket
+✅ hm-supercharged-shell-atuin.test-enables-atuin-daemon-and-zsh
+✅ hm-supercharged-shell-atuin.test-settings-replace-defaults
+✅ hm-supercharged-shell-zoxide.test-enables-zoxide-for-bash-and-zsh
+✅ hm-terminal-velocity-eternal-terminal.test-installs-et
+✅ hm-terminal-velocity-sesh.test-enables-sesh-standalone-with-tmux-key
+✅ hm-terminal-velocity-sesh.test-package-and-key-are-overridable
+✅ hm-terminal-velocity-sesh.test-works-together-with-tmux
+✅ hm-terminal-velocity-tmux.test-enables-tmux-with-neusis-defaults
+✅ hm-terminal-velocity-tmux.test-prefix-shell-and-mouse-are-overridable
+✅ image-oci-base.test-esp-is-one-gibibyte
+✅ image-oci-base.test-package-exists-on-linux-systems-only
+✅ image-oci-base.test-qcow2-path-is-inside-the-image
+✅ infra-cloudflare-leoank.test-ghost001-tunnel-under-leoank-me
+✅ registry-deploy-groups.test-anklab-ci-matrix
+✅ registry-deploy-groups.test-anklab-groups
+✅ registry-deploy-groups.test-anklab-groups-pass-the-checks
+✅ registry-deploy-groups.test-curiosity-has-no-checks
+✅ registry-deploy-groups.test-every-member-is-built-by-the-lab
+✅ terranix-oci-image.test-a1-compatibility-and-uefi-capabilities
+✅ terranix-oci-image.test-image-imports-the-object-as-paravirtualized-qcow2
+✅ terranix-oci-image.test-no-images-means-no-resources-at-all
+✅ terranix-oci-image.test-object-is-named-after-the-store-hash
+✅ terranix-oci-provider.test-provider-uses-the-config-profile
+✅ terranix-oci-provider.test-region-and-compartment-come-from-variables
+
+🎉 74/74 successful
+       57.22 real        30.54 user         7.65 sys
+          1778909184  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              112764  page reclaims
+                 129  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+              174451  messages sent
+              155421  messages received
+                   0  signals received
+              222816  voluntary context switches
+               17930  involuntary context switches
+        317118318483  instructions retired
+         97262924746  cycles elapsed
+          1743472392  peak memory footprint

@@ -1,0 +1,111 @@
+warning: unknown setting 'allowed-users'
+warning: unknown setting 'trusted-users'
+warning: Git tree '/Users/ank/workspace/hub/leoank/neusis/main' is dirty
+✅ agnostic-kanata.test-darwin-default-keyboard-runs-shipped-kbd
+✅ agnostic-kanata.test-darwin-logs-are-trimmed
+✅ agnostic-kanata.test-darwin-one-daemon-per-keyboard
+✅ agnostic-kanata.test-darwin-signing-runs-a-signed-copy
+✅ agnostic-kanata.test-darwin-synthesized-config-contains-defcfg-and-body
+✅ agnostic-kanata.test-disabled-defines-nothing
+✅ agnostic-kanata.test-nixos-disabled-forwards-nothing
+✅ agnostic-kanata.test-nixos-forwards-to-services-kanata
+✅ agnostic-kanata.test-nixos-null-config-file-lets-nixpkgs-synthesize
+✅ agnostic-secrets.test-darwin-wires-agenix-rekey
+✅ agnostic-secrets.test-disabled-sets-nothing
+✅ agnostic-secrets.test-nixos-wires-agenix-rekey
+✅ agnostic-secrets.test-remote-build-key-only-when-named
+✅ agnostic-secrets.test-root-password-is-nixos-only
+✅ agnostic-secrets.test-storage-base-dir-has-no-default
+✅ cloudflare-tunnel.test-connector-runs-with-the-token-as-a-credential
+✅ cloudflare-tunnel.test-darwin-refuses-to-enable
+✅ cloudflare-tunnel.test-disabled-defines-no-unit
+✅ feature-darwin-nix-homebrew.test-taps-for-the-primary-user
+✅ feature-flake.test-dev-shell-ships-agenix
+✅ feature-flake.test-flake-file-check-is-registered
+✅ feature-flake.test-fresh-apps-input-is-a-flake
+✅ feature-nixos-nitya-server.test-wires-server-to-agenix-secrets
+✅ feature-nixos-saarthi-hub.test-wires-hub-and-ntfy
+✅ feature-remote-access.test-darwin
+✅ feature-remote-access.test-nixos
+✅ hm-brave.test-disabled-leaves-chromium-off
+✅ hm-brave.test-enable-installs-brave-with-curated-extensions
+✅ hm-brave.test-extra-extensions-and-args-are-appended
+✅ hm-brave.test-use-homebrew-skips-the-package-on-darwin-only
+✅ hm-hammerspoon.test-config-dir-is-overridable
+✅ hm-hammerspoon.test-darwin-links-bundled-config-recursively
+✅ hm-hammerspoon.test-disabled-links-nothing
+✅ hm-qmd-reindex.test-disabled-schedules-nothing
+✅ hm-qmd-reindex.test-schedules-the-chained-command-per-platform
+✅ hm-qmd-reindex.test-subcommands-and-schedule-are-configurable
+✅ hm-supercharged-git.test-all-tools-declared-and-off-by-default
+✅ hm-supercharged-git.test-allowed-signers-file
+✅ hm-supercharged-git.test-custom-signing-key-and-no-lfs
+✅ hm-supercharged-git.test-disabled-configures-nothing
+✅ hm-supercharged-git.test-enable-sets-identity-signing-lfs-and-gclb
+✅ hm-supercharged-git.test-sign-commits-off-keeps-identity
+✅ hm-supercharged-git-bootstrap-repos.test-auto-run-adds-activation-step
+✅ hm-supercharged-git-bootstrap-repos.test-installs-gclb-sync-with-default-location
+✅ hm-supercharged-git-multi-account.test-accounts-produce-ssh-aliases-includes-and-url-rewrites
+✅ hm-supercharged-git-multi-account.test-disabled-adds-no-ssh-config
+✅ hm-supercharged-shell-direnv.test-enables-direnv-with-nix-direnv
+✅ hm-supercharged-shell-nix-search-tv.test-enables-nix-search-tv-with-television-channel
+✅ hm-supercharged-shell-yazi.test-enables-yazi-with-yy-wrapper-and-toggle-pane
+✅ hm-supercharged-shell-yazi.test-package-is-overridable
+✅ hm-terminal-velocity-mosh.test-installs-mosh
+✅ lib-cloud.test-base-image-and-guest-profile-agree-on-the-disk-layout
+✅ lib-cloud.test-base-image-has-no-host-identity
+✅ lib-cloud.test-base-image-is-an-oci-qcow2-for-the-requested-system
+✅ lib-cloud.test-extra-modules-apply
+✅ machine-ghost001.test-atuin-shares-key-and-session
+✅ machine-ghost001.test-auto-update
+✅ machine-ghost001.test-data-volume-on-srv
+✅ machine-ghost001.test-disk-layout-matches-the-base-image
+✅ machine-ghost001.test-identity
+✅ machine-ghost001.test-lean-server-home
+✅ machine-ghost001.test-nitya-server
+✅ machine-ghost001.test-no-failed-assertions
+✅ machine-ghost001.test-saarthi-hub
+✅ machine-ghost001.test-saarthi-node
+✅ machine-ghost001.test-sandhi
+✅ machine-ghost001.test-services
+✅ machine-ghost001.test-state-versions-are-pinned
+✅ machine-ghost001.test-users-and-homes
+✅ machine-ghost001.test-victoriametrics-on-srv
+✅ machine-rogue.test-aerc-binds-keep-the-defaults
+✅ machine-rogue.test-auto-update
+✅ machine-rogue.test-bootstrap-repos-clone-ank-projects
+✅ machine-rogue.test-cargo-sweep
+✅ machine-rogue.test-identity
+✅ machine-rogue.test-kanata-runs-signed-copy
+✅ machine-rogue.test-lmb-cephfs-on-demand
+✅ machine-rogue.test-mail
+✅ machine-rogue.test-nitya-node
+✅ machine-rogue.test-no-failed-assertions
+✅ machine-rogue.test-no-gnome-shell-theme-file
+✅ machine-rogue.test-oci-credentials-are-files
+✅ machine-rogue.test-saarthi-node
+✅ machine-rogue.test-saarthi-node-runs-a-signed-copy
+✅ machine-rogue.test-sandhi
+✅ machine-rogue.test-services
+✅ machine-rogue.test-state-versions-are-pinned
+✅ machine-rogue.test-users-and-homes
+
+🎉 88/88 successful
+       63.44 real        35.61 user         7.95 sys
+          2778988544  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              230785  page reclaims
+                 125  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+              210999  messages sent
+              188163  messages received
+                   0  signals received
+              268273  voluntary context switches
+               14648  involuntary context switches
+        359825216380  instructions retired
+        110809087502  cycles elapsed
+          2772748784  peak memory footprint

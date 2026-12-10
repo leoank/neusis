@@ -1,0 +1,219 @@
+warning: unknown setting 'allowed-users'
+warning: unknown setting 'trusted-users'
+warning: Git tree '/Users/ank/workspace/hub/leoank/neusis/main' is dirty
+✅ agnostic-build-client.test-builders-get-a-short-ssh-connect-timeout
+✅ agnostic-build-client.test-darwin-offers-remote-builders-minus-self
+✅ agnostic-build-client.test-disabled-adds-no-builders
+✅ agnostic-build-client.test-exclude-localhost-off-keeps-self
+✅ agnostic-build-client.test-nixos-offers-remote-builders-minus-self
+✅ agnostic-build-client.test-protocol-and-key-overrides
+✅ agnostic-hm-system-init.test-bundle-may-override-state-version
+✅ agnostic-hm-system-init.test-darwin-wires-users-from-bundles-map
+✅ agnostic-hm-system-init.test-default-state-version-is-overridable
+✅ agnostic-hm-system-init.test-disabled-wires-nobody
+✅ agnostic-hm-system-init.test-nixos-wires-users-from-bundles-map
+✅ agnostic-hm-system-init.test-unknown-host-maps-nobody
+✅ agnostic-secrets.test-darwin-wires-agenix-rekey
+✅ agnostic-secrets.test-disabled-sets-nothing
+✅ agnostic-secrets.test-nixos-wires-agenix-rekey
+✅ agnostic-secrets.test-remote-build-key-only-when-named
+✅ agnostic-secrets.test-root-password-is-nixos-only
+✅ agnostic-secrets.test-storage-base-dir-has-no-default
+✅ cloudflare-tunnel.test-connector-runs-with-the-token-as-a-credential
+✅ cloudflare-tunnel.test-darwin-refuses-to-enable
+✅ cloudflare-tunnel.test-disabled-defines-no-unit
+✅ disk-alert.test-checks-every-mount-on-a-timer
+✅ disk-alert.test-darwin-fails-an-assertion
+✅ disk-alert.test-defaults-watch-root-and-only-log
+✅ disk-alert.test-disabled-defines-no-unit
+✅ feature-auto-update.test-a-host-outside-every-group-fails
+✅ feature-auto-update.test-a-machine-can-poll-faster
+✅ feature-auto-update.test-ghost001-follows-stable
+✅ feature-auto-update.test-rogue-follows-canary
+✅ feature-darwin-linux-builder.test-linux-builder-vm
+✅ feature-darwin-linux-builder.test-vm-config-emulates-x86-and-is-sized
+✅ feature-darwin-nix-homebrew.test-taps-for-the-primary-user
+✅ feature-darwin-system-defaults.test-dock-finder-and-global-defaults
+✅ feature-flake.test-dev-shell-ships-agenix
+✅ feature-flake.test-flake-file-check-is-registered
+✅ feature-flake.test-fresh-apps-input-is-a-flake
+✅ feature-hm-mac-app-util.test-adds-trampoline-activation
+✅ feature-hm-mac-app-util.test-exported-hm-features
+✅ feature-mesh.test-ank-mesh-leoank-profile-with-oauth-claims
+✅ feature-mesh.test-anklab-mesh-profiles-from-anklab-secrets
+✅ feature-mesh.test-both-meshes-keep-leoank-as-default
+✅ feature-mesh.test-cslab-mesh-alone-defaults-to-cslab
+✅ feature-nixos-nitya-server.test-wires-server-to-agenix-secrets
+✅ feature-nixos-oci-guest.test-consoles-ntp-and-networkd
+✅ feature-nixos-oci-guest.test-disk-layout-is-growable-ext4-root-plus-esp
+✅ feature-nixos-oci-guest.test-sshd-is-on-and-root-is-key-only
+✅ feature-remote-access.test-darwin
+✅ feature-remote-access.test-nixos
+✅ flake-modules.test-consumer-machine-builds-through-mk-neusis-flake
+✅ flake-modules.test-default-module-gives-a-consumer-the-lib-and-integration-modules
+✅ flake-modules.test-exported-flake-modules
+✅ harness.test-darwin-base-evaluates
+✅ harness.test-hm-base-evaluates
+✅ harness.test-hm-home-dir-matches-platform
+✅ harness.test-nixos-base-evaluates
+✅ harness.test-pkg-helpers
+✅ harness.test-test-pkgs-have-overlays
+✅ hm-brave.test-disabled-leaves-chromium-off
+✅ hm-brave.test-enable-installs-brave-with-curated-extensions
+✅ hm-brave.test-extra-extensions-and-args-are-appended
+✅ hm-brave.test-use-homebrew-skips-the-package-on-darwin-only
+✅ hm-deskflow.test-client-profiles
+✅ hm-deskflow.test-client-profiles-need-a-server
+✅ hm-deskflow.test-darwin-signing-runs-a-signed-copy
+✅ hm-deskflow.test-default-profile-must-exist
+✅ hm-deskflow.test-existing-certificate
+✅ hm-deskflow.test-linux-clipboard-and-log-level
+✅ hm-deskflow.test-server-profiles
+✅ hm-deskflow.test-service
+✅ hm-deskflow.test-switch-and-activation
+✅ hm-hammerspoon.test-config-dir-is-overridable
+✅ hm-hammerspoon.test-darwin-links-bundled-config-recursively
+✅ hm-hammerspoon.test-disabled-links-nothing
+✅ hm-rmpc.test-disabled-leaves-rmpc-off
+✅ hm-rmpc.test-enable-writes-default-ron-config
+✅ hm-rmpc.test-full-config-override-bypasses-structured-options
+✅ hm-rmpc.test-structured-options-substitute-into-config
+✅ hm-rmpc.test-volume-step-is-bounded
+✅ hm-supercharged-git.test-all-tools-declared-and-off-by-default
+✅ hm-supercharged-git.test-allowed-signers-file
+✅ hm-supercharged-git.test-custom-signing-key-and-no-lfs
+✅ hm-supercharged-git.test-disabled-configures-nothing
+✅ hm-supercharged-git.test-enable-sets-identity-signing-lfs-and-gclb
+✅ hm-supercharged-git.test-sign-commits-off-keeps-identity
+✅ hm-supercharged-git-bootstrap-repos.test-auto-run-adds-activation-step
+✅ hm-supercharged-git-bootstrap-repos.test-installs-gclb-sync-with-default-location
+✅ hm-supercharged-git-delta.test-enables-delta-with-git-integration
+✅ hm-supercharged-git-delta.test-options-replace-defaults
+✅ hm-supercharged-git-gh.test-enables-gh-with-default-extensions
+✅ hm-supercharged-git-gh.test-extensions-are-overridable
+✅ hm-supercharged-git-gh-dash.test-installs-gh-dash
+✅ hm-supercharged-git-gitleaks.test-installs-gitleaks
+✅ hm-supercharged-git-lazygit.test-enables-lazygit-paging-through-delta
+✅ hm-supercharged-shell-atuin.test-darwin-daemon-cleans-stale-socket
+✅ hm-supercharged-shell-atuin.test-enables-atuin-daemon-and-zsh
+✅ hm-supercharged-shell-atuin.test-settings-replace-defaults
+✅ hm-supercharged-shell-direnv.test-enables-direnv-with-nix-direnv
+✅ hm-supercharged-shell-fzf.test-enables-fzf-with-bat-preview
+✅ hm-supercharged-shell-fzf.test-options-are-overridable
+✅ hm-supercharged-shell-zoxide.test-enables-zoxide-for-bash-and-zsh
+✅ hm-terminal-velocity.test-all-tools-declared-and-off-by-default
+✅ hm-terminal-velocity.test-import-alone-configures-no-terminal
+✅ hm-terminal-velocity-eternal-terminal.test-installs-et
+✅ hm-terminal-velocity-kitty.test-enables-kitty-with-platform-decorations
+✅ hm-terminal-velocity-kitty.test-extra-settings-merge-over-defaults
+✅ hm-terminal-velocity-kitty.test-keybindings-reach-kitty-conf
+✅ image-oci-base.test-esp-is-one-gibibyte
+✅ image-oci-base.test-package-exists-on-linux-systems-only
+✅ image-oci-base.test-qcow2-path-is-inside-the-image
+✅ infra-cloudflare-leoank.test-ghost001-tunnel-under-leoank-me
+✅ infra-oci-anklab.test-ghost001-follows-its-machine-and-the-free-tier
+✅ infra-oci-anklab.test-image-name-matches-the-images-stack
+✅ infra-oci-anklab.test-public-ssh-is-on-and-the-check-exists
+✅ lib-cloud.test-base-image-and-guest-profile-agree-on-the-disk-layout
+✅ lib-cloud.test-base-image-has-no-host-identity
+✅ lib-cloud.test-base-image-is-an-oci-qcow2-for-the-requested-system
+✅ lib-cloud.test-extra-modules-apply
+✅ lib-neusis-options.test-agnostic-modules-option-exists
+✅ lib-neusis-options.test-deploy-group-branch-is-read-only
+✅ lib-neusis-options.test-deploy-group-defaults
+✅ lib-neusis-options.test-feature-namespaces
+✅ lib-neusis-options.test-lib-namespaces-are-raw
+✅ lib-neusis-options.test-machine-defaults
+✅ lib-neusis-options.test-machine-host-pubkey-is-required
+✅ lib-neusis-options.test-machine-system-must-be-a-string
+✅ lib-neusis-options.test-registry-builders-are-lists-of-attrs
+✅ lib-neusis-options.test-registry-machines-accept-machine-values
+✅ lib-neusis-options.test-registry-users-pass-through-verbatim
+✅ lib-neusis-options.test-signers-are-typed
+✅ lib-neusis-options.test-user-defaults
+✅ lib-neusis-options.test-user-fields-merge-across-modules
+✅ lib-neusisOS.test-concat-all-users-follows-role-order
+✅ lib-neusisOS.test-darwin-admin-account-gets-home-dir
+✅ lib-neusisOS.test-darwin-locked-account-uses-false-shell
+✅ lib-neusisOS.test-merge-user-configs-concatenates-per-role
+✅ lib-neusisOS.test-mk-dynamic-users-one-module-per-user
+✅ lib-neusisOS.test-mk-neusis-darwin-os-rejects-nixpkgs-override
+✅ lib-neusisOS.test-mk-neusis-darwin-os-wires-identity-and-home-manager
+✅ lib-neusisOS.test-mk-neusis-flake-homes-machines-get-only-homes
+✅ lib-neusisOS.test-mk-neusis-flake-output-names
+✅ lib-neusisOS.test-mk-neusis-flake-standalone-homes-get-identity
+✅ lib-neusisOS.test-mk-neusis-os-initial-password-through-agenix-rekey
+✅ lib-neusisOS.test-mk-neusis-os-locked-only-needs-no-password
+✅ lib-neusisOS.test-mk-neusis-os-no-registries-skips-home-manager
+✅ lib-neusisOS.test-mk-neusis-os-passes-assertions
+✅ lib-neusisOS.test-mk-neusis-os-requires-initial-password-for-login-users
+✅ lib-neusisOS.test-mk-neusis-os-sets-platform-and-hostname
+✅ lib-neusisOS.test-mk-neusis-os-wires-home-manager-from-bundles-map
+✅ lib-neusisOS.test-nixos-admin-account
+✅ lib-neusisOS.test-nixos-locked-account-cannot-login
+✅ lib-neusisOS.test-nixos-regular-has-no-wheel
+✅ lib-neusisOS.test-nixos-users-pass-assertions
+✅ machine-lgspark.test-home-behind-the-swap
+✅ machine-lgspark.test-homes-only
+✅ machine-lgspark.test-saarthi-on-every-spark
+✅ machine-lgspark.test-secrets-per-spark-key
+✅ machine-lgspark.test-tick-follows-canary
+✅ machine-rogue.test-aerc-binds-keep-the-defaults
+✅ machine-rogue.test-auto-update
+✅ machine-rogue.test-bootstrap-repos-clone-ank-projects
+✅ machine-rogue.test-cargo-sweep
+✅ machine-rogue.test-identity
+✅ machine-rogue.test-kanata-runs-signed-copy
+✅ machine-rogue.test-lmb-cephfs-on-demand
+✅ machine-rogue.test-mail
+✅ machine-rogue.test-nitya-node
+✅ machine-rogue.test-no-failed-assertions
+✅ machine-rogue.test-no-gnome-shell-theme-file
+✅ machine-rogue.test-oci-credentials-are-files
+✅ machine-rogue.test-saarthi-node
+✅ machine-rogue.test-saarthi-node-runs-a-signed-copy
+✅ machine-rogue.test-sandhi
+✅ machine-rogue.test-services
+✅ machine-rogue.test-state-versions-are-pinned
+✅ machine-rogue.test-users-and-homes
+✅ package-kalam.test-image-refresh-command
+✅ pkg-kalam-zero.test-only-oil-and-mini-and-no-providers
+✅ pkg-kalam-zero.test-overrides-base-where-it-must
+✅ registry-deploy-groups.test-anklab-ci-matrix
+✅ registry-deploy-groups.test-anklab-groups
+✅ registry-deploy-groups.test-anklab-groups-pass-the-checks
+✅ registry-deploy-groups.test-curiosity-has-no-checks
+✅ registry-deploy-groups.test-every-member-is-built-by-the-lab
+✅ smb-mount.test-darwin-agent-mounts-and-a-daemon-makes-the-links-parent
+✅ smb-mount.test-darwin-on-demand-puts-the-script-on-path-instead-of-an-agent
+✅ smb-mount.test-nixos-mounts-cifs-on-access-with-a-credentials-unit
+✅ smb-mount.test-no-mounts-define-nothing
+✅ smb-mount.test-options-render-for-the-docs
+✅ terranix-cloudflare-provider.test-credentials-are-variables-not-repo-content
+✅ terranix-cloudflare-provider.test-zones-are-looked-up-by-name
+✅ terranix-oci-network.test-public-ssh-off-drops-port-22-but-keeps-icmp-and-tailscale
+✅ terranix-oci-network.test-ssh-allowlist-makes-one-rule-per-cidr
+✅ terranix-oci-network.test-ssh-is-open-from-anywhere-by-default
+✅ terranix-oci-network.test-vcn-subnet-and-routing-hang-together
+✅ terranix-oci-provider.test-provider-uses-the-config-profile
+✅ terranix-oci-provider.test-region-and-compartment-come-from-variables
+
+🎉 196/196 successful
+       90.65 real        61.85 user        13.91 sys
+          3841753088  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              366922  page reclaims
+                 164  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+              419627  messages sent
+              369459  messages received
+                   0  signals received
+              528494  voluntary context switches
+               39301  involuntary context switches
+        644034317881  instructions retired
+        193453811372  cycles elapsed
+          3978759480  peak memory footprint

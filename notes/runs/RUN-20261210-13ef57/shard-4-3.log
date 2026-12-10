@@ -1,0 +1,159 @@
+warning: unknown setting 'allowed-users'
+warning: unknown setting 'trusted-users'
+warning: Git tree '/Users/ank/workspace/hub/leoank/neusis/main' is dirty
+✅ agnostic-build-client.test-builders-get-a-short-ssh-connect-timeout
+✅ agnostic-build-client.test-darwin-offers-remote-builders-minus-self
+✅ agnostic-build-client.test-disabled-adds-no-builders
+✅ agnostic-build-client.test-exclude-localhost-off-keeps-self
+✅ agnostic-build-client.test-nixos-offers-remote-builders-minus-self
+✅ agnostic-build-client.test-protocol-and-key-overrides
+✅ agnostic-re-export-all.test-agnostic-module-set
+✅ agnostic-re-export-all.test-re-exported-to-nixos-and-darwin
+✅ agnostic-tailscale.test-autoconnect-off-defines-no-unit
+✅ agnostic-tailscale.test-darwin-enables-daemon-and-launchd-autoconnect
+✅ agnostic-tailscale.test-darwin-takes-over-tailscaleds-resolver-file
+✅ agnostic-tailscale.test-default-profile-must-exist
+✅ agnostic-tailscale.test-disabled-leaves-system-untouched
+✅ agnostic-tailscale.test-force-claim-deletes-offline-conflicts-on-request
+✅ agnostic-tailscale.test-nixos-enables-daemon-and-systemd-autoconnect
+✅ agnostic-tailscale.test-profile-option-defaults
+✅ agnostic-tailscale.test-up-states-accept-routes-and-dns
+✅ feature-darwin-defaults.test-composes-without-conflicts
+✅ feature-darwin-defaults.test-exported-darwin-features
+✅ feature-distributed-builds.test-rogue-serves-and-offloads-to-the-linux-builders
+✅ feature-distributed-builds.test-unregistered-host-offers-every-builder
+✅ feature-nixos-metrics-hub.test-grafana-cloud-first-victoriametrics-second
+✅ feature-nixos-metrics-hub.test-grafana-on-tailnet-with-dashboards
+✅ feature-nixos-metrics-hub.test-scrapes-nodes-into-victoriametrics
+✅ feature-nixos-nitya-token-probe.test-wires-probe-to-agenix-secrets
+✅ feature-nixos-oci-guest.test-consoles-ntp-and-networkd
+✅ feature-nixos-oci-guest.test-disk-layout-is-growable-ext4-root-plus-esp
+✅ feature-nixos-oci-guest.test-sshd-is-on-and-root-is-key-only
+✅ harness.test-darwin-base-evaluates
+✅ harness.test-hm-base-evaluates
+✅ harness.test-hm-home-dir-matches-platform
+✅ harness.test-nixos-base-evaluates
+✅ harness.test-pkg-helpers
+✅ harness.test-test-pkgs-have-overlays
+✅ hm-claude-remote.test-darwin-agent-keeps-remote-control-session
+✅ hm-claude-remote.test-disabled-defines-no-agent
+✅ hm-claude-remote.test-profile-derives-agent-and-session-names
+✅ hm-deskflow.test-client-profiles
+✅ hm-deskflow.test-client-profiles-need-a-server
+✅ hm-deskflow.test-darwin-signing-runs-a-signed-copy
+✅ hm-deskflow.test-default-profile-must-exist
+✅ hm-deskflow.test-existing-certificate
+✅ hm-deskflow.test-linux-clipboard-and-log-level
+✅ hm-deskflow.test-server-profiles
+✅ hm-deskflow.test-service
+✅ hm-deskflow.test-switch-and-activation
+✅ hm-home-manager.test-exported-home-modules
+✅ hm-home-manager.test-home-configurations-exist-for-registered-users
+✅ hm-proot-home.test-activation
+✅ hm-proot-home.test-auto-update-needs-signers
+✅ hm-proot-home.test-bind-back-paths-must-be-relative
+✅ hm-proot-home.test-cache-push
+✅ hm-proot-home.test-dinit-expands-variables-as-systemd
+✅ hm-proot-home.test-dinit-reports-what-it-cannot-translate
+✅ hm-proot-home.test-dinit-translates-a-daemon
+✅ hm-proot-home.test-dinit-translates-dependencies
+✅ hm-proot-home.test-direnv-layouts-per-machine
+✅ hm-proot-home.test-disabled-changes-nothing
+✅ hm-proot-home.test-launcher-binds-the-swap
+✅ hm-proot-home.test-launcher-help
+✅ hm-proot-home.test-launcher-on-path-inside
+✅ hm-proot-home.test-services-in-the-module
+✅ hm-proot-home.test-stub-execs-only-an-installed-launcher
+✅ hm-proot-home.test-tick-and-auto-update
+✅ hm-proot-home.test-untranslatable-service-fails
+✅ hm-supercharged-git-act.test-installs-act
+✅ hm-supercharged-git-commitizen.test-installs-cz-with-git-alias
+✅ hm-supercharged-git-delta.test-enables-delta-with-git-integration
+✅ hm-supercharged-git-delta.test-options-replace-defaults
+✅ hm-supercharged-git-jujutsu.test-enables-jj-with-git-identity
+✅ hm-supercharged-git-jujutsu.test-extra-settings-merge-deeply
+✅ hm-supercharged-shell-fzf.test-enables-fzf-with-bat-preview
+✅ hm-supercharged-shell-fzf.test-options-are-overridable
+✅ hm-supercharged-shell-nix-init.test-enables-nix-init-with-maintainers
+✅ hm-supercharged-shell-nix-your-shell.test-enables-nix-your-shell-for-zsh
+✅ hm-terminal-velocity-wezterm.test-enables-wezterm-with-bundled-lua
+✅ hm-terminal-velocity-wezterm.test-extra-config-is-replaceable
+✅ infra-oci-images.test-bakes-the-aarch64-base-image
+✅ lib-kalam.test-icons-table-sections
+✅ lib-kalam.test-mk-kalam-variants-names-flavors
+✅ lib-kalam.test-mk-keymap-defaults
+✅ lib-kalam.test-mk-keymap-overrides
+✅ lib-kalam.test-mk-plugin-builds-vim-plugin
+✅ lib-kalam.test-whichkey-spec-drops-empty-and-missing
+✅ lib-kalam.test-whichkey-spec-full
+✅ lib-neusisOS.test-concat-all-users-follows-role-order
+✅ lib-neusisOS.test-darwin-admin-account-gets-home-dir
+✅ lib-neusisOS.test-darwin-locked-account-uses-false-shell
+✅ lib-neusisOS.test-merge-user-configs-concatenates-per-role
+✅ lib-neusisOS.test-mk-dynamic-users-one-module-per-user
+✅ lib-neusisOS.test-mk-neusis-darwin-os-rejects-nixpkgs-override
+✅ lib-neusisOS.test-mk-neusis-darwin-os-wires-identity-and-home-manager
+✅ lib-neusisOS.test-mk-neusis-flake-homes-machines-get-only-homes
+✅ lib-neusisOS.test-mk-neusis-flake-output-names
+✅ lib-neusisOS.test-mk-neusis-flake-standalone-homes-get-identity
+✅ lib-neusisOS.test-mk-neusis-os-initial-password-through-agenix-rekey
+✅ lib-neusisOS.test-mk-neusis-os-locked-only-needs-no-password
+✅ lib-neusisOS.test-mk-neusis-os-no-registries-skips-home-manager
+✅ lib-neusisOS.test-mk-neusis-os-passes-assertions
+✅ lib-neusisOS.test-mk-neusis-os-requires-initial-password-for-login-users
+✅ lib-neusisOS.test-mk-neusis-os-sets-platform-and-hostname
+✅ lib-neusisOS.test-mk-neusis-os-wires-home-manager-from-bundles-map
+✅ lib-neusisOS.test-nixos-admin-account
+✅ lib-neusisOS.test-nixos-locked-account-cannot-login
+✅ lib-neusisOS.test-nixos-regular-has-no-wheel
+✅ lib-neusisOS.test-nixos-users-pass-assertions
+✅ machine-curiosity.test-atuin-shares-the-key-and-session
+✅ machine-curiosity.test-comin-follows-canary
+✅ machine-curiosity.test-desktop-home
+✅ machine-curiosity.test-fingerprint-and-boot-menu
+✅ machine-curiosity.test-gnome-theme-reload-tolerates-a-new-extension
+✅ machine-curiosity.test-installed-disk-and-boot
+✅ machine-curiosity.test-kanata
+✅ machine-curiosity.test-kernel-dev-on-the-image
+✅ machine-curiosity.test-kitty-decorated-under-gnome
+✅ machine-curiosity.test-live-disk
+✅ machine-curiosity.test-missing-host-key-stops-the-boot
+✅ machine-curiosity.test-password-from-the-host-key-secret
+✅ machine-curiosity.test-saarthi-node
+✅ machine-curiosity.test-sandhi
+✅ machine-curiosity.test-serves-builds-but-keeps-its-own-local
+✅ machine-curiosity.test-tailscale-deletes-its-previous-boot
+✅ machine-curiosity.test-windows-partitions-as-on-disk
+✅ machine-registry.test-all-merges-every-lab
+✅ machine-registry.test-builders-are-the-linux-builders-plus-rogue
+✅ machine-registry.test-every-user-has-bundles-for-their-hosts
+✅ machine-registry.test-machines
+✅ machine-registry.test-users
+✅ registry-signers.test-anklab-signers
+✅ smb-mount.test-darwin-agent-mounts-and-a-daemon-makes-the-links-parent
+✅ smb-mount.test-darwin-on-demand-puts-the-script-on-path-instead-of-an-agent
+✅ smb-mount.test-nixos-mounts-cifs-on-access-with-a-credentials-unit
+✅ smb-mount.test-no-mounts-define-nothing
+✅ smb-mount.test-options-render-for-the-docs
+✅ terranix-cloudflare-provider.test-credentials-are-variables-not-repo-content
+✅ terranix-cloudflare-provider.test-zones-are-looked-up-by-name
+
+🎉 136/136 successful
+       71.77 real        47.51 user         9.24 sys
+          3190931456  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              218336  page reclaims
+                 106  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+              297204  messages sent
+              268527  messages received
+                   0  signals received
+              346063  voluntary context switches
+               22616  involuntary context switches
+        461501957739  instructions retired
+        144699983108  cycles elapsed
+          3165391656  peak memory footprint
