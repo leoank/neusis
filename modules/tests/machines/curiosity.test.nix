@@ -291,8 +291,10 @@
             owner = cfg.systemd.network.netdevs."50-sandhi0".tunConfig.User;
             inherit (cfg.systemd.network.networks."50-sandhi0") dns domains;
             resolved = cfg.services.resolved.enable;
-            # NetworkManager leaves the device to networkd
+            # NetworkManager leaves the device to networkd, whose wait-online would wait on
+            # nothing and fail every switch
             unmanaged = cfg.networking.networkmanager.unmanaged;
+            networkdWaitOnline = cfg.systemd.network.wait-online.enable;
           };
           expected = {
             tun = {
@@ -304,6 +306,7 @@
             domains = [ "~tail73031.ts.net" ];
             resolved = true;
             unmanaged = [ "interface-name:sandhi0" ];
+            networkdWaitOnline = false;
           };
         };
 
