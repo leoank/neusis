@@ -240,6 +240,41 @@ in
             always-show-log-out=true
           '';
         networking.networkmanager.enable = true;
+        # eduroam with a University of Cambridge network access token minted for this laptop.
+        # Settings from UIS's manual configuration page (help.uis.cam.ac.uk, "Connect to eduroam
+        # wifi with other devices"): PEAP + MSCHAPv2, outer identity _token-public@cam.ac.uk, and
+        # the server checked by CA (DigiCert Global Root G2, in the system bundle) and name, so the
+        # token is never handed to a look-alike network. The token's username
+        # (crsid+curiosity@cam.ac.uk) and password are the secret, as EDUROAM_IDENTITY and
+        # EDUROAM_PASSWORD lines; NetworkManager gets them substituted into a root-only profile
+        # under /run. Why: YouTube fails on the building's Vodafone Wi-Fi (anvesana
+        # EXP-20261209-s25qna).
+        age.secrets.curiosityEduroam.rekeyFile = ../secrets/ank/curiosityEduroam.age;
+        networking.networkmanager.ensureProfiles = {
+          environmentFiles = [ config.age.secrets.curiosityEduroam.path ];
+          profiles.eduroam = {
+            connection = {
+              id = "eduroam";
+              type = "wifi";
+            };
+            wifi = {
+              ssid = "eduroam";
+              mode = "infrastructure";
+            };
+            wifi-security.key-mgmt = "wpa-eap";
+            "802-1x" = {
+              eap = "peap;";
+              phase2-auth = "mschapv2";
+              anonymous-identity = "_token-public@cam.ac.uk";
+              identity = "$EDUROAM_IDENTITY";
+              password = "$EDUROAM_PASSWORD";
+              ca-cert = "/etc/ssl/certs/ca-certificates.crt";
+              domain-suffix-match = "token-public.wireless.cam.ac.uk";
+            };
+            ipv4.method = "auto";
+            ipv6.method = "auto";
+          };
+        };
         programs.zsh.enable = true;
         # Accounts and passwords come from the config at every activation: with mutable users, a
         # password that failed to decrypt at boot (an ISO older than its secrets) stays locked even
