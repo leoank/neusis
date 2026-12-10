@@ -453,6 +453,8 @@
               signers = signersFile == "${testPkgs.writeText "neusis-allowed-signers" "alice@example.org ssh-ed25519 AAAA\n"}";
               switchesOutside = lib.hasInfix ''NEUSIS_PROOT_HOME= "$H/bin/launcher" switch "github:leoank/neusis/$head"'' l;
               user = lib.hasInfix "export USER=\${USER:-$(id -un)}" l;
+              # dinit, started by a tick, must not inherit the tick's lock
+              lockNotInherited = lib.hasInfix "</dev/null >/dev/null 2>&1 9>&- &" l;
               offNoLine = lib.hasInfix ''[ -z "" ] || want='' launcher;
               offNoUpdate = lib.hasInfix "[ -z \"\" ] || update" launcher && !(lib.hasInfix "/bin/git " launcher);
             };
@@ -464,6 +466,7 @@
             signers = true;
             switchesOutside = true;
             user = true;
+            lockNotInherited = true;
             offNoLine = true;
             offNoUpdate = true;
           };

@@ -147,8 +147,10 @@ services() {
   fi
   rm -f "$S/dinit.pid" "$S/dinit.dir" "$S/dinit.bin"
   [ -n "$DD" ] || return 0
+  # fd 9 is a tick's lock: a dinit started by a tick would otherwise hold it for good, and every
+  # later tick would give up (lgspark1/4/5, 2026-12-09)
   setsid nohup "$P" "${b[@]}" "$DI/bin/dinit" -u -q -d "$DD" -p "$S/dinit.sock" -l "$S/log/dinit.log" \
-    </dev/null >/dev/null 2>&1 &
+    </dev/null >/dev/null 2>&1 9>&- &
   echo $! >"$S/dinit.pid"
   echo "$want" >"$S/dinit.dir"
   echo "$DI/bin/dinit" >"$S/dinit.bin"
