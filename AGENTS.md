@@ -83,7 +83,7 @@ agenix rekey                                          # after editing secrets or
 cd cli && go test ./...                               # neusis CLI
 nix run .#oci-anklab.plan -- -detailed-exitcode        # cloud: drift check (0 clean, 2 changes); .apply/.destroy/.terraform likewise
 nix develop -c neusis cloud deploy ghost001           # cloud: day-2 switch over the tailnet (bootstrap for a fresh instance)
-nix run .#neusis-test                                 # T0: nix-unit eval tests (~1 min)
+nix run .#neusis-test                                 # T0: nix-unit eval tests, 3 parallel shards (~80 s)
 NEUSIS_TEST_SYSTEM=x86_64-linux nix run .#neusis-test # T0 for the Linux variants
 nix flake check --no-build --all-systems              # T1: every machine/home/package check instantiates
 nix flake check                                       # T2: build them all (slow)

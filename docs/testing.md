@@ -7,9 +7,10 @@ marked ✅ are final; section 5 records how each open question was settled.
 Quick start:
 
 ```bash
-nix run .#neusis-test                                 # T0, this system's test set (~1 min)
+nix run .#neusis-test                                 # T0, this system's test set, 3 parallel shards (~80 s)
 NEUSIS_TEST_SYSTEM=x86_64-linux nix run .#neusis-test # T0, the Linux set (from a Mac too)
-nix run .#neusis-test -- --help                       # extra args go to nix-unit
+NEUSIS_TEST_JOBS=1 nix run .#neusis-test              # one nix-unit process, results as they come (~3 min)
+nix run .#neusis-test -- --help                       # extra args go to nix-unit (each shard)
 nix flake check --no-build --all-systems              # T1 (~40 s)
 nix build .#checks.aarch64-darwin.darwin-rogue        # T2, one check
 nix build .#checks.x86_64-linux.vm-neusis-os -L        # T3, one VM test (on a KVM builder)
@@ -73,7 +74,7 @@ Patterns worth copying:
 
 | Tier | Command | Runs in | Covers |
 |---|---|---|---|
-| **T0 eval unit** | `nix run .#neusis-test` (= `nix-unit --flake .#tests.<system>`) | ~65 s per test set (220 tests) | lib, options, every module and feature at eval level, machine invariants |
+| **T0 eval unit** | `nix run .#neusis-test` (= `nix-unit` over `.#tests.<system>`, its groups dealt round-robin to `$NEUSIS_TEST_JOBS` parallel processes, default 3: EXP-20261210-139qnt) | ~80 s per test set (428 tests; ~3 min as one process) | lib, options, every module and feature at eval level, machine invariants |
 | **T1 eval flake** | `nix flake check --no-build --all-systems` (warm store); on a cold store realise `.#darwinConfigurations.rogue.pkgs.base16-schemes` first, or instantiate `checks.<system>` with `nix eval` — see §7.5 | ~40 s | every `checks.*` derivation instantiates (= today's `drvPath` ladder, automated) |
 | **T2 build** | `nix flake check` or `nix build .#checks.<sys>.<name>` | minutes–hours | systems, homes, packages really build |
 | **T3 VM** | `nix build .#checks.<linux-system>.vm-<name>` | 2–10 min each | NixOS VMs: full fixture machine, services under systemd, a two-node build cluster, home bundles, packages |
