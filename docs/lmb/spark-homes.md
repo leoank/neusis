@@ -10,7 +10,7 @@ For Nix on the lab's machines in general (proot, the binary cache, SLURM jobs) r
 interactive ssh login to a spark lands in that spark's own home-manager zsh. `~/workspace` is in
 the shared home, so every spark sees the same repositories. saarthi's node runs on lgspark1,
 and on lgspark4 and 5 from 2026-12-09.
-Decision: [ADR-0028](../decisions/ADR-0028-spark-homes-run-home-manager-behind-a-swapped-home-in-proot.md).
+Decision: [ADR-0028](../decisions/ADR-0028-spark-homes-run-home-manager-behind-a-swapped-home-in-proot.md); the cron tick, [ADR-0030](../decisions/ADR-0030-spark-homes-kept-up-and-updated-by-a-cron-tick.md).
 Phase: `notes/phases/PHS-20261202-jt9nf7-nix-on-lgspark1-without-root.md`. Session pages:
 `AGS-20261207-heqxa4` and the logs `notes/log/2026/2026-12-0{7,8}.agent-claude.md`.
 

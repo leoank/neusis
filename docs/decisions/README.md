@@ -35,6 +35,7 @@ and never renumbered. ADR-0002 to ADR-0014 were backfilled on 2026-11-03 from
 | [ADR-0027](ADR-0027-lmb-nix-file-cache-moves-to-flash.md) | The LMB Nix file cache moves from Ceph to `/flash`: fetches 2-4x faster | proposed |
 | [ADR-0028](ADR-0028-spark-homes-run-home-manager-behind-a-swapped-home-in-proot.md) | Each spark runs a stock home-manager home behind a swapped `$HOME` in proot, with a per-spark agenix key | proposed |
 | [ADR-0029](ADR-0029-curiosity-follows-canary-out-of-ci.md) | curiosity follows the canary branch with rogue, left out of CI (`notInCi`), instead of its own `live` group | proposed |
+| [ADR-0030](ADR-0030-spark-homes-kept-up-and-updated-by-a-cron-tick.md) | The spark homes are kept up and updated by a cron tick that follows `deploy/canary` with signatures checked; their secrets live on the spark's `/ssd` | proposed |
 
 Each record:
 
