@@ -49,6 +49,17 @@
             Linux or run the root helper on darwin.
           '';
         };
+        sandhiRunxi = lib.mkOption {
+          type = lib.types.bool;
+          default = false;
+          description = ''
+            A second sandhi backend here, runxi (the system tailnet), as `sandhi-<host>`, so
+            `sandhi peers` lists runxi's peers beside leoank's. Nothing is published there
+            (tailscaled already is) and only `runxi.internal` is sandhi's: tailscaled answers
+            runxi's own domain (sandhi ADR-0003, ADR-0012). Needs the home secret
+            `sandhiRunxiTsAuthKey` rekeyed for this home.
+          '';
+        };
         runsSaarthiHub = lib.mkOption {
           type = lib.types.bool;
           default = false;

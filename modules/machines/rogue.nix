@@ -52,6 +52,9 @@
           inputs.sandhi.darwinModules.sandhi
           self.neusis.features.darwin.sandhi
         ];
+        # ank's sandhi is on runxi too here (hosts/rogue.nix): its own names for runxi's peers
+        # go to sandhi, runxi's domain stays with tailscaled (sandhi ADR-0003, ADR-0012).
+        networking.sandhi.domains = [ "runxi.internal" ];
         age.secrets.autoUpdateNotify.rekeyFile = ../secrets/common/auto-update-notify.age;
         neusis.services.auto-update.notify.environmentFile = config.age.secrets.autoUpdateNotify.path;
         # kanata runs a copy signed with neusis-codesign-system, so Input Monitoring

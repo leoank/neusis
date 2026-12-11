@@ -14,6 +14,8 @@
       ank.host.name = "rogue";
       # sandhi's TUN (services/sandhi.nix): machines/rogue.nix runs the root helper.
       ank.host.sandhiTun = true;
+      # and sandhi on runxi too, rogue's system tailnet, as `sandhi-rogue` (services/sandhi.nix)
+      ank.host.sandhiRunxi = true;
 
       # Every notebook in this Mac's yajna registry, reached from the phone through the hub
       # (saarthi ADR-0052, yajna ADR-0036): the node starts `yajna serve --socket` on the

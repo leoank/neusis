@@ -10,7 +10,10 @@
 #
 # On leoank each dutavas is `sandhi-<host>`, so an old device keeping the bare host name
 # never takes it from it: `ssh sandhi-ghost001.leoank`. The system tailnet (runxi on all
-# three today) is not a sandhi backend: those peers stay reachable as before.
+# three today) is not a sandhi backend: those peers stay reachable as before. Where the host
+# bundle sets `ank.host.sandhiRunxi` (rogue), runxi is one too, as `sandhi-<host>`, for
+# `sandhi peers` across both: no forwards, no domains, and only `<peer>.runxi.internal`
+# routed to sandhi by the machine (machines/rogue.nix), as tailscaled answers runxi's own.
 #
 # Where the host bundle sets `ank.host.sandhiTun`, every port of every leoank peer is reached
 # by its real name by any program (sandhi phase 2): sandhi's DNS answers leoank's domain with
@@ -97,6 +100,12 @@ in
               if home then config.age.secrets.sandhiLeoankTsAuthKey.path else "/run/agenix/sandhiLeoankTsAuthKey";
           };
         };
+        backends.runxi = lib.mkIf h.sandhiRunxi {
+          tailnet = {
+            hostname = "sandhi-${h.name}";
+            authKeyFile = config.age.secrets.sandhiRunxiTsAuthKey.path;
+          };
+        };
       };
       # The TUN from what the system made: the device by name on Linux, the root helper's
       # socket on darwin; the DNS on the modules' default, 127.0.0.1:53053.
@@ -144,6 +153,11 @@ in
         sandhiLeoankTsAuthKey = {
           rekeyFile = ../../../secrets/anklab/leoankTsAuthKey.age;
           path = "${config.home.homeDirectory}/.config/sandhi/leoank-authkey";
+        };
+        # anklab's runxi key, where the host has sandhi on runxi too
+        sandhiRunxiTsAuthKey = lib.mkIf h.sandhiRunxi {
+          rekeyFile = ../../../secrets/anklab/runxiTsAuthKey.age;
+          path = "${config.home.homeDirectory}/.config/sandhi/runxi-authkey";
         };
       };
     };

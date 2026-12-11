@@ -593,6 +593,8 @@
               "tail73031.ts.net"
               "--domain"
               "leoank.internal"
+              "--domain"
+              "runxi.internal"
             ];
             mosh = "mosh -p 60001:60010 --experimental-remote-ip=local";
             moshInstalled = true;
@@ -610,6 +612,11 @@
                 inherit (b.leoank) forwards domains;
                 inherit (b.leoank.tailnet) hostname authKeyFile ephemeral;
               };
+              runxi = {
+                inherit (b.runxi) forwards domains;
+                inherit (b.runxi.tailnet) hostname authKeyFile;
+              };
+              runxiKey = home.age.secrets.sandhiRunxiTsAuthKey.rekeyFile;
               backends = builtins.attrNames b;
               onPath = t.hasPkg "sandhi" home.home.packages;
               sshInclude = home.home.file.".ssh/config.d/sandhi".text;
@@ -638,7 +645,18 @@
               authKeyFile = "/Users/ank/.config/sandhi/leoank-authkey";
               ephemeral = false;
             };
-            backends = [ "leoank" ];
+            # runxi too, sandhi's view of the system tailnet: nothing published, no domains
+            runxi = {
+              forwards = [ ];
+              domains = [ ];
+              hostname = "sandhi-rogue";
+              authKeyFile = "/Users/ank/.config/sandhi/runxi-authkey";
+            };
+            runxiKey = ../../secrets/anklab/runxiTsAuthKey.age;
+            backends = [
+              "leoank"
+              "runxi"
+            ];
             onPath = true;
             sshInclude = ''
               Host *.leoank *.tail73031.ts.net
