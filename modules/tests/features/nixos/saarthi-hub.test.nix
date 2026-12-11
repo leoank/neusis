@@ -99,6 +99,8 @@
             adminPortOnTailnet = cfg.networking.firewall.interfaces.tailscale0.allowedTCPPorts;
             certTimer = cfg.systemd.timers.saarthi-hub-admin-cert.timerConfig.OnCalendar;
             hubAfterCert = builtins.elem "saarthi-hub-admin-cert.service" cfg.systemd.services.saarthi-hub.after;
+            # at boot it waits for tailscaled's network map, and retries a failure
+            certRetries = cfg.systemd.services.saarthi-hub-admin-cert.serviceConfig.Restart;
           };
           expected = {
             hubOn = true;
@@ -123,6 +125,7 @@
             adminPortOnTailnet = [ 7701 ];
             certTimer = "daily";
             hubAfterCert = true;
+            certRetries = "on-failure";
           };
         };
       };

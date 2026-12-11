@@ -58,6 +58,12 @@
       adminPort = 7701;
       adminCert = pkgs.writeShellScript "saarthi-hub-admin-cert" ''
         set -eu
+        # at boot tailscaled may be up without its network map yet, and `tailscale cert` then
+        # fails ("no netmap available", ghost001 2026-12-11): wait until it is running
+        for _ in $(seq 90); do
+          ${config.services.tailscale.package}/bin/tailscale status --peers=false >/dev/null 2>&1 && break
+          sleep 2
+        done
         tmp=$(mktemp -d)
         trap 'rm -rf "$tmp"' EXIT
         ${config.services.tailscale.package}/bin/tailscale cert \
@@ -155,7 +161,12 @@
         serviceConfig = {
           Type = "oneshot";
           ExecStart = adminCert;
+          # and a later try if it still fails (tailscale down longer, the CA unreachable)
+          Restart = "on-failure";
+          RestartSec = 30;
         };
+        unitConfig.StartLimitIntervalSec = 600;
+        unitConfig.StartLimitBurst = 5;
       };
       systemd.timers.saarthi-hub-admin-cert = {
         wantedBy = [ "timers.target" ];
