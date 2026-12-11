@@ -20,6 +20,13 @@
 # must be on); on darwin the root helper's launchd daemon, which hands sandhi a `utun` and
 # keeps /etc/resolver/<domain>. A machine imports both, `inputs.sandhi.nixosModules.sandhi`
 # or `darwinModules.sandhi` and the feature.
+#
+# mosh to a peer by name goes through sandhi too (sandhi phase 3, EXP-20261211-c4ywwn): every
+# machine forwards UDP 60001-60010 to itself, where mosh-server listens, and has mosh; where
+# the TUN is, `mosh` is `mosh -p 60001:60010 --experimental-remote-ip=local`, so mosh-server
+# takes a forwarded port and the client resolves the name itself, through sandhi's DNS:
+# `mosh sandhi-ghost001.tail73031.ts.net` (not `.leoank`, which only ssh's ProxyCommand
+# knows). Not to the sparks: ssh runs a command there outside the proot home that has mosh.
 { ... }:
 let
   # leoank's MagicDNS domain, so `<peer>.tail73031.ts.net` goes through sandhi; one list for
@@ -57,6 +64,7 @@ in
     let
       h = config.ank.host;
       home = h.secrets == "home";
+      proot = config.neusis.proot-home.enable or false;
     in
     {
       imports = [ inputs.sandhi.homeModules.sandhi ];
@@ -70,7 +78,13 @@ in
               port = 22;
               to = "127.0.0.1:22";
             }
-          ];
+          ]
+          # mosh-server's ports
+          ++ map (port: {
+            inherit port;
+            to = "127.0.0.1:${toString port}";
+            protocol = "udp";
+          }) (lib.range 60001 60010);
           tailnet = {
             hostname = "sandhi-${h.name}";
             authKeyFile =
@@ -83,6 +97,11 @@ in
       services.sandhi.tun = lib.mkIf h.sandhiTun (
         if pkgs.stdenv.isDarwin then { helper = "/var/run/sandhi-helper.sock"; } else { device = "sandhi0"; }
       );
+      # mosh's client and server, and the client's ports and name lookup for sandhi's peers
+      home.packages = lib.mkIf (!proot) [ pkgs.mosh ];
+      home.shellAliases = lib.mkIf (h.sandhiTun && !proot) {
+        mosh = "mosh -p 60001:60010 --experimental-remote-ip=local";
+      };
       # On Linux the agenix user unit decrypts the key, which a first join needs; start after it.
       systemd.user.services.sandhi.Unit = lib.mkIf (home && pkgs.stdenv.isLinux) {
         Wants = [ "agenix.service" ];
@@ -92,13 +111,13 @@ in
       # The binary by its store path: ssh may run from a GUI app without the profile on PATH.
       # Not in a spark's proot home, whose ~/.ssh is the real one every LMB machine shares
       # (neusis.proot-home.bindBack), where a store path in the proot store means nothing.
-      home.file.".ssh/config.d/sandhi" = lib.mkIf (!(config.neusis.proot-home.enable or false)) {
+      home.file.".ssh/config.d/sandhi" = lib.mkIf (!proot) {
         text = ''
           Host *.leoank *.tail73031.ts.net
             ProxyCommand ${lib.getExe config.services.sandhi.package} connect %h %p
         '';
       };
-      programs.ssh.includes = lib.mkIf (!(config.neusis.proot-home.enable or false)) [ "config.d/sandhi" ];
+      programs.ssh.includes = lib.mkIf (!proot) [ "config.d/sandhi" ];
     };
 
   # The leoank key as a home secret (with the `secrets` bundle, where the home has them;

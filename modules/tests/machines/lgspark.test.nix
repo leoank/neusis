@@ -203,6 +203,8 @@
               inherit (b.tailnet) hostname ephemeral;
               key = b.tailnet.authKeyFile == c.age.secrets.sandhiLeoankTsAuthKey.path;
               sshInclude = c.home.file ? ".ssh/config.d/sandhi";
+              # no mosh: ssh runs mosh-server outside the proot home
+              moshAlias = c.home.shellAliases ? mosh;
               dinit = c.neusis.proot-home.dinitServices ? sandhi;
             }
           ) sparks;
@@ -215,12 +217,20 @@
               {
                 port = 22;
                 to = "127.0.0.1:22";
+                protocol = "tcp";
               }
-            ];
+            ]
+            # mosh-server's ports
+            ++ map (port: {
+              inherit port;
+              to = "127.0.0.1:${toString port}";
+              protocol = "udp";
+            }) (lib.range 60001 60010);
             hostname = "sandhi-${name}";
             ephemeral = false;
             key = true;
             sshInclude = false;
+            moshAlias = false;
             dinit = true;
           }) sparks;
         };

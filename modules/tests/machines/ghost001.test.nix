@@ -503,8 +503,15 @@
                 {
                   port = 22;
                   to = "127.0.0.1:22";
+                  protocol = "tcp";
                 }
-              ];
+              ]
+              # mosh-server's ports
+              ++ map (port: {
+                inherit port;
+                to = "127.0.0.1:${toString port}";
+                protocol = "udp";
+              }) (lib.range 60001 60010);
               domains = [ "tail73031.ts.net" ];
               hostname = "sandhi-ghost001";
               authKeyFile = cfg.age.secrets.sandhiLeoankTsAuthKey.path;

@@ -571,6 +571,9 @@
           expr = {
             tun = home.services.sandhi.tun;
             helper = builtins.tail cfg.launchd.daemons.sandhi-helper.serviceConfig.ProgramArguments;
+            # mosh through sandhi (sandhi EXP-20261211-c4ywwn)
+            mosh = home.home.shellAliases.mosh;
+            moshInstalled = t.hasPkg "mosh" home.home.packages;
           };
           expected = {
             tun = {
@@ -587,6 +590,8 @@
               "--domain"
               "tail73031.ts.net"
             ];
+            mosh = "mosh -p 60001:60010 --experimental-remote-ip=local";
+            moshInstalled = true;
           };
         };
 
@@ -615,8 +620,15 @@
                 {
                   port = 22;
                   to = "127.0.0.1:22";
+                  protocol = "tcp";
                 }
-              ];
+              ]
+              # mosh-server's ports
+              ++ map (port: {
+                inherit port;
+                to = "127.0.0.1:${toString port}";
+                protocol = "udp";
+              }) (lib.range 60001 60010);
               domains = [ "tail73031.ts.net" ];
               hostname = "sandhi-rogue";
               authKeyFile = "/Users/ank/.config/sandhi/leoank-authkey";
