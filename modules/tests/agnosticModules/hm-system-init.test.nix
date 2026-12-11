@@ -73,6 +73,22 @@
           expected = expectedSummary;
         };
 
+        # NixOS: home-manager-<user> first makes the profile and XDG data directories a fresh
+        # home lacks (ghost001's bootstrap, 2026-12-11); darwin has no such unit.
+        test-nixos-units-make-a-fresh-home-s-dirs = {
+          expr = {
+            alice = nixos.systemd.services.home-manager-alice.preStart;
+            darwin = darwin ? systemd;
+          };
+          expected = {
+            alice = ''
+              mkdir -p ${nixos.users.users.alice.home}/.local/state/nix/profiles \
+                ${nixos.users.users.alice.home}/.local/share
+            '';
+            darwin = false;
+          };
+        };
+
         test-default-state-version-is-overridable = {
           expr =
             (t.evalNixos { modules = nixosModules { defaultStateVersion = "24.11"; }; })
