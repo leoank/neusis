@@ -1,0 +1,10 @@
+R 1 lab route: pong from bbaum-pc-5 (<addr>) via DERP(lhr) in 18ms direct connection not established 
+R 2 rogue run 1 up 47.6 MB/s, down 35.8 MB/s
+R 2 rogue run 2 up 37.8 MB/s, down 36.1 MB/s
+R 2 rogue run 3 up 33.2 MB/s, down 35.0 MB/s
+R 3 lgspark4 run 1 up 101.6 MB/s, down 236.2 MB/s
+R 3 lgspark4 run 2 up 29.9 MB/s, down 182.1 MB/s
+R 3 lgspark4 run 3 up 30.5 MB/s, down 155.2 MB/s
+R 4 sandhi 64 MB: 2.6 MB/s
+R 4 rogue's tsnet since 2026-12-11T17:05: 46 direct-path lines; home home is now derp-8 (lhr)
+R 4 lgspark4's tsnet: 4 direct-path lines in all; peers seen direct: node [Ny9Yr] 

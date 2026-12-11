@@ -1,0 +1,19 @@
+== H1 builds over the sandhi name
+R resolves to 198.19.56.92
+R h1 exit 0 in 5 s; output gmhv8anyavqgwpk6xlr0k2i0alwcjkhp-htkkp0-1797005666-40334
+R h1 builder: building '/nix/store/yl9gfkdz5pydppbrgyzg5hmzqxl9cnn8-htkkp0-1797005666-40334.drv' on 'ssh-ng://kumar@sandhi-lgspark4.leoank.internal'...
+R h1 content: Linux 7.0.0-1019-nvidia aarch64 <lgspark4> 
+R h2 exit 0 in 42 s; output b8p0bq72rcvhdg9bf12nrnc9866ykim7-hello-2.12.3
+R h2 builder: building '/nix/store/xj5x2cpkx9w9r1jdp56hkx6y7ian4g40-hello-2.12.3.drv' on 'ssh-ng://kumar@sandhi-lgspark4.leoank.internal'...
+R h1 gmhv8anyavqgwpk6xlr0k2i0alwcjkhp-htkkp0-1797005666-40334: valid
+R h1 b8p0bq72rcvhdg9bf12nrnc9866ykim7-hello-2.12.3: valid
+== H2 throughput, 256 MB, three times per route
+R h2 sandhi run 1 rc=255 1751.6 MB/s in 0.1 s
+R h2 sandhi run 2 rc=255 2364.0 MB/s in 0.1 s
+R h2 sandhi run 3 rc=255 1816.1 MB/s in 0.1 s
+R h2 sandhi ping: round-trip min/avg/max/stddev = 46.074/52.324/60.150/4.696 ms
+R h2 lab run 1 rc=0 2.3 MB/s in 110.2 s
+R h2 lab run 2 rc=0 2.2 MB/s in 114.3 s
+R h2 lab run 3 rc=0 2.4 MB/s in 105.6 s
+R h2 lab ping: round-trip min/avg/max/stddev = 77.902/86.496/90.728/4.699 ms
+R nonce 1797005666-40334

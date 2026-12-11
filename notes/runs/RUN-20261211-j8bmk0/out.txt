@@ -1,0 +1,5 @@
+R base commit a712dd8, changed files 11
+R switch in 12 s: neusis: pushing 1 closure(s) to file:///net/flash/flash/kumar/nix-cache neusis: pushed 
+R wrapper: exec /lmb/home/kumar/.neusis/hosts/lgspark1/bin/launcher daemon
+R build exit 0 in 4 s: building '/nix/store/5lia1rqb2kfhnrl44kiks5ys11vsjk9m-j8bmk0-1797007089-72029.drv' on 'ssh-ng://kumar@sandhi-lgspark1.le
+R content: aarch64 lgspark1 

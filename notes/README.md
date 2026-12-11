@@ -109,3 +109,5 @@ rejects a bare link here. Newest last.
 - [[EXP-20261209-jygrnc]] Can a cron job on a spark, outside any login, keep the proot home's services and their secrets up after a reboot, and switch the home to a new commit like comin?
 - [[EXP-20261210-139qnt]] Can the T0 nix-unit suite run in parallel shards to cut its wall time, and which test groups dominate it?
 - [[EXP-20261211-htkkp0]] Do the sparks build for rogue's nix-daemon under their sandhi names (sandhi-lgspark<N>.leoank.internal through sandhi's TUN), and how does sandhi's path compare with the lab network for moving build inputs?
+- [[EXP-20261211-jrh3xy]] Is the 2.4 MB/s between rogue off-site and the sparks set by the DERP relay both routes go through, or by rogue's eduroam uplink — would a relay of Ank's own raise it?
+- [[EXP-20261211-kdyfte]] Does a Tailscale peer relay on ghost001, in the leoank tailnet, carry rogue's sandhi traffic to the sparks faster than Tailscale's shared DERP?

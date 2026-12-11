@@ -1,0 +1,6 @@
+R followup sandhi run 1 rc=0 2.5 MB/s in 102.4 s
+R followup lab run 1 rc=0 2.3 MB/s in 110.7 s
+R followup sandhi run 2 rc=0 2.5 MB/s in 102.4 s
+R followup lab run 2 rc=0 2.3 MB/s in 111.9 s
+R followup sandhi run 3 rc=0 2.5 MB/s in 104.5 s
+R followup lab run 3 rc=0 2.2 MB/s in 116.5 s

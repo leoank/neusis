@@ -1,0 +1,37 @@
+these 4 derivations will be built:
+  /nix/store/5vz50wn6g13r247vyvqkj69wihi3zv9x-nix-daemon-build.drv
+  /nix/store/myhphj0z9varqxhxxfdyq7v6l716cz56-neusis-launcher-lgspark1.drv
+  /nix/store/gj4ylskvrn2hz13hwsq3gxa3f9hkmpwf-activation-script.drv
+  /nix/store/8vhk4vr25z0q3zsh486xqyxz499hjk46-home-manager-generation.drv
+building '/nix/store/myhphj0z9varqxhxxfdyq7v6l716cz56-neusis-launcher-lgspark1.drv'...
+building '/nix/store/5vz50wn6g13r247vyvqkj69wihi3zv9x-nix-daemon-build.drv'...
+building '/nix/store/gj4ylskvrn2hz13hwsq3gxa3f9hkmpwf-activation-script.drv'...
+building '/nix/store/8vhk4vr25z0q3zsh486xqyxz499hjk46-home-manager-generation.drv'...
+Starting Home Manager activation
+Activating checkExistingGpuDrivers
+This non-NixOS system is not yet set up to use the GPU
+with Nix packages. To set up GPU drivers, run
+  sudo /nix/store/rsbrdyfwvih5yyj8f1f22sf784nlzkna-non-nixos-gpu/bin/non-nixos-gpu-setup
+Activating neusisProotHomeGuard
+Activating checkFilesChanged
+Activating checkLinkTargets
+Activating writeBoundary
+Creating new profile generation
+Activating migrateGhAccounts
+Activating linkGeneration
+Cleaning up orphan links from /lmb/home/kumar
+Creating home file links in /lmb/home/kumar
+Activating claudeOnboarded
+Activating claudeSettings
+Activating installPackages
+replacing old 'home-manager-path'
+installing 'home-manager-path'
+Activating neusisProotHomeLauncher
+Activating onFilesChange
+Activating reloadSystemd
+neusis: pushing 1 closure(s) to file:///net/flash/flash/kumar/nix-cache
+copying 3 paths...
+copying path '/nix/store/mwig6xbgh730cn8hql0rlm5xnyy9rm5y-home-manager-generation' to 'file:///net/flash/flash/kumar/nix-cache'...
+copying path '/nix/store/y9hi2idyrqzkrypl3b0l6m6jads15gda-nix-daemon-build' to 'file:///net/flash/flash/kumar/nix-cache'...
+copying path '/nix/store/p4blljgiag0sccf6i5m3lnn5jjb50cbq-neusis-launcher-lgspark1' to 'file:///net/flash/flash/kumar/nix-cache'...
+neusis: pushed

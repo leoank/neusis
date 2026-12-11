@@ -4,8 +4,9 @@ type: experiment
 schema_version: 1
 title: Does a Tailscale peer relay on ghost001, in the leoank tailnet, carry rogue's sandhi traffic to the sparks faster than Tailscale's shared DERP?
 project: PRJ-0001
-status: planned           # planned | active | paused | concluded | abandoned
-outcome: null             # null | positive | negative | inconclusive | infra
+status: concluded         # planned | active | paused | concluded | abandoned
+review: pending
+outcome: positive         # null | positive | negative | inconclusive | infra
 influenced_by: []
 created: 2026-12-11
 author: agent:claude
@@ -54,7 +55,20 @@ ghost001 is about 80 ms from rogue, so each relayed packet makes two long hops.
 ## Runs
 One line per run after its link, what was tried and what it showed; `yajna validate`
 rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261211-kdyg02]] compute run, not yet described
+- [[RUN-20261211-kdyg02]] before 2.5 MB/s via DERP; with the relay on ghost001, 6.9-7.1 MB/s
+  once the path settled, the relay allocating endpoints for rogue and lgspark4.
 
 ## Conclusion
-Written when status becomes `concluded`; an agent's draft waits for a human to approve it.
+*Draft by agent:claude, 2026-12-11, for Ank's review.*
+
+**Positive: the peer relay on ghost001 carries rogue's sandhi traffic to the sparks at about 7
+MB/s, 2.8 times Tailscale's shared DERP.**
+- H1: the clients take the relay. ghost001's relay server allocated endpoints for them, and
+  both ends' contact moved off DERP.
+- H2: 6.9-7.1 MB/s against 2.5, although each packet goes to the US and back (ghost001 is
+  80 ms from rogue). The first transfer, while the path changed, was slow (0.8 MB/s).
+- Still well below either side's own link (33-48 MB/s from rogue). A relay nearer London, or
+  a direct path, would do better; the relay's RTT now bounds TCP.
+
+**Kept:** the relay (`features/nixos/leoank-peer-relay.nix` on ghost001), UDP 40000 in OCI and
+NixOS, and the policy grant.

@@ -4,8 +4,9 @@ type: experiment
 schema_version: 1
 title: Do the sparks build for rogue's nix-daemon under their sandhi names (sandhi-lgspark<N>.leoank.internal through sandhi's TUN), and how does sandhi's path compare with the lab network for moving build inputs?
 project: PRJ-0001
-status: planned           # planned | active | paused | concluded | abandoned
-outcome: null             # null | positive | negative | inconclusive | infra
+status: concluded         # planned | active | paused | concluded | abandoned
+review: pending
+outcome: positive         # null | positive | negative | inconclusive | infra
 influenced_by: []
 created: 2026-12-11
 author: agent:claude
@@ -54,7 +55,30 @@ From rogue, as ank (rogue's daemon does the builder ssh as root):
 ## Runs
 One line per run after its link, what was tried and what it showed; `yajna validate`
 rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261211-htq10g]] compute run, not yet described
+- [[RUN-20261211-htq10g]] lgspark4 under its sandhi name. H1 holds: builds in 5 s and 42 s,
+  as over the lab route. H2 holds against the lab route (2.5 against 2.3 MB/s, ping 52 against
+  86 ms), but rogue was off-site, so both were held to its uplink; under 20 MB/s absolute.
+- [[RUN-20261211-j8bmk0]] the built version: lgspark1's home wrote the wrapper itself
+  (`launcher daemon`), and rogue's build ran there through `sandhi-lgspark1.leoank.internal`
+  in 4 s.
 
 ## Conclusion
-Written when status becomes `concluded`; an agent's draft waits for a human to approve it.
+*Draft by agent:claude, 2026-12-11, for Ank's review.*
+
+**Positive: the sparks work as builders under their sandhi names.**
+- Root on rogue resolves `sandhi-lgspark<N>.leoank.internal` through sandhi's TUN, and builds
+  run on the spark as fast as over the lab route (H1). Host keys pin as for any builder.
+- sandhi's path costs nothing measurable against the lab route from where rogue was (H2,
+  relative). The 20 MB/s floor was not met: both routes ran at 2.3-2.5 MB/s. That is not
+  rogue's uplink but Tailscale's shared DERP relay, which both routes go through
+  (EXP-20261211-jrh3xy). Large inputs only rogue has are slow off-site until there is a direct
+  path or a relay of our own; `builders-use-substitutes` lets the spark fetch the rest itself.
+- With `neusis.proot-home.buildServer`, the home writes the forced command's wrapper itself,
+  so no spark needs hand placement (RUN-20261211-j8bmk0).
+
+**What this supports:** the three sparks in the anklab builders registry as rogue's
+aarch64-linux builders under their sandhi names (Ank: rogue only), curiosity removed, ghost001
+kept as the last resort (ADR-0032).
+
+**Not measured:** throughput from a machine on the lab network, and several sparks building
+in parallel for one client.
