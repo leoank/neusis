@@ -134,7 +134,17 @@ name, `/run/agenix/` holds its secrets, `systemctl --failed` is empty,
 - **Replace the instance** (new base image wanted, corrupted root):
   `nix run .#oci-anklab.terraform -- apply -replace=oci_core_instance.<host>`,
   then §5 again. Host key, secrets, reserved IP and data volume survive;
-  no rekey.
+  no rekey. State on the root disk does not: for ghost001,
+  `scripts/reprovision-ghost001.sh` saves nitya's, grafana's, ntfy's and ank's sandhi
+  identity to `/srv` first, replaces the instance, bootstraps from a clean copy of a git
+  ref, restores, reboots and runs the smoke checks. Run it from rogue, not from a session
+  that goes through ghost001's saarthi hub. It needs the system already in rogue's store,
+  built while ghost001 still exists: rogue has no other aarch64-linux builder.
+- **Hosts from images before 2026-11-16** have a 249 MB ESP. GRUB copies each generation's
+  ~90 MB kernel and initrd there, so it holds two and a kernel update fails to install the
+  bootloader ("No space left on device"; ghost001, 2026-12-11). comin's `testing-<host>`
+  branches still deploy (`switch-to-configuration test` leaves the bootloader alone). The
+  fix is a reprovision from a current image (1 GiB ESP); Always Free storage stays 200 GB.
 - **Rotate the host key**: new key → replace the bootstrap `.age` +
   `hostPubkey` → `agenix rekey` → bootstrap against the live host.
 - **Rotate the OCI API key**: new key in the console → `agenix edit` the
