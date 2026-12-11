@@ -1,0 +1,18 @@
+R 1 rogue up 23.6 MB/s, down 51.4 MB/s
+R 1 ping ghost001: round-trip min/avg/max/stddev = 121.709/152.264/366.131/71.355 ms
+R 1 ping lgspark4: round-trip min/avg/max/stddev = 45.618/55.094/63.576/4.546 ms
+R 2 one flow, ghost001 run 1: 14.1 MB/s
+R 2 one flow, lgspark4 run 1: 14.3 MB/s
+R 2 one flow, ghost001 run 2: 14.4 MB/s
+R 2 one flow, lgspark4 run 2: 13.4 MB/s
+R 3 four flows to lgspark4 run 1: each 5.8 5.8 5.8 5.8 MB/s; aggregate 22.9 MB/s
+R 3 four flows to lgspark4 run 2: each 6.2 6.1 6.1 6.1 MB/s; aggregate 23.9 MB/s
+R 4 relay allocations in the last 10 min: 24
+R sandhi pid 89167; cores 14
+R one flow 128 MB: 17.4 MB/s; sandhi max 188% mean 147%; ssh max 10% mean 7%
+R four flows 4x64 MB: aggregate 3.9 MB/s; sandhi max 324% mean 188%; ssh max 11% mean 7%
+R sandhi pid 89167; cores 14
+R one flow 128 MB: 17.3 MB/s; sandhi max 194% mean 151%; ssh max 13% mean 11%
+R four flows 4x64 MB: aggregate 30.3 MB/s; sandhi max 296% mean 283%; ssh max 13% mean 12%
+R spark: sandhi 94.0%; proot 28.9%; sshd 4.3%; 
+R flow: 18.7 MB/s

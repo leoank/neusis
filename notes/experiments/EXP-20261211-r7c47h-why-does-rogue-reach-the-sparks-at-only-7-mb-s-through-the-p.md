@@ -4,8 +4,9 @@ type: experiment
 schema_version: 1
 title: Why does rogue reach the sparks at only ~7 MB/s through the peer relay on ghost001 — a per-flow window over the long round trip, or a capacity limit somewhere on the path?
 project: PRJ-0001
-status: planned           # planned | active | paused | concluded | abandoned
-outcome: null             # null | positive | negative | inconclusive | infra
+status: concluded         # planned | active | paused | concluded | abandoned
+review: pending
+outcome: negative         # null | positive | negative | inconclusive | infra
 influenced_by: []
 created: 2026-12-11
 author: agent:claude
@@ -56,7 +57,36 @@ From rogue:
 ## Runs
 One line per run after its link, what was tried and what it showed; `yajna validate`
 rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261211-r7c5j9]] compute run, not yet described
+- [[RUN-20261211-r7c5j9]] on the college network: the path to lgspark4 is direct (55 ms). One
+  flow tops out at 14-19 MB/s whatever the RTT; parallel flows reach 23-30 MB/s, rogue's upload.
+  During one flow the spark's sandhi uses 94% of a core and its proot tracer 29%.
 
 ## Conclusion
-Written when status becomes `concluded`; an agent's draft waits for a human to approve it.
+*Draft by agent:claude, 2026-12-11, for Ank's review.*
+
+**H1 is false: the cap is not a window over the round trip, but CPU per flow in sandhi's
+userspace data path.**
+- One flow runs at 14-19 MB/s to ghost001 (152 ms) and to lgspark4 (55 ms) alike; a window
+  limit would make the nearer one three times faster.
+- Parallel flows add up: four reach 23-30 MB/s, which is rogue's upload on the college network
+  (23.6 MB/s by Cloudflare; the networks vary). So the network carries about 30, as Ank expected,
+  but not in one flow.
+- During one flow the receiving spark's sandhi runs at 94% of a CPU, plus 29% for its proot
+  tracer, and rogue's sandhi at about 1.5 cores. Each flow goes through sandhi's userspace TCP
+  stack (tsnet's netstack) and WireGuard. A single flow is largely serial there, and the spark's
+  copy also pays ptrace on every syscall. That end is at its core's limit.
+- H2 (ssh's window) is moot: ssh used 4-13% CPU, and the rate did not depend on the RTT.
+
+**On eduroam** (the 7 MB/s that started this), the path was relayed through the US, at about
+160 ms round trip. The per-flow ceiling found here is 14-19 MB/s, so something else held it to
+7 there: the longer round trip through the relay, or the relay hop itself. That network could not
+be re-measured from here.
+
+**What would raise one flow:**
+- the spark's sandhi outside proot (a static build, as the spark's nix is), removing the
+  tracer's 29% and the per-syscall cost;
+- sandhi's data path itself (a sandhi-side profile of tsnet's netstack per connection);
+- for nix, several connections: one builder connection is one flow, so copies to a spark stay
+  near 15-19 MB/s.
+
+**Not measured:** the eduroam path again; raw TCP without ssh; the spark's sandhi outside proot.

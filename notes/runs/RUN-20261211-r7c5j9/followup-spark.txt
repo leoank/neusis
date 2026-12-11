@@ -1,0 +1,2 @@
+R spark: sandhi 94.0%; proot 28.9%; sshd 4.3%; 
+R flow: 18.7 MB/s

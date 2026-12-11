@@ -1,0 +1,10 @@
+R 1 rogue up 23.6 MB/s, down 51.4 MB/s
+R 1 ping ghost001: round-trip min/avg/max/stddev = 121.709/152.264/366.131/71.355 ms
+R 1 ping lgspark4: round-trip min/avg/max/stddev = 45.618/55.094/63.576/4.546 ms
+R 2 one flow, ghost001 run 1: 14.1 MB/s
+R 2 one flow, lgspark4 run 1: 14.3 MB/s
+R 2 one flow, ghost001 run 2: 14.4 MB/s
+R 2 one flow, lgspark4 run 2: 13.4 MB/s
+R 3 four flows to lgspark4 run 1: each 5.8 5.8 5.8 5.8 MB/s; aggregate 22.9 MB/s
+R 3 four flows to lgspark4 run 2: each 6.2 6.1 6.1 6.1 MB/s; aggregate 23.9 MB/s
+R 4 relay allocations in the last 10 min: 24
