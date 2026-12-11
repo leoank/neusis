@@ -56,4 +56,9 @@ modules route `leoank.internal` to sandhi's DNS beside `tail73031.ts.net` on rog
 ghost001 and curiosity (not the backend's domains, as sandhi owns the zone itself). T0
 436/436 on both; sandhi built for x86_64-linux.
 
+Then sandhi's CLI (sandhi phase 6, its ADR-0013): the input to `cbaec6c`, with `sandhi
+status`, `backends`, `peers`, `peer`, `ping` and `frontends`; nothing else changes here. T0
+436/436 on both; sandhi built for x86_64-linux. Made in a clone of origin/main, as another
+session had unpushed commits and uncommitted work in the checkout.
+
 ## What happened
