@@ -33,4 +33,13 @@ three machines, `sandhi` in the exported darwin features. T0 435/435 on both sys
 rogue, ghost001, curiosity and five homes evaluate; the systems of rogue, ghost001 and curiosity build. The full T1
 stopped at `ank@karkinos`'s rekeyed saarthi token, not in this store (not this change).
 
+Then curiosity's comin deploy failed: networkd, on there for sandhi0 alone, failed its
+wait-online after 120 s. Fixed in sandhi (`e3701aa`, wait-online off where NetworkManager
+runs the links) with two small fixes; the input to `4a2b43f` (`e60bdad`), pushed to main and
+every testing branch. Then sandhi on the sparks, after sandhi EXP-20261210-re6vgt showed it
+runs in a spark's proot home: the `sandhi` bundles on the three sparks, state and socket on
+/ssd, a dinit service, no ssh include there (the shared ~/.ssh); the leoank key rekeyed per
+spark by copying each spark's rekeyed `saarthiNodeTailnetKey` (same source and recipient, so
+the same rekeyed name), nothing decrypted. T0 436/436 on both systems.
+
 ## What happened
