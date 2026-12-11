@@ -60,6 +60,8 @@ rejects a bare link here. Metric runs also land in results.tsv.
 - [[RUN-20261211-r7c5j9]] on the college network: the path to lgspark4 is direct (55 ms). One
   flow tops out at 14-19 MB/s whatever the RTT; parallel flows reach 23-30 MB/s, rogue's upload.
   During one flow the spark's sandhi uses 94% of a core and its proot tracer 29%.
+- [[RUN-20261211-rc86z7]] from oppy, whose network has no UDP: only DERP lhr, 0.4-0.6 MB/s for
+  one flow or four, both ends idle.
 - [[RUN-20261211-rc86z7]] compute run, not yet described
 
 ## Conclusion
@@ -89,5 +91,11 @@ be re-measured from here.
 - sandhi's data path itself (a sandhi-side profile of tsnet's netstack per connection);
 - for nix, several connections: one builder connection is one flow, so copies to a spark stay
   near 15-19 MB/s.
+
+**From oppy** ([[RUN-20261211-rc86z7]]) the limit is something else. oppy's network blocks UDP,
+so it reaches lgspark4 only through Tailscale's London DERP, at 0.4-0.6 MB/s. Parallel flows do
+not add up, and both machines are idle, so the shared relay's per-client limit sets the rate.
+The peer relay runs over UDP and cannot help there. A DERP server of our own (TCP 443), near
+both ends, could.
 
 **Not measured:** the eduroam path again; raw TCP without ssh; the spark's sandhi outside proot.
