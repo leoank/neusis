@@ -46,4 +46,8 @@ Then mosh through sandhi (sandhi phase 3): the input to `c08bc30` (UDP through t
 forwards); every machine forwards UDP 60001-60010 and has mosh outside proot; where the TUN
 is, `mosh` is `mosh -p 60001:60010 --experimental-remote-ip=local`. T0 436/436 on both.
 
+Then ping through sandhi (sandhi phase 3's last item, its ADR-0011): the input to `4e8f6b6`,
+whose TUN answers an ICMP echo to a peer's address after a real ping of the peer through
+the tailnet; nothing else changes here. T0 436/436 on both.
+
 ## What happened
