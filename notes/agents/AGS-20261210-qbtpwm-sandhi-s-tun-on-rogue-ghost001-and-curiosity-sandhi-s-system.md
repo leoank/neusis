@@ -42,4 +42,8 @@ runs in a spark's proot home: the `sandhi` bundles on the three sparks, state an
 spark by copying each spark's rekeyed `saarthiNodeTailnetKey` (same source and recipient, so
 the same rekeyed name), nothing decrypted. T0 436/436 on both systems.
 
+Then mosh through sandhi (sandhi phase 3): the input to `c08bc30` (UDP through the TUN, UDP
+forwards); every machine forwards UDP 60001-60010 and has mosh outside proot; where the TUN
+is, `mosh` is `mosh -p 60001:60010 --experimental-remote-ip=local`. T0 436/436 on both.
+
 ## What happened
