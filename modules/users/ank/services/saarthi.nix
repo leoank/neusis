@@ -121,13 +121,26 @@ in
         After = [ "agenix.service" ];
       };
 
-      # `saarthi ctl` and `saarthi tui`: the hub (by its system-tailnet name, since ctl does
-      # not go through tsnet) and this machine's client token (unless `ank.host.saarthiCtl` is off).
+      # `saarthi ctl`, `tui`, `connect` and `cp` with this machine's client token (unless
+      # `ank.host.saarthiCtl` is off). They reach the hub through the CLI's own identity on the
+      # leoank tailnet (saarthi ADR-0085: `saarthi agent`, joining as saarthi-cli-<host> with the
+      # node's auth key the first time), whatever network the machine is on; `hub`, by its
+      # system-tailnet name, is for `--direct`. The hub's own machine reaches it over loopback.
       xdg.configFile."saarthi/ctl.toml" = lib.mkIf h.saarthiCtl {
-        text = ''
-          hub = "${if h.runsSaarthiHub then "http://127.0.0.1:7700" else "http://ghost001:7700"}"
-          token_file = "${secretPath clientToken}"
-        '';
+        text =
+          if h.runsSaarthiHub then
+            ''
+              hub = "http://127.0.0.1:7700"
+              direct = true
+              token_file = "${secretPath clientToken}"
+            ''
+          else
+            ''
+              tailnet_hub = "${hub}"
+              tailnet_authkey_file = "${secretPath "saarthiNodeTailnetKey"}"
+              hub = "http://ghost001:7700"
+              token_file = "${secretPath clientToken}"
+            '';
       };
     };
 

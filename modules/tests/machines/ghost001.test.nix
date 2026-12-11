@@ -309,6 +309,7 @@
             claude = true;
             ctl = ''
               hub = "http://127.0.0.1:7700"
+              direct = true
               token_file = "/run/agenix/saarthiGhost001ClientToken"
             '';
             ctlTokenOwner = "ank";

@@ -211,7 +211,11 @@
             onPath = true;
             tokenPath = "/Users/ank/.config/saarthi/node-token";
             oldAgent = false;
+            # ctl reaches the hub through saarthi's own leoank identity (saarthi ADR-0085);
+            # `hub` is for --direct
             ctl = ''
+              tailnet_hub = "http://saarthi-hub:7700"
+              tailnet_authkey_file = "/Users/ank/.config/saarthi/tailnet-authkey"
               hub = "http://ghost001:7700"
               token_file = "/Users/ank/.config/saarthi/client-token"
             '';
