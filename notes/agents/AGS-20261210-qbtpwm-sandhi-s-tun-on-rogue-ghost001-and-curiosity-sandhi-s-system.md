@@ -50,4 +50,10 @@ Then ping through sandhi (sandhi phase 3's last item, its ADR-0011): the input t
 whose TUN answers an ICMP echo to a peer's address after a real ping of the peer through
 the tailnet; nothing else changes here. T0 436/436 on both.
 
+Then sandhi's own names (sandhi phase 4's 4.2, its ADR-0012): the input to `d1d6e46`, which
+answers `<peer>.leoank.internal` with the address of the peer's tailnet name; the system
+modules route `leoank.internal` to sandhi's DNS beside `tail73031.ts.net` on rogue,
+ghost001 and curiosity (not the backend's domains, as sandhi owns the zone itself). T0
+436/436 on both; sandhi built for x86_64-linux.
+
 ## What happened
