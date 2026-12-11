@@ -1373,11 +1373,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797004523,
-        "narHash": "sha256-aT0PhMKrlyXPR6WRr9jTz5tZdgvDpUPQ3DHg4laRsx0=",
+        "lastModified": 1797009573,
+        "narHash": "sha256-rjluU6vLUAwvN1r95vQAujI9x5sqA0dM9HK0jMDvgZg=",
         "owner": "leoank",
         "repo": "sandhi",
-        "rev": "d1d6e4698ea437948c280d27f66a4beef8010eb9",
+        "rev": "cbaec6c54b8879333fdc5f8fe2f1b8dfb9e9d71f",
         "type": "github"
       },
       "original": {
