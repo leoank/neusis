@@ -1,6 +1,6 @@
 # One VCN + public subnet per `neusis.oci.network.<name>`, with an
 # internet gateway, a default route and a security list that admits
-# ICMP, tailscale's UDP 41641 and, while `publicSsh` is on, TCP 22 from
+# ICMP, tailscale's UDP 41641, any `udpPorts` and, while `publicSsh` is on, TCP 22 from
 # `sshAllowCidrs`. Instances attach by network name
 # (`oci_core_subnet.<name>`). Requires `oci-provider` in the same stack.
 { ... }:
@@ -33,6 +33,15 @@
                 };
               }
             ]
+            ++ map (port: {
+              description = "UDP ${toString port} (udpPorts)";
+              protocol = "17";
+              source = anywhere;
+              udp_options = {
+                min = port;
+                max = port;
+              };
+            }) net.udpPorts
             ++ lib.optionals net.publicSsh (
               map (cidr: {
                 description = "SSH (publicSsh)";
@@ -117,6 +126,12 @@
                 type = lib.types.listOf lib.types.str;
                 default = [ anywhere ];
                 description = "Source CIDRs allowed to reach port 22 while `publicSsh` is on.";
+              };
+              udpPorts = lib.mkOption {
+                type = lib.types.listOf lib.types.port;
+                default = [ ];
+                example = [ 40000 ];
+                description = "More UDP ports admitted from anywhere, besides tailscale's 41641.";
               };
             };
           }

@@ -57,6 +57,9 @@
           # DNS through resolved (users/ank/services/sandhi.nix, sandhi ADR-0010).
           inputs.sandhi.nixosModules.sandhi
           self.neusis.features.nixos.sandhi
+          # a peer relay for leoank, so rogue and the sparks skip the shared DERP
+          # (EXP-20261211-kdyfte; UDP 40000 open in oci-anklab)
+          self.neusis.features.nixos.leoank-peer-relay
           # Public hostnames under leoank.me (cloudflare-leoank stack).
           self.nixosModules.cloudflare-tunnel
           # auto-updates: comin follows ghost001's deploy group (stable,

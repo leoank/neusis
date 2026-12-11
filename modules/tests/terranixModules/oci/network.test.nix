@@ -93,6 +93,21 @@
           };
         };
 
+        # `udpPorts` adds one UDP rule from anywhere per port, beside tailscale's 41641
+        # (ghost001's leoank peer relay, EXP-20261211-kdyfte)
+        test-udp-ports-add-a-rule-each = {
+          expr =
+            map (r: r.udp_options.min)
+              (lib.filter (r: r.protocol == "17") (eval {
+                cidr = "10.42.0.0/16";
+                udpPorts = [ 40000 ];
+              }).resource.oci_core_security_list.anklab.ingress_security_rules);
+          expected = [
+            41641
+            40000
+          ];
+        };
+
         test-ssh-allowlist-makes-one-rule-per-cidr = {
           expr = map (r: r.source) (tcp22 allowlisted);
           expected = [

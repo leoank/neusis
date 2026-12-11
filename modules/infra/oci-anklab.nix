@@ -34,6 +34,9 @@
             # Decision §12.8: public SSH stays open after bootstrap; flip
             # to false for tailnet-only access.
             publicSsh = true;
+            # ghost001's peer relay for leoank (features/nixos/leoank-peer-relay.nix,
+            # EXP-20261211-kdyfte)
+            udpPorts = [ 40000 ];
           };
 
           # Always Free A1 budget: 4 OCPUs / 24 GB and 200 GB of block
