@@ -303,7 +303,10 @@
             };
             owner = "ank";
             dns = [ "127.0.0.1:53053" ];
-            domains = [ "~tail73031.ts.net" ];
+            domains = [
+              "~tail73031.ts.net"
+              "~leoank.internal"
+            ];
             resolved = true;
             unmanaged = [ "interface-name:sandhi0" ];
             networkdWaitOnline = false;

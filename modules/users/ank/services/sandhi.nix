@@ -27,6 +27,10 @@
 # takes a forwarded port and the client resolves the name itself, through sandhi's DNS:
 # `mosh sandhi-ghost001.tail73031.ts.net` (not `.leoank`, which only ssh's ProxyCommand
 # knows). Not to the sparks: ssh runs a command there outside the proot home that has mosh.
+#
+# Where the TUN is, leoank's peers also have sandhi's own short names, which do not depend on
+# the system tailscaled's tailnet (sandhi ADR-0012): `ssh sandhi-ghost001.leoank.internal`,
+# `ping`, `mosh` and anything else; HTTPS by them fails certificate checks.
 { ... }:
 let
   # leoank's MagicDNS domain, so `<peer>.tail73031.ts.net` goes through sandhi; one list for
@@ -36,7 +40,9 @@ let
     networking.sandhi = {
       enable = true;
       user = "ank";
-      inherit domains;
+      # and sandhi's own names for leoank's peers, `<peer>.leoank.internal` (sandhi ADR-0012):
+      # the system's routing only, as sandhi owns the zone for its `leoank` backend
+      domains = domains ++ [ "leoank.internal" ];
     };
   };
 in

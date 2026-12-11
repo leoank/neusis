@@ -589,6 +589,8 @@
               "/var/run/sandhi-helper.sock"
               "--domain"
               "tail73031.ts.net"
+              "--domain"
+              "leoank.internal"
             ];
             mosh = "mosh -p 60001:60010 --experimental-remote-ip=local";
             moshInstalled = true;
