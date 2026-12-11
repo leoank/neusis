@@ -22,7 +22,7 @@ in
     {
       hostName = "spirit";
       sshUser = "ank";
-      # x86_64 only: aarch64-linux builds go to curiosity (then ghost001).
+      # x86_64 only: aarch64-linux builds go to the sparks (then ghost001).
       systems = [ "x86_64-linux" ];
       # Their daemons run `cores = 0` (every build may use all 384
       # threads), so cap concurrency here instead: a dozen jobs keep the
@@ -41,7 +41,7 @@ in
     {
       hostName = "oppy";
       sshUser = "ank";
-      # x86_64 only: aarch64-linux builds go to curiosity (then ghost001).
+      # x86_64 only: aarch64-linux builds go to the sparks (then ghost001).
       systems = [ "x86_64-linux" ];
       # Their daemons run `cores = 0` (every build may use all 384
       # threads), so cap concurrency here instead: a dozen jobs keep the
@@ -70,25 +70,31 @@ in
       mandatoryFeatures = [ ];
       hostPubkey = m.rogue.hostPubkey;
     }
-    # curiosity (N1X, 20 Arm cores): the aarch64-linux builder, ahead of ghost001. Eight jobs
-    # on 20 cores: its daemon runs `cores = 0`, so a parallel build spreads over the idle cores.
-    # A live disk for now, so its store and builds live in RAM and are gone at reboot.
-    {
-      hostName = m.curiosity.hostname;
-      sshUser = "nixremote";
-      systems = [ m.curiosity.system ];
-      maxJobs = 8;
-      speedFactor = 4;
-      supportedFeatures = [
-        "big-parallel"
-        "benchmark"
-      ];
-      mandatoryFeatures = [ ];
-      hostPubkey = m.curiosity.hostPubkey;
-    }
+    # The LMB sparks (GB10, 20 Arm cores each): the aarch64-linux builders, ahead of ghost001
+    # (ADR-0032; curiosity was until then). No root there: kumar's account, its authorized_keys
+    # forcing the fleet key to the spark's nix daemon in proot (`neusis.proot-home.buildServer`),
+    # reached by sandhi's name on leoank, which root resolves through sandhi's TUN. Offered to
+    # rogue only (`clients`, Ank 2026-12-11). No sandbox and ptrace's cost (1.4-2.3x,
+    # EXP-20261202-paxkzz), so a lower speedFactor than the bare N1X had.
+  ]
+  ++ map (name: {
+    hostName = "sandhi-${name}.leoank.internal";
+    sshUser = "kumar";
+    systems = [ m.${name}.system ];
+    maxJobs = 6;
+    speedFactor = 3;
+    supportedFeatures = [
+      "big-parallel"
+      "benchmark"
+    ];
+    mandatoryFeatures = [ ];
+    hostPubkey = m.${name}.hostPubkey;
+    clients = [ m.rogue.hostname ];
+  }) [ "lgspark1" "lgspark4" "lgspark5" ]
+  ++ [
     # ghost001 (OCI A1, 4 OCPUs): offered mainly to exercise the builder
     # stack on a NixOS host; low priority and two slots so real work still
-    # lands on curiosity. Reached over the tailnet.
+    # lands on the sparks. Reached over the tailnet.
     {
       hostName = m.ghost001.hostname;
       sshUser = "nixremote";

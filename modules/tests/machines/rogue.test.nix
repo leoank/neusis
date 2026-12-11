@@ -123,7 +123,9 @@
             buildsOffloadTo = [
               "spirit"
               "oppy"
-              "curiosity"
+              "sandhi-lgspark1.leoank.internal"
+              "sandhi-lgspark4.leoank.internal"
+              "sandhi-lgspark5.leoank.internal"
               "ghost001"
             ];
             tailscale = {

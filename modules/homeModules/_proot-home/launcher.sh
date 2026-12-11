@@ -13,6 +13,8 @@
 #   launcher services         mount the secrets again and (re)start the home's services
 #   launcher exit             in the zsh a login started: end it and drop to that login's bash,
 #                             outside the home (`exit` instead logs out)
+#   launcher daemon           nix's daemon on stdio over this machine's store, in the swap:
+#                             the forced command of the fleet build key (buildServer)
 #   launcher tick             run by cron (neusis.proot-home.tick): start the services if they
 #                             are down, and with autoUpdate switch to the followed branch's head
 #                             (or its testing branch's) once it moved, if a trusted signer
@@ -62,7 +64,7 @@ fallback() {
   NEUSIS_ENV=fallback exec bash -i
 }
 case ${1-} in
-  switch | services | exit | tick) fail() { echo "neusis: $*" >&2; exit 1; } ;;
+  switch | services | exit | tick | daemon) fail() { echo "neusis: $*" >&2; exit 1; } ;;
   *) fail() { fallback "$@"; } ;;
 esac
 [ -x "$P" ] || fail "no proot at $P"
@@ -176,6 +178,15 @@ update() {
 }
 
 case ${1-} in
+  daemon)
+    # a builder for the fleet (neusis.proot-home.buildServer; EXP-20261209-ge7s2z,
+    # EXP-20261211-htkkp0): kumar's authorized_keys forces the fleet build key to
+    # @stateDir@/bin/nix-daemon-build, which runs this. stdout is the protocol, so nothing else
+    # may write to it. Trusted: the clients' daemons copy their own unsigned inputs.
+    export NIX_CONFIG="$NIX_CONFIG
+extra-experimental-features = daemon-trust-override"
+    exec "$P" "${b[@]}" "$N" daemon --stdio --force-trusted
+    ;;
   tick)
     [ -z "$inside" ] || fail "launcher tick is cron's, outside the home"
     exec 9>"$S/tick.lock"

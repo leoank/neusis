@@ -10,7 +10,7 @@ For Nix on the lab's machines in general (proot, the binary cache, SLURM jobs) r
 interactive ssh login to a spark lands in that spark's own home-manager zsh. `~/workspace` is in
 the shared home, so every spark sees the same repositories. saarthi's node runs on lgspark1,
 and on lgspark4 and 5 from 2026-12-09.
-Decision: [ADR-0028](../decisions/ADR-0028-spark-homes-run-home-manager-behind-a-swapped-home-in-proot.md); the cron tick, [ADR-0030](../decisions/ADR-0030-spark-homes-kept-up-and-updated-by-a-cron-tick.md).
+Decision: [ADR-0028](../decisions/ADR-0028-spark-homes-run-home-manager-behind-a-swapped-home-in-proot.md); the cron tick, [ADR-0030](../decisions/ADR-0030-spark-homes-kept-up-and-updated-by-a-cron-tick.md); the sparks as builders, [ADR-0032](../decisions/ADR-0032-the-sparks-are-the-aarch64-linux-builders-under-their-sandhi-names.md).
 Phase: `notes/phases/PHS-20261202-jt9nf7-nix-on-lgspark1-without-root.md`. Session pages:
 `AGS-20261207-heqxa4` and the logs `notes/log/2026/2026-12-0{7,8}.agent-claude.md`.
 
@@ -267,6 +267,27 @@ sets (EXP-20261209-jygrnc).
 - **Its DNS server** listens on `127.0.0.1:53053` though nothing routes to it; another user on
   the spark could ask it for leoank's peer names.
 
+### The sparks as rogue's builders
+
+The three sparks are rogue's builders for aarch64-linux, under their sandhi names (ADR-0032,
+EXP-20261211-htkkp0); curiosity is no longer a builder, and ghost001 is the last resort.
+- **The entry:** `ssh-ng://kumar@sandhi-lgspark<N>.leoank.internal`, the fleet key, 6 jobs,
+  speedFactor 3, the spark's host key pinned, `clients = [ rogue ]`
+  (`registry/builders/anklab.nix`). Root on rogue resolves the name through sandhi's TUN.
+- **The spark's side:** kumar's `authorized_keys` (shared by every LMB machine, hand-written)
+  forces the fleet key to `/ssd/kumar/.neusis/bin/nix-daemon-build`. The home writes that file
+  (`neusis.proot-home.buildServer`); it runs `launcher daemon`, nix's daemon on stdio in the
+  swap, trusting its clients, substituting from the lab cache first. Where the file is absent
+  (hex, the cluster), the key runs nothing.
+- **Not like the other builders:** no sandbox and ptrace's cost, so outputs are not
+  bit-identical to Hydra's.
+- **Throughput off the lab network:** rogue and the sparks never get a direct path: a
+  firewall drops unsolicited inbound UDP on at least one side. Through Tailscale's shared
+  London DERP it ran at about 2.5 MB/s, about 15 times below either side's own link
+  (EXP-20261211-jrh3xy). A peer relay on ghost001 in leoank (`relay-ghost001`, UDP 40000,
+  `features/nixos/leoank-peer-relay.nix`) carries it at about 7 MB/s (EXP-20261211-kdyfte),
+  despite ghost001 being in the US. One nearer London, or a direct path, would do better.
+
 ## Operating it
 
 | task | how |
@@ -346,6 +367,7 @@ so proot-termux stays. They provided `/net/flash/flash/kumar`.
 | EXP-20261207-h8n9nd | Under the swap, new top-level directories stay per spark; only `~/.ssh` and `~/.config/nix` need binding back; a signed cache push works inside; 0.17 s per login. | The bind list. |
 | EXP-20261207-k9yf4e | `systemd --user` won't start by hand; `setsid` daemons survive logout; dinit and process-compose both order and restart. | dinit, started by the launcher. |
 | EXP-20261209-jygrnc | kumar's crontab runs the launcher outside any session; a tick restarts dinit with the secrets on `/ssd`; a switch to a GitHub rev works from cron once `USER` is set. | `launcher tick` every minute, secrets on `/ssd`, the signed canary follow. |
+| EXP-20261209-ge7s2z, EXP-20261211-htkkp0 | A spark builds for rogue's daemon through the fleet key forced to its nix daemon in proot; under its sandhi name as fast as over the lab route; sandhi's path no slower. | The sparks as the aarch64-linux builders (ADR-0032). |
 
 Ank's decisions on 2026-12-07:
 - go with the swapped home;
@@ -442,9 +464,10 @@ built its own home in a few minutes; lgspark1's launcher took 15 minutes, mostly
 - [ ] **The proot and nix binaries are hand-placed** on each spark's `/ssd`, not built or
   checked by neusis. A new spark needs them first.
 - [ ] **lgspark2** has been down since November; add it when it answers.
-- [ ] **S7c:** the sparks as aarch64-linux build machines. Tested from rogue
-  (EXP-20261209-ge7s2z): an ssh-ng builder whose remote nix runs in proot works. Waits on
-  sandhi: first a sandhi node on each spark, for consistent names across the mesh; then the
-  sparks join the builders registry and curiosity leaves it.
+- [ ] **The sparks as builders, in use:** after canary carries ADR-0032 and rogue switches,
+  check that `/etc/nix/machines` lists the three sparks and that a real aarch64-linux build
+  lands on one. Not yet measured: several sparks building at once.
+- [ ] **A faster path from off-site:** a relay of our own (derper, or a Tailscale peer relay)
+  near London, or finding which firewall blocks the direct path (EXP-20261211-jrh3xy).
 - [ ] **Keep-awake** is refused by the spark's logind (no polkit rule). Harmless: a spark does
   not sleep.

@@ -95,8 +95,9 @@
         };
 
         # spirit and oppy are dedicated x86_64 Linux builders (not neusis-managed
-        # machines); curiosity is the aarch64-linux builder, ahead of ghost001 (low
-        # priority); rogue is offered to its peers.
+        # machines); the sparks are the aarch64-linux builders under their sandhi names
+        # (ADR-0032), ahead of ghost001 (low priority); curiosity is none; rogue is offered to
+        # its peers.
         test-builders-are-the-linux-builders-plus-rogue = {
           expr = {
             order = map (b: b.hostName) r.builders.anklab;
@@ -114,14 +115,16 @@
               b:
               b.hostName == "rogue" && b.hostPubkey == self.neusis.machines.rogue.hostPubkey && b.systems == [ "aarch64-darwin" ]
             ) r.builders.anklab;
-            curiosity =
+            sparks = map (
+              name:
               let
-                b = lib.findFirst (b: b.hostName == "curiosity") null r.builders.anklab;
+                b = lib.findFirst (b: b.hostName == "sandhi-${name}.leoank.internal") null r.builders.anklab;
               in
               {
-                inherit (b) sshUser systems maxJobs speedFactor;
-                keyMirrored = b.hostPubkey == self.neusis.machines.curiosity.hostPubkey;
-              };
+                inherit (b) sshUser systems maxJobs speedFactor clients;
+                keyMirrored = b.hostPubkey == self.neusis.machines.${name}.hostPubkey;
+              }
+            ) [ "lgspark1" "lgspark4" "lgspark5" ];
             ghost001 =
               let
                 b = lib.findFirst (b: b.hostName == "ghost001") null r.builders.anklab;
@@ -136,7 +139,9 @@
               "spirit"
               "oppy"
               "rogue"
-              "curiosity"
+              "sandhi-lgspark1.leoank.internal"
+              "sandhi-lgspark4.leoank.internal"
+              "sandhi-lgspark5.leoank.internal"
               "ghost001"
             ];
             linuxBuilders = lib.genAttrs [ "spirit" "oppy" ] (_: {
@@ -147,13 +152,15 @@
               vmCapable = true;
             });
             rogueMirrored = true;
-            curiosity = {
-              sshUser = "nixremote";
+            sparks = map (_: {
+              sshUser = "kumar";
               systems = [ "aarch64-linux" ];
-              maxJobs = 8;
-              speedFactor = 4;
+              maxJobs = 6;
+              speedFactor = 3;
+              # rogue only (Ank, 2026-12-11)
+              clients = [ "rogue" ];
               keyMirrored = true;
-            };
+            }) [ 1 4 5 ];
             ghost001 = {
               sshUser = "nixremote";
               systems = [ "aarch64-linux" ];

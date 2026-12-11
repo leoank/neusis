@@ -473,6 +473,35 @@
           };
         };
 
+        # A builder for the fleet (EXP-20261211-htkkp0): `launcher daemon` runs nix's daemon on
+        # stdio in the swap, trusting its clients, and activation writes the wrapper the fleet
+        # key is forced to; off, neither.
+        test-build-server = {
+          expr =
+            let
+              h = eval {
+                imports = [ on ];
+                neusis.proot-home.buildServer.enable = true;
+              };
+              act = h.home.activation.neusisProotHomeLauncher.data;
+            in
+            {
+              daemon = has ''exec "$P" "''${b[@]}" "$N" daemon --stdio --force-trusted'';
+              trustOverride = has "extra-experimental-features = daemon-trust-override";
+              # never the fallback bash: its prompt would corrupt the protocol
+              fails = has "switch | services | exit | tick | daemon) fail()";
+              wrapper = lib.hasInfix "/ssd/alice/state/bin/nix-daemon-build" act;
+              off = lib.hasInfix "nix-daemon-build" home.home.activation.neusisProotHomeLauncher.data;
+            };
+          expected = {
+            daemon = true;
+            trustOverride = true;
+            fails = true;
+            wrapper = true;
+            off = false;
+          };
+        };
+
         test-auto-update-needs-signers = {
           expr =
             (eval {

@@ -62,28 +62,32 @@
             machines = [
               "spirit"
               "oppy"
-              "curiosity"
+              "sandhi-lgspark1.leoank.internal"
+              "sandhi-lgspark4.leoank.internal"
+              "sandhi-lgspark5.leoank.internal"
               "ghost001"
             ];
             sshKey = [ "/etc/nix/remote-build-key" ];
             buildKeyFile = "remote-build-key.age";
             knownHosts = [
-              "curiosity"
               "ghost001"
               "oppy"
+              "sandhi-lgspark1.leoank.internal"
+              "sandhi-lgspark4.leoank.internal"
+              "sandhi-lgspark5.leoank.internal"
               "spirit"
             ];
             failed = [ ];
           };
         };
 
+        # every builder open to any host: not the sparks, which name rogue as their only client
         test-unregistered-host-offers-every-builder = {
           expr = map (m: m.hostName) (onHost "laptop").nix.buildMachines;
           expected = [
             "spirit"
             "oppy"
             "rogue"
-            "curiosity"
             "ghost001"
           ];
         };

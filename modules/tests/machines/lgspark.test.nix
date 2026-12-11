@@ -84,6 +84,7 @@
             in
             {
               inherit (p.tick) schedule;
+              buildServer = p.buildServer.enable;
               inherit (p.autoUpdate) branch testingBranch;
               signers = map (x: x.principal) p.autoUpdate.signers;
               secretsDir = c.age.secretsDir;
@@ -95,6 +96,7 @@
           ) sparks;
           expected = map (name: {
             schedule = "* * * * *";
+            buildServer = true;
             branch = "deploy/canary";
             testingBranch = "testing-${name}";
             signers = map (x: x.principal) self.neusis.registry.signers.anklab;

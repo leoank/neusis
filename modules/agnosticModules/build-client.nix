@@ -21,7 +21,8 @@
 # Each builder entry is an attrset:
 #   { hostName; sshUser; systems; maxJobs; speedFactor;
 #     supportedFeatures; mandatoryFeatures; hostPubkey;
-#     sshKey ? <module default>; }
+#     sshKey ? <module default>; clients ? <every host>; }
+# `clients`, when present, lists the only hosts (by networking.hostName) offered that builder.
 { ... }:
 {
   flake.agnosticModules.build-client =
@@ -32,7 +33,10 @@
     }:
     let
       cfg = config.neusis.services.build-client;
-      keep = b: !(cfg.excludeLocalhost && b.hostName == config.networking.hostName);
+      host = config.networking.hostName;
+      keep =
+        b:
+        !(cfg.excludeLocalhost && b.hostName == host) && (!(b ? clients) || builtins.elem host b.clients);
       active = builtins.filter keep cfg.builders;
     in
     {
@@ -46,9 +50,9 @@
           description = ''
             Builder specs to offer as `nix.buildMachines`. Each entry:
             `{ hostName; sshUser; systems; maxJobs; speedFactor;
-            supportedFeatures; mandatoryFeatures; hostPubkey; sshKey?; }`.
+            supportedFeatures; mandatoryFeatures; hostPubkey; sshKey?; clients?; }`.
             The entry whose `hostName` matches this host is dropped (see
-            `excludeLocalhost`).
+            `excludeLocalhost`), and so is one whose `clients` does not name it.
           '';
         };
 

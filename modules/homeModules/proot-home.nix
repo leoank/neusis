@@ -288,6 +288,13 @@
             description = "Who may sign a head the home switches to (`git verify-commit`, ssh keys).";
           };
         };
+        buildServer.enable = lib.mkEnableOption ''
+          this machine as a nix builder for the fleet: activation writes
+          `<stateDir>/bin/nix-daemon-build`, which runs `launcher daemon`, nix's daemon on stdio
+          over the machine's store in the swap. The account's `~/.ssh/authorized_keys` forces
+          the fleet build key to that path (`restrict,command="…"`), which is the same on every
+          machine sharing the home, so a machine without it runs nothing for the key
+          (EXP-20261209-ge7s2z, EXP-20261211-htkkp0)'';
         launcherText = lib.mkOption {
           type = lib.types.str;
           readOnly = true;
@@ -409,10 +416,19 @@
             '';
 
         # The launcher and the stub as plain files on the real home (bound back into the swap).
-        home.activation.neusisProotHomeLauncher = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+        home.activation.neusisProotHomeLauncher = lib.hm.dag.entryAfter [ "linkGeneration" ] (
+          ''
           run install -D -m 0755 ${cfg.launcher} ${q "${dir}/bin/launcher"}
           run install -D -m 0644 ${pkgs.writeText "bashrc" cfg.stubText} ${q "${cfg.root}/bashrc"}
-        '';
+        ''
+        + lib.optionalString cfg.buildServer.enable ''
+          run install -D -m 0755 ${pkgs.writeText "nix-daemon-build" ''
+            #!/bin/sh
+            # neusis: the fleet build key's forced command on ${cfg.host} (homeModules/proot-home.nix)
+            exec ${q "${dir}/bin/launcher"} daemon
+          ''} ${q "${cfg.stateDir}/bin/nix-daemon-build"}
+        ''
+        );
       };
     };
 }
