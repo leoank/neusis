@@ -124,7 +124,8 @@ from outside proot, that is a subdirectory of the shared home, and nothing else 
 ### Secrets
 
 - **Bundles:** the sparks get only `secrets-base` (gh token, atuin key and session), plus
-  saarthi's node token and the leoank tailnet key, and on lgspark1 also its client token. They
+  saarthi's node token and the leoank tailnet key (for the node and for sandhi), and on
+  lgspark1 also its client token. They
   don't get
   the full `secrets` bundle (Ank, 2026-12-07).
 - **Per-spark keys:** each spark has its own user key `/ssd/kumar/.neusis/id_ed25519` (0600 in a
@@ -246,6 +247,25 @@ sets (EXP-20261209-jygrnc).
 - **Claude's credentials:** no Claude login on the sparks. Their Claude token comes through
   the hub. Until it does, the node's usage poll warns every five minutes that
   `~/.claude/.credentials.json` is missing.
+
+### sandhi on the sparks
+
+- **What runs:** `sandhi up` under dinit on every spark, as `sandhi-lgspark<N>` on leoank
+  (`users/ank/services/sandhi.nix`, sandhi EXP-20261210-re6vgt). It publishes the spark's
+  sshd, so a leoank machine reaches it by name: `ssh kumar@sandhi-lgspark1.leoank` through
+  `sandhi connect`, or `sandhi-lgspark1.tail73031.ts.net` with any client from a machine
+  with sandhi's TUN (rogue, ghost001, curiosity).
+- **What doesn't:** no TUN and no DNS routing on a spark (they need root), so from a spark
+  only `sandhi connect` reaches leoank peers, and nothing writes `~/.ssh/config.d/sandhi`
+  there: `~/.ssh` is the real one every LMB machine shares. For ssh out, pass
+  `-o ProxyCommand='sandhi connect %h %p'`.
+- **State and socket:** on the spark's own disk, `/ssd/kumar/.neusis/sandhi` (its node key)
+  and `/ssd/kumar/.neusis/sandhi.sock`, not in the home on NFS. Log:
+  `/ssd/kumar/.neusis/log/sandhi.log`.
+- **Key:** anklab's leoank key, `sandhiLeoankTsAuthKey`, rekeyed to each spark's user key like
+  the node's `saarthiNodeTailnetKey` (the same source, so the same rekeyed content).
+- **Its DNS server** listens on `127.0.0.1:53053` though nothing routes to it; another user on
+  the spark could ask it for leoank's peer names.
 
 ## Operating it
 

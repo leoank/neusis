@@ -83,8 +83,9 @@
       }
       # The LMB sparks (hosts/lgspark.nix, ADR-0028): the shell, the editor and the agents, behind
       # a swapped $HOME in proot; of the home secrets only gh and atuin, with each spark's own key.
-      # No sandhi or nitya. saarthi's node runs under dinit on the sparks with their own tokens,
-      # which their host bundle imports.
+      # sandhi (no TUN there: no root), its state and socket on the spark's /ssd; no nitya.
+      # saarthi's node and sandhi run under dinit on the sparks, the node with its own token,
+      # which the host bundle imports.
       // lib.genAttrs [ "lgspark1" "lgspark4" "lgspark5" ] (name: [
         self.neusis.features.agnostic.nix-pkgs
         b.kalam-ide
@@ -92,6 +93,8 @@
         b.terminal-life
         b.agent-harness
         b.secrets-base
+        b.sandhi
+        b.sandhi-secrets
         b."host-${name}"
       ])
       # The lab's servers (hosts/cslab.nix): a lean server home like ghost001's, with saarthi's

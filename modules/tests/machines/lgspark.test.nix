@@ -1,6 +1,7 @@
 # Invariants of the LMB sparks (machines/lgspark.nix): home-only machines with ank's home as
 # kumar behind a swapped $HOME in proot (ADR-0028), and home secrets limited to gh and atuin,
-# and saarthi's node token on each, each spark with its own user key.
+# saarthi's node token and the leoank key, each spark with its own user key; sandhi without a
+# TUN, its state on the spark's own disk.
 { self, ... }:
 {
   perSystem =
@@ -132,6 +133,7 @@
             ++ [
               "saarthiLgspark${lib.removePrefix "lgspark" name}NodeToken"
               "saarthiNodeTailnetKey"
+              "sandhiLeoankTsAuthKey"
             ];
             ids = [ "/ssd/kumar/.neusis/id_ed25519" ];
             key = true;
@@ -142,8 +144,8 @@
 
         # saarthi's node on every spark: it and its shell holder under dinit, with the spark's
         # own node token. `saarthi ctl` only on lgspark1 (a client token at a path ctl reads as
-        # written); the others have no client token and no ctl config. No sandhi on any (it
-        # needs systemd).
+        # written); the others have no client token and no ctl config. sandhi under dinit beside
+        # it (test-sandhi-on-every-spark).
         test-saarthi-on-every-spark = {
           expr = map (
             name:
@@ -163,7 +165,6 @@
                 &&
                   lib.hasInfix ''token_file = "/lmb/home/kumar/.config/saarthi/client-token"''
                     c.xdg.configFile."saarthi/ctl.toml".text;
-              sandhi = c.services.sandhi.enable or false;
               failed = t.failedAssertions c;
             }
           ) sparks;
@@ -178,11 +179,49 @@
               "boot"
               "saarthi-node"
               "saarthi-shells"
+              "sandhi"
             ];
             ctl = name == "lgspark1";
             ctlToken = name == "lgspark1";
-            sandhi = false;
             failed = [ ];
+          }) sparks;
+        };
+
+        # sandhi on every spark (users/ank/services/sandhi.nix): `sandhi-<spark>` on leoank with
+        # the spark's sshd published, no TUN (no root), state and socket on /ssd, not the NFS
+        # home; no ssh include, since ~/.ssh is the real one every LMB machine shares.
+        test-sandhi-on-every-spark = {
+          expr = map (
+            name:
+            let
+              c = home name;
+              b = c.services.sandhi.backends.leoank;
+            in
+            {
+              inherit (c.services.sandhi) enable stateDir socket tun;
+              inherit (b) forwards;
+              inherit (b.tailnet) hostname ephemeral;
+              key = b.tailnet.authKeyFile == c.age.secrets.sandhiLeoankTsAuthKey.path;
+              sshInclude = c.home.file ? ".ssh/config.d/sandhi";
+              dinit = c.neusis.proot-home.dinitServices ? sandhi;
+            }
+          ) sparks;
+          expected = map (name: {
+            enable = true;
+            stateDir = "/ssd/kumar/.neusis/sandhi";
+            socket = "/ssd/kumar/.neusis/sandhi.sock";
+            tun = null;
+            forwards = [
+              {
+                port = 22;
+                to = "127.0.0.1:22";
+              }
+            ];
+            hostname = "sandhi-${name}";
+            ephemeral = false;
+            key = true;
+            sshInclude = false;
+            dinit = true;
           }) sparks;
         };
       };

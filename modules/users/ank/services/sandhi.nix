@@ -90,11 +90,15 @@ in
       };
 
       # The binary by its store path: ssh may run from a GUI app without the profile on PATH.
-      home.file.".ssh/config.d/sandhi".text = ''
-        Host *.leoank *.tail73031.ts.net
-          ProxyCommand ${lib.getExe config.services.sandhi.package} connect %h %p
-      '';
-      programs.ssh.includes = [ "config.d/sandhi" ];
+      # Not in a spark's proot home, whose ~/.ssh is the real one every LMB machine shares
+      # (neusis.proot-home.bindBack), where a store path in the proot store means nothing.
+      home.file.".ssh/config.d/sandhi" = lib.mkIf (!(config.neusis.proot-home.enable or false)) {
+        text = ''
+          Host *.leoank *.tail73031.ts.net
+            ProxyCommand ${lib.getExe config.services.sandhi.package} connect %h %p
+        '';
+      };
+      programs.ssh.includes = lib.mkIf (!(config.neusis.proot-home.enable or false)) [ "config.d/sandhi" ];
     };
 
   # The leoank key as a home secret (with the `secrets` bundle, where the home has them;

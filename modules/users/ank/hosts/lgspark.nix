@@ -12,6 +12,11 @@
 # deploy/canary, or testing-<spark> when that is on top of it, like comin on rogue, switching to a
 # head signed by an anklab signer (EXP-20261209-jygrnc, ADR-0031).
 #
+# sandhi on every spark (users/ank/services/sandhi.nix; sandhi EXP-20261210-re6vgt): its own
+# leoank identity `sandhi-<spark>` publishing the spark's sshd, so leoank machines reach it by
+# name, and `sandhi connect` out. No TUN or DNS routing (no root). Its state, socket and key
+# on the spark's local /ssd, not the NFS home; under dinit like the node.
+#
 # saarthi's node on every spark, with its shell holder, under dinit in the swap; its node token
 # (`saarthiLgspark<N>NodeToken`, minted from the hub's admin page, so the hub is not told of it
 # here) and the tailnet key are home secrets. `saarthi ctl` cannot reach the hub from a spark
@@ -64,6 +69,12 @@ let
           "${config.home.homeDirectory}/.config/saarthi/client-token";
       };
 
+      # sandhi's state (its node key) and socket on the spark's own disk, beside the launcher's
+      services.sandhi = {
+        stateDir = "/ssd/kumar/.neusis/sandhi";
+        socket = "/ssd/kumar/.neusis/sandhi.sock";
+      };
+
       neusis.proot-home = {
         enable = true;
         host = name;
@@ -75,6 +86,7 @@ let
         services = [
           "saarthi-node"
           "saarthi-shells"
+          "sandhi"
         ];
         # ssh, and the lab cache's signing key, so a spark pushes with the key jobs use
         # (ADR-0028; EXP-20261207-h8n9nd)
