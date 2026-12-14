@@ -1,0 +1,9 @@
+R 1 oppy up 41.7 MB/s, down 343.2 MB/s
+R 1 sandhi ping: pong from sandhi-lgspark4 via derp ghost in 96.1 ms pong from sandhi-lgspark4 via derp ghost in 96.2 ms sandhi-lgspark4: 10 answered, not direct yet 
+R 1 sandhi peer:   path       relay derp ghost 
+R 2 one flow run 1: 0.5 MB/s
+R 2 one flow run 2: 0.5 MB/s
+R 3 four flows run 1: each 0.3 0.4 0.4 0.3 MB/s; aggregate 1.4 MB/s
+R 3 four flows run 2: each 0.4 0.4 0.4 0.4 MB/s; aggregate 1.5 MB/s
+R 4 one flow 128 MB: 0.4 MB/s; oppy: top 5.3%; ; lgspark4: 
+R 4 sandhi peer after:   path       relay derp ghost 

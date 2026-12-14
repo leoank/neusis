@@ -1,0 +1,21 @@
+== tx limits, lgspark4
+  qdisc mq 0: root 
+  qdisc fq_codel 0: parent :14 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+  qdisc fq_codel 0: parent :13 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+  Pause parameters for enp1s0f0np0:
+  Autonegotiate:	off
+  RX:		on
+  TX:		on
+  
+== tx limits, lgspark3
+  qdisc mq 0: root 
+  qdisc fq_codel 0: parent :14 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+  qdisc fq_codel 0: parent :13 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+  Pause parameters for enp1s0f0np0:
+  Autonegotiate:	off
+  RX:		on
+  TX:		on
+  
+write lgspark4 -> lgspark3: 13.53 Gb/s
+== counter deltas, lgspark4 (sender)
+== counter deltas, lgspark3 (receiver)

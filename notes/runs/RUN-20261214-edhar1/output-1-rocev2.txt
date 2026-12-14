@@ -1,0 +1,35 @@
+== 1. devices
+lgspark4:
+  rocep1s0f0    enp1s0f0np0    <mac> ACTIVE   200 Gb/sec (4X HDR) gid1 <link-local>
+  rocep1s0f1    enp1s0f1np1    <mac> ACTIVE   200 Gb/sec (2X NDR) gid1 <link-local>
+  roceP2p1s0f0  enP2p1s0f0np0  <mac> ACTIVE   200 Gb/sec (4X HDR) gid1 <link-local>
+  roceP2p1s0f1  enP2p1s0f1np1  <mac> ACTIVE   200 Gb/sec (2X NDR) gid1 <link-local>
+lgspark3:
+  rocep1s0f0    enp1s0f0np0    <mac> ACTIVE   200 Gb/sec (4X HDR) gid1 <link-local>
+  rocep1s0f1    enp1s0f1np1    <mac> ACTIVE   200 Gb/sec (2X NDR) gid1 <link-local>
+  roceP2p1s0f0  enP2p1s0f0np0  <mac> ACTIVE   200 Gb/sec (4X HDR) gid1 <link-local>
+  roceP2p1s0f1  enP2p1s0f1np1  <mac> ACTIVE   200 Gb/sec (2X NDR) gid1 <link-local>
+perftest: Version: 6.20
+== 2. map lgspark4 -> lgspark3 (2 s writes, 64 KiB)
+  rocep1s0f0    -> rocep1s0f0    FAIL Failed to modify QP 296 to RTR
+  rocep1s0f0    -> roceP2p1s0f0  FAIL Failed to modify QP 297 to RTR
+  rocep1s0f0    -> rocep1s0f1    FAIL Failed to modify QP 298 to RTR
+  rocep1s0f0    -> roceP2p1s0f1  FAIL Failed to modify QP 299 to RTR
+  roceP2p1s0f0  -> rocep1s0f0    FAIL Failed to modify QP 424 to RTR
+  roceP2p1s0f0  -> roceP2p1s0f0  FAIL Failed to modify QP 425 to RTR
+  roceP2p1s0f0  -> rocep1s0f1    FAIL Failed to modify QP 426 to RTR
+  roceP2p1s0f0  -> roceP2p1s0f1  FAIL Failed to modify QP 427 to RTR
+  rocep1s0f1    -> rocep1s0f0    FAIL Failed to modify QP 553 to RTR
+  rocep1s0f1    -> roceP2p1s0f0  FAIL Failed to modify QP 554 to RTR
+  rocep1s0f1    -> rocep1s0f1    FAIL Failed to modify QP 556 to RTR
+  rocep1s0f1    -> roceP2p1s0f1  FAIL Failed to modify QP 557 to RTR
+  roceP2p1s0f1  -> rocep1s0f0    FAIL Failed to modify QP 694 to RTR
+  roceP2p1s0f1  -> roceP2p1s0f0  FAIL Failed to modify QP 697 to RTR
+  roceP2p1s0f1  -> rocep1s0f1    FAIL Failed to modify QP 698 to RTR
+  roceP2p1s0f1  -> roceP2p1s0f1  FAIL Failed to modify QP 699 to RTR
+connected pairs: none
+== 3. bandwidth and latency on the connected pairs
+== 4. lgspark2 over lgspark4's port 1
+  enp1s0f1np1: 
+  enP2p1s0f1np1: 
+  management address: bash: line 1: /dev/tcp/lgspark2/22: No route to host

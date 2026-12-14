@@ -1,0 +1,17 @@
+== PCIe lgspark4
+  rocep1s0f0    32.0 GT/s PCIe x4 (max 32.0 GT/s PCIe x4)
+  rocep1s0f1    32.0 GT/s PCIe x4 (max 32.0 GT/s PCIe x4)
+  roceP2p1s0f0  32.0 GT/s PCIe x4 (max 32.0 GT/s PCIe x4)
+  roceP2p1s0f1  32.0 GT/s PCIe x4 (max 32.0 GT/s PCIe x4)
+== PCIe lgspark3
+  rocep1s0f0    32.0 GT/s PCIe x4 (max 32.0 GT/s PCIe x4)
+  rocep1s0f1    32.0 GT/s PCIe x4 (max 32.0 GT/s PCIe x4)
+  roceP2p1s0f0  32.0 GT/s PCIe x4 (max 32.0 GT/s PCIe x4)
+  roceP2p1s0f1  32.0 GT/s PCIe x4 (max 32.0 GT/s PCIe x4)
+== rocep1s0f0, 5 s each
+write lgspark3 -> lgspark4 (client lgspark3): 108.88 Gb/s
+write lgspark4 -> lgspark3 (client lgspark4): 13.46 Gb/s
+read by lgspark3 (data lgspark4 -> lgspark3): 13.52 Gb/s
+read by lgspark4 (data lgspark3 -> lgspark4): 80.47 Gb/s
+send lgspark3 -> lgspark4: 108.70 Gb/s
+== roceP2p1s0f0, write lgspark3 -> lgspark4: 108.81 Gb/s

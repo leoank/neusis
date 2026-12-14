@@ -1,0 +1,31 @@
+== counters before
+lgspark4 rocep1s0f0: lifespan=10 local_ack_timeout_err=348 req_cqe_error=4802 req_cqe_flush_error=4746 req_transport_retries_exceeded=56 roce_adp_retrans=379 roce_slow_restart_cnps=727 rx_write_requests=4000 port_rcv_data=30063145 port_rcv_packets=1624170 port_xmit_data=38159824617 port_xmit_packets=139511313 unicast_rcv_packets=1624170 unicast_xmit_packets=139511313 
+lgspark3 rocep1s0f0: lifespan=10 local_ack_timeout_err=24 req_cqe_error=4 req_transport_retries_exceeded=4 roce_adp_retrans=27 roce_slow_restart_cnps=51 rx_write_requests=1313172 port_rcv_data=31227479651 port_rcv_packets=114165509 port_xmit_data=29973235 port_xmit_packets=1619299 unicast_rcv_packets=114165509 unicast_xmit_packets=1619299 
+lgspark4 roceP2p1s0f0: lifespan=10 local_ack_timeout_err=348 req_cqe_error=4602 req_cqe_flush_error=4546 req_transport_retries_exceeded=56 roce_adp_retrans=388 roce_slow_restart_cnps=736 rx_write_requests=4000 port_rcv_data=28847029 port_rcv_packets=1558434 port_xmit_data=37116140748 port_xmit_packets=135696120 unicast_rcv_packets=1558434 unicast_xmit_packets=135696120 
+lgspark3 roceP2p1s0f0: lifespan=10 local_ack_timeout_err=18 req_cqe_error=3 req_transport_retries_exceeded=3 roce_adp_retrans=22 roce_slow_restart_cnps=40 rx_write_requests=1263582 port_rcv_data=30358513420 port_rcv_packets=110989027 port_xmit_data=28938986 port_xmit_packets=1563396 unicast_rcv_packets=110989027 unicast_xmit_packets=1563396 
+== netdev mtu / pause
+lgspark4 enp1s0f0np0 mtu 1500; active_mtu 1024
+lgspark4 enP2p1s0f0np0 mtu 1500; active_mtu 
+  			active_mtu:		1024 (3)
+  			link_layer:		Ethernet
+== one function, rocep1s0f0 -> rocep1s0f0, 5 s
+write: 13.50 Gb/s
+read:  80.57 Gb/s
+send:  13.54 Gb/s
+write, 4 KiB messages: 13.76 Gb/s
+write, 8 MiB messages: 12.73 Gb/s
+write, bidirectional: 118.43 Gb/s
+== both functions of port 0 at once (rocep1s0f0->rocep1s0f0, roceP2p1s0f0->roceP2p1s0f0), 4 QPs, 5 s
+rocep1s0f0: 13.43 Gb/s; roceP2p1s0f0: 13.37 Gb/s
+== counters after
+lgspark4 rocep1s0f0: lifespan=10 local_ack_timeout_err=348 req_cqe_error=4802 req_cqe_flush_error=4746 req_transport_retries_exceeded=56 roce_adp_retrans=379 roce_slow_restart_cnps=727 rx_write_requests=1040968 port_rcv_data=31689599358 port_rcv_packets=119859672 port_xmit_data=51123910580 port_xmit_packets=189056527 unicast_rcv_packets=119859672 unicast_xmit_packets=189056527 
+lgspark3 rocep1s0f0: lifespan=10 local_ack_timeout_err=24 req_cqe_error=4 req_transport_retries_exceeded=4 roce_adp_retrans=27 roce_slow_restart_cnps=51 rx_read_requests=768577 rx_write_requests=3762893 port_rcv_data=44191565614 port_rcv_packets=163710723 port_xmit_data=31689509448 port_xmit_packets=119854801 unicast_rcv_packets=163710723 unicast_xmit_packets=119854801 
+lgspark4 roceP2p1s0f0: lifespan=10 local_ack_timeout_err=348 req_cqe_error=4602 req_cqe_flush_error=4546 req_transport_retries_exceeded=56 roce_adp_retrans=388 roce_slow_restart_cnps=736 rx_write_requests=4000 port_rcv_data=31527753 port_rcv_packets=1703338 port_xmit_data=39357094716 port_xmit_packets=143887864 unicast_rcv_packets=1703338 unicast_xmit_packets=143887864 
+lgspark3 roceP2p1s0f0: lifespan=10 local_ack_timeout_err=18 req_cqe_error=3 req_transport_retries_exceeded=3 roce_adp_retrans=22 roce_slow_restart_cnps=40 rx_write_requests=1391578 port_rcv_data=32599467388 port_rcv_packets=119180771 port_xmit_data=31619710 port_xmit_packets=1708300 unicast_rcv_packets=119180771 unicast_xmit_packets=1708300 
+== CPU/NUMA: which CPUs perftest ran on is not pinned; lscpu summary
+  CPU(s):                                  20
+  Model name:                              Cortex-X925
+  CPU(s) scaling MHz:                      100%
+  Model name:                              Cortex-A725
+  CPU(s) scaling MHz:                      100%
+  NUMA node(s):                            1

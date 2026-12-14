@@ -1,0 +1,105 @@
+== 1. devices
+lgspark4:
+  rocep1s0f0    enp1s0f0np0    <mac> ACTIVE   200 Gb/sec (4X HDR) gid1 <link-local>
+  rocep1s0f1    enp1s0f1np1    <mac> ACTIVE   200 Gb/sec (2X NDR) gid1 <link-local>
+  roceP2p1s0f0  enP2p1s0f0np0  <mac> ACTIVE   200 Gb/sec (4X HDR) gid1 <link-local>
+  roceP2p1s0f1  enP2p1s0f1np1  <mac> ACTIVE   200 Gb/sec (2X NDR) gid1 <link-local>
+lgspark3:
+  rocep1s0f0    enp1s0f0np0    <mac> ACTIVE   200 Gb/sec (4X HDR) gid1 <link-local>
+  rocep1s0f1    enp1s0f1np1    <mac> ACTIVE   200 Gb/sec (2X NDR) gid1 <link-local>
+  roceP2p1s0f0  enP2p1s0f0np0  <mac> ACTIVE   200 Gb/sec (4X HDR) gid1 <link-local>
+  roceP2p1s0f1  enP2p1s0f1np1  <mac> ACTIVE   200 Gb/sec (2X NDR) gid1 <link-local>
+perftest: Version: 6.20
+== 2. map lgspark4 -> lgspark3 (2 s writes, 64 KiB)
+  rocep1s0f0    -> rocep1s0f0    OK 13.52 Gb/s (avg)
+  rocep1s0f0    -> roceP2p1s0f0  OK 13.50 Gb/s (avg)
+  rocep1s0f0    -> rocep1s0f1    OK 0.000000 Gb/s (avg)
+  rocep1s0f0    -> roceP2p1s0f1  OK 0.000000 Gb/s (avg)
+  roceP2p1s0f0  -> rocep1s0f0    OK 13.41 Gb/s (avg)
+  roceP2p1s0f0  -> roceP2p1s0f0  OK 13.41 Gb/s (avg)
+  roceP2p1s0f0  -> rocep1s0f1    OK 0.000000 Gb/s (avg)
+  roceP2p1s0f0  -> roceP2p1s0f1  OK 0.000000 Gb/s (avg)
+  rocep1s0f1    -> rocep1s0f0    OK 0.000000 Gb/s (avg)
+  rocep1s0f1    -> roceP2p1s0f0  OK 0.000000 Gb/s (avg)
+  rocep1s0f1    -> rocep1s0f1    OK 0.000000 Gb/s (avg)
+  rocep1s0f1    -> roceP2p1s0f1  OK 0.000000 Gb/s (avg)
+  roceP2p1s0f1  -> rocep1s0f0    OK 0.000000 Gb/s (avg)
+  roceP2p1s0f1  -> roceP2p1s0f0  OK 0.000000 Gb/s (avg)
+  roceP2p1s0f1  -> rocep1s0f1    OK 0.000000 Gb/s (avg)
+  roceP2p1s0f1  -> roceP2p1s0f1  OK 0.000000 Gb/s (avg)
+connected pairs: rocep1s0f0:rocep1s0f0 rocep1s0f0:roceP2p1s0f0 rocep1s0f0:rocep1s0f1 rocep1s0f0:roceP2p1s0f1 roceP2p1s0f0:rocep1s0f0 roceP2p1s0f0:roceP2p1s0f0 roceP2p1s0f0:rocep1s0f1 roceP2p1s0f0:roceP2p1s0f1 rocep1s0f1:rocep1s0f0 rocep1s0f1:roceP2p1s0f0 rocep1s0f1:rocep1s0f1 rocep1s0f1:roceP2p1s0f1 roceP2p1s0f1:rocep1s0f0 roceP2p1s0f1:roceP2p1s0f0 roceP2p1s0f1:rocep1s0f1 roceP2p1s0f1:roceP2p1s0f1
+== 3. bandwidth and latency on the connected pairs
+-- rocep1s0f0 -> rocep1s0f0, one function, 1 QP, 5 s: OK 13.49 Gb/s (avg)
+-- rocep1s0f0 -> rocep1s0f0, one function, 4 QPs, 5 s: OK 13.21 Gb/s (avg)
+-- rocep1s0f0 -> rocep1s0f0, one function, 8 QPs, 1 MiB, 5 s: OK 12.68 Gb/s (avg)
+-- rocep1s0f0 -> rocep1s0f0, latency (2 B writes): t_typical 1.45 us, t_avg 1.45 us
+-- rocep1s0f0 -> roceP2p1s0f0, one function, 1 QP, 5 s: OK 13.51 Gb/s (avg)
+-- rocep1s0f0 -> roceP2p1s0f0, one function, 4 QPs, 5 s: OK 13.20 Gb/s (avg)
+-- rocep1s0f0 -> roceP2p1s0f0, one function, 8 QPs, 1 MiB, 5 s: OK 12.68 Gb/s (avg)
+-- rocep1s0f0 -> roceP2p1s0f0, latency (2 B writes): t_typical 1.46 us, t_avg 1.51 us
+-- rocep1s0f0 -> rocep1s0f1, one function, 1 QP, 5 s: FAIL  Completion with error at client
+-- rocep1s0f0 -> rocep1s0f1, one function, 4 QPs, 5 s: FAIL  Completion with error at client
+-- rocep1s0f0 -> rocep1s0f1, one function, 8 QPs, 1 MiB, 5 s: FAIL  Completion with error at client
+-- rocep1s0f0 -> rocep1s0f1, latency (2 B writes): FAIL
+-- rocep1s0f0 -> roceP2p1s0f1, one function, 1 QP, 5 s: FAIL  Completion with error at client
+-- rocep1s0f0 -> roceP2p1s0f1, one function, 4 QPs, 5 s: FAIL  Completion with error at client
+-- rocep1s0f0 -> roceP2p1s0f1, one function, 8 QPs, 1 MiB, 5 s: FAIL  Completion with error at client
+-- rocep1s0f0 -> roceP2p1s0f1, latency (2 B writes): FAIL
+-- roceP2p1s0f0 -> rocep1s0f0, one function, 1 QP, 5 s: OK 13.44 Gb/s (avg)
+-- roceP2p1s0f0 -> rocep1s0f0, one function, 4 QPs, 5 s: OK 13.13 Gb/s (avg)
+-- roceP2p1s0f0 -> rocep1s0f0, one function, 8 QPs, 1 MiB, 5 s: OK 12.62 Gb/s (avg)
+-- roceP2p1s0f0 -> rocep1s0f0, latency (2 B writes): t_typical 1.46 us, t_avg 1.51 us
+-- roceP2p1s0f0 -> roceP2p1s0f0, one function, 1 QP, 5 s: OK 13.43 Gb/s (avg)
+-- roceP2p1s0f0 -> roceP2p1s0f0, one function, 4 QPs, 5 s: OK 13.45 Gb/s (avg)
+-- roceP2p1s0f0 -> roceP2p1s0f0, one function, 8 QPs, 1 MiB, 5 s: OK 12.62 Gb/s (avg)
+-- roceP2p1s0f0 -> roceP2p1s0f0, latency (2 B writes): t_typical 1.46 us, t_avg 1.58 us
+-- roceP2p1s0f0 -> rocep1s0f1, one function, 1 QP, 5 s: FAIL  Completion with error at client
+-- roceP2p1s0f0 -> rocep1s0f1, one function, 4 QPs, 5 s: FAIL  Completion with error at client
+-- roceP2p1s0f0 -> rocep1s0f1, one function, 8 QPs, 1 MiB, 5 s: FAIL  Completion with error at client
+-- roceP2p1s0f0 -> rocep1s0f1, latency (2 B writes): FAIL
+-- roceP2p1s0f0 -> roceP2p1s0f1, one function, 1 QP, 5 s: FAIL  Completion with error at client
+-- roceP2p1s0f0 -> roceP2p1s0f1, one function, 4 QPs, 5 s: FAIL  Completion with error at client
+-- roceP2p1s0f0 -> roceP2p1s0f1, one function, 8 QPs, 1 MiB, 5 s: FAIL  Completion with error at client
+-- roceP2p1s0f0 -> roceP2p1s0f1, latency (2 B writes): FAIL
+-- rocep1s0f1 -> rocep1s0f0, one function, 1 QP, 5 s: FAIL  Completion with error at client
+-- rocep1s0f1 -> rocep1s0f0, one function, 4 QPs, 5 s: FAIL  Completion with error at client
+-- rocep1s0f1 -> rocep1s0f0, one function, 8 QPs, 1 MiB, 5 s: FAIL  Completion with error at client
+-- rocep1s0f1 -> rocep1s0f0, latency (2 B writes): FAIL
+-- rocep1s0f1 -> roceP2p1s0f0, one function, 1 QP, 5 s: FAIL  Completion with error at client
+-- rocep1s0f1 -> roceP2p1s0f0, one function, 4 QPs, 5 s: FAIL  Completion with error at client
+-- rocep1s0f1 -> roceP2p1s0f0, one function, 8 QPs, 1 MiB, 5 s: FAIL  Completion with error at client
+-- rocep1s0f1 -> roceP2p1s0f0, latency (2 B writes): FAIL
+-- rocep1s0f1 -> rocep1s0f1, one function, 1 QP, 5 s: FAIL  Completion with error at client
+-- rocep1s0f1 -> rocep1s0f1, one function, 4 QPs, 5 s: FAIL  Completion with error at client
+-- rocep1s0f1 -> rocep1s0f1, one function, 8 QPs, 1 MiB, 5 s: FAIL  Completion with error at client
+-- rocep1s0f1 -> rocep1s0f1, latency (2 B writes): FAIL
+-- rocep1s0f1 -> roceP2p1s0f1, one function, 1 QP, 5 s: FAIL  Completion with error at client
+-- rocep1s0f1 -> roceP2p1s0f1, one function, 4 QPs, 5 s: FAIL  Completion with error at client
+-- rocep1s0f1 -> roceP2p1s0f1, one function, 8 QPs, 1 MiB, 5 s: FAIL  Completion with error at client
+-- rocep1s0f1 -> roceP2p1s0f1, latency (2 B writes): FAIL
+-- roceP2p1s0f1 -> rocep1s0f0, one function, 1 QP, 5 s: FAIL  Completion with error at client
+-- roceP2p1s0f1 -> rocep1s0f0, one function, 4 QPs, 5 s: FAIL  Completion with error at client
+-- roceP2p1s0f1 -> rocep1s0f0, one function, 8 QPs, 1 MiB, 5 s: FAIL  Completion with error at client
+-- roceP2p1s0f1 -> rocep1s0f0, latency (2 B writes): FAIL
+-- roceP2p1s0f1 -> roceP2p1s0f0, one function, 1 QP, 5 s: FAIL  Completion with error at client
+-- roceP2p1s0f1 -> roceP2p1s0f0, one function, 4 QPs, 5 s: FAIL  Completion with error at client
+-- roceP2p1s0f1 -> roceP2p1s0f0, one function, 8 QPs, 1 MiB, 5 s: FAIL  Completion with error at client
+-- roceP2p1s0f1 -> roceP2p1s0f0, latency (2 B writes): FAIL
+-- roceP2p1s0f1 -> rocep1s0f1, one function, 1 QP, 5 s: FAIL  Completion with error at client
+-- roceP2p1s0f1 -> rocep1s0f1, one function, 4 QPs, 5 s: FAIL  Completion with error at client
+-- roceP2p1s0f1 -> rocep1s0f1, one function, 8 QPs, 1 MiB, 5 s: FAIL  Completion with error at client
+-- roceP2p1s0f1 -> rocep1s0f1, latency (2 B writes): FAIL
+-- roceP2p1s0f1 -> roceP2p1s0f1, one function, 1 QP, 5 s: FAIL  Completion with error at client
+-- roceP2p1s0f1 -> roceP2p1s0f1, one function, 4 QPs, 5 s: FAIL  Completion with error at client
+-- roceP2p1s0f1 -> roceP2p1s0f1, one function, 8 QPs, 1 MiB, 5 s: FAIL  Completion with error at client
+-- roceP2p1s0f1 -> roceP2p1s0f1, latency (2 B writes): FAIL
+-- both functions of lgspark4 port 0 at once, 4 QPs each, 5 s:
+   roceP2p1s0f0:roceP2p1s0f1 FAIL  Completion with error at client
+   rocep1s0f0:roceP2p1s0f1 FAIL  Completion with error at client
+-- both functions of lgspark4 port 1 at once, 4 QPs each, 5 s:
+   rocep1s0f1:roceP2p1s0f1 FAIL  Completion with error at client
+   roceP2p1s0f1:roceP2p1s0f1 FAIL  Completion with error at client
+== 4. lgspark2 over lgspark4's port 1
+  enp1s0f1np1: 
+  enP2p1s0f1np1: 
+  management address: bash: line 1: /dev/tcp/lgspark2/22: No route to host
