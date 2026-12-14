@@ -30,6 +30,8 @@ let
       ];
       ank.host.name = name;
       ank.host.saarthiCtl = false;
+      # anklab-iroh, the iroh backend (services/sandhi.nix), on karkinos first
+      ank.host.sandhiIroh = name == "karkinos";
 
       neusis.service.secrets = {
         userPubkey = lib.fileContents ../../../secrets/ank/${name}UserKey.pub;

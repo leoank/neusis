@@ -600,6 +600,8 @@
               "leoank.internal"
               "--domain"
               "runxi.internal"
+              "--domain"
+              "anklab-iroh.internal"
             ];
             mosh = "mosh -p 60001:60010 --experimental-remote-ip=local";
             moshInstalled = true;
@@ -622,6 +624,12 @@
                 inherit (b.runxi.tailnet) hostname authKeyFile;
               };
               runxiKey = home.age.secrets.sandhiRunxiTsAuthKey.rekeyFile;
+              # anklab-iroh, the iroh backend: its key a home secret of rogue's own
+              iroh = {
+                inherit (b.anklab-iroh.iroh) keyFile relay;
+                members = builtins.attrNames b.anklab-iroh.iroh.peers;
+              };
+              irohKey = home.age.secrets.sandhiIrohKey.rekeyFile;
               backends = builtins.attrNames b;
               onPath = t.hasPkg "sandhi" home.home.packages;
               sshInclude = home.home.file.".ssh/config.d/sandhi".text;
@@ -658,13 +666,24 @@
               authKeyFile = "/Users/ank/.config/sandhi/runxi-authkey";
             };
             runxiKey = ../../secrets/anklab/runxiTsAuthKey.age;
+            iroh = {
+              keyFile = "/Users/ank/.config/sandhi/iroh-key";
+              relay = "https://sandhi-iroh.leoank.me/";
+              members = [
+                "ghost001"
+                "karkinos"
+                "rogue"
+              ];
+            };
+            irohKey = ../../secrets/ank/rogueSandhiIrohKey.age;
             backends = [
+              "anklab-iroh"
               "leoank"
               "runxi"
             ];
             onPath = true;
             sshInclude = ''
-              Host *.leoank *.tail73031.ts.net
+              Host *.leoank *.anklab-iroh *.tail73031.ts.net
                 ProxyCommand ${lib.getExe home.services.sandhi.package} connect %h %p
             '';
             keyPath = "/Users/ank/.config/sandhi/leoank-authkey";

@@ -60,6 +60,15 @@
             `sandhiRunxiTsAuthKey` rekeyed for this home.
           '';
         };
+        sandhiIroh = lib.mkOption {
+          type = lib.types.bool;
+          default = false;
+          description = ''
+            sandhi on anklab-iroh here, the iroh backend (sandhi ADR-0014), as `<name>` in
+            its roster (services/sandhi.nix). Needs the secret `<name>SandhiIrohKey`: a home
+            secret rekeyed for this home, or on ghost001 a system secret.
+          '';
+        };
         runsSaarthiHub = lib.mkOption {
           type = lib.types.bool;
           default = false;

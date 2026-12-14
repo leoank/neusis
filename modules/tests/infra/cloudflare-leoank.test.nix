@@ -24,6 +24,11 @@
               builtins.filter (r: r ? hostname) tf.resource.cloudflare_zero_trust_tunnel_cloudflared_config.ghost001.config.ingress
             );
             tokenOutput = tf.output ? tunnel_token_ghost001;
+            # sandhi's iroh relay, DNS-only to ghost001's address from tf.env (not the repo)
+            relayRecord = {
+              inherit (tf.resource.cloudflare_dns_record.record_sandhi_iroh) name type content proxied;
+              secret = tf.variable.ghost001_public_ip.sensitive;
+            };
             encrypted = tf.terraform.encryption.state.enforced;
             check = self.checks.${system} ? tofu-validate-cloudflare-leoank;
           };
@@ -34,6 +39,13 @@
             catchAll = "http_status:404";
             routes = [ "lean.leoank.me=http://localhost:8123" ];
             tokenOutput = true;
+            relayRecord = {
+              name = "sandhi-iroh.leoank.me";
+              type = "A";
+              content = "\${var.ghost001_public_ip}";
+              proxied = false;
+              secret = true;
+            };
             encrypted = true;
             check = true;
           };

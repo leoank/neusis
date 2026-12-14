@@ -182,7 +182,8 @@
             tunnel = cfg.neusis.services.cloudflare-tunnel.enable;
             tunnelToken = cfg.neusis.services.cloudflare-tunnel.tokenFile == cfg.age.secrets.cfTunnelToken.path;
             # leoank's peer relay with its port open (EXP-20261211-kdyfte); the own derper was
-            # tried and removed (EXP-20261214-ed8pcx): nothing public on 443 or 3478
+            # tried and removed (EXP-20261214-ed8pcx): nothing public on 3478; 443 and UDP 7842
+            # are sandhi's iroh relay (users/ank/services/sandhi.nix)
             leoankRelay = cfg.systemd.services ? tailscale-relay-leoank;
             derper = cfg.systemd.services ? leoank-derper;
             publicTcp = cfg.networking.firewall.allowedTCPPorts;
@@ -224,8 +225,12 @@
             tunnelToken = true;
             leoankRelay = true;
             derper = false;
-            publicTcp = [ 22 ];
+            publicTcp = [
+              22
+              443
+            ];
             publicUdp = [
+              7842
               40000
               41641
             ];
@@ -501,6 +506,7 @@
             domains = [
               "~tail73031.ts.net"
               "~leoank.internal"
+              "~anklab-iroh.internal"
             ];
             resolved = true;
           };
@@ -553,16 +559,57 @@
               authKeyFile = cfg.age.secrets.sandhiLeoankTsAuthKey.path;
               ephemeral = false;
             };
-            backends = [ "leoank" ];
+            backends = [
+              "anklab-iroh"
+              "leoank"
+            ];
             onPath = true;
             sshInclude = ''
-              Host *.leoank *.tail73031.ts.net
+              Host *.leoank *.anklab-iroh *.tail73031.ts.net
                 ProxyCommand ${lib.getExe home.services.sandhi.package} connect %h %p
             '';
             keyOwner = "ank";
             key = ../../secrets/anklab/leoankTsAuthKey.age;
             restart = "always";
             linger = true;
+          };
+        };
+
+        # anklab-iroh, the iroh backend (sandhi ADR-0014): ghost001's key a system secret owned
+        # by ank, homed on the relay that runs here, sandhi-iroh.leoank.me, which serves only
+        # the roster's ids, with a certificate of its own.
+        test-sandhi-iroh = {
+          expr =
+            let
+              i = home.services.sandhi.backends.anklab-iroh;
+              r = cfg.services.sandhi-relay;
+            in
+            {
+              inherit (i.iroh) keyFile relay;
+              members = builtins.attrNames i.iroh.peers;
+              forwards = map (f: f.port) i.forwards;
+              keyOwner = cfg.age.secrets.sandhiIrohKey.owner;
+              key = cfg.age.secrets.sandhiIrohKey.rekeyFile;
+              relayOn = r.enable;
+              inherit (r) url tls openFirewall;
+              allow = r.allow == builtins.attrValues i.iroh.peers;
+            };
+          expected = {
+            keyFile = "/run/agenix/sandhiIrohKey";
+            relay = "https://sandhi-iroh.leoank.me/";
+            members = [
+              "ghost001"
+              "karkinos"
+              "rogue"
+            ];
+            forwards = [ 22 ] ++ lib.range 60001 60010;
+            keyOwner = "ank";
+            key = ../../secrets/ank/ghost001SandhiIrohKey.age;
+            relayOn = true;
+            url = "https://sandhi-iroh.leoank.me/";
+            tls = "letsencrypt";
+            openFirewall = true;
+            allow = true;
           };
         };
 

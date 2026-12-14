@@ -67,11 +67,15 @@
             generated = true;
             identity = [ "/home/ank/.config/neusis/id_ed25519" ];
             store = "ank-${n}";
-            deployed = lib.sort lib.lessThan [
-              "saarthi${lib.toUpper (lib.substring 0 1 n) + lib.substring 1 (-1) n}NodeToken"
-              "saarthiNodeTailnetKey"
-              "sandhiLeoankTsAuthKey"
-            ];
+            deployed = lib.sort lib.lessThan (
+              [
+                "saarthi${lib.toUpper (lib.substring 0 1 n) + lib.substring 1 (-1) n}NodeToken"
+                "saarthiNodeTailnetKey"
+                "sandhiLeoankTsAuthKey"
+              ]
+              # anklab-iroh on karkinos first
+              ++ lib.optional (n == "karkinos") "sandhiIrohKey"
+            );
           }) servers;
         };
 

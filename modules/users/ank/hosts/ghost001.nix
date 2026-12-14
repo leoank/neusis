@@ -11,6 +11,8 @@
       runsSaarthiHub = true;
       # sandhi's TUN (services/sandhi.nix): machines/ghost001.nix makes sandhi0.
       sandhiTun = true;
+      # and anklab-iroh, the iroh backend whose relay runs here (services/sandhi.nix)
+      sandhiIroh = true;
     };
   };
 }

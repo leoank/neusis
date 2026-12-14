@@ -26,6 +26,7 @@
         state-encryption
         cloudflare-provider
         cloudflare-tunnel
+        cloudflare-records
         {
           neusis.cloudflare.zones = [ "leoank.me" ];
 
@@ -39,6 +40,15 @@
               lean.hostname = "lean.leoank.me";
               lean.service = "http://localhost:8123";
             };
+          };
+
+          # sandhi's iroh relay on ghost001 (users/ank/services/sandhi.nix), reached on the
+          # machine itself: TLS of its own and QUIC address discovery, which a tunnel cannot
+          # carry. ghost001's reserved address is TF_VAR_ghost001_public_ip in tf.env, never
+          # in the repo.
+          neusis.cloudflare.records.sandhi-iroh = {
+            hostname = "sandhi-iroh.leoank.me";
+            variable = "ghost001_public_ip";
           };
         }
       ];

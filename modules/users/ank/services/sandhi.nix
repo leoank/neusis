@@ -34,6 +34,15 @@
 # Where the TUN is, leoank's peers also have sandhi's own short names, which do not depend on
 # the system tailscaled's tailnet (sandhi ADR-0012): `ssh sandhi-ghost001.leoank.internal`,
 # `ping`, `mosh` and anything else; HTTPS by them fails certificate checks.
+#
+# Where the host bundle sets `ank.host.sandhiIroh`, the machine is also on anklab-iroh, an iroh
+# backend (sandhi ADR-0014): sandhi to sandhi by endpoint id, with no control server and never
+# through a tailnet. Each machine's key is a secret of its own, `<host>SandhiIrohKey`, made by
+# `EDITOR="sandhi key new" agenix edit` (its id, printed then, goes in `irohRoster`); the relay
+# every member is homed on is ghost001's, `sandhi-iroh.leoank.me` (the `sandhi-relay` feature
+# below, serving only the roster's ids). The same forwards as on leoank but yajna's hub;
+# `ssh rogue.anklab-iroh`, and where the TUN is, `rogue.anklab-iroh.internal` for any program
+# once the machine routes `anklab-iroh.internal` to sandhi (machines/<host>.nix).
 { ... }:
 let
   # leoank's MagicDNS domain, so `<peer>.tail73031.ts.net` goes through sandhi; one list for
@@ -48,6 +57,27 @@ let
       domains = domains ++ [ "leoank.internal" ];
     };
   };
+  # anklab-iroh's members by endpoint id (`sandhi key id`), and the relay they are homed on
+  irohRoster = {
+    rogue = "0e76836163af7826a7100587213d8acb41a4e45279ff2aa8ddc41a1e672b79e1";
+    ghost001 = "16b6160bc364a847b0db832d82606fd2fb42facc6d95944d81d441385d56746b";
+    karkinos = "86e01eed1ea4a72d2d1279f92c2b2393c237d55a306576fe1550ce62eff5b263";
+  };
+  irohRelay = "sandhi-iroh.leoank.me";
+  # ssh and mosh-server, published on every backend
+  forwards =
+    lib:
+    [
+      {
+        port = 22;
+        to = "127.0.0.1:22";
+      }
+    ]
+    ++ map (port: {
+      inherit port;
+      to = "127.0.0.1:${toString port}";
+      protocol = "udp";
+    }) (lib.range 60001 60010);
 in
 {
   flake-file.inputs.sandhi = {
@@ -82,18 +112,8 @@ in
         enable = true;
         backends.leoank = {
           inherit domains;
-          forwards = [
-            {
-              port = 22;
-              to = "127.0.0.1:22";
-            }
-          ]
-          # mosh-server's ports
-          ++ map (port: {
-            inherit port;
-            to = "127.0.0.1:${toString port}";
-            protocol = "udp";
-          }) (lib.range 60001 60010)
+          forwards =
+            forwards lib
           # ghost001 runs yajna's hub (yajna ADR-0049, EXP-20261214-g3c206): every machine's
           # yajna node dials it here, `sandhi-ghost001.tail73031.ts.net:7465`
           ++ lib.optional (h.name == "ghost001") {
@@ -110,6 +130,14 @@ in
           tailnet = {
             hostname = "sandhi-${h.name}";
             authKeyFile = config.age.secrets.sandhiRunxiTsAuthKey.path;
+          };
+        };
+        backends.anklab-iroh = lib.mkIf h.sandhiIroh {
+          forwards = forwards lib;
+          iroh = {
+            keyFile = if home then config.age.secrets.sandhiIrohKey.path else "/run/agenix/sandhiIrohKey";
+            relay = "https://${irohRelay}/";
+            peers = irohRoster;
           };
         };
       };
@@ -134,7 +162,7 @@ in
       # (neusis.proot-home.bindBack), where a store path in the proot store means nothing.
       home.file.".ssh/config.d/sandhi" = lib.mkIf (!proot) {
         text = ''
-          Host *.leoank *.tail73031.ts.net
+          Host *.leoank ${lib.optionalString h.sandhiIroh "*.anklab-iroh "}*.tail73031.ts.net
             ProxyCommand ${lib.getExe config.services.sandhi.package} connect %h %p
         '';
       };
@@ -165,10 +193,29 @@ in
           rekeyFile = ../../../secrets/anklab/runxiTsAuthKey.age;
           path = "${config.home.homeDirectory}/.config/sandhi/runxi-authkey";
         };
+        # this machine's anklab-iroh key, where the host is on it
+        sandhiIrohKey = lib.mkIf h.sandhiIroh {
+          rekeyFile = ../../../secrets/ank/${h.name}SandhiIrohKey.age;
+          path = "${config.home.homeDirectory}/.config/sandhi/iroh-key";
+        };
       };
     };
 
   # What sandhi's TUN needs from root, for ank's sandhi on the machines that import it.
   flake.neusis.features.nixos.sandhi = system;
   flake.neusis.features.darwin.sandhi = system;
+
+  # The relay anklab-iroh's members are homed on (sandhi's `nixosModules.sandhi-relay`, which
+  # the machine imports too): `https://sandhi-iroh.leoank.me/`, a DNS-only record to the
+  # machine (infra/cloudflare-leoank.nix), with a Let's Encrypt certificate of its own, TCP 443
+  # and UDP 7842 open (infra/oci-anklab.nix), for the roster's ids only.
+  flake.neusis.features.nixos.sandhi-relay = {
+    services.sandhi-relay = {
+      enable = true;
+      url = "https://${irohRelay}/";
+      contact = "ank@leoank.me";
+      allow = builtins.attrValues irohRoster;
+      openFirewall = true;
+    };
+  };
 }

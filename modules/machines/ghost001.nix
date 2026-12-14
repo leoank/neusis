@@ -57,6 +57,12 @@
           # DNS through resolved (users/ank/services/sandhi.nix, sandhi ADR-0010).
           inputs.sandhi.nixosModules.sandhi
           self.neusis.features.nixos.sandhi
+          # the relay anklab-iroh's members are homed on, sandhi-iroh.leoank.me (TCP 443 and
+          # UDP 7842 open in oci-anklab; users/ank/services/sandhi.nix)
+          inputs.sandhi.nixosModules.sandhi-relay
+          self.neusis.features.nixos.sandhi-relay
+          # ank's sandhi is on anklab-iroh here: its own names for that backend's peers
+          { networking.sandhi.domains = [ "anklab-iroh.internal" ]; }
           # a peer relay for leoank, so rogue and the sparks skip the shared DERP
           # (EXP-20261211-kdyfte; UDP 40000 open in oci-anklab)
           self.neusis.features.nixos.leoank-peer-relay
@@ -148,6 +154,11 @@
         # key, for the dutavas's first join and if the tailnet logs it out.
         age.secrets.sandhiLeoankTsAuthKey = {
           rekeyFile = ../secrets/anklab/leoankTsAuthKey.age;
+          owner = "ank";
+        };
+        # and its anklab-iroh key (sandhi ADR-0014), made by `sandhi key new` as agenix's editor
+        age.secrets.sandhiIrohKey = {
+          rekeyFile = ../secrets/ank/ghost001SandhiIrohKey.age;
           owner = "ank";
         };
 
