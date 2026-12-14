@@ -9,6 +9,11 @@
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
   };
+  # The yajna node on every home with this bundle (yajna ADR-0049): every notebook of the
+  # machine, always on, on its socket and a token-guarded loopback port (`yajna node url`).
+  # Where the host sets `ank.host.yajnaHubLink`, it also holds a link to the yajna hub on
+  # ghost001 (ADR-0050) with the token the hub issued for it, the home secret
+  # `yajna<Name>HubToken`; through `sandhi connect` where sandhi has no TUN.
   flake.neusis.users.ank.hmBundles.yajna =
     {
       config,
@@ -18,6 +23,9 @@
     }:
     let
       yajna = inputs.yajna.packages.${pkgs.stdenv.hostPlatform.system}.yajna;
+      h = config.ank.host;
+      Name = lib.toUpper (lib.substring 0 1 h.name) + lib.substring 1 (-1) h.name;
+      hubToken = "yajna${Name}HubToken";
       # yajna's dynamic zsh completion (subcommands, flags, the notebook's
       # IDs). The hook asks the `yajna` on PATH as you type, so generating it
       # once at build time stays right across updates and costs nothing at
@@ -27,6 +35,26 @@
       '';
     in
     {
+      imports = [ inputs.yajna.homeManagerModules.node ];
+      services.yajna-node = {
+        enable = true;
+        package = yajna;
+        hub = lib.mkIf h.yajnaHubLink {
+          url = "http://sandhi-ghost001.tail73031.ts.net:7465";
+          tokenFile = config.age.secrets.${hubToken}.path;
+          proxyCommand = lib.mkIf (!h.sandhiTun) "sandhi connect %h %p";
+        };
+      };
+      # the token as a home secret; on darwin at a fixed path, which launchd's arguments
+      # need (agenix's default is under a per-user temporary directory)
+      age.secrets = lib.mkIf h.yajnaHubLink {
+        ${hubToken} = {
+          rekeyFile = ../../../secrets/ank + "/${hubToken}.age";
+        }
+        // lib.optionalAttrs pkgs.stdenv.isDarwin {
+          path = "${config.home.homeDirectory}/.config/yajna/hub-token";
+        };
+      };
       home.packages = [ yajna ];
       # initContent runs after compinit (oh-my-zsh.sh, or completionInit
       # without it), which compdef needs
@@ -44,5 +72,24 @@
         sandhi = "${config.home.homeDirectory}/workspace/repos/leoank/sandhi/main"
         yajna = "${config.home.homeDirectory}/workspace/chaos/yajna/main"
       '';
+    };
+
+  # The yajna hub (yajna ADR-0050) on ghost001, where sandhi forwards leoank's port 7465 to
+  # it (services/sandhi.nix): every machine's node dials it and holds a link, and a browser
+  # with a client token reaches each node at /m/<node>/. Its tokens live in its state
+  # directory (~/.local/state/yajna/hub): `yajna hub token new node <host>`, `… new client
+  # <device> --grant <node>:<notebook>:<read|write>`, `… list`, `… revoke <id>`.
+  flake.neusis.users.ank.hmBundles.yajna-hub =
+    { pkgs, ... }:
+    let
+      yajna = inputs.yajna.packages.${pkgs.stdenv.hostPlatform.system}.yajna;
+    in
+    {
+      imports = [ inputs.yajna.homeManagerModules.hub ];
+      services.yajna-hub = {
+        enable = true;
+        package = yajna;
+      };
+      home.packages = [ yajna ];
     };
 }

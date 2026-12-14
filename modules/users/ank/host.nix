@@ -69,6 +69,16 @@
             secret rekeyed for this home, or on ghost001 a system secret.
           '';
         };
+        yajnaHubLink = lib.mkOption {
+          type = lib.types.bool;
+          default = false;
+          description = ''
+            This machine's yajna node holds a link to the yajna hub on ghost001 (yajna
+            ADR-0050; dev/yajna.nix). Needs the token the hub issued for it
+            (`yajna hub token new node <name>` on ghost001) as the home secret
+            `yajna<Name>HubToken`.
+          '';
+        };
         runsSaarthiHub = lib.mkOption {
           type = lib.types.bool;
           default = false;

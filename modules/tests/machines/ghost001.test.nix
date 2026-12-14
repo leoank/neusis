@@ -343,6 +343,30 @@
           };
         };
 
+        # yajna's hub (yajna ADR-0050) as ank's user service, on loopback where sandhi forwards
+        # leoank's 7465, kept running by linger
+        test-yajna-hub = {
+          expr =
+            let
+              s = home.systemd.user.services.yajna-hub;
+            in
+            {
+              command = lib.drop 1 (lib.splitString " " (lib.concatStringsSep " " (lib.toList s.Service.ExecStart)));
+              restart = s.Service.Restart;
+              onPath = t.hasPkg "yajna" home.home.packages;
+            };
+          expected = {
+            command = [
+              "hub"
+              "run"
+              "--listen"
+              "127.0.0.1:7465"
+            ];
+            restart = "on-failure";
+            onPath = true;
+          };
+        };
+
         # ank's atuin syncs with the shared key and session, system secrets linked where
         # atuin looks, since ghost001's home has no secrets bundle.
         test-atuin-shares-key-and-session = {

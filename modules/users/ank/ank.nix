@@ -66,6 +66,8 @@
         ghost001 = everywhere ++ [
           b.host-ghost001
           b.server
+          # yajna's hub (dev/yajna.nix, yajna ADR-0050)
+          b.yajna-hub
         ];
         # N1X laptop (GNOME): the workstation bundles for sessions on the machine. Its home
         # secrets decrypt with curiosity's own user key (hosts/curiosity.nix), not ank's.

@@ -483,6 +483,32 @@
           };
         };
 
+        # yajna's node (yajna ADR-0049): every notebook, always on; no hub link until rogue's
+        # token is a secret (ank.host.yajnaHubLink)
+        test-yajna-node = {
+          expr =
+            let
+              a = home.launchd.agents.yajna-node;
+            in
+            {
+              inherit (a) enable;
+              args = lib.drop 1 a.config.ProgramArguments;
+              keepAlive = a.config.KeepAlive;
+              gitOnPath = lib.hasInfix "-git-" a.config.EnvironmentVariables.PATH;
+            };
+          expected = {
+            enable = true;
+            args = [
+              "node"
+              "run"
+              "--port"
+              "7464"
+            ];
+            keepAlive = true;
+            gitOnPath = true;
+          };
+        };
+
         # cargo-sweep trims ~/workspace's target/ dirs daily (rogue's disk filled, 2026-11-27).
         test-cargo-sweep = {
           expr =
