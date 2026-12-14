@@ -482,7 +482,12 @@ built its own home in a few minutes; lgspark1's launcher took 15 minutes, mostly
 - [ ] **The sparks as builders, in use:** after canary carries ADR-0032 and rogue switches,
   check that `/etc/nix/machines` lists the three sparks and that a real aarch64-linux build
   lands on one. Not yet measured: several sparks building at once.
-- [ ] **A faster path from off-site:** a relay of our own (derper, or a Tailscale peer relay)
-  near London, or finding which firewall blocks the direct path (EXP-20261211-jrh3xy).
+- [ ] **A faster path from off-site.** Measured so far:
+  - the peer relay on ghost001 is kept;
+  - an own derper didn't help one flow;
+  - a direct path is CPU-bound in the spark's sandhi.
+
+  What sets the rate on each path, and the next steps in order, are in
+  ANA-20261214-jx094z.
 - [ ] **Keep-awake** is refused by the spark's logind (no polkit rule). Harmless: a spark does
   not sleep.

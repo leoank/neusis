@@ -8,10 +8,10 @@ harness: claude-code
 session_id: dd19f2b9-9049-468a-90f4-cca36fb4e07c
 host: rogue
 started: 2026-12-14T13:07+00:00
-finished: null
-created_entities: [EXP-20261214-ed8n6r, RUN-20261214-edhar1, EXP-20261214-ed8pcx, RUN-20261214-eszv5t]
+finished: 2026-12-14T16:40+00:00
+created_entities: [EXP-20261214-ed8n6r, RUN-20261214-edhar1, EXP-20261214-ed8pcx, RUN-20261214-eszv5t, ANA-20261214-jx094z]
 edited_entities: []
-outcome: pending          # done | failed | aborted | pending
+outcome: done             # done | failed | aborted | pending
 created: 2026-12-14
 author: agent:claude
 ---
@@ -47,3 +47,10 @@ Ank, 2026-12-14:
   - the sparks' build daemon dropped connections during a build;
   - victoriametrics on ghost001 was crash-looping (permission denied on `/srv`);
   - the first tarball for lgspark3 was incomplete (xargs split the tar calls).
+- **Wrap-up:**
+  - committed in five commits: lgspark3, `tcpPorts`, the derper, the notes, and the
+    victoriametrics fix;
+  - the victoriametrics crash loop came from the reprovision's new ids: files re-owned and
+    ids pinned;
+  - wrote the network write-up (ANA-20261214-jx094z) and a brief report for Scientific
+    Computing (given to Ank in the chat).
