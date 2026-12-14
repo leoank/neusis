@@ -25,6 +25,7 @@
 let
   sparks = [
     "lgspark1"
+    "lgspark3"
     "lgspark4"
     "lgspark5"
   ];

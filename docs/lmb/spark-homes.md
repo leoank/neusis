@@ -1,7 +1,7 @@
 # ank's homes on the LMB sparks: how they were built, how they work, what is left
 
 A reference for agents and humans who pick this work up. It covers how ank's neusis home came
-to run on the DGX Sparks of the MRC LMB (`lgspark1`, `lgspark4`, `lgspark5`): what was tried,
+to run on the DGX Sparks of the MRC LMB (`lgspark1`, `lgspark3`, `lgspark4`, `lgspark5`): what was tried,
 what the design is and why, how to operate it, what went wrong on the way, and the open work.
 For Nix on the lab's machines in general (proot, the binary cache, SLURM jobs) read
 [`compute.md`](compute.md) first. This page assumes it.
@@ -463,7 +463,22 @@ built its own home in a few minutes; lgspark1's launcher took 15 minutes, mostly
   Check `log/tick.log` and the node after the first one.
 - [ ] **The proot and nix binaries are hand-placed** on each spark's `/ssd`, not built or
   checked by neusis. A new spark needs them first.
-- [ ] **lgspark2** has been down since November; add it when it answers.
+- [ ] **lgspark3** (online 2026-12-14) is installed like the others:
+  - `proot-exp` binaries copied from lgspark4, with the same checksums;
+  - its own user key, rekeyed secrets and saarthi node token;
+  - in rogue's builders.
+
+  Left to check: its first switch from canary, which waits for main with lgspark3 to reach
+  canary. Until then the tick logs a failed switch every hour.
+- [ ] **lgspark2** has been down since November. Its management address still gives "No route
+  to host", but it is cabled to lgspark4's fast port 1. It answered there over IPv6 link-local
+  on 2026-12-14 and refused kumar's key, until NetworkManager dropped that port's addresses.
+- [ ] **The direct fabric** (EXP-20261214-ed8n6r):
+  - the cabling is lgspark2 — lgspark4 (port 1), lgspark4 (port 0) — lgspark3;
+  - RDMA works as kumar with RoCE v1 GIDs (`-x 0`): 1.45 µs, and 109 Gb/s per function from
+    lgspark3 to lgspark4;
+  - **lgspark4 → lgspark3 is capped at 13.5 Gb/s** with no errors. Root is needed to find
+    out why; it's for Scientific Computing, along with addresses on the ports.
 - [ ] **The sparks as builders, in use:** after canary carries ADR-0032 and rogue switches,
   check that `/etc/nix/machines` lists the three sparks and that a real aarch64-linux build
   lands on one. Not yet measured: several sparks building at once.

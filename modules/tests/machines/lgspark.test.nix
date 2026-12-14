@@ -10,6 +10,7 @@
       t = self.neusis.lib.tests;
       sparks = [
         "lgspark1"
+        "lgspark3"
         "lgspark4"
         "lgspark5"
       ];
@@ -30,11 +31,7 @@
           expected = {
             homes = map (n: "ank@${n}") sparks;
             systems = [ ];
-            platform = [
-              "aarch64-linux"
-              "aarch64-linux"
-              "aarch64-linux"
-            ];
+            platform = map (_: "aarch64-linux") sparks;
           };
         };
 

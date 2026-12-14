@@ -127,7 +127,7 @@ p some-command        # anything else that needs /nix in view
 The short version; everything else (design, operating table, incidents, open work) is in
 [`spark-homes.md`](spark-homes.md). ADR-0028.
 
-**Status:** in use on lgspark1, 4 and 5 since 2026-12-08. The `~/.bashrc` line is in place, so
+**Status:** in use on lgspark1, 4 and 5 since 2026-12-08, and on lgspark3 since 2026-12-14. The `~/.bashrc` line is in place, so
 every interactive ssh login to a spark lands in that spark's own zsh.
 
 - **What it is:** `ank@lgspark<N>`, home-only machines in the registry (no system; user

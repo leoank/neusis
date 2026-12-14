@@ -31,6 +31,7 @@
             # ank's home only: the LMB sparks (ADR-0028) and the lab's servers
             homes = [
               "lgspark1"
+              "lgspark3"
               "lgspark4"
               "lgspark5"
               "oppy"
@@ -42,6 +43,7 @@
               "ghost001"
               "karkinos"
               "lgspark1"
+              "lgspark3"
               "lgspark4"
               "lgspark5"
               "oppy"
@@ -124,7 +126,7 @@
                 inherit (b) sshUser systems maxJobs speedFactor clients;
                 keyMirrored = b.hostPubkey == self.neusis.machines.${name}.hostPubkey;
               }
-            ) [ "lgspark1" "lgspark4" "lgspark5" ];
+            ) [ "lgspark1" "lgspark3" "lgspark4" "lgspark5" ];
             ghost001 =
               let
                 b = lib.findFirst (b: b.hostName == "ghost001") null r.builders.anklab;
@@ -140,6 +142,7 @@
               "oppy"
               "rogue"
               "sandhi-lgspark1.leoank.internal"
+              "sandhi-lgspark3.leoank.internal"
               "sandhi-lgspark4.leoank.internal"
               "sandhi-lgspark5.leoank.internal"
               "ghost001"
@@ -160,7 +163,7 @@
               # rogue only (Ank, 2026-12-11)
               clients = [ "rogue" ];
               keyMirrored = true;
-            }) [ 1 4 5 ];
+            }) [ 1 3 4 5 ];
             ghost001 = {
               sshUser = "nixremote";
               systems = [ "aarch64-linux" ];
@@ -181,6 +184,7 @@
               "ghost001"
               "karkinos"
               "lgspark1"
+              "lgspark3"
               "lgspark4"
               "lgspark5"
               "oppy"

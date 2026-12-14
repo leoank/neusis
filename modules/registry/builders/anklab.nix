@@ -90,7 +90,7 @@ in
     mandatoryFeatures = [ ];
     hostPubkey = m.${name}.hostPubkey;
     clients = [ m.rogue.hostname ];
-  }) [ "lgspark1" "lgspark4" "lgspark5" ]
+  }) [ "lgspark1" "lgspark3" "lgspark4" "lgspark5" ]
   ++ [
     # ghost001 (OCI A1, 4 OCPUs): offered mainly to exercise the builder
     # stack on a NixOS host; low priority and two slots so real work still

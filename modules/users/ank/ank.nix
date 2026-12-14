@@ -86,7 +86,7 @@
       # sandhi (no TUN there: no root), its state and socket on the spark's /ssd; no nitya.
       # saarthi's node and sandhi run under dinit on the sparks, the node with its own token,
       # which the host bundle imports.
-      // lib.genAttrs [ "lgspark1" "lgspark4" "lgspark5" ] (name: [
+      // lib.genAttrs [ "lgspark1" "lgspark3" "lgspark4" "lgspark5" ] (name: [
         self.neusis.features.agnostic.nix-pkgs
         b.kalam-ide
         b.neusis-cli

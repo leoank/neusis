@@ -124,6 +124,7 @@
               "spirit"
               "oppy"
               "sandhi-lgspark1.leoank.internal"
+              "sandhi-lgspark3.leoank.internal"
               "sandhi-lgspark4.leoank.internal"
               "sandhi-lgspark5.leoank.internal"
               "ghost001"
