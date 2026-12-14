@@ -1,0 +1,8 @@
+OBS control user@_Restart 10s,5,no,100ms,continue
+OBS restart user@_Restart 10s,5,on-failure,100ms,continue
+OBS spaced user@_Restart 10s,5,on-failure,5s,continue
+OBS oomd user@_Restart 10s,5,no,100ms,continue
+OBS control sigkill.back_after_s none-within-60
+OBS control sigkill.state failed signal 0
+OBS restart sigkill.back_after_s 0.8
+OBS spaced sigkill.back_after_s 5.7

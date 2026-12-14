@@ -112,3 +112,4 @@ rejects a bare link here. Newest last.
 - [[EXP-20261211-jrh3xy]] Is the 2.4 MB/s between rogue off-site and the sparks set by the DERP relay both routes go through, or by rogue's eduroam uplink — would a relay of Ank's own raise it?
 - [[EXP-20261211-kdyfte]] Does a Tailscale peer relay on ghost001, in the leoank tailnet, carry rogue's sandhi traffic to the sparks faster than Tailscale's shared DERP?
 - [[EXP-20261211-r7c47h]] Why does rogue reach the sparks at only ~7 MB/s through the peer relay on ghost001 — a per-flow window over the long round trip, or a capacity limit somewhere on the path?
+- [[EXP-20261214-byawhm]] Does Restart=on-failure on user@.service bring a lingering user's manager and services back after the kernel OOM killer kills it, and does systemd-oomd on user slices act before the kernel OOM killer on a machine without swap?
