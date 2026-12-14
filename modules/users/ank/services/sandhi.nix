@@ -93,7 +93,13 @@ in
             inherit port;
             to = "127.0.0.1:${toString port}";
             protocol = "udp";
-          }) (lib.range 60001 60010);
+          }) (lib.range 60001 60010)
+          # ghost001 runs yajna's hub (yajna ADR-0049, EXP-20261214-g3c206): every machine's
+          # yajna node dials it here, `sandhi-ghost001.tail73031.ts.net:7465`
+          ++ lib.optional (h.name == "ghost001") {
+            port = 7465;
+            to = "127.0.0.1:7465";
+          };
           tailnet = {
             hostname = "sandhi-${h.name}";
             authKeyFile =
