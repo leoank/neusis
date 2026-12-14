@@ -128,8 +128,15 @@
         # running with nobody logged in. Its hub token is a system secret owned by ank,
         # decrypted with the host key (no personal key on this host).
         users.users.ank.linger = true;
-        # The node's spawn root: saarthi refuses to start when a spawn root is missing.
-        systemd.tmpfiles.rules = [ "d /home/ank/workspace 0755 ank users -" ];
+        systemd.tmpfiles.rules = [
+          # The node's spawn root: saarthi refuses to start when a spawn root is missing.
+          "d /home/ank/workspace 0755 ank users -"
+          # atuin's directory, where the atuin secrets below are linked: agenix makes a missing
+          # parent of a secret's `path` as root, and atuin then cannot create its database. On a
+          # fresh home (the 2026-12-11 reprovision) its daemon crash-looped and every shell hung
+          # in `atuin history start`. `d` also takes over a directory agenix already made.
+          "d /home/ank/.local/share/atuin 0700 ank users -"
+        ];
         age.secrets.saarthiGhost001NodeToken = {
           rekeyFile = ../secrets/ank/saarthiGhost001NodeToken.age;
           owner = "ank";

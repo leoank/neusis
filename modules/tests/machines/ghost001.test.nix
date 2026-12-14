@@ -350,9 +350,12 @@
             atuin = home.programs.atuin.enable;
             key = { inherit (cfg.age.secrets.atuinKey) path owner; };
             session = { inherit (cfg.age.secrets.atuinSession) path owner; };
+            # agenix would make the directory root's, and atuin could not write its database
+            dirOwnedByAnk = lib.elem "d /home/ank/.local/share/atuin 0700 ank users -" cfg.systemd.tmpfiles.rules;
           };
           expected = {
             atuin = true;
+            dirOwnedByAnk = true;
             key = {
               path = "/home/ank/.local/share/atuin/key";
               owner = "ank";
