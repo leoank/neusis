@@ -60,8 +60,6 @@
           # a peer relay for leoank, so rogue and the sparks skip the shared DERP
           # (EXP-20261211-kdyfte; UDP 40000 open in oci-anklab)
           self.neusis.features.nixos.leoank-peer-relay
-          # leoank's own DERP for nodes without UDP (EXP-20261214-ed8pcx)
-          self.neusis.features.nixos.leoank-derper
           # Public hostnames under leoank.me (cloudflare-leoank stack).
           self.nixosModules.cloudflare-tunnel
           # auto-updates: comin follows ghost001's deploy group (stable,
