@@ -46,6 +46,7 @@
             option = true;
             modules = [
               "cloudflare-provider"
+              "cloudflare-records"
               "cloudflare-tunnel"
               "grafana-cloud"
               "oci-image"

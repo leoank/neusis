@@ -89,6 +89,7 @@
             nixosModules = true;
             terranix = [
               "cloudflare-provider"
+              "cloudflare-records"
               "cloudflare-tunnel"
               "grafana-cloud"
               "oci-image"

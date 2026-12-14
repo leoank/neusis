@@ -71,6 +71,7 @@
         ./terranixModules/oci/instance.nix
         ./terranixModules/cloudflare/provider.nix
         ./terranixModules/cloudflare/tunnel.nix
+        ./terranixModules/cloudflare/records.nix
         ./terranixModules/grafana-cloud.nix
         ./agnosticModules/cloudflare-tunnel.nix
         ./features/nixos/oci-guest.nix
