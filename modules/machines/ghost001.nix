@@ -220,11 +220,15 @@
             ];
           };
         };
+        # Fixed ids, since /srv outlives the root disk: after the 2026-12-11 reprovision the new
+        # system allocated 992/990 where the files on /srv had 991/989, and the service failed on
+        # "permission denied" for three days. These are the ids it has had since.
         users.users.victoriametrics = {
           isSystemUser = true;
           group = "victoriametrics";
+          uid = 992;
         };
-        users.groups.victoriametrics = { };
+        users.groups.victoriametrics.gid = 990;
 
         neusis.services.secrets = {
           enable = true;

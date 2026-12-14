@@ -276,6 +276,11 @@
               # DynamicUser's ProtectSystem=strict would make /srv read-only
               readWritePaths = s.serviceConfig ? ReadWritePaths;
               systemUser = cfg.users.users.victoriametrics.isSystemUser;
+              # pinned, so a new root disk keeps the owner of what is on /srv
+              ids = {
+                inherit (cfg.users.users.victoriametrics) uid;
+                inherit (cfg.users.groups.victoriametrics) gid;
+              };
               # made by the unit, as root, once /srv is mounted
               dirMade = lib.any (
                 c: lib.hasPrefix "+" c && lib.hasSuffix "install -d -m 0700 -o victoriametrics -g victoriametrics /srv/victoriametrics" c
@@ -287,6 +292,10 @@
             DynamicUser = false;
             User = "victoriametrics";
             Group = "victoriametrics";
+            ids = {
+              uid = 992;
+              gid = 990;
+            };
             readWritePaths = false;
             systemUser = true;
             dirMade = true;
@@ -532,7 +541,15 @@
                 inherit port;
                 to = "127.0.0.1:${toString port}";
                 protocol = "udp";
-              }) (lib.range 60001 60010);
+              }) (lib.range 60001 60010)
+              # yajna's hub, on ghost001 only
+              ++ [
+                {
+                  port = 7465;
+                  to = "127.0.0.1:7465";
+                  protocol = "tcp";
+                }
+              ];
               domains = [ "tail73031.ts.net" ];
               hostname = "sandhi-ghost001";
               authKeyFile = cfg.age.secrets.sandhiLeoankTsAuthKey.path;
