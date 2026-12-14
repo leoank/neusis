@@ -108,6 +108,27 @@
           ];
         };
 
+        # `tcpPorts` adds one TCP rule from anywhere per port (ghost001's leoank derper,
+        # EXP-20261214-ed8pcx)
+        test-tcp-ports-add-a-rule-each = {
+          expr =
+            map (r: {
+              inherit (r) source;
+              port = r.tcp_options.min;
+            })
+              (lib.filter (r: r.protocol == "6") (eval {
+                cidr = "10.42.0.0/16";
+                publicSsh = false;
+                tcpPorts = [ 443 ];
+              }).resource.oci_core_security_list.anklab.ingress_security_rules);
+          expected = [
+            {
+              source = "0.0.0.0/0";
+              port = 443;
+            }
+          ];
+        };
+
         test-ssh-allowlist-makes-one-rule-per-cidr = {
           expr = map (r: r.source) (tcp22 allowlisted);
           expected = [
