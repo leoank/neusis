@@ -174,7 +174,7 @@ Status line format: `<date> <time TZ> — <phase/milestone> — <what>`.
   `5a34f2c`). Image `oci-base-aarch64` is AVAILABLE and A1-compatible.
   `oci-anklab` apply: VCN/subnet/IGW/route/security list, ghost001
   (A1.Flex 4/24, launched in 46 s — capacity was there), 150 GB data
-  volume attached, bronze backup policy, reserved IP 129.80.54.71. First
+  volume attached, bronze backup policy, a reserved IP (its address kept out of the repo). First
   boot over SSH: NixOS 26.05 aarch64, EFI, root grown to 49 GB, `sdb` =
   data disk (unformatted), fetch-ssh-keys/sshd/networkd active. Both
   states committed (ciphertext). Next: `neusis cloud bootstrap ghost001`.
