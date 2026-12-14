@@ -35,8 +35,13 @@
             # to false for tailnet-only access.
             publicSsh = true;
             # ghost001's peer relay for leoank (features/nixos/leoank-peer-relay.nix,
-            # EXP-20261211-kdyfte)
-            udpPorts = [ 40000 ];
+            # EXP-20261211-kdyfte), and its derper's STUN and DERP (leoank-derper.nix,
+            # EXP-20261214-ed8pcx)
+            udpPorts = [
+              40000
+              3478
+            ];
+            tcpPorts = [ 443 ];
           };
 
           # Always Free A1 budget: 4 OCPUs / 24 GB and 200 GB of block

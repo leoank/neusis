@@ -181,6 +181,19 @@
             # cloudflared connector fed by the agenix tunnel token
             tunnel = cfg.neusis.services.cloudflare-tunnel.enable;
             tunnelToken = cfg.neusis.services.cloudflare-tunnel.tokenFile == cfg.age.secrets.cfTunnelToken.path;
+            # leoank's peer relay and own DERP, with their ports open (EXP-20261211-kdyfte,
+            # EXP-20261214-ed8pcx)
+            leoankRelays = lib.all (u: cfg.systemd.services ? ${u}) [
+              "tailscale-relay-leoank"
+              "leoank-derper"
+            ];
+            leoankPorts = {
+              tcp = lib.elem 443 cfg.networking.firewall.allowedTCPPorts;
+              udp = lib.all (p: lib.elem p cfg.networking.firewall.allowedUDPPorts) [
+                40000
+                3478
+              ];
+            };
             # GC during builds on the 100 GB root
             inherit (cfg.nix.settings) min-free max-free;
             # builds stay off /srv, where they stalled the hub's SQLite (EXP-20261207-mpedww)
@@ -216,6 +229,11 @@
             flakes = true;
             tunnel = true;
             tunnelToken = true;
+            leoankRelays = true;
+            leoankPorts = {
+              tcp = true;
+              udp = true;
+            };
             min-free = 5 * 1024 * 1024 * 1024;
             max-free = 15 * 1024 * 1024 * 1024;
             buildsOffSrv = true;
