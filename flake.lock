@@ -1363,11 +1363,11 @@
         "yajna": "yajna"
       },
       "locked": {
-        "lastModified": 1797018829,
-        "narHash": "sha256-ddKDXh78yOy4//JmanmdgFc7IMNQb/43yppXpsuYYW0=",
+        "lastModified": 1797339532,
+        "narHash": "sha256-vtgQxsNosyrYXmiZF7FVMBbmFEz0gvmPRrF8dETOQek=",
         "owner": "leoank",
         "repo": "saarthi",
-        "rev": "ebf30a1e8dabb3c3b622d7967fbf25e5c298cc3b",
+        "rev": "eb92ad4d6acb002ad15e6738e73d0e6e54d6a1b2",
         "type": "github"
       },
       "original": {
@@ -1387,11 +1387,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797273539,
-        "narHash": "sha256-/RELA1YG6AOPAZvB0C0kPdH8tOPOREyDre0H7EQ0bqU=",
+        "lastModified": 1797340137,
+        "narHash": "sha256-o/50k9do5tLAAj/tSRpzsv37evtJ9aw7BpRud838WCY=",
         "owner": "leoank",
         "repo": "sandhi",
-        "rev": "3c00c27fd80178e66a1b0345ff09e3eb9851b9f0",
+        "rev": "9ae8f700e22f5cab5eecfe46275b816f9c14b494",
         "type": "github"
       },
       "original": {
@@ -1746,11 +1746,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795535945,
-        "narHash": "sha256-N+y4pU5gJdcY/Qh2ABTqyVVmBzvuEWTm+YheO+r2MiI=",
+        "lastModified": 1797275816,
+        "narHash": "sha256-nPnbtPEAaRo8yrNzHcbTEVQHgrtL2z96E8SVCVQDQkE=",
         "owner": "leoank",
         "repo": "yajna",
-        "rev": "b37b3c98855dba9e40603131737aa9730b443af8",
+        "rev": "48d053c291f9d45d1eb1a0a98e92346bddc9a5da",
         "type": "github"
       },
       "original": {
