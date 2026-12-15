@@ -14,6 +14,8 @@
       ank.host.name = "rogue";
       # sandhi's TUN (services/sandhi.nix): machines/rogue.nix runs the root helper.
       ank.host.sandhiTun = true;
+      # rogue's yajna node links to the hub on ghost001 (dev/yajna.nix, yajna ADR-0050)
+      ank.host.yajnaHubLink = true;
       # and sandhi on runxi too, rogue's system tailnet, as `sandhi-rogue` (services/sandhi.nix)
       ank.host.sandhiRunxi = true;
       # and anklab-iroh, the iroh backend (services/sandhi.nix)

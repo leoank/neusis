@@ -76,7 +76,7 @@
             This machine's yajna node holds a link to the yajna hub on ghost001 (yajna
             ADR-0050; dev/yajna.nix). Needs the token the hub issued for it
             (`yajna hub token new node <name>` on ghost001) as the home secret
-            `yajna<Name>HubToken`.
+            `yajna<Name>HubToken`, and its browser's client token as `yajna<Name>HubClientToken`.
           '';
         };
         runsSaarthiHub = lib.mkOption {

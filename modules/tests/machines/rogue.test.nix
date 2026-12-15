@@ -483,8 +483,9 @@
           };
         };
 
-        # yajna's node (yajna ADR-0049): every notebook, always on; no hub link until rogue's
-        # token is a secret (ank.host.yajnaHubLink)
+        # yajna's node (yajna ADR-0049): every notebook, always on, linked to the hub on ghost001
+        # (ADR-0050) over sandhi's TUN with its token, a home secret at a fixed path for
+        # launchd; the browser's client token beside it
         test-yajna-node = {
           expr =
             let
@@ -495,6 +496,7 @@
               args = lib.drop 1 a.config.ProgramArguments;
               keepAlive = a.config.KeepAlive;
               gitOnPath = lib.hasInfix "-git-" a.config.EnvironmentVariables.PATH;
+              clientToken = home.age.secrets.yajnaRogueHubClientToken.path;
             };
           expected = {
             enable = true;
@@ -503,9 +505,14 @@
               "run"
               "--port"
               "7464"
+              "--hub"
+              "http://sandhi-ghost001.tail73031.ts.net:7465"
+              "--hub-token-file"
+              "/Users/ank/.config/yajna/hub-token"
             ];
             keepAlive = true;
             gitOnPath = true;
+            clientToken = "/Users/ank/.config/yajna/hub-client-token";
           };
         };
 

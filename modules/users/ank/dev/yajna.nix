@@ -13,7 +13,8 @@
   # machine, always on, on its socket and a token-guarded loopback port (`yajna node url`).
   # Where the host sets `ank.host.yajnaHubLink`, it also holds a link to the yajna hub on
   # ghost001 (ADR-0050) with the token the hub issued for it, the home secret
-  # `yajna<Name>HubToken`; through `sandhi connect` where sandhi has no TUN.
+  # `yajna<Name>HubToken`, through `sandhi connect` where sandhi has no TUN; and its browser's
+  # client token, `yajna<Name>HubClientToken`, is at ~/.config/yajna/hub-client-token.
   flake.neusis.users.ank.hmBundles.yajna =
     {
       config,
@@ -26,6 +27,9 @@
       h = config.ank.host;
       Name = lib.toUpper (lib.substring 0 1 h.name) + lib.substring 1 (-1) h.name;
       hubToken = "yajna${Name}HubToken";
+      # this machine's browser's client token for the hub (`yajna hub token new client
+      # <name> --grant …` on ghost001): open the hub once with it, `?token=$(cat <path>)`
+      clientToken = "yajna${Name}HubClientToken";
       # yajna's dynamic zsh completion (subcommands, flags, the notebook's
       # IDs). The hook asks the `yajna` on PATH as you type, so generating it
       # once at build time stays right across updates and costs nothing at
@@ -53,6 +57,10 @@
         }
         // lib.optionalAttrs pkgs.stdenv.isDarwin {
           path = "${config.home.homeDirectory}/.config/yajna/hub-token";
+        };
+        ${clientToken} = {
+          rekeyFile = ../../../secrets/ank + "/${clientToken}.age";
+          path = "${config.home.homeDirectory}/.config/yajna/hub-client-token";
         };
       };
       home.packages = [ yajna ];
