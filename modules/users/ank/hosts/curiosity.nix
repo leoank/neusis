@@ -19,6 +19,8 @@
       ank.host.name = "curiosity";
       # sandhi's TUN (services/sandhi.nix): machines/curiosity.nix makes sandhi0.
       ank.host.sandhiTun = true;
+      # and anklab-iroh, the iroh backend (services/sandhi.nix)
+      ank.host.sandhiIroh = true;
 
       # GNOME draws no title bar for a Wayland client that draws its own, so kitty's hidden
       # decorations (terminal-velocity's Linux default) left a window that could be neither

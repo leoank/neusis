@@ -83,6 +83,8 @@ in
           # DNS through resolved (users/ank/services/sandhi.nix, sandhi ADR-0010).
           inputs.sandhi.nixosModules.sandhi
           self.neusis.features.nixos.sandhi
+          # ank's sandhi is on anklab-iroh here: its own names for that backend's peers
+          { networking.sandhi.domains = [ "anklab-iroh.internal" ]; }
         ];
 
         # ---------------------------------------------------------------- boot

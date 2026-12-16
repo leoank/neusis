@@ -622,9 +622,16 @@
             keyFile = "/run/agenix/sandhiIrohKey";
             relay = "https://sandhi-iroh.leoank.me/";
             members = [
+              "curiosity"
               "ghost001"
               "karkinos"
+              "lgspark1"
+              "lgspark3"
+              "lgspark4"
+              "lgspark5"
+              "oppy"
               "rogue"
+              "spirit"
             ];
             forwards = [ 22 ] ++ lib.range 60001 60010;
             keyOwner = "ank";

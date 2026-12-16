@@ -62,6 +62,13 @@ let
     rogue = "0e76836163af7826a7100587213d8acb41a4e45279ff2aa8ddc41a1e672b79e1";
     ghost001 = "16b6160bc364a847b0db832d82606fd2fb42facc6d95944d81d441385d56746b";
     karkinos = "86e01eed1ea4a72d2d1279f92c2b2393c237d55a306576fe1550ce62eff5b263";
+    oppy = "84c5675a12cad820013c3060299ad2b578b2924b3d301114b462d6541ff90a1c";
+    spirit = "62e1a6b682c90d0b12a4ae1c5f47256e2207e8920e994fca464566911bff07e5";
+    curiosity = "cd57dd079a0ae9478c20ea010fdf897b7da366b8bd496af21e73f2adeeee7431";
+    lgspark1 = "705ff676e56e87a3e5511c83cf0a1d914ddbddd11caf785a7152ddcea537eb6e";
+    lgspark3 = "c01634fd5f803e76eafbbe935a18ba0bedb3e941f2bb0936f6a0ee7cef5ce0a9";
+    lgspark4 = "66c0bc791cda7fc98d410ea618c29d6ed395404405923653decca21e30c91a07";
+    lgspark5 = "c16a8817def27dcd7fa6c36521bc2552d0b4f00692a965945c4f4e55967600f7";
   };
   irohRelay = "sandhi-iroh.leoank.me";
   # ssh and mosh-server, published on every backend

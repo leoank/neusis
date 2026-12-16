@@ -47,6 +47,9 @@ let
       ];
       ank.host.name = name;
       ank.host.saarthiCtl = ctl;
+      # anklab-iroh, the iroh backend (services/sandhi.nix): userspace, homed on the relay
+      # over 443, so it needs no root
+      ank.host.sandhiIroh = true;
 
       home.username = "kumar";
       home.homeDirectory = "/lmb/home/kumar";

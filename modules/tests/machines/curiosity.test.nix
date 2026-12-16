@@ -306,6 +306,7 @@
             domains = [
               "~tail73031.ts.net"
               "~leoank.internal"
+              "~anklab-iroh.internal"
             ];
             resolved = true;
             unmanaged = [ "interface-name:sandhi0" ];
@@ -325,6 +326,11 @@
                 inherit (b.leoank.tailnet) hostname authKeyFile ephemeral;
               };
               backends = builtins.attrNames b;
+              # anklab-iroh, the iroh backend: its key a home secret of curiosity's own
+              iroh = {
+                inherit (b.anklab-iroh.iroh) keyFile relay;
+                key = home.age.secrets.sandhiIrohKey.rekeyFile;
+              };
               onPath = t.hasPkg "sandhi" home.home.packages;
               sshInclude = home.home.file.".ssh/config.d/sandhi".text;
               key = home.age.secrets.sandhiLeoankTsAuthKey.rekeyFile;
@@ -361,10 +367,18 @@
               authKeyFile = home.age.secrets.sandhiLeoankTsAuthKey.path;
               ephemeral = false;
             };
-            backends = [ "leoank" ];
+            backends = [
+              "anklab-iroh"
+              "leoank"
+            ];
+            iroh = {
+              keyFile = home.age.secrets.sandhiIrohKey.path;
+              relay = "https://sandhi-iroh.leoank.me/";
+              key = ../../secrets/ank/curiositySandhiIrohKey.age;
+            };
             onPath = true;
             sshInclude = ''
-              Host *.leoank *.tail73031.ts.net
+              Host *.leoank *.anklab-iroh *.tail73031.ts.net
                 ProxyCommand ${lib.getExe home.services.sandhi.package} connect %h %p
             '';
             key = ../../secrets/anklab/leoankTsAuthKey.age;

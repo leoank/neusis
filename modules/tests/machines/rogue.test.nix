@@ -703,9 +703,16 @@
               keyFile = "/Users/ank/.config/sandhi/iroh-key";
               relay = "https://sandhi-iroh.leoank.me/";
               members = [
+                "curiosity"
                 "ghost001"
                 "karkinos"
+                "lgspark1"
+                "lgspark3"
+                "lgspark4"
+                "lgspark5"
+                "oppy"
                 "rogue"
+                "spirit"
               ];
             };
             irohKey = ../../secrets/ank/rogueSandhiIrohKey.age;

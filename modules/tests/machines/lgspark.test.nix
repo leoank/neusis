@@ -132,6 +132,7 @@
             ++ [
               "saarthiLgspark${lib.removePrefix "lgspark" name}NodeToken"
               "saarthiNodeTailnetKey"
+              "sandhiIrohKey"
               "sandhiLeoankTsAuthKey"
             ];
             ids = [ "/ssd/kumar/.neusis/id_ed25519" ];
@@ -186,8 +187,8 @@
           }) sparks;
         };
 
-        # sandhi on every spark (users/ank/services/sandhi.nix): `sandhi-<spark>` on leoank with
-        # the spark's sshd published, no TUN (no root), state and socket on /ssd, not the NFS
+        # sandhi on every spark (users/ank/services/sandhi.nix): `sandhi-<spark>` on leoank and
+        # `<spark>` on anklab-iroh with the spark's sshd published, no TUN (no root), state and socket on /ssd, not the NFS
         # home; no ssh include, since ~/.ssh is the real one every LMB machine shares.
         test-sandhi-on-every-spark = {
           expr = map (
@@ -195,9 +196,17 @@
             let
               c = home name;
               b = c.services.sandhi.backends.leoank;
+              i = c.services.sandhi.backends.anklab-iroh;
             in
             {
               inherit (c.services.sandhi) enable stateDir socket tun;
+              # and anklab-iroh, its key a home secret of the spark's own, linked into the home
+              # when the launcher mounts the secrets
+              iroh = {
+                inherit (i.iroh) relay;
+                key = i.iroh.keyFile == c.age.secrets.sandhiIrohKey.path;
+                forwards = i.forwards == b.forwards;
+              };
               inherit (b) forwards;
               inherit (b.tailnet) hostname ephemeral;
               key = b.tailnet.authKeyFile == c.age.secrets.sandhiLeoankTsAuthKey.path;
@@ -212,6 +221,11 @@
             stateDir = "/ssd/kumar/.neusis/sandhi";
             socket = "/ssd/kumar/.neusis/sandhi.sock";
             tun = null;
+            iroh = {
+              relay = "https://sandhi-iroh.leoank.me/";
+              key = true;
+              forwards = true;
+            };
             forwards = [
               {
                 port = 22;

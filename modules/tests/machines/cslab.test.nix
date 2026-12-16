@@ -71,10 +71,9 @@
               [
                 "saarthi${lib.toUpper (lib.substring 0 1 n) + lib.substring 1 (-1) n}NodeToken"
                 "saarthiNodeTailnetKey"
+                "sandhiIrohKey"
                 "sandhiLeoankTsAuthKey"
               ]
-              # anklab-iroh on karkinos first
-              ++ lib.optional (n == "karkinos") "sandhiIrohKey"
             );
           }) servers;
         };
