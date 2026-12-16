@@ -7,8 +7,9 @@
     let
       t = self.neusis.lib.tests;
       fp = c: "v2:sha256:" + lib.concatStrings (lib.replicate 64 c);
-      deskflow =
-        extra:
+      # with more modules beside it (the home's signing key)
+      deskflowWith =
+        modules: extra:
         t.evalHm {
           pkgs = testPkgs;
           modules = [
@@ -33,8 +34,10 @@
                 };
               } extra;
             }
-          ];
+          ]
+          ++ modules;
         };
+      deskflow = deskflowWith [ ];
       server = deskflow { };
       client = deskflow {
         role = "client";
@@ -182,23 +185,27 @@
         # macOS with darwin.signing (ADR-0022): the agent starts a copy of nixpkgs' real
         # deskflow-core (not the Qt wrapper around it) itself, with the wrapper's plugin path:
         # macOS judges Accessibility on the program launchd starts, and through a launcher's
-        # exec it was refused (2026-12-09). A launchd agent signs each build with a fixed
-        # identity and reloads the service. Linux ignores the option.
+        # exec it was refused (2026-12-09). It registers that binary with the home's signing
+        # job (ADR-0033, homeModules/signing.nix), which signs each build with a fixed identity
+        # and reloads the service. Linux ignores the option.
         test-darwin-signing-runs-a-signed-copy =
           let
-            signed = deskflow {
-              darwin.signing = {
-                enable = true;
-                keyFile = "/Users/alice/.config/neusis/codesign.pem";
-                certFile = ../_fixtures/placeholder.age;
-              };
-            };
+            signed =
+              deskflowWith
+                [
+                  {
+                    neusis.signing = {
+                      keyFile = "/Users/alice/.config/neusis/codesign.pem";
+                      certFile = ../_fixtures/placeholder.age;
+                    };
+                  }
+                ]
+                {
+                  darwin.signing.enable = true;
+                };
             macos = builtins.unsafeDiscardStringContext "${signed.neusis.deskflow.package}/Deskflow.app/Contents/MacOS";
             agent = signed.launchd.agents.deskflow.config;
-            script = builtins.unsafeDiscardStringContext (
-              lib.last signed.launchd.agents.deskflow-sign.config.ProgramArguments
-            );
-            has = s: lib.hasInfix s script;
+            registered = signed.neusis.signing.programs.deskflow-core;
           in
           {
             expr =
@@ -207,11 +214,10 @@
                   program = builtins.head agent.ProgramArguments;
                   qtPlugins = lib.hasInfix "qtbase" agent.EnvironmentVariables.QT_PLUGIN_PATH;
                   namesBuild = builtins.unsafeDiscardStringContext agent.EnvironmentVariables.NEUSIS_DESKFLOW_BUILD == "${macos}/.deskflow-core-wrapped";
-                  signsRealBinary = has "program=${macos}/.deskflow-core-wrapped";
-                  identifier = has "--binary-identifier dev.leoank.deskflow ";
-                  key = has "key=/Users/alice/.config/neusis/codesign.pem";
-                  reloads = has "launchctl bootout \"gui/$(id -u)/org.nix-community.home.deskflow\"" && has "launchctl bootstrap \"gui/$(id -u)\"";
-                  runAtLoad = signed.launchd.agents.deskflow-sign.config.RunAtLoad;
+                  signsRealBinary = builtins.unsafeDiscardStringContext registered.program == "${macos}/.deskflow-core-wrapped";
+                  inherit (registered) identifier restart;
+                  signJob = signed.launchd.agents ? neusis-sign;
+                  failed = t.failedAssertions signed;
                 }
               else
                 {
@@ -224,10 +230,11 @@
                   qtPlugins = true;
                   namesBuild = true;
                   signsRealBinary = true;
-                  identifier = true;
-                  key = true;
-                  reloads = true;
-                  runAtLoad = true;
+                  identifier = "dev.leoank.deskflow";
+                  # reloaded, not kickstarted, which hangs on an agent parked for its copy
+                  restart = [ "org.nix-community.home.deskflow" ];
+                  signJob = true;
+                  failed = [ ];
                 }
               else
                 {

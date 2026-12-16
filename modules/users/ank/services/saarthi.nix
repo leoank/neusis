@@ -158,23 +158,16 @@ in
       h = config.ank.host;
       home = h.secrets == "home";
       inherit (tokens h.name) nodeToken clientToken;
-      # ADR-0022: the node daemon, saarthi-node, signed as dev.leoank.saarthi into a fixed
-      # path outside the store, by a launchd agent of ank's, with the home secret
-      # neusisCodesignAnk. Since saarthi ADR-0083 the package has two binaries: `saarthi-node`,
-      # the daemon and shell holder, which the Local Network grant is about, and `saarthi`,
-      # what ank types (`saarthi run`, `saarthi ctl`, `saarthi tui`), run as built.
+      # ADR-0022, ADR-0033: the node daemon, saarthi-node, signed as dev.leoank.saarthi into
+      # a fixed path outside the store by the home's signing job, with ank's key. Since
+      # saarthi ADR-0083 the package has two binaries: `saarthi-node`, the daemon and shell
+      # holder, which the Local Network grant is about, and `saarthi`, what ank types
+      # (`saarthi run`, `saarthi ctl`, `saarthi tui`), run as built.
       saarthi = inputs.saarthi.packages.${pkgs.stdenv.hostPlatform.system}.saarthi;
-      daemon = "${saarthi}/bin/saarthi-node";
-      signedDir = "${config.home.homeDirectory}/Library/Application Support/neusis/signed/dev.leoank.saarthi";
-      signedCopy = "${signedDir}/saarthi-node";
-      # `bin/saarthi-node` for the node and the shell holder: the signed copy once the agent
+      # `bin/saarthi-node` for the node and the shell holder: the signed copy once the job
       # has made it (before the first signing, the store build). It names the build, so a
       # saarthi update still changes the node's agent and home-manager reloads it.
-      nodeScript = pkgs.writeShellScriptBin "saarthi-node" ''
-        copy=${lib.escapeShellArg signedCopy}
-        [ -x "$copy" ] && exec "$copy" "$@"
-        exec ${daemon} "$@"
-      '';
+      nodeScript = config.neusis.signing.programs.saarthi-node.launcher;
       # The package the node module runs and puts on the PATH: that and the client.
       signedSaarthi = pkgs.symlinkJoin {
         name = "saarthi";
@@ -188,21 +181,6 @@ in
         passthru = { inherit nodeScript; };
         meta.mainProgram = "saarthi";
       };
-      signScript = self.neusis.lib.darwinSigning.mkSignScript {
-        inherit pkgs;
-        name = "saarthi-node";
-        program = daemon;
-        identifier = "dev.leoank.saarthi";
-        keyFile = config.age.secrets.neusisCodesignAnk.path;
-        certFile = ../../../secrets/ank/neusisCodesignAnk.crt;
-        dir = signedDir;
-        # the node's program is bash, always there, so a kickstart cannot hang on a
-        # missing executable as kanata's did; bounded anyway
-        onChange = ''
-          ${pkgs.coreutils}/bin/timeout 20 /bin/launchctl kickstart -k "gui/$(id -u)/org.nix-community.home.saarthi-node" \
-            || warn "could not restart the node"
-        '';
-      };
       # Explicit stable paths on Darwin: the default agenix path is under
       # `$(getconf DARWIN_USER_TEMP_DIR)`, which a quoted launchd argument would not expand.
       at =
@@ -212,6 +190,8 @@ in
         };
     in
     {
+      imports = [ self.homeModules.signing ];
+
       age.secrets = lib.mkMerge [
         (lib.mkIf home {
           ${nodeToken} = {
@@ -247,32 +227,15 @@ in
             path = "${config.home.homeDirectory}/.config/saarthi/sandbox-claude-token";
           };
         })
-        # ank's code-signing key (neusis-codesign-ank, ADR-0022), at a fixed path: the sign
-        # agent's script quotes it, so the default's $(getconf …) would not expand.
-        (lib.mkIf (home && pkgs.stdenv.isDarwin) {
-          neusisCodesignAnk = {
-            rekeyFile = ../../../secrets/ank/neusisCodesignAnk.age;
-            path = "${config.home.homeDirectory}/.config/neusis/codesign-ank.pem";
-          };
-        })
       ];
 
-      # A job of its own, not an activation step: home agenix decrypts the key in a launchd
-      # agent of its own, at login and beside activation. Its program names the saarthi
-      # build, so an update reloads (and so reruns) it.
-      services.saarthi-node.package = lib.mkIf (home && pkgs.stdenv.isDarwin) signedSaarthi;
-      launchd.agents.saarthi-sign = lib.mkIf (home && pkgs.stdenv.isDarwin) {
-        enable = true;
-        config = {
-          # inline, as the node's own agent is: bash from the store, like the node's
-          ProgramArguments = [
-            "${pkgs.bash}/bin/bash"
-            "-c"
-            signScript
-          ];
-          RunAtLoad = true;
-          StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/saarthi-sign.log";
-        };
+      # The node runs the signed copy where the home signs (its key is in the `secrets`
+      # bundle); the job reloads the node onto each new copy.
+      services.saarthi-node.package = lib.mkIf config.neusis.signing.enable signedSaarthi;
+      neusis.signing.programs.saarthi-node = lib.mkIf config.neusis.signing.enable {
+        identifier = "dev.leoank.saarthi";
+        program = "${saarthi}/bin/saarthi-node";
+        restart = [ "org.nix-community.home.saarthi-node" ];
       };
     };
 }

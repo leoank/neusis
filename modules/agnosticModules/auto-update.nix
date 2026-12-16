@@ -33,7 +33,9 @@
 #
 # With `darwin.signing` comin's daemon starts a copy of comin signed with a
 # fixed identity (ADR-0022), so a grant given to it once, App Management for
-# home-manager's app copies, survives comin rebuilds (EXP-20261209-0daxns).
+# home-manager's app copies, survives comin rebuilds (EXP-20261209-0daxns). The
+# machine's signing job makes the copy, with the machine's key (`neusis.signing`,
+# ADR-0033).
 #
 # A manual switch first runs neusis-switch-check (a NixOS pre-switch
 # check, a darwin preActivation step): it refuses a commit that no branch
@@ -100,7 +102,6 @@
       cominPackage = inputs.comin.packages.${system}.comin;
       cominBinary = "${cominPackage}/bin/.comin-wrapped";
       signing = cfg.darwin.signing;
-      signedDir = "/Library/Application Support/neusis/signed/${signing.identifier}";
       # what comin's wrapper sets (comin's nix/package.nix): git trusts every repository
       # owner and runs no hooks
       cominGitConfig = pkgs.writeText "comin-git.config" ''
@@ -188,6 +189,8 @@
       };
     in
     {
+      imports = [ self.agnosticModules.signing ];
+
       options.neusis.services.auto-update = {
         enable = lib.mkEnableOption "pull-based auto-updates from a git branch (comin)";
 
@@ -246,16 +249,8 @@
           enable = lib.mkEnableOption ''
             running comin from a copy signed with a fixed identity (Darwin only, ADR-0022),
             so a grant given to it once (App Management, which home-manager's app copies
-            need) survives comin rebuilds'';
-          keyFile = lib.mkOption {
-            type = lib.types.str;
-            example = "/run/agenix/neusisCodesignSystem";
-            description = "Runtime path to the PEM private key, readable by root only. Never a store path.";
-          };
-          certFile = lib.mkOption {
-            type = lib.types.path;
-            description = "The identity's PEM certificate (public).";
-          };
+            need) survives comin rebuilds. The machine's signing job (`neusis.signing`,
+            with its key) makes the copy'';
           identifier = lib.mkOption {
             type = lib.types.str;
             default = "dev.leoank.comin";
@@ -378,37 +373,21 @@
             # group abandoned only comin stops; the activation, writing to
             # comin's log file, goes on to copy and load the new plist,
             # which starts the new comin, as systemd does on NixOS.
-            # ADR-0022: signs each comin build into the copy the daemon runs, then reloads
-            # comin onto it. Its plist names the build, so a comin update reloads (and so
-            # reruns) it; that activation has already restarted comin on the old copy (the
-            # daemon's environment names the build too), so it is reloaded once more. A
-            # reload, not `kickstart -k`: before the first signing launchd parks the daemon
-            # waiting for the copy and a kickstart hangs (kanata, 2026-11-27).
-            launchd.daemons.comin-sign = lib.mkIf signing.enable {
-              script = self.neusis.lib.darwinSigning.mkSignScript {
-                inherit pkgs;
-                inherit (signing) identifier keyFile certFile;
-                name = "comin";
-                program = cominBinary;
-                dir = signedDir;
-                onChange = ''
-                  ${pkgs.coreutils}/bin/timeout 20 /bin/launchctl bootout system/com.github.nlewo.comin || true
-                  ${pkgs.coreutils}/bin/timeout 20 /bin/launchctl bootstrap system /Library/LaunchDaemons/com.github.nlewo.comin.plist \
-                    || warn "could not reload comin"
-                '';
-              };
-              serviceConfig = {
-                Label = "org.neusis.comin-sign";
-                RunAtLoad = true;
-                StandardErrorPath = "/Library/Logs/comin-sign.log";
-              };
+            # ADR-0022: the machine's signing job signs each comin build into the copy the
+            # daemon runs, then reloads comin onto it. A comin update changes that job, so it
+            # reruns; that activation has already restarted comin on the old copy (the
+            # daemon's environment names the build too), so it is reloaded once more.
+            neusis.signing.programs.comin = lib.mkIf signing.enable {
+              inherit (signing) identifier;
+              program = cominBinary;
+              restart = [ "com.github.nlewo.comin" ];
             };
             launchd.daemons.comin.command = lib.mkIf signing.enable (lib.mkForce "");
 
             launchd.daemons.comin.serviceConfig = {
               AbandonProcessGroup = true;
               ProgramArguments = lib.mkIf signing.enable (
-                [ "${signedDir}/comin" ]
+                [ config.neusis.signing.programs.comin.path ]
                 ++ lib.optional config.services.comin.debug "--debug"
                 ++ [
                   "run"

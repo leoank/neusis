@@ -82,9 +82,30 @@
 
   # Secrets bundle — all of ank's agenix-rekey home secrets (personal tokens).
   flake.neusis.users.ank.hmBundles.secrets =
-    { config, ... }:
     {
-      imports = [ self.neusis.users.ank.hmBundles.secrets-base ];
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    {
+      imports = [
+        self.neusis.users.ank.hmBundles.secrets-base
+        self.homeModules.signing
+      ];
+
+      # ank's code-signing key (neusis-codesign-ank, ADR-0022) on macOS: the home's signing
+      # job signs the programs his services register in `neusis.signing.programs` (saarthi's
+      # node, sandhi, deskflow-core; ADR-0033). At a fixed path, as the job's script quotes
+      # it and the default's $(getconf …) would not expand.
+      age.secrets.neusisCodesignAnk = lib.mkIf pkgs.stdenv.isDarwin {
+        rekeyFile = ../../secrets/ank/neusisCodesignAnk.age;
+        path = "${config.home.homeDirectory}/.config/neusis/codesign-ank.pem";
+      };
+      neusis.signing = lib.mkIf pkgs.stdenv.isDarwin {
+        keyFile = config.age.secrets.neusisCodesignAnk.path;
+        certFile = ../../secrets/ank/neusisCodesignAnk.crt;
+      };
 
       # Oracle Cloud operator credentials for the terranix stacks
       # (docs/cloud-terranix-plan.md, "Operator prerequisites"): the API

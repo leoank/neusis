@@ -61,23 +61,20 @@
         ];
         age.secrets.autoUpdateNotify.rekeyFile = ../secrets/common/auto-update-notify.age;
         neusis.services.auto-update.notify.environmentFile = config.age.secrets.autoUpdateNotify.path;
-        # kanata runs a copy signed with neusis-codesign-system, so Input Monitoring
-        # survives rebuilds (ADR-0022, docs/darwin-signing.md). The key is root-only.
+        # The system's programs that hold a grant run copies signed with
+        # neusis-codesign-system, so the grants survive rebuilds (ADR-0022, ADR-0033,
+        # docs/darwin-signing.md). The key is root-only; one job signs them all.
         age.secrets.neusisCodesignSystem.rekeyFile = ../secrets/common/neusisCodesignSystem.age;
-        neusis.services.kanata.darwin.signing = {
-          enable = true;
+        neusis.signing = {
           keyFile = config.age.secrets.neusisCodesignSystem.path;
           certFile = ../secrets/common/neusisCodesignSystem.crt;
         };
-        # comin too, with the same key: home-manager's app copies need App Management, which
-        # its root daemon lacks, so a deploy that updated an app macOS had locked failed
-        # (2026-12-08). Granted once to the signed copy, it survives comin rebuilds
-        # (EXP-20261209-0daxns).
-        neusis.services.auto-update.darwin.signing = {
-          enable = true;
-          keyFile = config.age.secrets.neusisCodesignSystem.path;
-          certFile = ../secrets/common/neusisCodesignSystem.crt;
-        };
+        # kanata, for Input Monitoring.
+        neusis.services.kanata.darwin.signing.enable = true;
+        # comin: home-manager's app copies need App Management, which its root daemon lacks,
+        # so a deploy that updated an app macOS had locked failed (2026-12-08). Granted once
+        # to the signed copy, it survives comin rebuilds (EXP-20261209-0daxns).
+        neusis.services.auto-update.darwin.signing.enable = true;
         # LMB Ceph: macOS mounts it under /Volumes; /Volumes/lmb/cephfs links there. The password
         # is the LMB account's, the mail bundle's home secret (no copy in the keychain). Mounted
         # on demand (`smb-lmb-cephfs mount` / `umount`): kept mounted, every network change that

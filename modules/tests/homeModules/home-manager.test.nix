@@ -23,6 +23,7 @@
             "qmd-reindex"
             "rmpc"
             "secrets"
+            "signing"
             "supercharged-git"
             "supercharged-git-act"
             "supercharged-git-bootstrap-repos"

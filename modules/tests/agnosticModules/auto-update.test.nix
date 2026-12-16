@@ -161,14 +161,15 @@
 
         # ADR-0022: with darwin.signing the daemon starts a copy of comin's real binary (behind
         # its nixpkgs wrapper) signed with a fixed identity, itself, with the wrapper's
-        # environment: macOS judges a grant on the program launchd starts. A launchd job of
-        # its own signs each comin build and reloads comin, so App Management granted to the
+        # environment: macOS judges a grant on the program launchd starts. comin registers
+        # that binary with the machine's signing job (ADR-0033, agnosticModules/signing.nix),
+        # which signs each comin build and reloads comin, so App Management granted to the
         # copy once survives comin updates.
         test-darwin-signing-runs-a-signed-comin =
           let
             cfg = darwin {
-              neusis.services.auto-update.darwin.signing = {
-                enable = true;
+              neusis.services.auto-update.darwin.signing.enable = true;
+              neusis.signing = {
                 keyFile = "/run/agenix/neusisCodesignSystem";
                 certFile = ../_fixtures/placeholder.age;
               };
@@ -176,9 +177,7 @@
             binary = builtins.unsafeDiscardStringContext "${inputs.comin.packages.aarch64-darwin.comin}/bin/.comin-wrapped";
             sc = cfg.launchd.daemons.comin.serviceConfig;
             env = sc.EnvironmentVariables;
-            job = cfg.launchd.daemons.comin-sign;
-            script = builtins.unsafeDiscardStringContext job.script;
-            has = s: lib.hasInfix s script;
+            registered = cfg.neusis.signing.programs.comin;
           in
           {
             expr = {
@@ -190,15 +189,9 @@
               gitConfig = lib.hasSuffix "-comin-git.config" env.GIT_CONFIG_SYSTEM;
               gitOnPath = lib.hasInfix "-git-" env.PATH;
               namesBuild = builtins.unsafeDiscardStringContext env.NEUSIS_COMIN_BUILD == binary;
-              signsBinary = has "rcodesign sign" && has "program=${binary}";
-              identifier = has "--binary-identifier dev.leoank.comin ";
-              key = has "key=/run/agenix/neusisCodesignSystem";
-              # reloads rather than kickstarts, which hangs on a parked daemon
-              reloads =
-                has "launchctl bootout system/com.github.nlewo.comin"
-                && has "launchctl bootstrap system /Library/LaunchDaemons/com.github.nlewo.comin.plist";
-              label = job.serviceConfig.Label;
-              runAtLoad = job.serviceConfig.RunAtLoad;
+              signsBinary = builtins.unsafeDiscardStringContext registered.program == binary;
+              inherit (registered) identifier restart;
+              signJob = cfg.launchd.daemons ? neusis-sign;
               failed = t.failedAssertions cfg;
             };
             expected = {
@@ -212,11 +205,9 @@
               gitOnPath = true;
               namesBuild = true;
               signsBinary = true;
-              identifier = true;
-              key = true;
-              reloads = true;
-              label = "org.neusis.comin-sign";
-              runAtLoad = true;
+              identifier = "dev.leoank.comin";
+              restart = [ "com.github.nlewo.comin" ];
+              signJob = true;
               failed = [ ];
             };
           };
@@ -224,7 +215,7 @@
         test-darwin-unsigned-comin-by-default = {
           expr = {
             version = lib.getVersion (darwin { }).services.comin.package;
-            sign = (darwin { }).launchd.daemons ? comin-sign;
+            sign = (darwin { }).launchd.daemons ? neusis-sign;
             # comin's module's own command, through /bin/sh
             command = lib.hasSuffix "/bin/comin" (
               lib.head (lib.splitString " " (darwin { }).launchd.daemons.comin.command)

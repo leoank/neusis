@@ -43,7 +43,7 @@
 # below, serving only the roster's ids). The same forwards as on leoank but yajna's hub;
 # `ssh rogue.anklab-iroh`, and where the TUN is, `rogue.anklab-iroh.internal` for any program
 # once the machine routes `anklab-iroh.internal` to sandhi (machines/<host>.nix).
-{ ... }:
+{ self, ... }:
 let
   # leoank's MagicDNS domain, so `<peer>.tail73031.ts.net` goes through sandhi; one list for
   # the daemon and the system's DNS routing, which must agree.
@@ -113,7 +113,21 @@ in
       proot = config.neusis.proot-home.enable or false;
     in
     {
-      imports = [ inputs.sandhi.homeModules.sandhi ];
+      imports = [
+        inputs.sandhi.homeModules.sandhi
+        self.homeModules.signing
+      ];
+
+      # macOS with ank's key (rogue): sandhi runs a copy signed as dev.leoank.sandhi, so its
+      # Local Network grant survives sandhi updates (ADR-0022, ADR-0033); the home's signing
+      # job reloads the agent onto each new copy. The launcher is also what ssh's
+      # ProxyCommand runs, so `sandhi connect` is the same program.
+      services.sandhi.package = lib.mkIf config.neusis.signing.enable config.neusis.signing.programs.sandhi.launcher;
+      neusis.signing.programs.sandhi = lib.mkIf config.neusis.signing.enable {
+        identifier = "dev.leoank.sandhi";
+        program = lib.getExe inputs.sandhi.packages.${pkgs.stdenv.hostPlatform.system}.sandhi;
+        restart = [ "org.nix-community.home.sandhi" ];
+      };
 
       services.sandhi = {
         enable = true;

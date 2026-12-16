@@ -223,9 +223,9 @@
           };
         };
 
-        # ADR-0022, EXP-20261207-spatnj: the node runs saarthi-node from a copy signed as
-        # dev.leoank.saarthi with ank's key, made by a launchd agent of his, which signs the
-        # current build and restarts the node, so the Local Network grant survives updates;
+        # ADR-0022, ADR-0033, EXP-20261207-spatnj: the node runs saarthi-node from a copy signed
+        # as dev.leoank.saarthi with ank's key, made by his home's signing job, which signs the
+        # current build and reloads the node, so the Local Network grant survives updates;
         # `saarthi`, the client, runs as built (saarthi ADR-0083).
         test-saarthi-node-runs-a-signed-copy =
           let
@@ -234,44 +234,102 @@
             pkg = home.services.saarthi-node.package;
             # the node's script, read without building it
             wrapper = pkg.nodeScript.drvAttrs.text;
-            job = home.launchd.agents.saarthi-sign;
-            script = builtins.unsafeDiscardStringContext (lib.last job.config.ProgramArguments);
-            has = s: lib.hasInfix s script;
+            registered = home.neusis.signing.programs.saarthi-node;
           in
           {
             expr = {
               mainProgram = pkg.meta.mainProgram;
-              # the copy first, the store build until the agent has made it
-              execsCopy = lib.hasInfix ''copy=${lib.escapeShellArg copy}'' wrapper && lib.hasInfix ''exec "$copy"'' wrapper;
+              # the copy first, the store build until the job has made it
+              execsCopy = lib.hasInfix "copy=${lib.escapeShellArg copy}" wrapper && lib.hasInfix ''exec "$copy"'' wrapper;
               fallsBack = lib.hasInfix "exec ${builtins.unsafeDiscardStringContext upstream} " wrapper;
               # the node and the shell holder start through this package
               nodeRunsIt = lib.hasInfix (builtins.unsafeDiscardStringContext "${pkg}/bin/saarthi-node") (
                 builtins.unsafeDiscardStringContext (lib.last home.launchd.agents.saarthi-node.config.ProgramArguments)
               );
-              runAtLoad = job.config.RunAtLoad;
-              oneShot = !(job.config ? KeepAlive) || job.config.KeepAlive == null;
-              signsUpstream = has "rcodesign sign" && has "program=${builtins.unsafeDiscardStringContext upstream}";
-              identifier = has "--binary-identifier dev.leoank.saarthi ";
-              key = has "key=/Users/ank/.config/neusis/codesign-ank.pem";
-              keyPath = home.age.secrets.neusisCodesignAnk.path;
-              keyFile = home.age.secrets.neusisCodesignAnk.rekeyFile;
-              restartsNode = has "timeout 20 /bin/launchctl kickstart -k \"gui/$(id -u)/org.nix-community.home.saarthi-node\"";
+              signsUpstream = builtins.unsafeDiscardStringContext registered.program == upstream;
+              inherit (registered) identifier path restart;
             };
             expected = {
               mainProgram = "saarthi";
               execsCopy = true;
               fallsBack = true;
               nodeRunsIt = true;
-              runAtLoad = true;
-              oneShot = true;
               signsUpstream = true;
-              identifier = true;
-              key = true;
-              keyPath = "/Users/ank/.config/neusis/codesign-ank.pem";
-              keyFile = ../../secrets/ank/neusisCodesignAnk.age;
-              restartsNode = true;
+              identifier = "dev.leoank.saarthi";
+              path = copy;
+              restart = [ "org.nix-community.home.saarthi-node" ];
             };
           };
+
+        # sandhi's agent, and ssh's ProxyCommand, run a copy signed as dev.leoank.sandhi, so its
+        # Local Network grant survives sandhi updates (ADR-0033): before, every sandhi change
+        # asked again.
+        test-sandhi-runs-a-signed-copy =
+          let
+            copy = "/Users/ank/Library/Application Support/neusis/signed/dev.leoank.sandhi/sandhi";
+            upstream = lib.getExe self.inputs.sandhi.packages.aarch64-darwin.sandhi;
+            pkg = home.services.sandhi.package;
+            registered = home.neusis.signing.programs.sandhi;
+          in
+          {
+            expr = {
+              agentRunsIt = lib.hasInfix (builtins.unsafeDiscardStringContext "${pkg}/bin/sandhi ") (
+                builtins.unsafeDiscardStringContext (lib.concatStringsSep " " home.launchd.agents.sandhi.config.ProgramArguments)
+              );
+              launcher = pkg == registered.launcher;
+              signsUpstream = builtins.unsafeDiscardStringContext registered.program == builtins.unsafeDiscardStringContext upstream;
+              inherit (registered) identifier path restart;
+            };
+            expected = {
+              agentRunsIt = true;
+              launcher = true;
+              signsUpstream = true;
+              identifier = "dev.leoank.sandhi";
+              path = copy;
+              restart = [ "org.nix-community.home.sandhi" ];
+            };
+          };
+
+        # One signing job per scope (ADR-0033): the system's, with the root-only key, signs
+        # kanata and comin; ank's, with his key, signs his services' programs. The per-program
+        # jobs are gone, and the copies stay where they were, so no grant is asked again.
+        test-one-signing-job-per-scope = {
+          expr = {
+            system = builtins.attrNames cfg.neusis.signing.programs;
+            systemKey = cfg.neusis.signing.keyFile;
+            systemJobs = lib.filter (lib.hasInfix "sign") (builtins.attrNames cfg.launchd.daemons);
+            systemLabel = cfg.launchd.daemons.neusis-sign.serviceConfig.Label;
+            home = builtins.attrNames home.neusis.signing.programs;
+            homeKey = home.neusis.signing.keyFile;
+            homeKeyFile = home.age.secrets.neusisCodesignAnk.rekeyFile;
+            homeJobs = lib.filter (lib.hasInfix "sign") (builtins.attrNames home.launchd.agents);
+            paths = lib.mapAttrsToList (_: p: p.path) (cfg.neusis.signing.programs // home.neusis.signing.programs);
+          };
+          expected = {
+            system = [
+              "comin"
+              "kanata"
+            ];
+            systemKey = "/run/agenix/neusisCodesignSystem";
+            systemJobs = [ "neusis-sign" ];
+            systemLabel = "org.neusis.sign";
+            home = [
+              "deskflow-core"
+              "saarthi-node"
+              "sandhi"
+            ];
+            homeKey = "/Users/ank/.config/neusis/codesign-ank.pem";
+            homeKeyFile = ../../secrets/ank/neusisCodesignAnk.age;
+            homeJobs = [ "neusis-sign" ];
+            paths = [
+              "/Library/Application Support/neusis/signed/dev.leoank.comin/comin"
+              "/Users/ank/Library/Application Support/neusis/signed/dev.leoank.deskflow/deskflow-core"
+              "/Library/Application Support/neusis/signed/dev.leoank.kanata/kanata"
+              "/Users/ank/Library/Application Support/neusis/signed/dev.leoank.saarthi/saarthi-node"
+              "/Users/ank/Library/Application Support/neusis/signed/dev.leoank.sandhi/sandhi"
+            ];
+          };
+        };
 
         # gclb-sync clones ank's own repos side by side under ~/workspace/repos/leoank.
         test-bootstrap-repos-clone-ank-projects = {
@@ -462,8 +520,8 @@
             appManagementCheck = cfg.home-manager.users.ank.targets.darwin.copyApps.enableChecks;
             # so comin runs a signed copy, granted App Management once, that survives its
             # rebuilds (ADR-0022, EXP-20261209-0daxns)
-            cominSigned = cfg.neusis.services.auto-update.darwin.signing.enable && cfg.launchd.daemons ? comin-sign;
-            cominSignKey = cfg.neusis.services.auto-update.darwin.signing.keyFile;
+            cominSigned = cfg.neusis.services.auto-update.darwin.signing.enable && cfg.neusis.signing.programs ? comin;
+            cominSignKey = cfg.neusis.signing.keyFile;
           };
           expected = {
             enable = true;
@@ -547,16 +605,17 @@
           };
         };
 
-        # kanata runs the copy signed with the root-only system key (ADR-0022), so
+        # kanata runs the copy signed with the root-only system key (ADR-0022, ADR-0033), so
         # Input Monitoring survives kanata rebuilds.
         test-kanata-runs-signed-copy = {
           expr = {
-            inherit (cfg.neusis.services.kanata.darwin.signing) enable identifier keyFile;
-            cert = baseNameOf (toString cfg.neusis.services.kanata.darwin.signing.certFile);
+            inherit (cfg.neusis.services.kanata.darwin.signing) enable identifier;
+            inherit (cfg.neusis.signing) keyFile;
+            cert = baseNameOf (toString cfg.neusis.signing.certFile);
             keyOwner = cfg.age.secrets.neusisCodesignSystem.owner;
             keyMode = cfg.age.secrets.neusisCodesignSystem.mode;
             runs = builtins.head cfg.launchd.daemons.kanata-default.serviceConfig.ProgramArguments;
-            signJob = cfg.launchd.daemons ? kanata-sign;
+            signJob = cfg.neusis.signing.programs ? kanata && cfg.launchd.daemons ? neusis-sign;
           };
           expected = {
             enable = true;

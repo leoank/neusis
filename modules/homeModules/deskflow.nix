@@ -33,9 +33,10 @@
 # System Settings → Privacy & Security → Accessibility. Do not also run the Deskflow GUI's
 # own core (it listens on the same port).
 #
-# Or, with `darwin.signing` (ADR-0022), from nixpkgs: a launchd agent signs the package's
-# deskflow-core with a fixed identity into a fixed path outside the store and restarts the
-# service, which runs that copy, so the grant survives rebuilds without the cask (whose
+# Or, with `darwin.signing` (ADR-0022), from nixpkgs: the home's signing job
+# (`neusis.signing`, ADR-0033, with the home's key) signs the package's deskflow-core with a
+# fixed identity into a fixed path outside the store and reloads the service, which runs
+# that copy, so the grant survives rebuilds without the cask (whose
 # unnotarized app Gatekeeper may refuse). Grant the copy, under
 # ~/Library/Application Support/neusis/signed/<identifier>/, once.
 { self, ... }:
@@ -61,14 +62,13 @@
       # launcher's exec it was refused, 2026-12-09), so the real binary is signed and the
       # agent starts the copy itself, with the plugin path the wrapper would set.
       macos = "${cfg.package}/Deskflow.app/Contents/MacOS";
-      signedCore = "${config.home.homeDirectory}/Library/Application Support/neusis/signed/${signing.identifier}/deskflow-core";
       qtPluginPath = lib.makeSearchPath pkgs.qt6.qtbase.qtPluginPrefix [
         pkgs.qt6.qtbase
         pkgs.qt6.qttools
       ];
       core =
         if isDarwin && signing.enable then
-          signedCore
+          config.neusis.signing.programs.deskflow-core.path
         else if isDarwin then
           "${cfg.darwinApp}/Contents/MacOS/deskflow-core"
         else
@@ -294,6 +294,8 @@
       };
     in
     {
+      imports = [ self.homeModules.signing ];
+
       options.neusis.deskflow = {
         enable = lib.mkEnableOption "Deskflow keyboard and mouse sharing as a background service";
         role = lib.mkOption {
@@ -375,16 +377,8 @@
         darwin.signing = {
           enable = lib.mkEnableOption ''
             running deskflow-core from the package, as a copy signed with a fixed identity
-            (macOS only, ADR-0022), so its Accessibility grant survives rebuilds'';
-          keyFile = lib.mkOption {
-            type = lib.types.str;
-            example = "/Users/ank/.config/neusis/codesign-ank.pem";
-            description = "Runtime path to the PEM private key (a home secret's fixed path). Never a store path.";
-          };
-          certFile = lib.mkOption {
-            type = lib.types.path;
-            description = "The identity's PEM certificate (public).";
-          };
+            (macOS only, ADR-0022), so its Accessibility grant survives rebuilds. Needs the
+            home's signing key (`neusis.signing`)'';
           identifier = lib.mkOption {
             type = lib.types.str;
             default = "dev.leoank.deskflow";
@@ -448,35 +442,14 @@
             '';
           }
 
-          # A job of its own, not activation: the key is a home secret, decrypted by agenix's
-          # own agent at login and beside activation. Its program names the build, so an
-          # update reloads (and so reruns) it.
+          # The home's signing job signs each build and reloads the agent onto the copy:
+          # bootout and bootstrap, as before the first signing launchd parks the agent
+          # waiting for the copy, and a kickstart hangs (kanata, 2026-11-27).
           (lib.mkIf (isDarwin && signing.enable) {
-            launchd.agents.deskflow-sign = {
-              enable = true;
-              config = {
-                ProgramArguments = [
-                  "${pkgs.bash}/bin/bash"
-                  "-c"
-                  (self.neusis.lib.darwinSigning.mkSignScript {
-                    inherit pkgs;
-                    inherit (signing) identifier keyFile certFile;
-                    name = "deskflow-core";
-                    program = "${macos}/.deskflow-core-wrapped";
-                    dir = builtins.dirOf signedCore;
-                    # a reload, not `kickstart -k`: before the first signing launchd parks
-                    # the agent waiting for the copy, and a kickstart hangs (kanata, 2026-11-27)
-                    onChange = ''
-                      ${pkgs.coreutils}/bin/timeout 20 /bin/launchctl bootout "gui/$(id -u)/${label}" || true
-                      ${pkgs.coreutils}/bin/timeout 20 /bin/launchctl bootstrap "gui/$(id -u)" \
-                        ${lib.escapeShellArg "${config.home.homeDirectory}/Library/LaunchAgents/${label}.plist"} \
-                        || warn "could not reload deskflow"
-                    '';
-                  })
-                ];
-                RunAtLoad = true;
-                StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/deskflow-sign.log";
-              };
+            neusis.signing.programs.deskflow-core = {
+              inherit (signing) identifier;
+              program = "${macos}/.deskflow-core-wrapped";
+              restart = [ label ];
             };
           })
 

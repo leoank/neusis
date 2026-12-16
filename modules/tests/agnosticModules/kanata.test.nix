@@ -295,40 +295,38 @@
           };
         };
 
-        # ADR-0022: with darwin.signing the daemons run a copy signed with a fixed
-        # identity, made by a launchd job of its own (agenix decrypts in a launchd daemon,
-        # not in activation), which signs the current package and restarts the daemons.
+        # ADR-0022, ADR-0033: with darwin.signing the daemons run a copy signed with a fixed
+        # identity. kanata registers its package with the machine's signing job
+        # (agnosticModules/signing.nix, tested there), which signs it with the machine's key
+        # and reloads the daemons; kanata has no job of its own.
         test-darwin-signing-runs-a-signed-copy = {
           expr =
             let
-              signed = darwinWith {
-                darwin.signing = {
-                  enable = true;
-                  keyFile = "/run/agenix/neusisCodesignSystem";
-                  certFile = ../_fixtures/placeholder.age;
-                };
+              signed = t.evalDarwin {
+                modules = [
+                  self.darwinModules.kanata
+                  {
+                    neusis.services.kanata = {
+                      enable = true;
+                      darwin.signing.enable = true;
+                    };
+                    neusis.signing = {
+                      keyFile = "/run/agenix/neusisCodesignSystem";
+                      certFile = ../_fixtures/placeholder.age;
+                    };
+                  }
+                ];
               };
-              job = signed.launchd.daemons.kanata-sign;
-              script = builtins.unsafeDiscardStringContext job.script;
-              has = s: lib.hasInfix s script;
+              program = signed.neusis.signing.programs.kanata;
             in
             {
               runs = builtins.head (daemonArgs signed "kanata-default");
               unsigned = builtins.head (daemonArgs darwin "kanata-default");
               daemons = ourDaemons signed;
-              label = job.serviceConfig.Label;
-              runAtLoad = job.serviceConfig.RunAtLoad;
-              oneShot = !(job.serviceConfig ? KeepAlive) || job.serviceConfig.KeepAlive == null;
-              signsPackage = has "rcodesign sign" && has (builtins.unsafeDiscardStringContext (lib.getExe signed.neusis.services.kanata.package));
-              identifier = has "--binary-identifier dev.leoank.kanata ";
-              key = has "key=/run/agenix/neusisCodesignSystem";
-              # reloads rather than kickstarts: a kickstart hangs on a daemon launchd
-              # parked before the copy existed (2026-11-27)
-              reloads =
-                has "launchctl bootout system/org.nixos.kanata-default"
-                && has "launchctl bootstrap system /Library/LaunchDaemons/org.nixos.kanata-default.plist";
-              noKickstart = !has "kickstart";
-              bounded = has "timeout 20 /bin/launchctl bootout";
+              inherit (program) identifier restart;
+              signsPackage = program.program == lib.getExe signed.neusis.services.kanata.package;
+              signJob = signed.launchd.daemons ? neusis-sign;
+              unsignedRegisters = darwin.neusis.signing.programs;
               failed = t.failedAssertions signed;
             };
           expected = {
@@ -338,19 +336,26 @@
               "Karabiner-DriverKit-VirtualHIDDevice-Daemon"
               "kanata-default"
               "kanata-logtrim"
-              "kanata-sign"
             ];
-            label = "org.neusis.kanata-sign";
-            runAtLoad = true;
-            oneShot = true;
+            identifier = "dev.leoank.kanata";
+            # reloaded, not kickstarted: a kickstart hangs on a daemon launchd parked before
+            # the copy existed (2026-11-27)
+            restart = [ "org.nixos.kanata-default" ];
             signsPackage = true;
-            identifier = true;
-            key = true;
-            reloads = true;
-            noKickstart = true;
-            bounded = true;
+            signJob = true;
+            unsignedRegisters = { };
             failed = [ ];
           };
+        };
+
+        # Signing with no machine key is refused at evaluation, not left to fail at run time.
+        test-darwin-signing-needs-the-machines-key = {
+          expr = t.failedAssertions (darwinWith {
+            darwin.signing.enable = true;
+          });
+          expected = [
+            "neusis.signing: programs to sign (kanata) but no keyFile and certFile."
+          ];
         };
       };
     };

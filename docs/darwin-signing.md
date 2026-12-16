@@ -6,21 +6,50 @@ the grant is lost. [ADR-0022](decisions/ADR-0022-stable-darwin-code-signing-from
 fixes this by running such programs from a copy signed with a fixed, self-signed identity
 whose key lives in agenix. A grant given once then survives rebuilds.
 
-The signing step is `neusis.lib.darwinSigning.mkSignScript` (`modules/lib/darwin-signing.nix`).
-It runs in a launchd job of its own, because nix-darwin's agenix decrypts secrets in its
-`activate-agenix` launchd daemon rather than during activation. It signs with `rcodesign`
-from the PEM key and certificate, re-signs only when the store program changed, and never
-fails a switch: with no key it keeps the previous signed copy, or runs the program unsigned
-and warns in the job's log.
+## How it works
 
-Programs using it on rogue:
+A module registers the program it runs in `neusis.signing.programs.<name>`
+([ADR-0033](decisions/ADR-0033-one-signing-job-per-scope-with-a-registry-of-programs.md)) and
+runs the signed copy, `neusis.signing.programs.<name>.path`, or `.launcher`, a `bin/<name>`
+that runs the copy (the store build before the first signing). There are two scopes, each
+with its key, set once, and one launchd job:
 
-| Program | Runs as | Grant | Option | Key |
+| Scope | Module | Key | Job | Log |
+|---|---|---|---|---|
+| the system's daemons | `agnosticModules/signing.nix` | `neusisCodesignSystem`, root-only | `org.neusis.sign` | `/Library/Logs/neusis-sign.log` |
+| a home's agents | `homeModules/signing.nix` | the home's, ank's `neusisCodesignAnk` | `org.nix-community.home.neusis-sign` | `~/Library/Logs/neusis-sign.log` |
+
+The job is not an activation step: nix-darwin's agenix decrypts secrets in its own launchd
+job, beside activation, so the key may appear a moment later. Its script names every
+program, so a new build of any of them reloads the job. For each program it signs with
+`rcodesign` from the PEM key and certificate into `<dir>/<identifier>/<name>`, only when the
+store program changed (a stamp beside the copy), then reloads the program's `restart` jobs
+onto the copy (bootout and bootstrap, bounded). It never fails a switch: with no key it keeps
+the previous signed copy, or runs the program unsigned, and warns in the log. The step itself
+is `neusis.lib.darwinSigning.mkSignScript` (`modules/lib/darwin-signing.nix`).
+
+Programs signed on rogue:
+
+| Program | Runs as | Grant | Registered by | Key |
 |---|---|---|---|---|
 | kanata | root daemon | Input Monitoring | `neusis.services.kanata.darwin.signing` | system |
 | comin | root daemon | App Management | `neusis.services.auto-update.darwin.signing` | system |
 | saarthi's node | ank's agent | Local Network | the `saarthi-node-secrets` bundle (`users/ank/services/saarthi.nix`) | ank's |
+| sandhi | ank's agent | Local Network | the `sandhi` bundle (`users/ank/services/sandhi.nix`) | ank's |
 | deskflow-core | ank's agent | Accessibility | `neusis.deskflow.darwin.signing` (`users/ank/services/deskflow.nix`) | ank's |
+
+## Sign another program
+
+```nix
+neusis.signing.programs.<name> = lib.mkIf config.neusis.signing.enable {   # a home; a system module checks its own option
+  identifier = "dev.leoank.<name>";        # fixed once: the grant is tied to it
+  program = lib.getExe pkgs.<package>;    # the real binary, not a wrapper script
+  restart = [ "org.nix-community.home.<agent>" ];
+};
+# and run config.neusis.signing.programs.<name>.path (or .launcher) instead of the store binary
+```
+
+Grant the copy once after the first switch; later builds keep the grant.
 
 Sign the binary the process runs, not a wrapper in front of it. comin's and nixpkgs'
 deskflow `deskflow-core` are wrappers that set the environment and exec the real binary
@@ -58,18 +87,18 @@ part of every grant, so replacing it costs one re-grant per program.
 
 ```nix
 age.secrets.neusisCodesignSystem.rekeyFile = ../secrets/common/neusisCodesignSystem.age;
-neusis.services.kanata.darwin.signing = {
-  enable = true;
+neusis.signing = {
   keyFile = config.age.secrets.neusisCodesignSystem.path;
   certFile = ../secrets/common/neusisCodesignSystem.crt;
 };
+neusis.services.kanata.darwin.signing.enable = true;
 ```
 
 Then `agenix rekey -a`, commit, and switch.
 
 ## Grant once, then check
 
-1. The job's log is `/Library/Logs/kanata-sign.log`; after the switch it says
+1. The job's log is `/Library/Logs/neusis-sign.log`; after the switch it says
    `signed /nix/store/…-kanata-…/bin/kanata`.
 2. `codesign -d -r- "/Library/Application Support/neusis/signed/dev.leoank.kanata/kanata"`
    shows `identifier "dev.leoank.kanata" and certificate root = H"…"`, with no cdhash.
@@ -80,14 +109,13 @@ Then `agenix rekey -a`, commit, and switch.
 
 ## saarthi's node (ank's key)
 
-The node is ank's launchd agent, so it is signed by an agent of his with a home secret,
+The node is ank's launchd agent, so it is signed by his home's job with a home secret,
 `neusisCodesignAnk` (ADR-0022: any process of ank's can read it, which is accepted for Local
-Network but not for kanata's Input Monitoring). The agent `saarthi-sign` signs the saarthi
-build as `dev.leoank.saarthi` into
-`~/Library/Application Support/neusis/signed/dev.leoank.saarthi/saarthi` and restarts the
-node. `services.saarthi-node.package` is a small wrapper whose `bin/saarthi` execs that copy
-(the store build until the first signing), so the node, the shell holder and `saarthi` on
-PATH all run the signed copy.
+Network but not for kanata's Input Monitoring; the `secrets` bundle sets it as the home's
+key). The job signs `saarthi-node` as `dev.leoank.saarthi` into
+`~/Library/Application Support/neusis/signed/dev.leoank.saarthi/saarthi-node` and reloads the
+node. `services.saarthi-node.package` holds the registered program's launcher as
+`bin/saarthi-node`, so the node and the shell holder run the signed copy.
 
 Create the key once, from the neusis checkout (the same recipe as the system key, with a
 home secret; the private key goes straight into agenix):
@@ -107,8 +135,8 @@ nix develop -c agenix rekey -a
 
 Then switch. Check:
 
-1. `~/Library/Logs/saarthi-sign.log` says `signed /nix/store/…-saarthi-…/bin/saarthi`.
-2. `codesign -d -r- ~/Library/Application\ Support/neusis/signed/dev.leoank.saarthi/saarthi`
+1. `~/Library/Logs/neusis-sign.log` says `signed /nix/store/…-saarthi-…/bin/saarthi-node`.
+2. `codesign -d -r- ~/Library/Application\ Support/neusis/signed/dev.leoank.saarthi/saarthi-node`
    shows `identifier "dev.leoank.saarthi" and certificate root = H"…"`.
 3. If macOS asks for Local Network, allow it once. After the next saarthi update it should
    not ask again (EXP-20261207-spatnj in the notebook).
@@ -118,20 +146,28 @@ Then switch. Check:
 home-manager copies GUI apps into `~/Applications/Home Manager Apps`. Once an app there has
 run, macOS locks it, and only a process with App Management may change it; comin's root
 daemon has none, so a deploy that updated an opened app failed in the copy (2026-12-08).
-With `neusis.services.auto-update.darwin.signing`, the `comin-sign` daemon signs comin as
+With `neusis.services.auto-update.darwin.signing`, the system's signing job signs comin as
 `dev.leoank.comin` into `/Library/Application Support/neusis/signed/dev.leoank.comin/comin`,
 and comin's daemon starts that copy directly, with the git config and PATH comin's wrapper
 would set; after signing a new build the job reloads comin onto it.
 
 Grant it once: System Settings → Privacy & Security → App Management, `+`, ⇧⌘G, the path
-above. The log is `/Library/Logs/comin-sign.log`. Whether the grant covers the copy that
+above. The log is `/Library/Logs/neusis-sign.log`. Whether the grant covers the copy that
 comin's activation runs, and survives comin updates, is EXP-20261209-0daxns.
 
 ## deskflow-core (Accessibility)
 
 With `neusis.deskflow.darwin.signing`, deskflow-core comes from nixpkgs instead of the
-cask's app (unnotarized, which Gatekeeper refused on 2026-12-08). The `deskflow-sign` agent
+cask's app (unnotarized, which Gatekeeper refused on 2026-12-08). The home's signing job
 signs `.deskflow-core-wrapped` as `dev.leoank.deskflow` into
 `~/Library/Application Support/neusis/signed/dev.leoank.deskflow/deskflow-core` and reloads
 the service, which starts that copy directly with the wrapper's QT_PLUGIN_PATH. Grant that path Accessibility once; the log is
-`~/Library/Logs/deskflow-sign.log`.
+`~/Library/Logs/neusis-sign.log`.
+
+## sandhi (Local Network)
+
+sandhi's agent (`sandhi up`) talks to peers on the local network, and every sandhi build
+asked for Local Network again. The `sandhi` bundle registers it as `dev.leoank.sandhi`;
+`services.sandhi.package` is its launcher, so the agent and ssh's `ProxyCommand sandhi connect`
+run `~/Library/Application Support/neusis/signed/dev.leoank.sandhi/sandhi`, and the job reloads
+the agent onto each new copy. Allow Local Network once after the first switch.

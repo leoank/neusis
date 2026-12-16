@@ -16,8 +16,116 @@
 #   - when signing fails (no key, rcodesign error), keeps a previously signed copy, or with
 #     none installs the store program unsigned so the job still runs, and warns. It exits 0
 #     either way: a missing key must never leave launchd retrying in a loop.
-{ ... }:
+#
+# The modules do not call it themselves (ADR-0033): they register a program in
+# `neusis.signing.programs` (agnosticModules/signing.nix for the system, homeModules/signing.nix
+# for a home), and one job per scope signs them all with `mkJobScript`. `programModule` is
+# the option set a registered program has, shared by both.
+{ config, ... }:
+let
+  inherit (config.flake.neusis.lib.darwinSigning) mkSignScript;
+  # bootout, then bootstrap from its plist: unlike `kickstart -k`, this does not hang when
+  # launchd parked the job waiting for a copy that did not exist yet (kanata, 2026-11-27)
+  reload =
+    pkgs: domain: plistDir: label:
+    ''
+      ${pkgs.coreutils}/bin/timeout 20 /bin/launchctl bootout "${domain}/${label}" || true
+      ${pkgs.coreutils}/bin/timeout 20 /bin/launchctl bootstrap "${domain}" ${pkgs.lib.escapeShellArg "${plistDir}/${label}.plist"} \
+        || warn "could not reload ${label}"
+    '';
+in
 {
+  flake.neusis.lib.darwinSigning.programModule =
+    { dir }:
+    {
+      config,
+      lib,
+      name,
+      pkgs,
+      ...
+    }:
+    {
+      options = {
+        identifier = lib.mkOption {
+          type = lib.types.str;
+          example = "dev.leoank.sandhi";
+          description = ''
+            The code-signing identifier. Part of the requirement macOS keys the grant on, so
+            it is fixed once: changing it costs a re-grant.
+          '';
+        };
+        program = lib.mkOption {
+          type = lib.types.str;
+          example = lib.literalExpression ''lib.getExe pkgs.sandhi'';
+          description = ''
+            The store executable to sign: the real binary, not a wrapper script around it
+            (macOS judges the program that runs).
+          '';
+        };
+        restart = lib.mkOption {
+          type = lib.types.listOf lib.types.str;
+          default = [ ];
+          example = [ "org.nix-community.home.sandhi" ];
+          description = "Labels of the launchd jobs to reload onto a new copy, in the job's own domain.";
+        };
+        path = lib.mkOption {
+          type = lib.types.str;
+          readOnly = true;
+          description = "The signed copy: `<dir>/<identifier>/<name>`.";
+        };
+        launcher = lib.mkOption {
+          type = lib.types.package;
+          readOnly = true;
+          description = ''
+            `bin/<name>`, which runs the signed copy, or `program` before the first signing.
+            It names `program`, so a new build still changes whatever runs it.
+          '';
+        };
+      };
+      config = {
+        path = "${dir}/${config.identifier}/${name}";
+        launcher = pkgs.writeShellScriptBin name ''
+          copy=${lib.escapeShellArg config.path}
+          [ -x "$copy" ] && exec "$copy" "$@"
+          exec ${lib.escapeShellArg config.program} "$@"
+        '';
+      };
+    };
+
+  # The one signing job's script: each program in a subshell of its own (`mkSignScript`
+  # exits), reloading its `restart` jobs in `domain` when its copy changed.
+  flake.neusis.lib.darwinSigning.mkJobScript =
+    {
+      pkgs,
+      programs,
+      keyFile,
+      certFile,
+      dir,
+      domain,
+      plistDir,
+    }:
+    pkgs.lib.concatMapStrings (
+      name:
+      let
+        p = programs.${name};
+      in
+      ''
+        (
+        ${mkSignScript {
+          inherit
+            pkgs
+            name
+            keyFile
+            certFile
+            ;
+          inherit (p) program identifier;
+          dir = "${dir}/${p.identifier}";
+          onChange = pkgs.lib.concatMapStrings (reload pkgs domain plistDir) p.restart;
+        }}
+        )
+      ''
+    ) (builtins.attrNames programs);
+
   flake.neusis.lib.darwinSigning.mkSignScript =
     {
       pkgs,

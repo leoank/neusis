@@ -27,7 +27,6 @@ in
     {
       config,
       lib,
-      pkgs,
       ...
     }:
     let
@@ -39,13 +38,7 @@ in
 
       # macOS with ank's home key (rogue): deskflow-core from nixpkgs, signed so its
       # Accessibility grant survives rebuilds (ADR-0022), not the cask's app.
-      neusis.deskflow.darwin.signing =
-        lib.mkIf (pkgs.stdenv.isDarwin && config ? age && config.age.secrets ? neusisCodesignAnk)
-          {
-            enable = true;
-            keyFile = config.age.secrets.neusisCodesignAnk.path;
-            certFile = ../../../secrets/ank/neusisCodesignAnk.crt;
-          };
+      neusis.deskflow.darwin.signing.enable = config.neusis.signing.enable;
 
       neusis.deskflow = {
         enable = true;

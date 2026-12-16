@@ -19,7 +19,8 @@
 #   https://github.com/nix-darwin/nix-darwin/blob/7ebf95a73e3b54e0f9c48f50fde29e96257417ac/modules/services/karabiner-elements/default.nix
 #
 # `darwin.signing` (ADR-0022): the daemons run a copy of kanata signed with a fixed
-# identity, so macOS keeps its Input Monitoring grant across kanata rebuilds.
+# identity, so macOS keeps its Input Monitoring grant across kanata rebuilds. The copy is
+# made by the machine's signing job, with the machine's key (`neusis.signing`, ADR-0033).
 { self, ... }:
 {
   flake.agnosticModules.kanata =
@@ -56,9 +57,11 @@
       # macOS keys a command-line program's grant on its path and its requirement.
       signing = cfg.darwin.signing;
       logMaxKiB = 10240;
-      signedDir = "/Library/Application Support/neusis/signed/${signing.identifier}";
       kanataBin =
-        if signing.enable then "${signedDir}/kanata" else "/run/current-system/sw/bin/kanata";
+        if signing.enable then
+          config.neusis.signing.programs.kanata.path
+        else
+          "/run/current-system/sw/bin/kanata";
 
       # Darwin-side config synthesis. Mirrors nixpkgs's `mkConfig` but
       # without `linux-dev` / `linux-continue-if-no-devs-found` — those
@@ -163,6 +166,8 @@
       };
     in
     {
+      imports = [ self.agnosticModules.signing ];
+
       options.neusis.services.kanata = {
         enable = lib.mkEnableOption "neusis-managed kanata keyboard remapper";
 
@@ -181,23 +186,9 @@
         darwin.signing = {
           enable = lib.mkEnableOption ''
             running kanata from a copy signed with a fixed identity (Darwin only,
-            ADR-0022), so its Input Monitoring grant survives rebuilds. A launchd job
-            signs the copy with rcodesign whenever the package changes, and restarts the
-            daemons'';
-
-          keyFile = lib.mkOption {
-            type = lib.types.str;
-            example = "/run/agenix/neusisCodesignSystem";
-            description = ''
-              Runtime path to the PEM private key of the signing identity, readable by
-              root only (an agenix system secret). Never a store path.
-            '';
-          };
-
-          certFile = lib.mkOption {
-            type = lib.types.path;
-            description = "The identity's PEM certificate (public; may live in the repo).";
-          };
+            ADR-0022), so its Input Monitoring grant survives rebuilds. The machine's
+            signing job (`neusis.signing`, with its key) signs the copy whenever the
+            package changes, and reloads the daemons'';
 
           identifier = lib.mkOption {
             type = lib.types.str;
@@ -297,6 +288,15 @@
             done
           '';
 
+          # A kanata rebuild changes the signing job, which signs the new build and reloads
+          # the daemons: bootout and bootstrap, as on the first switch launchd parks a daemon
+          # whose copy does not exist yet, and a kickstart then hangs (2026-11-27).
+          neusis.signing.programs.kanata = lib.mkIf (cfg.enable && signing.enable) {
+            inherit (signing) identifier;
+            program = lib.getExe cfg.package;
+            restart = map (name: "org.nixos.${mkName name}") (builtins.attrNames cfg.keyboards);
+          };
+
           # Activate the kernel extension on user login.
           launchd.user.agents.activate_karabiner_system_ext = lib.mkIf cfg.enable {
             serviceConfig.ProgramArguments = [
@@ -351,40 +351,6 @@
                   Label = "org.neusis.kanata-logtrim";
                   RunAtLoad = true;
                   StartCalendarInterval = [ { Hour = 4; Minute = 0; } ];
-                };
-              };
-            }
-            # A job of its own rather than an activation step: agenix decrypts the key in
-            # its own launchd daemon, beside activation and at boot. Its plist names the
-            # package, so a kanata rebuild reloads (and so reruns) it.
-            // lib.optionalAttrs signing.enable {
-              kanata-sign = {
-                script = self.neusis.lib.darwinSigning.mkSignScript {
-                  inherit pkgs;
-                  inherit (signing) identifier keyFile certFile;
-                  name = "kanata";
-                  program = lib.getExe cfg.package;
-                  dir = signedDir;
-                  # Reload, not `kickstart -k`: on the first switch the daemon is loaded
-                  # before the copy exists, launchd parks it waiting for the executable
-                  # and never notices it appear, and a kickstart then hangs (2026-11-27).
-                  # Bounded by timeouts, so the job always exits.
-                  onChange = lib.concatMapStrings (
-                    name:
-                    let
-                      label = "org.nixos.${mkName name}";
-                    in
-                    ''
-                      ${pkgs.coreutils}/bin/timeout 20 /bin/launchctl bootout system/${label} || true
-                      ${pkgs.coreutils}/bin/timeout 20 /bin/launchctl bootstrap system /Library/LaunchDaemons/${label}.plist \
-                        || warn "could not reload ${label}"
-                    ''
-                  ) (builtins.attrNames cfg.keyboards);
-                };
-                serviceConfig = {
-                  Label = "org.neusis.kanata-sign";
-                  RunAtLoad = true;
-                  StandardErrorPath = "/Library/Logs/kanata-sign.log";
                 };
               };
             }

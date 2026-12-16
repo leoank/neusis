@@ -38,6 +38,7 @@ and never renumbered. ADR-0002 to ADR-0014 were backfilled on 2026-11-03 from
 | [ADR-0030](ADR-0030-spark-homes-kept-up-and-updated-by-a-cron-tick.md) | The spark homes are kept up and updated by a cron tick that follows `deploy/canary` with signatures checked; their secrets live on the spark's `/ssd` | proposed |
 | [ADR-0031](ADR-0031-standalone-homes-follow-deploy-and-testing-branches-like-comin.md) | Standalone homes follow a deploy branch and their testing branch like comin through one shared step, `neusis-follow`; the lab homes follow `deploy/canary` and `testing-<host>` from a systemd user timer | proposed |
 | [ADR-0032](ADR-0032-the-sparks-are-the-aarch64-linux-builders-under-their-sandhi-names.md) | The LMB sparks are rogue's aarch64-linux builders under their sandhi names; curiosity is no one's | proposed |
+| [ADR-0033](ADR-0033-one-signing-job-per-scope-with-a-registry-of-programs.md) | darwin programs that keep a grant register in `neusis.signing.programs`; one signing job per scope (system, home) signs them all; sandhi joins | proposed |
 
 Each record:
 
