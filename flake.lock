@@ -1363,11 +1363,11 @@
         "yajna": "yajna"
       },
       "locked": {
-        "lastModified": 1797464396,
-        "narHash": "sha256-bBoowQ4se2yrjQOYUussZIhx91Js2aCC1BJ3zcHCOIo=",
+        "lastModified": 1797556192,
+        "narHash": "sha256-vH6l9fJlSjQLcNxzbhie6MePujgw1TfLJrammoKUVg8=",
         "owner": "leoank",
         "repo": "saarthi",
-        "rev": "66d4246d21f3a9483d72e4d74df9877e33b6d394",
+        "rev": "470c528edb18eaa398abad0463b2e5e31c94f450",
         "type": "github"
       },
       "original": {
@@ -1746,11 +1746,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797275816,
-        "narHash": "sha256-nPnbtPEAaRo8yrNzHcbTEVQHgrtL2z96E8SVCVQDQkE=",
+        "lastModified": 1797552531,
+        "narHash": "sha256-nI2i44eu/Y0OhyDmKR5jfnXc/diCJMNJTTTlWNGFLVo=",
         "owner": "leoank",
         "repo": "yajna",
-        "rev": "48d053c291f9d45d1eb1a0a98e92346bddc9a5da",
+        "rev": "260f1daf83148129ae92dc3abd8d341e04e947b0",
         "type": "github"
       },
       "original": {
