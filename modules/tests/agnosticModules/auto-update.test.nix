@@ -229,30 +229,39 @@
         };
 
         # comin switches into a profile of its own and nix-darwin activates profiles/system at
-        # boot: the end of every activation points that profile at what it activated, after
-        # home-manager, unless it is a dry run (rogue, 2026-12-08). Not on NixOS.
+        # boot: every activation points that profile at what it activates, first (after the
+        # switch check), with an EXIT trap pointing it back if the activation fails, unless it
+        # is a dry run (rogue, 2026-12-08; EXP-20261221-dwc865). Not in postActivation, where a
+        # reload of activate-system raced it (2026-12-21). Not on NixOS.
         test-darwin-activation-keeps-the-boot-profile = {
           expr =
             let
+              pre = (darwin { }).system.activationScripts.preActivation.text;
               post = (darwin { }).system.activationScripts.postActivation.text;
-              hmPos = lib.length (lib.splitString "nix-env -p /nix/var/nix/profiles/system" post);
+              withCheck = (darwin { neusis.services.auto-update.url = lib.mkForce "https://github.com/o/r.git"; }).system.activationScripts.preActivation.text;
             in
             {
-              sets = lib.hasInfix ''nix-env -p /nix/var/nix/profiles/system --set "$activated"'' post;
-              activated = lib.hasInfix ''activated=$(readlink -f "$systemConfig")'' post;
-              dryRun = lib.hasInfix ''if [ -z "''${DRY_RUN:-}" ]'' post;
-              once = hmPos == 2;
-              last = lib.hasSuffix "fi\n" post;
+              sets = lib.hasInfix ''nix-env -p /nix/var/nix/profiles/system --set "$neusisActivating"'' pre;
+              pointsBack = lib.hasInfix ''nix-env -p /nix/var/nix/profiles/system --set "$neusisBootWas"'' pre && lib.hasInfix "trap neusisBootBack EXIT" pre;
+              onFailureOnly = lib.hasInfix ''if [ "$neusisRc" -ne 0 ]'' pre;
+              dryRun = lib.hasInfix ''if [ -z "''${DRY_RUN:-}" ]'' pre;
+              notInPost = lib.hasInfix "nix-env -p /nix/var/nix/profiles/system" post;
+              afterSwitchCheck =
+                let
+                  parts = lib.splitString "neusis-auto-update-switch-check" withCheck;
+                in
+                lib.length parts > 1 && lib.hasInfix "nix-env -p /nix/var/nix/profiles/system" (lib.last parts);
               nixos = (nixos { }).system ? activationScripts && lib.hasInfix "nix-env -p /nix/var/nix/profiles/system --set" (
                 lib.concatMapStrings (a: a.text or "") (lib.attrValues (nixos { }).system.activationScripts)
               );
             };
           expected = {
             sets = true;
-            activated = true;
+            pointsBack = true;
+            onFailureOnly = true;
             dryRun = true;
-            once = true;
-            last = true;
+            notInPost = false;
+            afterSwitchCheck = true;
             nixos = false;
           };
         };

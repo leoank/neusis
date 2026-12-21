@@ -24,12 +24,17 @@
 # alerts through neusis-notify. The anklab policy (branch from the deploy
 # group, signers, addresses) is `features.agnostic.auto-update`.
 #
-# On darwin the end of every activation points /nix/var/nix/profiles/system
-# at what it activated: comin switches into a profile of its own, and
-# nix-darwin's boot activation applies `profiles/system`, so without this a
-# reboot went back to the last manual switch (rogue, 2026-12-08). It is an
-# activation step, not the deploy hook, because a deploy that changes comin's
-# own plist restarts comin mid-deploy and the hook never runs (2026-12-09).
+# On darwin every activation points /nix/var/nix/profiles/system at what it
+# activates: comin switches into a profile of its own, and nix-darwin's boot
+# activation applies `profiles/system`, so without this a reboot went back to
+# the last manual switch (rogue, 2026-12-08). It is an activation step, not the
+# deploy hook, because a deploy that changes comin's own plist restarts comin
+# mid-deploy and the hook never runs (2026-12-09). It runs first, as
+# darwin-rebuild does before activating, with an EXIT trap pointing the profile
+# back if the activation fails: moved last, a switch that adds or removes an
+# /etc file reloaded `activate-system` (its script lists /etc) while the profile
+# was still the old system, and its boot activation relinked /etc to it
+# (rogue, 2026-12-21; EXP-20261221-dwc865).
 #
 # With `darwin.signing` comin's daemon starts a copy of comin signed with a
 # fixed identity (ADR-0022), so a grant given to it once, App Management for
@@ -348,22 +353,32 @@
             system.preSwitchChecks.neusis-auto-update = lib.mkIf (githubRepo != null) "${switchCheck}";
           }
           // lib.optionalAttrs (options ? launchd) {
-            system.activationScripts.preActivation.text = lib.mkIf (githubRepo != null) (
-              lib.mkBefore "${switchCheck}\n"
-            );
-
-            # The boot profile follows what was activated (see the header): last, after
-            # home-manager, so only an activation that got through everything moves it. A
-            # manual darwin-rebuild has set the profile already, and this does nothing.
-            system.activationScripts.postActivation.text = lib.mkAfter ''
-              if [ -z "''${DRY_RUN:-}" ]; then
-                activated=$(readlink -f "$systemConfig")
-                if [ "$(readlink -f /nix/var/nix/profiles/system)" != "$activated" ]; then
-                  echo "pointing the system profile at $activated, so a reboot keeps it" >&2
-                  ${config.nix.package}/bin/nix-env -p /nix/var/nix/profiles/system --set "$activated"
+            system.activationScripts.preActivation.text = lib.mkMerge [
+              (lib.mkIf (githubRepo != null) (lib.mkBefore "${switchCheck}\n"))
+              # The boot profile follows what is activated (see the header): before the
+              # launchd step can reload activate-system, after the switch check. An activation
+              # that fails points it back, so only one that got through everything keeps it;
+              # one that is killed keeps the new system, as darwin-rebuild does. A manual
+              # darwin-rebuild has set the profile already, and this does nothing.
+              ''
+                if [ -z "''${DRY_RUN:-}" ]; then
+                  neusisBootWas=$(readlink -f /nix/var/nix/profiles/system)
+                  neusisActivating=$(readlink -f "$systemConfig")
+                  if [ "$neusisBootWas" != "$neusisActivating" ]; then
+                    echo "pointing the system profile at $neusisActivating, so a reboot keeps it" >&2
+                    ${config.nix.package}/bin/nix-env -p /nix/var/nix/profiles/system --set "$neusisActivating"
+                    neusisBootBack() {
+                      neusisRc=$?
+                      if [ "$neusisRc" -ne 0 ]; then
+                        echo "activation failed ($neusisRc): pointing the system profile back at $neusisBootWas" >&2
+                        ${config.nix.package}/bin/nix-env -p /nix/var/nix/profiles/system --set "$neusisBootWas"
+                      fi
+                    }
+                    trap neusisBootBack EXIT
+                  fi
                 fi
-              fi
-            '';
+              ''
+            ];
 
             # comin runs the activation as its own child. When the plist
             # changes (any comin, config or nixpkgs bump), nix-darwin's
