@@ -3,6 +3,7 @@ id: EXP-20261214-ed8n6r
 type: experiment
 schema_version: 1
 title: Is the sparks direct fabric cabled 2-4-3, and what does RDMA get over it?
+found: cabled lgspark2–4–3; unprivileged RoCE v1 runs at 109 Gb/s from 3 to 4 but only 13.5 Gb/s from 4 to 3, and lgspark2 can't be logged into
 project: PRJ-0001
 status: concluded         # planned | active | paused | concluded | abandoned
 review: pending
