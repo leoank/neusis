@@ -172,7 +172,7 @@
             {
               darwin = summary darwinCfg;
               nixos = summary nixosCfg;
-              darwinSeeds = lib.hasInfix "install -m 0644 /etc/nix/builders.default /etc/nix/builders" darwinCfg.system.activationScripts.postActivation.text;
+              darwinSeeds = lib.hasInfix "install -m 0644 \"$systemConfig/etc/nix/builders.default\" /etc/nix/builders" darwinCfg.system.activationScripts.postActivation.text;
               nixosSeeds = nixosCfg.system.activationScripts.neusis-builders.deps;
               darwinSshOpts = darwinCfg.launchd.daemons.nix-daemon.serviceConfig.EnvironmentVariables.NIX_SSHOPTS;
               nixosSshOpts = nixosCfg.systemd.services.nix-daemon.environment.NIX_SSHOPTS;

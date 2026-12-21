@@ -74,9 +74,12 @@
           "-"
         ];
       sshOpts = "-o ConnectTimeout=${toString cfg.connectTimeout} -o ServerAliveInterval=15 -o ServerAliveCountMax=4";
+      # from the system being activated, not /etc: on darwin a comin switch that adds an /etc
+      # file reloads activate-system, which relinks /etc to the boot profile's (still the old)
+      # system mid-activation (rogue, 2026-12-21)
       seed = ''
         if [ ! -e ${cfg.runtimeFile} ]; then
-          install -m 0644 /etc/nix/builders.default ${cfg.runtimeFile}
+          install -m 0644 "$systemConfig/etc/nix/builders.default" ${cfg.runtimeFile}
         fi
       '';
     in
