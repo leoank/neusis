@@ -106,6 +106,27 @@ in
 
       hasPkg = name: pkgs: lib.any (p: lib.getName p == name) pkgs;
 
+      # The builders build-client seeds the runtime file with (`/etc/nix/builders.default`,
+      # nix's machines format) as `{ hostName; sshKey; }`, in order; `[ ]` when there is none.
+      seededBuilders =
+        cfg:
+        map
+          (
+            l:
+            let
+              f = lib.filter (x: x != "") (lib.splitString " " l);
+            in
+            {
+              hostName = lib.last (lib.splitString "@" (builtins.head f));
+              sshKey = builtins.elemAt f 2;
+            }
+          )
+          (
+            lib.filter (l: l != "") (
+              lib.splitString "\n" (cfg.environment.etc."nix/builders.default".text or "")
+            )
+          );
+
       # T3: a NixOS VM test (Linux `pkgs` only). Same specialArgs as the
       # real builders so machine/home modules work unchanged in a node.
       # Everything in `args` goes to `pkgs.testers.runNixOSTest`.

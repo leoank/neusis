@@ -2,17 +2,40 @@
 # build-server module (dedicated nix-trusted user, our test build key
 # authorised, a pinned host key); `client` runs build-client pointing at
 # it. The client must reach the server's store over ssh-ng and really
-# offload a build.
+# offload a build. `runtime` keeps its builders in the runtime file
+# (EXP-20261218-g76ptd) and edits them with `neusis builders`, no switch.
 { self, ... }:
 {
   perSystem =
-    { pkgs, lib, ... }:
+    {
+      pkgs,
+      lib,
+      self',
+      ...
+    }:
     let
       t = self.neusis.lib.tests;
       vm = ../_fixtures/vm;
       system = pkgs.stdenv.hostPlatform.system;
       serverHostPubkey = lib.removeSuffix "\n" (builtins.readFile (vm + "/server_host_key.pub"));
       nix = "nix --extra-experimental-features nix-command";
+      serverBuilder = {
+        hostName = "server";
+        sshUser = "nixremote";
+        systems = [ system ];
+        maxJobs = 2;
+        speedFactor = 1;
+        supportedFeatures = [ ];
+        mandatoryFeatures = [ ];
+        hostPubkey = serverHostPubkey;
+      };
+      buildKey = {
+        source = vm + "/build_key";
+        mode = "0600";
+      };
+      offload = name: ''
+        ${nix} build --max-jobs 0 --no-link --print-out-paths --expr 'derivation { name = "${name}"; system = "${system}"; builder = "/bin/sh"; args = [ "-c" "echo ''${NONCE:-x} > $out" ]; }'
+      '';
     in
     {
       checks = lib.optionalAttrs pkgs.stdenv.isLinux {
@@ -43,24 +66,21 @@
             imports = [ self.nixosModules.build-client ];
             neusis.services.build-client = {
               enable = true;
-              builders = [
-                {
-                  hostName = "server";
-                  sshUser = "nixremote";
-                  systems = [ system ];
-                  maxJobs = 2;
-                  speedFactor = 1;
-                  supportedFeatures = [ ];
-                  mandatoryFeatures = [ ];
-                  hostPubkey = serverHostPubkey;
-                }
-              ];
+              builders = [ serverBuilder ];
             };
             # the module's default sshKey path; root-only like the real key
-            environment.etc."nix/remote-build-key" = {
-              source = vm + "/build_key";
-              mode = "0600";
+            environment.etc."nix/remote-build-key" = buildKey;
+          };
+
+          nodes.runtime = {
+            imports = [ self.nixosModules.build-client ];
+            neusis.services.build-client = {
+              enable = true;
+              builders = [ serverBuilder ];
+              runtimeFile = "/etc/nix/builders";
             };
+            environment.etc."nix/remote-build-key" = buildKey;
+            environment.systemPackages = [ self'.packages.neusis ];
           };
 
           testScript = ''
@@ -97,6 +117,30 @@
                 assert client.succeed(f"cat {out}").strip() == "offloaded", "unexpected output of the offloaded build"
                 client.fail("${nix} build --max-jobs 0 --builders \"\" --no-link --expr "
                             "'derivation { name = \"local-only\"; system = \"${system}\"; builder = \"/bin/sh\"; args = [ \"-c\" \"echo x > $out\" ]; }'")
+
+            with subtest("runtime: the builders file is seeded and is what nix reads"):
+                runtime.wait_for_unit("multi-user.target")
+                assert runtime.succeed("cat /etc/nix/builders") == runtime.succeed("cat /etc/nix/builders.default")
+                assert "ssh-ng://nixremote@server" in runtime.succeed("cat /etc/nix/builders")
+                assert runtime.succeed("${nix} config show builders").strip() == "@/etc/nix/builders"
+                assert "ConnectTimeout=10" in runtime.succeed("systemctl show -P Environment nix-daemon")
+                runtime.succeed("""NONCE=r1 ${offload "runtime-seeded"}""")
+
+            with subtest("runtime: neusis builders rm, add (by IP, its key in the file) and reset apply to the next build"):
+                runtime.succeed("neusis builders rm server")
+                runtime.fail("""NONCE=r2 ${offload "runtime-removed"}""")
+                ip = server.succeed("ip -4 -o addr show eth1 | awk '{print $4}' | cut -d/ -f1").strip()
+                runtime.fail(f"grep -q {ip} /etc/ssh/ssh_known_hosts")
+                runtime.succeed(f"neusis builders add nixremote@{ip} -s ${system} --host-key '${serverHostPubkey}'")
+                runtime.succeed("""NONCE=r3 ${offload "runtime-added"}""")
+                runtime.succeed("neusis builders reset")
+                assert runtime.succeed("cat /etc/nix/builders") == runtime.succeed("cat /etc/nix/builders.default")
+                runtime.succeed("""NONCE=r4 ${offload "runtime-reset"}""")
+
+            with subtest("runtime: a switch keeps the edited file"):
+                runtime.succeed("neusis builders rm server")
+                runtime.succeed("/run/current-system/activate")
+                assert "server" not in runtime.succeed("cat /etc/nix/builders")
           '';
         };
       };

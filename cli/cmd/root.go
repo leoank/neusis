@@ -33,6 +33,7 @@ to be installed, though it will use nix and git when they are present.`,
 		newVersionCmd(),
 		newAnywhereCmd(),
 		newCloudCmd(),
+		newBuildersCmd(),
 	)
 	return root
 }

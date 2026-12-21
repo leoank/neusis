@@ -23,12 +23,19 @@
 #     supportedFeatures; mandatoryFeatures; hostPubkey;
 #     sshKey ? <module default>; clients ? <every host>; }
 # `clients`, when present, lists the only hosts (by networking.hostName) offered that builder.
+#
+# With `runtimeFile` set, the builders live in that root-owned file instead of
+# `nix.buildMachines` (`builders = @<file>`, which Nix reads on every build:
+# EXP-20261218-g76ptd), so they can be added and removed without a switch
+# (`neusis builders`). The first activation seeds it from `builders`, kept as
+# `/etc/nix/builders.default` for `neusis builders reset`; later switches leave it alone.
 { ... }:
 {
   flake.agnosticModules.build-client =
     {
       config,
       lib,
+      options,
       ...
     }:
     let
@@ -38,6 +45,40 @@
         b:
         !(cfg.excludeLocalhost && b.hostName == host) && (!(b ? clients) || builtins.elem host b.clients);
       active = builtins.filter keep cfg.builders;
+      machines = map (b: {
+        inherit (b)
+          hostName
+          sshUser
+          systems
+          maxJobs
+          speedFactor
+          supportedFeatures
+          mandatoryFeatures
+          ;
+        protocol = cfg.protocol;
+        sshKey = b.sshKey or cfg.sshKey;
+      }) active;
+      # nix's machines format; the host-key column stays empty since the keys are pinned in
+      # known_hosts below (the CLI writes it for builders added at runtime)
+      list = l: if l == [ ] then "-" else lib.concatStringsSep "," l;
+      line =
+        m:
+        lib.concatStringsSep " " [
+          "${m.protocol}://${m.sshUser}@${m.hostName}"
+          (list m.systems)
+          m.sshKey
+          (toString m.maxJobs)
+          (toString m.speedFactor)
+          (list m.supportedFeatures)
+          (list m.mandatoryFeatures)
+          "-"
+        ];
+      sshOpts = "-o ConnectTimeout=${toString cfg.connectTimeout} -o ServerAliveInterval=15 -o ServerAliveCountMax=4";
+      seed = ''
+        if [ ! -e ${cfg.runtimeFile} ]; then
+          install -m 0644 /etc/nix/builders.default ${cfg.runtimeFile}
+        fi
+      '';
     in
     {
       options.neusis.services.build-client = {
@@ -96,6 +137,17 @@
           '';
         };
 
+        runtimeFile = lib.mkOption {
+          type = lib.types.nullOr lib.types.str;
+          default = null;
+          example = "/etc/nix/builders";
+          description = ''
+            Keep the builders in this root-owned file, editable at runtime
+            (`neusis builders list|add|rm|reset`), instead of `nix.buildMachines`.
+            Seeded from `builders` when missing; a switch never overwrites it.
+          '';
+        };
+
         excludeLocalhost = lib.mkOption {
           type = lib.types.bool;
           default = true;
@@ -103,37 +155,54 @@
         };
       };
 
-      config = lib.mkIf cfg.enable {
-        nix.distributedBuilds = true;
-        nix.settings.builders-use-substitutes = cfg.useSubstitutes;
+      config = lib.mkIf cfg.enable (
+        lib.mkMerge [
+          {
+            nix.distributedBuilds = true;
+            nix.settings.builders-use-substitutes = cfg.useSubstitutes;
 
-        nix.buildMachines = map (b: {
-          inherit (b)
-            hostName
-            sshUser
-            systems
-            maxJobs
-            speedFactor
-            supportedFeatures
-            mandatoryFeatures
-            ;
-          protocol = cfg.protocol;
-          sshKey = b.sshKey or cfg.sshKey;
-        }) active;
+            nix.buildMachines = lib.mkIf (cfg.runtimeFile == null) machines;
 
-        # Pin builder host keys for SSH verification (used by nix's ssh
-        # transport in place of a base64 publicHostKey).
-        programs.ssh.knownHosts = builtins.listToAttrs (
-          map (b: lib.nameValuePair b.hostName { publicKey = b.hostPubkey; }) active
-        );
+            # Pin builder host keys for SSH verification (used by nix's ssh
+            # transport in place of a base64 publicHostKey).
+            programs.ssh.knownHosts = builtins.listToAttrs (
+              map (b: lib.nameValuePair b.hostName { publicKey = b.hostPubkey; }) active
+            );
 
-        # nix-daemon runs ssh as root, which reads the system ssh_config.
-        programs.ssh.extraConfig = lib.mkIf (cfg.connectTimeout != null && active != [ ]) ''
-          Host ${lib.concatMapStringsSep " " (b: b.hostName) active}
-            ConnectTimeout ${toString cfg.connectTimeout}
-            ServerAliveInterval 15
-            ServerAliveCountMax 4
-        '';
-      };
+            # nix-daemon runs ssh as root, which reads the system ssh_config.
+            programs.ssh.extraConfig = lib.mkIf (cfg.connectTimeout != null && active != [ ]) ''
+              Host ${lib.concatMapStringsSep " " (b: b.hostName) active}
+                ConnectTimeout ${toString cfg.connectTimeout}
+                ServerAliveInterval 15
+                ServerAliveCountMax 4
+            '';
+          }
+
+          (lib.mkIf (cfg.runtimeFile != null) (
+            {
+              environment.etc."nix/builders.default".text = lib.concatMapStrings (m: line m + "\n") machines;
+              nix.settings.builders = "@${cfg.runtimeFile}";
+            }
+            # ssh options for builders added at runtime too, which the Host block above can't name
+            // lib.optionalAttrs (options ? systemd) {
+              system.activationScripts.neusis-builders = {
+                deps = [ "etc" ];
+                text = seed;
+              };
+              systemd.services.nix-daemon.environment = lib.mkIf (cfg.connectTimeout != null) {
+                NIX_SSHOPTS = sshOpts;
+              };
+            }
+            // lib.optionalAttrs (options ? launchd) {
+              system.activationScripts.postActivation.text = lib.mkAfter seed;
+              launchd.daemons.nix-daemon.serviceConfig.EnvironmentVariables =
+                lib.mkIf (cfg.connectTimeout != null)
+                  {
+                    NIX_SSHOPTS = sshOpts;
+                  };
+            }
+          ))
+        ]
+      );
     };
 }

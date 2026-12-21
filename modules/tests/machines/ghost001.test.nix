@@ -175,7 +175,7 @@
             ];
             buildServer = cfg.neusis.services.build-server.enable;
             # offloads to the lab builders, never to itself
-            buildsOffloadTo = map (b: b.hostName) cfg.nix.buildMachines;
+            buildsOffloadTo = map (b: b.hostName) (t.seededBuilders cfg);
             sshd = cfg.services.openssh.enable;
             flakes = lib.hasInfix "flakes" cfg.nix.extraOptions;
             # cloudflared connector fed by the agenix tunnel token

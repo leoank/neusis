@@ -46,8 +46,10 @@
             buildUser = builtins.elem "nixremote" rogue.users.knownUsers;
             trusted = builtins.elem "nixremote" rogue.nix.settings.trusted-users;
             client = rogue.neusis.services.build-client.enable;
-            machines = map (m: m.hostName) rogue.nix.buildMachines;
-            sshKey = lib.unique (map (m: m.sshKey) rogue.nix.buildMachines);
+            # in the runtime file (`neusis builders`), seeded from the registry
+            machines = map (m: m.hostName) (t.seededBuilders rogue);
+            sshKey = lib.unique (map (m: m.sshKey) (t.seededBuilders rogue));
+            runtimeFile = rogue.nix.settings.builders;
             # the feature names neusis's build key; the secrets module has no default
             buildKeyFile = baseNameOf rogue.age.secrets.remoteBuildKey.rekeyFile;
             knownHosts = builtins.attrNames (lib.filterAttrs (_: _: true) rogue.programs.ssh.knownHosts);
@@ -69,6 +71,7 @@
               "ghost001"
             ];
             sshKey = [ "/etc/nix/remote-build-key" ];
+            runtimeFile = "@/etc/nix/builders";
             buildKeyFile = "remote-build-key.age";
             knownHosts = [
               "ghost001"
@@ -85,7 +88,7 @@
 
         # every builder open to any host: not the sparks, which name rogue as their only client
         test-unregistered-host-offers-every-builder = {
-          expr = map (m: m.hostName) (onHost "laptop").nix.buildMachines;
+          expr = map (m: m.hostName) (t.seededBuilders (onHost "laptop"));
           expected = [
             "spirit"
             "oppy"

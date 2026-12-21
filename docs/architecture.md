@@ -86,6 +86,8 @@ flowchart LR
 - darwin programs that hold a privacy grant run from copies signed with self-signed keys
   kept in agenix (ADR-0022), registered in `neusis.signing.programs` and signed by one
   launchd job per scope, the system's and a home's (ADR-0033).
+- Remote builders come from the builders registry into a runtime file each machine can edit
+  with `neusis builders` (ADR-0034).
 - Go for the CLI.
 
 ## Phases

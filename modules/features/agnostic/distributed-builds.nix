@@ -42,6 +42,8 @@
         # private key delivered by agenix (the remoteBuildKey secret,
         # declared by the machine's secrets module from the key named here).
         sshKey = config.age.secrets.remoteBuildKey.path;
+        # edited at runtime with `neusis builders` (tailnets change under the builders)
+        runtimeFile = "/etc/nix/builders";
       };
       neusis.services.secrets.remoteBuildKeyFile = ../../secrets/common/remote-build-key.age;
     };
