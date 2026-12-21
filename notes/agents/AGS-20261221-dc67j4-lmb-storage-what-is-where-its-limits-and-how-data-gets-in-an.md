@@ -9,7 +9,7 @@ session_id: dd19f2b9-9049-468a-90f4-cca36fb4e07c
 host: rogue
 started: 2026-12-21T12:10+00:00
 finished: 2026-12-21T12:20+00:00
-created_entities: [EXP-20261221-dh6e6d, RUN-20261221-dh715y]
+created_entities: [EXP-20261221-dh6e6d, RUN-20261221-dh715y, RUN-20261221-dzptv4, RUN-20261221-ecmzca]
 edited_entities: []
 outcome: done          # done | failed | aborted | pending
 created: 2026-12-21
@@ -41,4 +41,11 @@ in neusis for later work.
   them on bbaum-pc-5, and on a teraraid directory.
 - 3: globus-cli in ank's rogue home, from unstable (stable's fails its runtime-deps check on
   jmespath), with a test. T0 466/466; rogue's system builds.
-
+- Ank chose teraraid3 (`/teraraid3/kumar` made on hex) and asked for the routes. bbaum-pc-5
+  now advertises istore and nfs1 (`ts-routes.ps1 -Add`), synced with `neusis-ts-routes`.
+  RUN-20261221-dzptv4: teraraid3 mounts; added as `lmb-teraraid` with a test (T0 467/467).
+  Istore's name rotates over three nodes; Ank declined routing them all; the addresses are
+  in a note outside the repo. Experiment concluded as a draft.
+- Then Ank asked for all three Istore nodes: routed and synced (19 routes);
+  RUN-20261221-ecmzca mounted `science-data-home` three times out of three. Added as
+  `lmb-istore` with a test.

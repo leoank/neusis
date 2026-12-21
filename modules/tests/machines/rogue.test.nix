@@ -839,6 +839,38 @@
           };
         };
 
+        # teraraid3 likewise, through the NFS server's SMB (EXP-20261221-dh6e6d)
+        test-lmb-teraraid-on-demand = {
+          expr = {
+            inherit (cfg.neusis.services.smb-mount.mounts.lmb-teraraid) onDemand mountPoint url;
+            agent = cfg.launchd.user.agents ? neusis-smb-mount-lmb-teraraid;
+            onPath = t.hasPkg "smb-lmb-teraraid" cfg.environment.systemPackages;
+          };
+          expected = {
+            onDemand = true;
+            mountPoint = "/Volumes/lmb/teraraid";
+            url = "//nfs1.lmb.internal/teraraid3/kumar";
+            agent = false;
+            onPath = true;
+          };
+        };
+
+        # Istore's science area likewise (EXP-20261221-dh6e6d)
+        test-lmb-istore-on-demand = {
+          expr = {
+            inherit (cfg.neusis.services.smb-mount.mounts.lmb-istore) onDemand mountPoint url;
+            agent = cfg.launchd.user.agents ? neusis-smb-mount-lmb-istore;
+            onPath = t.hasPkg "smb-lmb-istore" cfg.environment.systemPackages;
+          };
+          expected = {
+            onDemand = true;
+            mountPoint = "/Volumes/lmb/istore";
+            url = "//istore.lmb.internal/science-data-home";
+            agent = false;
+            onPath = true;
+          };
+        };
+
         # globus-cli for transfers through the lab's Globus endpoint, in both homes
         test-globus-cli-in-ank-home = {
           expr = {

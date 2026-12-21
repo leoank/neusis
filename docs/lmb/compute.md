@@ -138,8 +138,10 @@ On rogue the Ceph share is mounted at `/Volumes/lmb/cephfs` on demand, with `smb
 (and `smb-lmb-cephfs umount` when done; on curiosity it is automounted at `/mnt/lmb/cephfs`), by
 the `smb-mount` neusis module, the password from the `mailMrclmb` agenix secret. `/cephfs2` is
 mounted the same way at `/Volumes/lmb/cephfs2` (`smb-lmb-cephfs2 mount`); either Ceph gateway
-serves either filesystem. The Istore and teraraid servers have no route from rogue yet
-(EXP-20261221-dh6e6d), so they are not mounted. `globus` (globus-cli) is in ank's rogue home.
+serves either filesystem. teraraid3 is mounted the same way at `/Volumes/lmb/teraraid`
+(`smb-lmb-teraraid mount`), through the NFS server's SMB, and Istore's `science-data-home` (one's
+own folder) at `/Volumes/lmb/istore` (`smb-lmb-istore mount`). Istore's name rotates over three
+nodes; each has its own `/32` through bbaum-pc-5 (EXP-20261221-dh6e6d). `globus` (globus-cli) is in ank's rogue home.
 
 **To drives (archive):** 8+ TB drives from stores, in the USB docks on the terminal-room
 machines (mounted at `/run/media/$USER/<label>`), on a Pipod (a Raspberry Pi copy station

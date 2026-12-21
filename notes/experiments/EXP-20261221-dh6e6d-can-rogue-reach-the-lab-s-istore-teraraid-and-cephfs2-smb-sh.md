@@ -4,10 +4,11 @@ type: experiment
 schema_version: 1
 title: Can rogue reach the lab's Istore, teraraid and cephfs2 SMB shares through its tailnet route, and under which share names, so smb-mount can mount them on demand like lmb-cephfs?
 asks: Can rogue reach the lab's Istore, teraraid and cephfs2 SMB shares through its tailnet route, and under which share names, so smb-mount can mount them on demand like lmb-cephfs?                # what it asks; with found:, its line in lists
-found: null               # what came of it, written when it is concluded
+found: "cephfs2, teraraid3 and Istore all mount on demand from rogue: cephfs2 was already routed, nfs1 needed one /32 and Istore three (its name rotates over three nodes)"  # what came of it, written when it is concluded
 project: PRJ-0001
-status: active            # planned | active | paused | concluded | abandoned
-outcome: null             # null | positive | negative | inconclusive | infra
+review: pending
+status: concluded         # planned | active | paused | concluded | abandoned
+outcome: positive         # null | positive | negative | inconclusive | infra
 influenced_by: [EXP-20261202-mvs0hr]
 created: 2026-12-21
 author: agent:claude
@@ -60,4 +61,11 @@ their routes on bbaum-pc-5 (a step on that Windows machine, outside neusis). ter
 needs a directory first (`mkdir /teraraid<x>/kumar` on hex; teraraid4 was 97% full).
 
 ## Conclusion
-Written when status becomes `concluded`; an agent's draft waits for a human to approve it.
+*Draft, for Ank's review.* H1 held for istore and nfs1: neither was routed. H2 held where the
+server was reachable: `cephfs2/kumar` (either Ceph gateway serves either filesystem) and, after
+nfs1 was routed, `teraraid3/kumar` mount, list and write with the LMB login and the module's
+AppleScript mounter; several shares mounted at once get `/Volumes/kumar`, `kumar-1`, ...,
+which smb-mount follows by source. All three are configured on rogue (`lmb-cephfs2`, `lmb-teraraid`, `lmb-istore`). Istore's
+name rotates over a pool of three nodes, so one `/32` reached it only some of the time; with
+all three routed (Ank's call, RUN-20261221-ecmzca) `science-data-home` mounts every time and
+opens one's own folder.

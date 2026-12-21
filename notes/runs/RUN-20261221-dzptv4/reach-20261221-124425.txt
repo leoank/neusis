@@ -1,0 +1,6 @@
+### reach (no credentials)
+cephfs        resolve=yes route32=yes tcp445=open
+istore        resolve=yes route32=no tcp445=no-answer
+nfs1          resolve=yes route32=yes tcp445=open
+cephfs2       resolve=yes route32=yes tcp445=open
+cephfs-cifs1  resolve=yes route32=yes tcp445=open

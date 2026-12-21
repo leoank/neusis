@@ -102,6 +102,31 @@
           mountPoint = "/Volumes/lmb/cephfs2";
           onDemand = true;
         };
+        # teraraid, the nearline store for pre-publication data, through its NFS server's SMB;
+        # teraraid3 by Ank's choice (teraraid4 was 97% full). Routed through bbaum-pc-5
+        # (EXP-20261221-dh6e6d).
+        neusis.services.smb-mount.mounts.lmb-teraraid = {
+          server = "nfs1.lmb.internal";
+          share = "teraraid3";
+          path = "kumar";
+          user = "kumar";
+          owner = "ank";
+          passwordFile = config.home-manager.users.ank.age.secrets.mailMrclmb.path;
+          mountPoint = "/Volumes/lmb/teraraid";
+          onDemand = true;
+        };
+        # Istore's science area, IT's cluster: `science-data-home` opens one's own folder
+        # (/istore/kumar on hex). Its name rotates over three nodes, each routed through
+        # bbaum-pc-5 (EXP-20261221-dh6e6d).
+        neusis.services.smb-mount.mounts.lmb-istore = {
+          server = "istore.lmb.internal";
+          share = "science-data-home";
+          user = "kumar";
+          owner = "ank";
+          passwordFile = config.home-manager.users.ank.age.secrets.mailMrclmb.path;
+          mountPoint = "/Volumes/lmb/istore";
+          onDemand = true;
+        };
         programs.zsh.enable = true;
         neusis.services.secrets = {
           enable = true;

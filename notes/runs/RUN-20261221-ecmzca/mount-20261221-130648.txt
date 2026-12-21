@@ -1,0 +1,7 @@
+### mount (the password from the agenix file, on stdin)
+cephfs        cephfs/kumar                 MOUNTED entries=2 write=ok
+istore        science-data-home            MOUNTED entries=0 write=ok
+nfs1          teraraid3/kumar              MOUNTED entries=0 write=ok
+cephfs2       cephfs2/kumar                MOUNTED entries=1 write=ok
+cephfs2       cephfs/kumar                 MOUNTED entries=2 write=ok
+cephfs        cephfs2/kumar                MOUNTED entries=1 write=ok
