@@ -463,13 +463,14 @@ built its own home in a few minutes; lgspark1's launcher took 15 minutes, mostly
   Check `log/tick.log` and the node after the first one.
 - [ ] **The proot and nix binaries are hand-placed** on each spark's `/ssd`, not built or
   checked by neusis. A new spark needs them first.
-- [ ] **lgspark3** (online 2026-12-14) is installed like the others:
+- [x] **lgspark3** (online 2026-12-14) is installed like the others:
   - `proot-exp` binaries copied from lgspark4, with the same checksums;
   - its own user key, rekeyed secrets and saarthi node token;
   - in rogue's builders.
 
-  Left to check: its first switch from canary, which waits for main with lgspark3 to reach
-  canary. Until then the tick logs a failed switch every hour.
+  Its tick has switched on its own since 2026-12-16, from `deploy/canary` since 2026-12-18
+  (1daa86c on 2026-12-20). dinit, saarthi-node, saarthi-shells and sandhi run; checked
+  2026-12-21.
 - [ ] **lgspark2** has been down since November. Its management address still gives "No route
   to host", but it is cabled to lgspark4's fast port 1. It answered there over IPv6 link-local
   on 2026-12-14 and refused kumar's key, until NetworkManager dropped that port's addresses.
@@ -479,9 +480,15 @@ built its own home in a few minutes; lgspark1's launcher took 15 minutes, mostly
     lgspark3 to lgspark4;
   - **lgspark4 → lgspark3 is capped at 13.5 Gb/s** with no errors. Root is needed to find
     out why; it's for Scientific Computing, along with addresses on the ports.
-- [ ] **The sparks as builders, in use:** after canary carries ADR-0032 and rogue switches,
-  check that `/etc/nix/machines` lists the three sparks and that a real aarch64-linux build
-  lands on one. Not yet measured: several sparks building at once.
+- [x] **The sparks as builders, in use** (checked 2026-12-21): rogue's `/etc/nix/machines`
+  lists lgspark1, 3, 4 and 5 and ghost001 for aarch64-linux. With `--max-jobs 0`:
+  - six 45 s probe builds spread over all five machines and finished in 52 s, so they ran
+    in parallel;
+  - four `hello` builds with a nonce (no cache hit; inputs shipped from rogue) built one
+    on each spark in 48 s, with none of the "Nix daemon disconnected" failures seen on
+    2026-12-14.
+
+  ADR-0032's status (proposed) is Ank's to change.
 - [ ] **A faster path from off-site.** Measured so far:
   - the peer relay on ghost001 is kept;
   - an own derper didn't help one flow;
