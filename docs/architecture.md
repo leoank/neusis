@@ -79,7 +79,8 @@ flowchart LR
 - terranix + OpenTofu for cloud infrastructure (ADR-0010), one base image plus bootstrap
   (ADR-0011).
 - comin pull deploys from signed `deploy/*` branches (ADR-0012), driven by a GitHub App
-  (ADR-0013), with an attic cache planned (ADR-0014). The spark homes, which have no root
+  (ADR-0013), with an attic cache on spirit (ADR-0014; the client module and how it pushes,
+  ADR-0035). The spark homes, which have no root
   for comin, follow `deploy/canary` the same way from a cron tick (ADR-0030); the lab
   servers' homes from a systemd user timer, also their `testing-<host>` branch, through the
   same step, `neusis-follow` (ADR-0031).
