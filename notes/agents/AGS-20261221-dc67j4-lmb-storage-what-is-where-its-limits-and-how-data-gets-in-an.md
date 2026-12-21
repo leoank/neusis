@@ -49,3 +49,9 @@ in neusis for later work.
 - Then Ank asked for all three Istore nodes: routed and synced (19 routes);
   RUN-20261221-ecmzca mounted `science-data-home` three times out of three. Added as
   `lmb-istore` with a test.
+- 2: `~/.ssh/config.d/lmb-atg` from ank's rogue home (`atg`, `hex-atg`, `hal-atg`,
+  `max-atg`; ControlMaster for ten minutes) and an `Include` line at the top of rogue's
+  hand-written `~/.ssh/config`. atg answers but offers only password and keyboard-interactive.
+- 4: `lmb-quota` and `quota` in every spark's home. `cdu` printed nothing on a spark: no
+  `getfattr` there; nixpkgs' attr reads Ceph's xattrs through proot (checked on lgspark4).
+  T0 470/470.

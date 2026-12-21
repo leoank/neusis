@@ -98,8 +98,10 @@ when it is needed again.
 So a spark reaches anything beyond home, Ceph and flash through hex: copy it to `/cephfs2` (or
 `/flash`) on hex first. `/flash` is at `/net/flash/flash/<user>` (autofs) everywhere we looked,
 not `/flash`. `/public/com/cephusage.sh`, which the page shows, exists on neither; `cdu -q`
-prints the Ceph quota instead. Where personal Ceph backups now live is a question for
-Scientific Computing.
+prints the Ceph quota instead, but on the sparks it prints nothing: they lack `getfattr`, and
+Ceph sets no per-directory quota for us. In ank's spark home, `quota` (`lmb-quota`) runs
+`zquota -s` and `cdu` with getfattr from nixpkgs. Where personal Ceph backups now live is a
+question for Scientific Computing.
 
 ### Getting data in and out
 
@@ -117,7 +119,10 @@ login, `/usr/bin/2fa` on atg makes a new key). Its home has a small quota: data 
 - **rsync or scp** for small sets: to `<user>@atg.mrc-lmb.cam.ac.uk:/atg_import/<user>`, then
   `cp` from `/atg_import/<user>` on hex and delete the copy on atg.
 - **ssh to an inside machine:** `ssh -J <user>@atg.mrc-lmb.cam.ac.uk <user>@hex` (atg
-  password, code, then the LMB password). VS Code's server must not live in atg's home.
+  password, code, then the LMB password). VS Code's server must not live in atg's home. On
+  rogue, `ssh hex-atg` (`hal-atg`, `max-atg`) does this when bbaum-pc-5's routes are down,
+  from ank's home (`~/.ssh/config.d/lmb-atg`, included by the hand-written config); one
+  login is shared for ten minutes. atg offers no key login, only password and code.
 - **sshfs** of anything hex sees: forward a local port to hex's ssh through atg, then sshfs to
   that port (`-o defer_permissions` with Unix groups).
 - The web proxy (`http-proxy.mrc-lmb.cam.ac.uk:7999`, LMB login) reaches intranet pages such as
