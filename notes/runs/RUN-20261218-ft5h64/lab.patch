@@ -1,0 +1,359 @@
+diff --git a/machines/common/cache.nix b/machines/common/cache.nix
+new file mode 100644
+index 0000000..f114bf3
+--- /dev/null
++++ b/machines/common/cache.nix
+@@ -0,0 +1,28 @@
++{ config, lib, ... }:
++let
++  host = config.neusis.tailscale.hostName;
++  peers = lib.remove host [
++    "oppy"
++    "spirit"
++    "karkinos"
++  ];
++  attic = if host == "spirit" then "http://127.0.0.1:8080" else "http://spirit:8080";
++in
++{
++  age.secrets.harmonia-signing-key.file = ../../secrets/common/harmonia-signing-key.age;
++
++  services.harmonia.cache = {
++    enable = true;
++    signKeyPaths = [ config.age.secrets.harmonia-signing-key.path ];
++  };
++
++  nix.settings = {
++    substituters = map (p: "http://${p}:5000") peers ++ [ "${attic}/neusis" ];
++    trusted-public-keys = [
++      (lib.fileContents ./harmonia-signing-key.pub)
++      (lib.fileContents ./attic-signing-key.pub)
++    ];
++    fallback = true;
++    connect-timeout = 5;
++  };
++}
+diff --git a/machines/common/server-hardening.nix b/machines/common/server-hardening.nix
+index 749b741..a559b51 100644
+--- a/machines/common/server-hardening.nix
++++ b/machines/common/server-hardening.nix
+@@ -61,12 +61,16 @@ in
+       tailscale0 = {
+         allowedTCPPorts = [
+           80
++          5000
+         ]
+         ++ lib.optionals isOppy [
+           443
+           8888
+         ]
+-        ++ lib.optional isSpirit 22000;
++        ++ lib.optionals isSpirit [
++          8080
++          22000
++        ];
+       };
+     };
+     extraInputRules = lib.optionalString isOppy ''
+diff --git a/machines/karkinos/default.nix b/machines/karkinos/default.nix
+index 6747ffc..b7cb4d1 100644
+--- a/machines/karkinos/default.nix
++++ b/machines/karkinos/default.nix
+@@ -55,6 +55,7 @@
+     ../common/sudo.nix
+     ../common/security.nix
+     ../common/user-manager-restart.nix
++    ../common/cache.nix
+   ];
+ 
+   neusis.tailscale = {
+diff --git a/machines/oppy/default.nix b/machines/oppy/default.nix
+index 7761f57..26ce0b2 100644
+--- a/machines/oppy/default.nix
++++ b/machines/oppy/default.nix
+@@ -48,6 +48,7 @@
+     ../common/sudo.nix
+     ../common/security.nix
+     ../common/user-manager-restart.nix
++    ../common/cache.nix
+ 
+   ];
+ 
+diff --git a/machines/spirit/attic.nix b/machines/spirit/attic.nix
+new file mode 100644
+index 0000000..a965c08
+--- /dev/null
++++ b/machines/spirit/attic.nix
+@@ -0,0 +1,53 @@
++{ config, pkgs, ... }:
++let
++  settingsFile = (pkgs.formats.toml { }).generate "atticd.toml" config.services.atticd.settings;
++in
++{
++  age.secrets.atticd-env.file = ../../secrets/spirit/atticd.env.age;
++  age.secrets.attic-signing-key.file = ../../secrets/common/attic-signing-key.age;
++
++  services.atticd = {
++    enable = true;
++    environmentFile = config.age.secrets.atticd-env.path;
++    settings = {
++      listen = "[::]:8080";
++      jwt = { };
++      compression.type = "zstd";
++      garbage-collection = {
++        interval = "12 hours";
++        default-retention-period = "30 days";
++      };
++    };
++  };
++
++  systemd.services.attic-cache = {
++    wantedBy = [ "multi-user.target" ];
++    requires = [ "atticd.service" ];
++    after = [ "atticd.service" ];
++    path = [
++      pkgs.attic-server
++      pkgs.curl
++      pkgs.jq
++    ];
++    serviceConfig = {
++      Type = "oneshot";
++      RemainAfterExit = true;
++      EnvironmentFile = config.age.secrets.atticd-env.path;
++    };
++    script = ''
++      url=http://127.0.0.1:8080/_api/v1/cache-config/neusis
++      until curl -s -o /dev/null http://127.0.0.1:8080/; do sleep 1; done
++      token=$(atticadm -f ${settingsFile} make-token --sub attic-cache --validity 10m --pull neusis --create-cache neusis)
++      if curl -sf -o /dev/null -H "Authorization: Bearer $token" "$url"; then
++        exit 0
++      fi
++      jq -n --rawfile key ${config.age.secrets.attic-signing-key.path} '{
++        keypair: { Keypair: ($key | rtrimstr("\n")) },
++        is_public: true,
++        store_dir: "/nix/store",
++        priority: 41,
++        upstream_cache_key_names: [ "cache.nixos.org-1" ]
++      }' | curl -sf -X POST -H "Authorization: Bearer $token" -H "Content-Type: application/json" --data @- "$url"
++    '';
++  };
++}
+diff --git a/machines/spirit/default.nix b/machines/spirit/default.nix
+index 3e7fb55..f6df8a6 100644
+--- a/machines/spirit/default.nix
++++ b/machines/spirit/default.nix
+@@ -19,6 +19,7 @@
+     ./packages.nix
+     ./services.nix
+     ./ollama.nix
++    ./attic.nix
+     ./user-resource-limits.nix
+ 
+     # Deployment configs
+@@ -46,6 +47,7 @@
+     ../common/sudo.nix
+     ../common/security.nix
+     ../common/user-manager-restart.nix
++    ../common/cache.nix
+   ];
+ 
+   neusis.tailscale = {
+diff --git a/scripts/cache-secrets.sh b/scripts/cache-secrets.sh
+new file mode 100755
+index 0000000..bba6d38
+--- /dev/null
++++ b/scripts/cache-secrets.sh
+@@ -0,0 +1,133 @@
++#!/usr/bin/env bash
++set -euo pipefail
++
++usage() {
++  cat <<'EOF'
++Usage: scripts/cache-secrets.sh [--rotate] [--plain DIR]
++
++Creates the caches' secrets with age, from the recipients in secrets/secrets.nix:
++  secrets/common/harmonia-signing-key.age  harmonia's signing key (every machine)
++  secrets/spirit/atticd.env.age            attic's token key
++  secrets/common/attic-signing-key.age     attic's signing key
++  secrets/attic/users/<user>.age           an attic pull/push token per lab user, for that user only
++and machines/common/{harmonia,attic}-signing-key.pub.
++
++Run again after users change: it keeps the server and signing keys and mints the
++missing user tokens (decrypting the server key with your agenix identity).
++  --rotate     new keys and tokens for everything; every old token stops working
++  --plain DIR  write everything unencrypted to DIR instead (for tests)
++EOF
++}
++
++rotate=
++plain=
++while [ $# -gt 0 ]; do
++  case $1 in
++    --rotate) rotate=1 ;;
++    --plain) plain=$2; shift ;;
++    -h | --help) usage; exit 0 ;;
++    *) usage >&2; exit 2 ;;
++  esac
++  shift
++done
++
++self=$(cd "$(dirname "$0")" && pwd)/$(basename "$0")
++if [ -n "$plain" ]; then
++  mkdir -p "$plain"
++  plain=$(cd "$plain" && pwd)
++fi
++cd "$(git -C "$(dirname "$self")" rev-parse --show-toplevel)"
++if [ -z "${ATTIC_SECRETS_SHELL:-}" ]; then
++  ATTIC_SECRETS_SHELL=1 exec nix shell --inputs-from . \
++    nixpkgs#attic-server nixpkgs#openssl nixpkgs#jq nixpkgs#coreutils nixpkgs#age agenix \
++    -c "$self" ${rotate:+--rotate} ${plain:+--plain "$plain"}
++fi
++
++validity=${ATTIC_TOKEN_VALIDITY:-1y}
++umask 077
++tmp=$(mktemp -d)
++trap 'rm -rf "$tmp"' EXIT
++
++users=$(nix eval --json -f secrets/secrets.nix --apply builtins.attrNames |
++  jq -r '.[] | select(startswith("attic/users/")) | ltrimstr("attic/users/") | rtrimstr(".age")')
++
++fresh=1
++if [ -z "$plain" ] && [ -z "$rotate" ] && [ -f secrets/spirit/atticd.env.age ]; then
++  fresh=
++  (cd secrets && agenix -d spirit/atticd.env.age) >"$tmp/atticd.env"
++else
++  printf 'ATTIC_SERVER_TOKEN_RS256_SECRET_BASE64="%s"\n' \
++    "$(openssl genrsa -traditional 4096 | base64 -w0)" >"$tmp/atticd.env"
++fi
++keypair() {
++  nix --extra-experimental-features nix-command key generate-secret --key-name "$1" >"$tmp/$2"
++  nix --extra-experimental-features nix-command key convert-secret-to-public <"$tmp/$2" >"$tmp/$2.pub"
++}
++
++cat >"$tmp/atticd.toml" <<'EOF'
++listen = "[::]:8080"
++[database]
++url = "sqlite:///dev/null"
++[storage]
++type = "local"
++path = "/var/empty"
++[chunking]
++nar-size-threshold = 65536
++min-size = 16384
++avg-size = 65536
++max-size = 262144
++EOF
++set -a
++. "$tmp/atticd.env"
++set +a
++token() {
++  atticadm -f "$tmp/atticd.toml" make-token --sub "$1" --validity "$validity" --pull neusis --push neusis
++}
++
++put() {
++  if [ -n "$plain" ]; then
++    mkdir -p "$plain/$(dirname "$2")"
++    cp -f "$1" "$plain/$2"
++  else
++    mkdir -p "secrets/$(dirname "$2")"
++    recipients=()
++    while IFS= read -r key; do
++      recipients+=(--recipient "$key")
++    done < <(nix eval --json -f secrets/secrets.nix --apply "r: r.\"$2\".publicKeys" | jq -r '.[]')
++    age "${recipients[@]}" -o "secrets/$2.new" <"$1"
++    mv -f "secrets/$2.new" "secrets/$2"
++  fi
++  echo "wrote $2"
++}
++
++signing() {
++  keypair "$1" "$2-signing-key"
++  put "$tmp/$2-signing-key" "common/$2-signing-key.age"
++  cp -f "$tmp/$2-signing-key.pub" "${plain:-machines/common}/$2-signing-key.pub"
++  echo "wrote $2-signing-key.pub: $(cat "$tmp/$2-signing-key.pub")"
++}
++
++if [ -n "$fresh" ] || [ ! -f secrets/common/harmonia-signing-key.age ]; then
++  signing neusis-harmonia harmonia
++fi
++if [ -n "$fresh" ]; then
++  put "$tmp/atticd.env" spirit/atticd.env.age
++  signing neusis attic
++fi
++
++for user in $users; do
++  if [ -n "$fresh" ] || [ ! -f "secrets/attic/users/$user.age" ]; then
++    token "$user" >"$tmp/user-token"
++    put "$tmp/user-token" "attic/users/$user.age"
++  fi
++done
++if [ -z "$plain" ] && [ -d secrets/attic/users ]; then
++  for f in secrets/attic/users/*.age; do
++    [ -e "$f" ] || continue
++    user=$(basename "$f" .age)
++    if ! printf '%s\n' "$users" | grep -qx "$user"; then
++      rm -f "$f"
++      echo "removed attic/users/$user.age"
++    fi
++  done
++fi
+diff --git a/secrets/cache.nix b/secrets/cache.nix
+new file mode 100644
+index 0000000..b232585
+--- /dev/null
++++ b/secrets/cache.nix
+@@ -0,0 +1,46 @@
++{
++  users,
++  machines,
++  spirit,
++}:
++let
++  configs = map (f: import f { pkgs = null; }) [
++    ../users/cslab.nix
++    ../users/cslab_karkinos.nix
++    ../users/cslab_spirit.nix
++  ];
++  active = builtins.concatMap (
++    c: (c.admins or [ ]) ++ (c.regulars or [ ]) ++ (c.guests or [ ])
++  ) configs;
++  names = builtins.attrNames (
++    builtins.listToAttrs (
++      map (u: {
++        name = u.username;
++        value = null;
++      }) active
++    )
++  );
++  keyOf = p: builtins.head (builtins.split "\n" (builtins.readFile p));
++  usable = k: builtins.match "(ssh-ed25519|ssh-rsa) .*" k != null;
++  unique = builtins.foldl' (acc: k: if builtins.elem k acc then acc else acc ++ [ k ]) [ ];
++  keysOf =
++    name:
++    unique (
++      builtins.filter usable (
++        builtins.concatMap (u: map keyOf (u.sshKeys or [ ])) (
++          builtins.filter (u: u.username == name) active
++        )
++      )
++    );
++in
++{
++  "spirit/atticd.env.age".publicKeys = users ++ [ spirit ];
++  "common/attic-signing-key.age".publicKeys = users ++ [ spirit ];
++  "common/harmonia-signing-key.age".publicKeys = users ++ machines;
++}
++// builtins.listToAttrs (
++  map (name: {
++    name = "attic/users/${name}.age";
++    value.publicKeys = keysOf name;
++  }) names
++)
+diff --git a/secrets/secrets.nix b/secrets/secrets.nix
+index 1438d16..fdd6ec9 100644
+--- a/secrets/secrets.nix
++++ b/secrets/secrets.nix
+@@ -75,3 +75,4 @@ in
+     oppy
+   ];
+ }
++// import ./cache.nix { inherit users machines spirit; }

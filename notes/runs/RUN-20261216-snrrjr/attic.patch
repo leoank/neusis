@@ -1,0 +1,64 @@
+diff --git a/machines/common/server-hardening.nix b/machines/common/server-hardening.nix
+index 749b741..f0c5b1d 100644
+--- a/machines/common/server-hardening.nix
++++ b/machines/common/server-hardening.nix
+@@ -66,7 +66,10 @@ in
+           443
+           8888
+         ]
+-        ++ lib.optional isSpirit 22000;
++        ++ lib.optionals isSpirit [
++          8080
++          22000
++        ];
+       };
+     };
+     extraInputRules = lib.optionalString isOppy ''
+diff --git a/machines/spirit/attic.nix b/machines/spirit/attic.nix
+new file mode 100644
+index 0000000..66bf62c
+--- /dev/null
++++ b/machines/spirit/attic.nix
+@@ -0,0 +1,30 @@
++{ pkgs, ... }:
++{
++  systemd.services.atticd-secret = {
++    requiredBy = [ "atticd.service" ];
++    before = [ "atticd.service" ];
++    unitConfig.ConditionPathExists = "!/var/lib/secrets/atticd.env";
++    serviceConfig.Type = "oneshot";
++    script = ''
++      install -d -m 700 /var/lib/secrets
++      umask 077
++      printf 'ATTIC_SERVER_TOKEN_RS256_SECRET_BASE64="%s"\n' \
++        "$(${pkgs.openssl}/bin/openssl genrsa -traditional 4096 | base64 -w0)" \
++        > /var/lib/secrets/atticd.env
++    '';
++  };
++
++  services.atticd = {
++    enable = true;
++    environmentFile = "/var/lib/secrets/atticd.env";
++    settings = {
++      listen = "[::]:8080";
++      jwt = { };
++      compression.type = "zstd";
++      garbage-collection = {
++        interval = "12 hours";
++        default-retention-period = "30 days";
++      };
++    };
++  };
++}
+diff --git a/machines/spirit/default.nix b/machines/spirit/default.nix
+index 3e7fb55..ed8270b 100644
+--- a/machines/spirit/default.nix
++++ b/machines/spirit/default.nix
+@@ -19,6 +19,7 @@
+     ./packages.nix
+     ./services.nix
+     ./ollama.nix
++    ./attic.nix
+     ./user-resource-limits.nix
+ 
+     # Deployment configs
