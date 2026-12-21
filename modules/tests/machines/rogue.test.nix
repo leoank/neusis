@@ -871,6 +871,32 @@
           };
         };
 
+        # the atg jump for hex/hal/max, one shared connection per login
+        test-lmb-atg-ssh = {
+          expr =
+            let
+              text = home.home.file.".ssh/config.d/lmb-atg".text;
+            in
+            {
+              atg = lib.hasInfix "HostName atg.mrc-lmb.cam.ac.uk" text;
+              shared = lib.hasInfix "ControlMaster auto" text;
+              jumps = map (h: lib.hasInfix "Host ${h}-atg\n  HostName ${h}\n  User kumar\n  ProxyJump atg" text) [
+                "hex"
+                "hal"
+                "max"
+              ];
+            };
+          expected = {
+            atg = true;
+            shared = true;
+            jumps = [
+              true
+              true
+              true
+            ];
+          };
+        };
+
         # globus-cli for transfers through the lab's Globus endpoint, in both homes
         test-globus-cli-in-ank-home = {
           expr = {
