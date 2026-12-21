@@ -32,7 +32,7 @@ tree). The `yajna` binary creates and checks pages; never write a page by hand.
 ## Commands
 
 ```
-yajna new experiment "<question>" --project PRJ-xxxx      # curated; fill Question, Hypothesis, Plan, Success criteria
+yajna new experiment "<question>" --project PRJ-xxxx      # fill Question, Hypothesis, Plan, Success criteria
 yajna new run --experiment EXP-xxxx --kind compute --script notes/projects/PRJ-xxxx-*/runs/RUN-<id>/run.sh
 yajna result --experiment EXP-xxxx run.log --script <path>   # metric runs: ===RESULT=== line -> RUN page + results.tsv
 yajna run record RUN-… --env <VAR>… --outputs <file>…      # commit, host, env and output hashes on a run from `new run`
@@ -42,16 +42,23 @@ yajna run shell|reproduce|clean … --on <host>                # on the machine 
 yajna log "<what you did and learned, with [[IDs]]>"       # your own file for the day
 yajna new agent "<task>"                                   # the AGS page for this session (records the harness's session id)
 yajna show <ID> | timeline <ID> | tree PRJ-xxxx | runs EXP-xxxx --by <metric>
+yajna phase start PHS-… [--at <sha>]                       # when you take the phase up: status active, since = HEAD, opens its review
+yajna phase claim PHS-… [<sha>…]                           # a commit of the phase's work that did not change its page (default HEAD)
+yajna phase log PHS-…                                      # the phase's commits: those that changed its page, and those it claims
+yajna phase done PHS-… [--at <sha>]                        # once every item is ticked: status done, until = HEAD, review moved
 yajna todo "<text>" [--due fri] [-p 1]                     # a loose todo in notes/tasks.md
 yajna tasks                                                # open checkboxes across the vault, numbered
 yajna log|todo|tasks --in <notebook>[/<project>] …         # another notebook on the machine (yajna repos)
-yajna review open HEAD..HEAD --title "<the work>"          # the review your changes go under (once per piece of work)
+yajna review open HEAD..HEAD --project PRJ-… --title "<the work>"   # work outside a phase only: its review, the project's paths
 yajna review about REV-… EXP-… RUN-…                       # what the review's work serves
 yajna review todo                                          # the review threads you owe on this branch
 yajna review list --open | show REV-… [--diff]             # reviews of your branch and what they ask
 yajna review show REV-… --round | --fixes                  # since the last update; each fix on its own
 yajna review reply|address REV-… T<n> "<text>" [--commit <sha>]   # answer; address with the fixing commit
 yajna review update REV-…                                  # after new commits: move the head, re-anchor threads
+yajna review comment REV-… [--at <path>:<from>-<to>] "<text>"     # a thread: on lines, or the whole review
+yajna review pre-review REV-… "<what you read and think>"  # as agent:<harness>-reviewer, on another agent's review
+yajna review inbox                                         # what waits for the human, as they see it
 yajna checkrefs [<page> | <dir> | <file>.bib]               # are the cited references real (doi.org, Crossref; network)
 yajna validate                                             # run before you report anything as done
 ```
@@ -79,34 +86,42 @@ one-line instructions under headings such as *Runs*.
 - **Keep *Progress* current.** A project's phases are `PHS` pages, listed one line each on
   the project page's *Progress*; the work is the checklist on the phase's page: tick an
   item when its work lands, add one when the plan grows, never delete a done item.
-  `yajna new phase "<title>" --project PRJ-…` adds a phase, `yajna phase start PHS-…`
-  and `phase done PHS-…` record the commits a review of it spans. A project whose
+  `yajna new phase "<title>" --project PRJ-…` adds a phase; start it before its work and
+  close it when its work is done, as *Phases* below says, every time. A project whose
   *Progress* is still a flat checklist is migrated with `yajna phase migrate PRJ-…`
   (`--dry-run` first) only when the human asks.
 - **A code project's design lives with its code.** `yajna new project --code` creates
   `code/<slug>/docs/architecture.md` and `code/<slug>/docs/decisions/` (in a `project`
   repo, `docs/` at the root). Keep the architecture current when the design changes, and
   record each decision, with the alternatives considered, as a new `ADR-xxxx-*.md` there
-  plus a row in its README; never rewrite an accepted one, supersede it.
-- **List children with one line each.** On a project page `- [[EXP-20261021-0k3m9x]] what it asks
-  and what came of it`; on an experiment page `- [[RUN-20261016-k7f3x1]] what was tried and
-  what it showed`. A bare `- [[ID]]` fails validation; the line is what the site shows
-  next to the ID. `yajna new` and `yajna result` add the line (a run's says "not yet
-  described"); rewrite it when the outcome is known.
+  plus a row in its README; never rewrite an accepted one, supersede it. A decision you
+  record is `Status: proposed` (its row `proposed` too) unless the human made it in this
+  conversation; only a human accepts one (`yajna adr accept <path>`, or the app's inbox).
+- **An experiment and a run say their own line**, in their frontmatter: `asks:` (what it
+  asks; a run: what was tried) and `found:` (what came of it; a run: what it showed). The
+  site, the app and `yajna tree` list them from there; do not list them by hand on the
+  project or experiment page. `yajna new experiment` writes `asks:` from the question and
+  `yajna result` a run's `found:`; write an experiment's `found:` when you conclude it
+  (`validate` asks for it). A notebook from before this keeps its lines on the parent
+  pages until `yajna migrate-lines` moves them, which is the human's to run.
 - **Log, do not narrate in pages.** `yajna log` appends `- HH:MM text` to
   `notes/log/<year>/<date>.<author>.md`. Lines are appended, never reordered or edited.
   Log when you start, when something surprises you, and when you finish, linking the pages
   the line is about and your `AGS` page.
 - **One run per result the experiment will rest on**, not one per command. A `RUN`
   page has kind `compute` for anything executed, `bench` for bench sessions.
-- **Curated pages are human-signed.** When you edit an `EXP`, `PRO` or `MAT` page, set
-  `review: pending` in its frontmatter; only a human signs it off (`yajna approve`, or a
-  review that covers it), never you. Rewrite *Current belief*;
-  append everywhere else.
+- **Some pages wait for a human's signature.** `[review] sign` in `yajna.toml` lists them;
+  by default an experiment you concluded (`conclusion`), a protocol and a material, and a
+  notebook may add `experiment` for every experiment page you write. When you write one
+  of those, set `review: pending` in its frontmatter; only a human signs it off (`yajna
+  approve`, or a review that covers it), never you. Other pages need no flag: your log,
+  session page, runs with a script and a commit, and code that passes the checks are the
+  record. Rewrite *Current belief*; append everywhere else.
 - **Conclude the experiments you finish.** When the runs answer the question, write the
   *Conclusion* (what was found, resting on which runs, and what it means for the project),
-  set `status: concluded` and `outcome`, rewrite the experiment's line on the project page,
-  and keep `review: pending`: it is a draft until a human approves it with `yajna approve`.
+  set `status: concluded`, `outcome` and `found:` (what came of it, one line),
+  and keep `review: pending`: it is a draft until a human approves it (`yajna approve`, or
+  approving the review of the phase it was concluded in).
   Do not leave finished work `active` waiting for a human. Never rewrite a conclusion a
   human has approved; a new finding goes into a new experiment that names it in
   `influenced_by`, or into the log.
@@ -118,22 +133,26 @@ one-line instructions under headings such as *Runs*.
 - **Threads `@ work`** are on lines you have not committed yet, often written from the
   phone: change them, and once you commit, `yajna review update REV-…` moves the thread to
   that commit; address it with that commit as for any thread.
-- **Your changes go under a review.** Keep one `REV` page for the piece of work you are
-  doing and add to it rather than opening one per change. Look first: `yajna review list
-  --open` and `yajna review todo`; continue the unfinished review of your work when there
-  is one. Otherwise, before you change anything, open one: `yajna review open HEAD..HEAD
-  --title "<the work>"` (on a worktree branch, `yajna review open <branch>`). After each
-  commit, `yajna review update REV-…` takes the new commits in; what is not committed yet
-  shows in `yajna serve --review` as not in the review. Record what the work serves with
-  `yajna review about REV-… <EXP-… RUN-… PRJ-…>` (validate fails an agent's review that
-  says nothing about it) and link the review from your `AGS` page and log. Before starting the next major piece of work, ask the human to
-  finish the current review (approve it, or say it is done); open a new one only then.
-- **Reviews are answered, not resolved, by agents.** When a `REV` page reviews your
-  branch, answer each thread with `yajna review reply`, or fix it, commit, and run
+- **Your changes go under a review, and you never wait for it.** Work in a phase goes
+  under the phase's review, which reads the phase's commits: `yajna phase start` opens it,
+  and `yajna phase claim` and `yajna phase done` move it, so do not open another. Work outside any phase gets one `REV` page per piece of
+  work: look first (`yajna review list --open`, `yajna review todo`) and continue the
+  unfinished review of that work; otherwise, before you change anything, `yajna review open
+  HEAD..HEAD --project PRJ-… --title "<the work>"` (`--project` keeps other projects'
+  commits out of it; on a worktree branch, `yajna review open <branch>`), then record what
+  it serves with `yajna review about REV-… <EXP-… RUN-… PRJ-…>`. After
+  each commit, `yajna review update REV-…` takes the new commits in; what is not committed
+  yet shows in `yajna serve --review` as not in the review. Link the review from your `AGS`
+  page and log. Do not stop to ask the human to approve a review before the next piece of
+  work: an open review holds nothing up except a merge, and the human works through
+  `yajna review inbox` in their own time.
+- **Answer every thread on your work.** When a `REV` page reviews your work, whoever
+  started the thread, answer it with `yajna review reply`, or fix it, commit, and run
   `yajna review address REV-… T<n> --commit <sha> "<what changed>"`, one commit per
   fix where you can: the human reads each named commit on its own (`show --fixes`). Run
   `yajna review todo` when you start and before you report a branch as done; it lists
-  what is still owed. Only a human resolves, approves and merges.
+  what is still owed. Only a human approves and merges, and resolves the threads a human
+  or another agent started; an agent resolves only a thread it started itself.
 - **Fix a past range on a branch from its head.** When a commit-range review asks for
   changes and other work has landed after its `head`, do not fix on top of that work:
   `git worktree add ../fix-REV-… -b fix/REV-… <head>`, commit the fixes there, address
@@ -150,12 +169,93 @@ one-line instructions under headings such as *Runs*.
   `yajna data drop` or `data free` unless the human asks: they remove data.
 - **Never delete.** Mark `status: abandoned` or `aborted`; git history is the record.
 
+## Phases: every commit of a phase is on its page, and it is closed when done
+
+A phase's work is a set of commits (ADR-0047): every commit that changes the phase's page,
+and every commit its `commits:` lists. The phase's review reads exactly those, and
+approving it signs only what they changed, so a commit that is in neither is work nobody
+reviews. The human moves between phases often, and so may you: the set does not care what
+was committed in between, only that each commit of the phase is recorded. Agents most
+often get this wrong in three ways: committing work for a phase without recording it on
+the phase, starting a phase late or never, and leaving a finished phase `active`. Do this
+every time:
+
+1. **Start when you take it up.** Before you change anything for a phase, read its page
+   (`yajna show PHS-…`). If it says `status: planned`, run `yajna phase start PHS-…` now:
+   it becomes `active` and its review, the one all its work goes under, is opened.
+2. **Record every commit on the phase, in this order:**
+   - Commit the work, code and docs, as the repo's AGENTS.md says.
+   - Run `yajna phase claim PHS-…` (HEAD), or `yajna phase claim PHS-… <sha>…` for
+     several commits. Each one is written into the page's `commits:`, and the phase's
+     review moves.
+   - Tick the item, or add a line to the phase's *Notes*.
+   - Commit the page with the other notes (the `docs(notes)` commit). That commit changes
+     the page, so it is the phase's work by itself.
+
+   A commit that changes the phase's page in the first place, such as work and notes
+   committed together, needs no claim. A commit that serves two phases is claimed on
+   both. Work for no phase is not claimed (see *Your changes go under a review*).
+3. **Check what the phase holds.** `yajna phase log PHS-…` lists its commits, newest
+   first. Run it before you report. When a commit of the phase is missing, claim it;
+   claiming late is fine.
+4. **Tick each item on the phase's *Progress* as its work lands**, in the notes commit
+   that records it.
+5. **Close it as soon as every item is ticked**, in the same session, not "later":
+   - Run `yajna phase done PHS-…`. It sets `status: done` and `until`, ticks the phase's
+     line on the project's *Progress* and moves the phase's review.
+   - Commit the phase page, the project page and the review.
+   - Have the review pre-reviewed (*Pre-review* below).
+
+   If you may not commit, leave the phase open, and say in your report that it is ready
+   to close, with the command.
+6. **A check only a human can make is theirs** (`Verified: …`, a week of real use, a run
+   on their data or hardware): never tick it yourself. When such items are all that is
+   left, report "PHS-… is done except <the check>; when you have done it,
+   `yajna phase done PHS-…` closes it". When the human says it is verified or asks you to
+   close the phase, tick their item noting it was theirs and close it.
+7. **Before you report, look again** at every phase you worked on:
+   - Does `phase log` hold all of its commits?
+   - Is it still `active` with every item ticked? Close it.
+
+A phase page without `commits:` (one `phase migrate` made, or one older than yajna 0.51)
+is still reviewed as `since..until`. There, `since` must be the commit before its work
+(`yajna phase start PHS-… --at <first-sha>~1` when it was started late). `until` must be
+its last work commit (`yajna phase done PHS-… --at <sha>`). The first `phase claim` on such
+a page makes it a set of commits like any other.
+
+## Pre-review: another agent reads it before the human
+
+The human reads a review once; make that read short. When you close a phase or finish a
+piece of work outside one, with its commits in the review (`yajna review update REV-…`):
+
+1. **Have it pre-reviewed by another agent with a fresh context**, never by yourself. In
+   Claude Code, start the plugin's `pre-reviewer` agent (`yajna:pre-reviewer`) with the
+   review's ID; elsewhere, start a new session of your harness and give it the steps below.
+2. **Answer its threads** as you would a human's: fix, commit, `yajna review address
+   REV-… T<n> --commit <sha> "<what changed>"`, or `reply` when you disagree, with why.
+3. **Send it back** to settle them (it resolves the threads it started when the fix holds)
+   and record its pass. Two rounds is usually enough; leave a real disagreement open for
+   the human rather than arguing a third.
+4. **Report** the review's ID and what the pre-review left for the human.
+
+If you are the pre-reviewer: export `YAJNA_AUTHOR=agent:<harness>-reviewer`, in a worktree
+too (you are not the worktree's author); read `yajna
+review show REV-…`, its `--diff`, the target's and `about` pages and the project's README;
+run the repo's cheap checks; raise one thread per real problem (`yajna review comment
+REV-… --at <path>:<from>-<to> "<what and why>"`): bugs, untested behaviour, a claim the
+runs do not carry, a ticked item whose work is missing, a decision without its ADR. On the
+second pass read the fixes (`--fixes`), resolve the threads you started that hold, reply
+to those that do not, then `yajna review pre-review REV-… "<what you read and ran, what
+the human should look at first>"`. Never resolve another's thread, approve, request
+changes or merge.
+
 ## Working in a worktree
 
 Other agents may be working in other worktrees of the same notebook at the same time.
 
 - If the repo root has `.yajna/author`, it names you for this worktree; do not set
-  `YAJNA_AUTHOR` over it. Start parallel work with `yajna worktree PRJ-xxxx <topic>`.
+  `YAJNA_AUTHOR` over it, unless you are pre-reviewing another agent's work there. Start
+  parallel work with `yajna worktree PRJ-xxxx <topic>`.
 - Stay inside your branch's project. Do not create or edit protocols, materials,
   equipment or builds on a branch; ask for them on `main`.
 - Create experiments and analyses on your branch freely: their date IDs never collide.
@@ -254,5 +354,11 @@ default, commit only when asked and stage files by path.
 - Other people and agents may have uncommitted changes in the same tree. Commit only the
   files your task touched (`git commit --only <paths>` keeps anything already staged out
   of it), and say which changes you left alone.
+- Phases (see *Phases* above): every phase you worked on was started, holds each of its
+  commits (`yajna phase log`; claim what is missing), and is closed with `yajna phase done`
+  once all its items are ticked, or named in your report as ready to close.
+- Reviews (see *Pre-review* above): the review your work is under has its commits
+  (`review update`) and a pre-review by another agent; report its ID and what is left for
+  the human. Do not wait for the approval.
 - Report what you checked and what you could not, and name the decisions the author
   should look at.
