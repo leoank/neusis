@@ -13,3 +13,4 @@ that page instead.
 - [x] LMB storage 3: globus-cli in ank's home for scripted transfers to and from /atg_import p:1 done:2026-12-21
 - [x] LMB storage 4: `quota` (lmb-quota) in ank's spark homes: zquota -s for home, cdu with getfattr from nixpkgs for Ceph p:3 done:2026-12-21
 - [ ] LMB storage 5: ask Scientific Computing to mount /scratch on lgspark3/4/5 (lgspark1 has it) and where personal Ceph backups live now (/cephfs-backup is gone from hex) p:2
+- [ ] LMB storage 6: ask Scientific Computing for /ftp/pub/kumar if publishing over anonymous FTP is wanted (FTP itself checked 2026-12-21: read works from the internet, anonymous upload refused) p:3

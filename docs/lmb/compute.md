@@ -130,7 +130,10 @@ login, `/usr/bin/2fa` on atg makes a new key). Its home has a small quota: data 
 
 **Out to others:** anonymous FTP at `ftp.mrc-lmb.cam.ac.uk` serves `/pub` to anyone (copy in
 through `/ftp/pub` on hex/hal/max); IT's Nextcloud when access must be controlled; Globus out of
-`/atg_import`.
+`/atg_import`. Checked 2026-12-21 from ghost001: anonymous listing works (93 directories under
+`/pub`), a 2.4 MB file downloaded at about 1.4 MB/s, and an anonymous upload is refused (553).
+From rogue on the network it was on, port 21 did not answer at all. kumar has no
+`/ftp/pub/kumar` yet, and `/ftp/pub` is root's: the directory has to be requested.
 
 **Inside the lab, from a personal machine:** SMB with the LMB login, for the Ceph share (one's
 own directory and the top level), Istore (`science-data-home`, `itsecure-home`, and
