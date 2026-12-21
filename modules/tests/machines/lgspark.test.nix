@@ -68,6 +68,18 @@
           };
         };
 
+        # `quota` on every spark: home and Ceph usage through the lab's tools, getfattr from nixpkgs
+        test-quota-on-every-spark = {
+          expr = map (n: {
+            pkg = t.hasPkg "lmb-quota" (home n).home.packages;
+            alias = (home n).home.shellAliases.quota or null;
+          }) sparks;
+          expected = map (_: {
+            pkg = true;
+            alias = "lmb-quota";
+          }) sparks;
+        };
+
         # Cron keeps each spark's services up and follows canary signed (EXP-20261209-jygrnc):
         # the secrets live on /ssd, not under /run/user, which needs a login session; the
         # launcher restarts the services when agenix's mount script (any secret) changes.

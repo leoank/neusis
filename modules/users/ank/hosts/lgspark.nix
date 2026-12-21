@@ -32,7 +32,12 @@ let
   withCtl = [ "lgspark1" ];
   bundle =
     name:
-    { config, lib, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       ctl = lib.elem name withCtl;
     in
@@ -64,6 +69,28 @@ let
       # atuin's daemon is socket-activated (systemd_socket), which the spark's supervisor does
       # not do; without it atuin writes its history itself.
       programs.atuin.daemon.enable = lib.mkForce false;
+
+      # `quota`: the home's ZFS quota and Ceph usage, with Scientific Computing's own tools
+      # (docs/lmb/compute.md, Storage). Their `cdu` reads Ceph's xattrs with getfattr, which the
+      # sparks lack, so it comes from nixpkgs; Ceph sets no per-directory quota for us, the
+      # 20 TB / 10M files cover both filesystems together.
+      home.packages = [
+        (pkgs.writeShellApplication {
+          name = "lmb-quota";
+          runtimeInputs = [
+            pkgs.attr
+            pkgs.coreutils
+          ];
+          text = ''
+            echo "home (100 GB, a hard quota: writes fail when it is full)"
+            /public/com/zquota -s
+            echo
+            echo "Ceph (20 TB and 10M files across /cephfs and /cephfs2)"
+            /public/com/cdu "/cephfs/$USER" "/cephfs2/$USER"
+          '';
+        })
+      ];
+      home.shellAliases.quota = "lmb-quota";
 
       # `saarthi ctl` reads its token file's path as written, so the client token gets a fixed
       # one (agenix's default is ${XDG_RUNTIME_DIR}/agenix/<name>, which only the node's command
