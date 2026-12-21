@@ -56,7 +56,7 @@ H1 to H3 hold; H4 recorded either way (it decides whether to also trap signals).
 ## Runs
 
 - [[RUN-20261221-dwk0ht]] mock activation on rogue: a failure under `set -e` (command, pipeline, exit 3, last step) points the profile back with the exit status kept; success moves it and the middle of the activation already sees it; darwin-rebuild's case is untouched; SIGTERM leaves the new system
-- [[RUN-20261221-gcg58n]] live comin deploys on rogue that add and then remove an /etc file, so nix-darwin reloads activate-system mid-switch: pending
+- [[RUN-20261221-gcg58n]] live comin deploys on rogue that add and then remove an /etc file, so nix-darwin reloads activate-system mid-switch: both deploys left /etc, /run/current-system and the boot profile on the deployed system
 
 ## Conclusion
 Draft, for ank to approve. Positive for H1 to H3: pointing the boot profile at the new system
@@ -66,5 +66,6 @@ removes the race, since activate-system's boot activation now reads the new syst
 killed activation keeps the new system, as darwin-rebuild; comin's activation is not killed
 when comin restarts (the module abandons its process group), so no signal trap is added.
 Checked in the real activate script of rogue (build only): the step comes after the switch
-check and before /etc and the launchd step. The real switch is the next comin deploy that
-changes /etc.
+check and before /etc and the launchd step. On real comin deploys ([[RUN-20261221-gcg58n]]),
+one adding and one removing an /etc file, activate-system was reloaded mid-switch and rogue
+ended on the deployed system both times.
