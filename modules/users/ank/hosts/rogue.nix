@@ -21,6 +21,12 @@
       # and anklab-iroh, the iroh backend (services/sandhi.nix)
       ank.host.sandhiIroh = true;
 
+      # Globus from the terminal: transfers in and out of the lab's endpoint, which serves only
+      # /atg_import (docs/lmb/compute.md, "Getting data in and out"). `globus login` once.
+      # From unstable: stable's 3.41.0 fails its runtime-deps check (pins jmespath 1.0.1,
+      # nixpkgs has 1.1.0) on 2026-12-21.
+      home.packages = [ pkgs.unstable.globus-cli ];
+
       # Every notebook in this Mac's yajna registry, reached from the phone through the hub
       # (saarthi ADR-0052, yajna ADR-0036): the node starts `yajna serve --socket` on the
       # first request and stops it after ten idle minutes.

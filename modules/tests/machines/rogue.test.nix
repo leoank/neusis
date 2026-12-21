@@ -839,6 +839,18 @@
           };
         };
 
+        # globus-cli for transfers through the lab's Globus endpoint, in both homes
+        test-globus-cli-in-ank-home = {
+          expr = {
+            standalone = t.hasPkg "globus-cli" home.home.packages;
+            integrated = t.hasPkg "globus-cli" cfg.home-manager.users.ank.home.packages;
+          };
+          expected = {
+            standalone = true;
+            integrated = true;
+          };
+        };
+
         test-oci-credentials-are-files = {
           expr = map (n: {
             inherit (home.age.secrets.${n}) path symlink mode;
