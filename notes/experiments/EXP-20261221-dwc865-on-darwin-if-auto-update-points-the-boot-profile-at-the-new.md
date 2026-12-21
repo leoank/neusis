@@ -56,6 +56,7 @@ H1 to H3 hold; H4 recorded either way (it decides whether to also trap signals).
 ## Runs
 
 - [[RUN-20261221-dwk0ht]] mock activation on rogue: a failure under `set -e` (command, pipeline, exit 3, last step) points the profile back with the exit status kept; success moves it and the middle of the activation already sees it; darwin-rebuild's case is untouched; SIGTERM leaves the new system
+- [[RUN-20261221-gcg58n]] live comin deploys on rogue that add and then remove an /etc file, so nix-darwin reloads activate-system mid-switch: pending
 
 ## Conclusion
 Draft, for ank to approve. Positive for H1 to H3: pointing the boot profile at the new system

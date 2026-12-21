@@ -59,6 +59,8 @@
           # and on anklab-iroh, the iroh backend (users/ank/services/sandhi.nix)
           "anklab-iroh.internal"
         ];
+        # Probe for RUN-20261221-gcg58n: a deploy that adds an /etc file; removed by the next commit.
+        environment.etc."neusis-race-probe".text = "RUN-20261221-gcg58n\n";
         age.secrets.autoUpdateNotify.rekeyFile = ../secrets/common/auto-update-notify.age;
         neusis.services.auto-update.notify.environmentFile = config.age.secrets.autoUpdateNotify.path;
         # The system's programs that hold a grant run copies signed with
