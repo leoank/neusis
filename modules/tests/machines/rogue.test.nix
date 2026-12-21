@@ -823,6 +823,22 @@
           };
         };
 
+        # cephfs2 likewise, its own share on its own gateway (EXP-20261221-dh6e6d)
+        test-lmb-cephfs2-on-demand = {
+          expr = {
+            inherit (cfg.neusis.services.smb-mount.mounts.lmb-cephfs2) onDemand mountPoint url;
+            agent = cfg.launchd.user.agents ? neusis-smb-mount-lmb-cephfs2;
+            onPath = t.hasPkg "smb-lmb-cephfs2" cfg.environment.systemPackages;
+          };
+          expected = {
+            onDemand = true;
+            mountPoint = "/Volumes/lmb/cephfs2";
+            url = "//cephfs2.lmb.internal/cephfs2/kumar";
+            agent = false;
+            onPath = true;
+          };
+        };
+
         test-oci-credentials-are-files = {
           expr = map (n: {
             inherit (home.age.secrets.${n}) path symlink mode;

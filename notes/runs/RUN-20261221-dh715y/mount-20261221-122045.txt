@@ -1,0 +1,6 @@
+### mount (the password from the agenix file, on stdin)
+cephfs        cephfs/kumar                 MOUNTED entries=2 write=ok
+istore        science-data-home            ERROR -5014 An error of type -5014 has occurred.
+nfs1          teraraid4                    ERROR -5014 An error of type -5014 has occurred.
+cephfs2       cephfs2/kumar                MOUNTED entries=1 write=ok
+cephfs2       cephfs/kumar                 MOUNTED entries=2 write=ok

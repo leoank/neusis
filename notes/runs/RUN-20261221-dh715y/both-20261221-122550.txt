@@ -1,0 +1,5 @@
+### both mounted at once
+MOUNTED
+MOUNTED
+//kumar@cephfs/cephfs/kumar on /Volumes/kumar
+//kumar@cephfs2/cephfs2/kumar on /Volumes/kumar-1

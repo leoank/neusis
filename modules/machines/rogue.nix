@@ -89,6 +89,19 @@
           mountPoint = "/Volumes/lmb/cephfs";
           onDemand = true;
         };
+        # the second Ceph filesystem, where new data goes (/cephfs is "very full"); its own
+        # gateway, same login. macOS mounts it at /Volumes/kumar-1 beside cephfs's /Volumes/kumar
+        # and the link follows (EXP-20261221-dh6e6d).
+        neusis.services.smb-mount.mounts.lmb-cephfs2 = {
+          server = "cephfs2.lmb.internal";
+          share = "cephfs2";
+          path = "kumar";
+          user = "kumar";
+          owner = "ank";
+          passwordFile = config.home-manager.users.ank.age.secrets.mailMrclmb.path;
+          mountPoint = "/Volumes/lmb/cephfs2";
+          onDemand = true;
+        };
         programs.zsh.enable = true;
         neusis.services.secrets = {
           enable = true;
