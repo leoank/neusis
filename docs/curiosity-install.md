@@ -128,3 +128,10 @@ The fingerprint reader (EXP-20261201-gn4g57) is tried on the installed system to
   it, a swapfile as big as RAM goes in `/swap` (`btrfs filesystem mkswapfile --size 64g
   /swap/swapfile`), plus `boot.resumeDevice` and the `resume_offset` from
   `btrfs inspect-internal map-swapfile -r /swap/swapfile`.
+- Backup: ank's work (`~/workspace`, `~/Projects`, Claude Code's sessions) goes to teraraid3
+  every three hours when the lab is reachable, encrypted by restic
+  (`modules/machines/_curiosity/backup.nix`). To restore here: `sudo restic-lab snapshots`,
+  then `sudo restic-lab restore latest --target <dir>`. On a new machine: mount
+  `//nfs1.lmb.internal/teraraid3/kumar`, and give restic `backups/curiosity` and the password
+  from `agenix view modules/secrets/ank/curiosityBackupPassword.age`. Without that password the
+  backup cannot be read by anyone, so the master identity must survive the laptop.

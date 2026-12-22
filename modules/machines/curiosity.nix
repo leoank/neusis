@@ -59,6 +59,7 @@ in
         imports = [
           inputs.disko.nixosModules.disko
           ./_curiosity/disko.nix
+          (import ./_curiosity/backup.nix { inherit self; })
           inputs.anvesana.nixosModules.n1x
           inputs.anvesana.nixosModules.n1x-desktop
           # anvesana's monitoring daemon on :9478, scraped by ghost001's metrics hub.

@@ -20,6 +20,39 @@
     in
     {
       tests.machine-curiosity = {
+        # the backup to the lab: work directories only (the lab keeps personal data off its
+        # storage), skipped rather than failed off the lab's networks, stamped only on success,
+        # and off on the live disk.
+        test-backup-lab = {
+          expr =
+            let
+              job = cfg.services.restic.backups.lab;
+              unit = cfg.systemd.services.restic-backups-lab.serviceConfig;
+            in
+            {
+              inherit (job) paths repository runCheck;
+              share = cfg.fileSystems."/mnt/lmb/teraraid".device;
+              condition = unit ? ExecCondition;
+              stamped = lib.hasSuffix "touch /var/lib/neusis-backup/lab" unit.ExecStartPost;
+              alert = cfg.systemd.timers ? backup-lab-stale;
+              liveOff = !live.systemd.timers.restic-backups-lab.enable;
+            };
+          expected = {
+            paths = [
+              "/home/ank/workspace"
+              "/home/ank/Projects"
+              "/home/ank/.claude"
+            ];
+            repository = "/mnt/lmb/teraraid/backups/curiosity";
+            runCheck = true;
+            share = "//nfs1.lmb.internal/teraraid3/kumar";
+            condition = true;
+            stamped = true;
+            alert = true;
+            liveOff = true;
+          };
+        };
+
         # ank's saarthi node: a user service pointed at ghost001's hub, offering the app a
         # shell on this machine (saarthi ADR-0054).
         test-saarthi-node = {
