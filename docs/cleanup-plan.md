@@ -216,7 +216,7 @@ registries into three sets of configurations through private helpers (`mkUser`,
 `mkHmInitModules`, `mkSpecialArgs`, `pkgsFor`). Whatever needs a variant rebuilds the
 pipeline: `lib.cloud.mkOciBaseImage` calls `nixosSystem` itself with its own
 specialArgs, the VM tests and `curiosity-live` assemble their own module lists.
-`mkNeusisOS` and `mkNeusisDarwinOS` are near copies that each take eleven named
+`mkNeusisOS` and `mkNeusisDarwinOS` are near copies that each take nine named
 arguments copied out of the machine entry, some "for signature parity" and ignored. The
 lib's namespaces are `rec` attrsets, one file each by necessity, with public aliases
 beside private functions that would be the useful ones.
@@ -430,6 +430,8 @@ which sits in a lab. A **binding** is a permit: these users, the actions of this
 on these machines or on the whole lab. A **forbid** wins over every permit. Nothing is
 permitted by default.
 
+Apart from `ank`, the users in this example are made up.
+
 ```nix
 labs.cslab.access = {
   roles = {
@@ -438,11 +440,11 @@ labs.cslab.access = {
     guest  = [ "login" ];
   };
   bindings = [
-    { users = [ "ank" ];               role = "admin";  machines = "*"; }
-    { users = [ "amunoz" "shsingh" ];  role = "member"; machines = [ "oppy" ]; }
+    { users = [ "ank" ];            role = "admin";  machines = "*"; }
+    { users = [ "alice" "bob" ];    role = "member"; machines = [ "oppy" ]; }
   ];
-  forbids = [                          # an account kept, with its data, but closed
-    { users = [ "ngogober" ]; permission = "login"; machines = "*"; }
+  forbids = [                       # an account kept, with its data, but closed
+    { users = [ "carol" ]; permission = "login"; machines = "*"; }
   ];
 };
 ```
@@ -567,7 +569,7 @@ modules/
   labs/anklab/              lab.nix, machines/{rogue,ghost001,curiosity}.nix, _curiosity/
   labs/cslab/  labs/lmb/    lab.nix (home-only machines, their builder entries)
   users/ank/                as now
-  fleet/                    saarthi-hub, nitya, sandhi, leoank-peer-relay, metrics wiring
+  fleet/                    saarthi-hub, nitya, sandhi, leoank-peer-relay
   infra/                    the four terranix stacks
 secrets/  infra/<stack>/terraform.tfstate  docs/  notes/  .github/workflows/
 ```
@@ -579,16 +581,31 @@ likewise. anklab's `builds.from` names all three, and the sparks keep
 
 Deploy groups of the two home-only labs. Today those seven homes belong to no deploy
 group: each follows the branch its `home-update` names (`deploy/canary`), and no gate
-builds them. Under D5 each lab gets one group, `canary`, with `after = null` and
-`ci = false`: its branch `deploy/<lab>/canary` moves with every `main` that passes the
-shared tests, and the homes build what they follow, as now. Ank confirmed this (D19).
-Two things follow:
+builds them. Under D5 and D19 each of the two labs gets one group, `canary`, with
+`after = null` and `ci = false`: its branch `deploy/<lab>/canary` moves with every
+`main` that passes the shared tests, and the homes build what they follow, as now.
 
-- These homes no longer wait for rogue's system gate, which today holds `deploy/canary`
-  back. `after` does not reach across labs.
-- Turning `ci` on for them later needs `ciMatrix` to accept a home-only machine (its
-  checks are the `home-<user>@<host>` ones); today it throws for one. That change is in
-  phase 3.
+These two groups are created in rebelfleet (phase 8), not before. While the fleet is in
+neusis, every machine follows `deploy/canary` or `deploy/stable`, and an ungated group
+sharing `deploy/canary` could move the branch rogue and curiosity follow to a commit
+whose rogue build failed. So until the cutover cslab and lmb have no group, and their
+homes keep their own branch setting.
+
+What the groups need, none of which exists today:
+
+- A gate per group. `neusis-promote` has one `--gated` flag for every group without
+  `after`; a group with `ci = false` must move on the shared tests alone while anklab's
+  `canary` waits for its machines' builds.
+- Keys qualified by lab. Three groups will be called `canary`, and the groups file, the
+  soak records in `refs/notes/neusis-deploy`, `DEPLOY_HOLD`, the report and the alert
+  titles are keyed by the bare group name. The signers default renders anklab's; it must
+  be the group's lab's.
+- `ciMatrix` accepting a home-only machine (its checks are the `home-<user>@<host>`
+  ones), for the day `ci` is turned on for them; today it throws for one.
+
+Two consequences Ank has accepted with D19: these homes no longer wait for rogue's
+system gate, which today holds `deploy/canary` back, and `after` does not reach across
+labs.
 
 ### 4.9 The consumer surface
 
@@ -800,11 +817,15 @@ imports from the machine files.
    (`features/darwin/theme.nix`), the keyboard remap (`setup-keyboard.nix`), and the
    `darwin.defaults` aggregator, whose members rogue enables one by one. The list of
    third-party caches in `nix-settings` becomes a value rebelfleet sets.
-3. Fleet-only features (saarthi-hub, nitya-server, nitya-token-probe, leoank-peer-relay,
-   metrics-hub, anvesana-monitor, the three of sandhi) become modules with an `enable`,
-   exported as `nixosModules.*` or `darwinModules.*` and listed in a new option,
+3. Fleet-only features (saarthi-hub, nitya-server, nitya-token-probe,
+   leoank-peer-relay, the three of sandhi) become modules with an `enable`, exported as
+   `nixosModules.*` or `darwinModules.*` and listed in a new option,
    `flake.neusis.modules.{nixos,darwin,home}`, which the builders import everywhere
-   (4.6). Their files stay where they are until phase 5 moves them.
+   (4.6). Their files stay where they are until phase 5 moves them. The metrics
+   features (`metrics-hub`, `metrics-hub-grafana-cloud`, `anvesana-monitor`) are
+   library, not fleet (appendix A): they become modules with an `enable` like those of
+   step 2 and join the default sets; what names a host or an account in them becomes an
+   option ghost001 sets.
 4. Home modules: `secrets` gets an ordinary `enable`; merge the option declarations the
    system and home `secrets` and `signing` share; the umbrellas import their tools from
    files and the 28 separate exports go; `terminal-velocity` gets an umbrella `enable`.
@@ -831,8 +852,8 @@ Goal: the schema of 4.2, the context of 4.4, the lib of 4.6, and no feature left
 1. Add `flake.neusis.labs` and the derived `machines`. Fill anklab, cslab and lmb from
    today's registries, machine files and builder list. Keep
    `branch = "deploy/<group>"` set explicitly on anklab's groups: the branch names
-   change at cutover, not here. cslab and lmb get their `canary` group (4.8) with the
-   branch set to `deploy/canary`, which is what their homes follow today. For this
+   change at cutover, not here. cslab and lmb have no deploy group while the fleet is
+   in neusis (4.8): their homes keep their own `home-update` branch setting. For this
    phase a lab's access is still the four role lists, by user name
    (`labs.<lab>.users.{admins,…}`); phase 4 replaces them.
 2. Write the lib in its three layers (4.6) on the new schema: queries, module lists,
@@ -913,15 +934,21 @@ package sets and units that name them) and compare with `--expect`.
    `builders`) from today's commands. Old command names are not kept (D1).
 2. The shell programs become extensions, one capability per commit (table in 4.10).
    Each capability installs its extension when enabled, and `neusis.cli.enable` the
-   core.
+   core. `neusis update promote` gains what the home-only labs' groups need (4.8): a
+   gate per group from its `ci`, every key qualified by lab, signers from the group's
+   lab; `neusis-promote-cases` gains two labs with a group of the same name, and an
+   ungated group beside a gated one. The first promotion run after this finds no soak
+   record under the new keys, so `stable` waits one more soak period: tell Ank before
+   it merges.
 3. `neusis access`, reading `lib.access.matrix`.
 4. doctor: the checks as schema assertions and `flake.neusis.doctor`; delete the
    regular expressions; `neusis repo doctor` on `nix eval`.
 5. Scaffolds on the new schema (`flake.neusis.labs`, an `access` block, secrets wiring
    that works in a plain flake-parts repo). A CI test runs `neusis repo init` and each
    `repo add` into a temporary directory and evaluates the result.
-6. The fleet's names out of the CLI (4.10). Release the CLI with the scaffold change
-   (4.12).
+6. The fleet's names out of the CLI (4.10). The release for people without Nix builds
+   the core only: `cli/.goreleaser.yaml`, `cli-release.yml` and `cli/install.sh` follow
+   the new layout. Release the CLI with the scaffold change (4.12).
 
 Check: compare with `--expect`, nothing outside the list differs; T0, T1; the scaffold
 test; on rogue, after Ank switches, `neusis` lists the extensions of what rogue runs.
@@ -973,7 +1000,9 @@ Ank first: rename `master` to `v1`, make the repo private, create an empty `main
 2. `neusis repo init` the repo with the CLI released in phase 6. Whenever the scaffold
    is wrong, fix it in neusis, not by hand in rebelfleet.
 3. Copy `fleet/` from neusis into the layout of 4.8. Set `repo.url` and drop the
-   explicit `branch` overrides, so branches become `deploy/<lab>/<group>`.
+   explicit `branch` overrides, so branches become `deploy/<lab>/<group>`. Create the
+   `canary` groups of cslab and lmb (D19) and let their homes take the branch from the
+   group.
 4. `yajna init project` there. Move the fleet's runbooks and ADRs (appendix D), with a
    table mapping old ADR numbers to new ones, and link the two notebooks through
    `[repos]`.
@@ -1154,6 +1183,7 @@ What reads a name from outside `modules/`. Change the reader with the name.
 | `cli/internal/doctor/doctor.go` | regexes over source; `modules/systems.nix` or `modules/deploy.nix` as the entry point |
 | `cli/internal/tmpl/files/**`, `schema/files/schema.json` | fetched from `main` by released binaries |
 | `cli/cmd/cloud.go:44`, `internal/source/source.go` | `oci-anklab`; `leoank/neusis@main` |
+| `.github/workflows/cli-release.yml`, `cli/.goreleaser.yaml`, `cli/install.sh` | one binary, `neusis`, built from the root of `cli/` and published on a `v*` tag; phase 6 makes three programs and the download carries the core only |
 | `.github/workflows/gates.yml` | `neusis.lib.autoUpdate.ciMatrix`, `neusis.registry.deployGroups.anklab`, `checks.<system>.<name>` |
 | `.github/workflows/promote.yml` | `neusis.registry.deployGroups.anklab` (`branch`, `after`, `soakHours`, `machines[].hostname`, `.system`), `.#neusis-promote` |
 | `.github/workflows/tests.yml` | `.#neusis-test`, `NEUSIS_TEST_SYSTEM`, `pkg-*`, `neusis-promote-cases`, `neusis-switch-check-cases`, `kalam-zero-headless*`, `vm-*` |
