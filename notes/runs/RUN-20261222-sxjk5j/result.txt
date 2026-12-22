@@ -1,0 +1,14 @@
+nix-unit-2.35.1 on aarch64-darwin; library on the fleet's nixpkgs (26.11), consumers on its nixpkgs-unstable
+== consumer 'good'
+✅ harness.test-fleet-modules-are-inert
+✅ harness.test-nixpkgs-is-the-consumers
+✅ mine.test-enabled-writes-the-file
+🎉 3/3 successful
+exit 0
+== consumer 'bad'
+❌ harness.test-fleet-modules-are-inert
+✅ harness.test-nixpkgs-is-the-consumers
+✅ mine.test-enabled-writes-the-file
+😢 2/3 successful
+error: Tests failed
+exit 1

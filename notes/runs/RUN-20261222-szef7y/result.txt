@@ -1,0 +1,21 @@
+groups 111  with a defining file under modules/tests 111  defined in more than one file 0
+  agnostic-attic                   modules/tests/agnosticModules/attic.test.nix
+  agnostic-auto-update             modules/tests/agnosticModules/auto-update.test.nix
+  agnostic-build-client            modules/tests/agnosticModules/build-client.test.nix
+  agnostic-build-server            modules/tests/agnosticModules/build-server.test.nix
+
+bucket             groups  seconds  result
+harness alone           1      1.8  6/6 successful
+homeModules            46     20.2  143/143 successful
+features               22      8.5  47/47 successful
+agnosticModules        13     26.9  82/82 successful
+terranixModules         8      0.4  30/30 successful
+machines                6     18.7  81/81 successful
+lib                     5     18.8  62/62 successful
+infra                   4     13.3  8/8 successful
+(root)                  2      2.3  9/9 successful
+packages                2      0.9  3/3 successful
+registry                2      0.4  6/6 successful
+images                  1     13.3  3/3 successful
+sum of buckets        111    123.7
+all, one process      111     95.5  474/474 successful
