@@ -7,7 +7,7 @@ let
     anklab = [ "ghost001" "rogue" ];
     cslab = [ "oppy" ];
   };
-  users = [ "ank" "amunoz" "shsingh" "ngogober" ];
+  users = [ "ank" "alice" "bob" "carol" ];
   actions = [ "login" "sudo" "containers" "virt" "data" ];
   roles = {
     admin = actions;
@@ -18,13 +18,13 @@ let
   bindings = [
     { user = "ank"; role = "admin"; lab = "anklab"; }
     { user = "ank"; role = "admin"; lab = "cslab"; }
-    { user = "amunoz"; role = "member"; machine = "oppy"; }
-    { user = "shsingh"; role = "guest"; lab = "cslab"; }
-    { user = "shsingh"; role = "member"; machine = "ghost001"; }
-    { user = "ngogober"; role = "member"; lab = "cslab"; }
+    { user = "alice"; role = "member"; machine = "oppy"; }
+    { user = "bob"; role = "guest"; lab = "cslab"; }
+    { user = "bob"; role = "member"; machine = "ghost001"; }
+    { user = "carol"; role = "member"; lab = "cslab"; }
   ];
   # an account that is kept but closed: a forbid wins over every permit
-  forbids = [ { user = "ngogober"; action = "login"; } ];
+  forbids = [ { user = "carol"; action = "login"; } ];
 
   machines = lib.concatLists (lib.attrValues labs);
   labOf = m: lib.head (lib.attrNames (lib.filterAttrs (_: ms: lib.elem m ms) labs));

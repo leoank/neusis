@@ -67,7 +67,7 @@ primary user), not from the role.
 
 H3 holds, with a twist. Admin in one registry and guest in another gives admin's groups
 and no message. Admin and locked gives admin's groups (including `wheel`), the password
-`!` and also a password file, and fails only because the two roles define different
+`!`, and fails only because the two roles define different
 shells; had they agreed on the shell, a locked account would hold `wheel` silently.
 
 What it means for the project: the role layer names permissions it cannot grant, has no

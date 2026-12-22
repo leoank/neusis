@@ -40,8 +40,8 @@ for r in rows:
 print(f"compared {len(rows)}  allowed by Nix {allow_nix}  allowed by cedar {allow_cedar}  mismatches {len(bad)}")
 for r, word in bad:
     print("  MISMATCH", r, "cedar:", word)
-only_forbid = [r for r in rows if r["user"] == "ngogober" and r["action"] == "login" and r["machine"] == "oppy"]
-print("the forbid: ngogober login on oppy ->", "allow" if only_forbid[0]["allow"] else "deny", "(a member binding would permit it)")
-print("ngogober containers on oppy ->", "allow" if [r for r in rows if r["user"] == "ngogober" and r["action"] == "containers" and r["machine"] == "oppy"][0]["allow"] else "deny")
+only_forbid = [r for r in rows if r["user"] == "carol" and r["action"] == "login" and r["machine"] == "oppy"]
+print("the forbid: carol login on oppy ->", "allow" if only_forbid[0]["allow"] else "deny", "(a member binding would permit it)")
+print("carol containers on oppy ->", "allow" if [r for r in rows if r["user"] == "carol" and r["action"] == "containers" and r["machine"] == "oppy"][0]["allow"] else "deny")
 PY
 } 2>&1 | grep -v "^warning: Git tree" | tee "$out/result.txt"
