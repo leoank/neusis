@@ -41,6 +41,7 @@ and never renumbered. ADR-0002 to ADR-0014 were backfilled on 2026-11-03 from
 | [ADR-0033](ADR-0033-one-signing-job-per-scope-with-a-registry-of-programs.md) | darwin programs that keep a grant register in `neusis.signing.programs`; one signing job per scope (system, home) signs them all; sandhi joins | proposed |
 | [ADR-0034](ADR-0034-remote-builders-live-in-a-runtime-file-edited-with-neusis-builders.md) | A machine's remote builders live in a runtime file (`/etc/nix/builders`), seeded from the registry and edited with `neusis builders` | proposed |
 | [ADR-0035](ADR-0035-attic-client-module-pushes-with-watch-store-on-nixos-and-post-build-hook-on-darwin.md) | An attic client module uses the lab's attic on spirit; pushes with watch-store on NixOS and a post-build-hook on darwin; supersedes part of ADR-0014 | proposed |
+| [ADR-0036](ADR-0036-lab-machines-share-builds-through-harmonia-and-attic-on-spirit-takes-pushes-from-outside.md) | The lab machines share builds through harmonia; attic on spirit takes pushes from outside; every cache secret made beforehand by a script, per-user tokens; supersedes part of ADR-0014 | proposed |
 
 Each record:
 

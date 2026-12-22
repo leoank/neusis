@@ -1,6 +1,6 @@
 # ADR-0014: The fleet's binary cache is attic on spirit, reached over the tailnet, with paths signed by a neusis key
 
-Status: accepted (not yet built: auto-updates M7); partly superseded by [ADR-0035](ADR-0035-attic-client-module-pushes-with-watch-store-on-nixos-and-post-build-hook-on-darwin.md)
+Status: accepted (not yet built: auto-updates M7); partly superseded by [ADR-0035](ADR-0035-attic-client-module-pushes-with-watch-store-on-nixos-and-post-build-hook-on-darwin.md) and [ADR-0036](ADR-0036-lab-machines-share-builds-through-harmonia-and-attic-on-spirit-takes-pushes-from-outside.md); overview in [cache.md](../cache.md)
 Date: 2026-10-21 (moved to phase 2 on 2026-10-24)
 Backfilled: 2026-11-03, from `auto-update-spec.md` (§8, §14) and `attic-cache-setup.md`.
 
