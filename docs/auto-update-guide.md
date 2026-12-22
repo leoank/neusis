@@ -107,8 +107,27 @@ darwin-rebuild switch --flake github:leoank/neusis/deploy/canary#rogue
 | a whole group | add its name to the repo variable `DEPLOY_HOLD` (space or comma separated) | remove it; the next run promotes |
 | the daily bump | repo variable `UPDATE_INPUTS_PAUSED=true` | unset it |
 | only some inputs | repo variable `UPDATE_INPUTS="nixpkgs home-manager"` | unset it (all inputs) |
+| moves to a new release or tag | repo variable `MOVE_PINS_PAUSED=true` | unset it |
 
 The bump cadence is the `cron` line in `.github/workflows/update-inputs.yml`.
+
+## A new NixOS release
+
+`move-pins.yml` moves the inputs pinned to a release (nixpkgs, nix-darwin,
+home-manager, stylix, nixvim) once the release is out for all of them, and
+the ones pinned to a tag (comin) when a newer tag appears. If the gates
+pass, it lands by itself. If not, you get the alert "auto-update: moving
+releases failing"; fix it on the bot's branch:
+
+```bash
+git fetch && git switch auto/pins-releases   # or auto/pins-tags
+# fix, commit (signed), push
+gh workflow run move-pins.yml -f kind=releases   # or wait for tomorrow's run
+```
+
+Each run merges `main` into the branch and keeps your commits. To see what
+would move, run `.github/scripts/move-pins.sh releases` (or `tags`).
+Build curiosity yourself: CI only evaluates it (ADR-0029).
 
 ## Alerts
 

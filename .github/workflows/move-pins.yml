@@ -1,0 +1,141 @@
+# Daily check for the inputs `nix flake update` can't move, because their
+# URL names a release branch or a version tag (docs/auto-update-spec.md
+# §6.1.1, ADR-0037): the inputs on a nixpkgs release (26.05 to 26.11) and
+# the ones on a tag (comin). A move is a branch of its own,
+# auto/pins-<kind>, so update-inputs.yml keeps landing meanwhile. It lands
+# on main when the gates pass; until then it is retried every day.
+#
+# When it fails, push the fixes to auto/pins-<kind>: the next run merges
+# main into the branch and keeps your commits. The issue "auto-update:
+# moving releases failing" (or tags) tracks it.
+#
+# Knobs: the two cron lines (each kind has its own) and the repo variable
+# MOVE_PINS_PAUSED (`true` skips the scheduled and manual runs).
+name: move-pins
+
+on:
+  schedule:
+    - cron: "17 7 * * *" # releases
+    - cron: "17 11 * * *" # tags
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: Which pins to move
+        type: choice
+        options: [releases, tags]
+        default: releases
+
+permissions:
+  contents: read
+
+env:
+  KIND: ${{ inputs.kind || (github.event.schedule == '17 11 * * *' && 'tags' || 'releases') }}
+
+concurrency:
+  group: move-pins-${{ inputs.kind || github.event.schedule }}
+  cancel-in-progress: false
+
+jobs:
+  move:
+    if: vars.MOVE_PINS_PAUSED != 'true'
+    runs-on: ubuntu-latest
+    environment: auto-update
+    outputs:
+      sha: ${{ steps.move.outputs.sha }}
+    steps:
+      - id: app
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ vars.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ steps.app.outputs.token }}
+      - uses: DeterminateSystems/nix-installer-action@v23
+        with:
+          determinate: false
+          diagnostic-endpoint: ""
+          extra-conf: |
+            access-tokens = github.com=${{ steps.app.outputs.token }}
+      - uses: ./.github/actions/bot-git
+        with:
+          app-slug: ${{ steps.app.outputs.app-slug }}
+          token: ${{ steps.app.outputs.token }}
+          signing-key: ${{ secrets.BOT_SIGNING_KEY }}
+      - id: move
+        run: .github/scripts/move-pins-branch.sh "$KIND"
+
+  gates:
+    needs: move
+    if: needs.move.outputs.sha != ''
+    uses: ./.github/workflows/gates.yml
+    with:
+      ref: ${{ needs.move.outputs.sha }}
+
+  land:
+    needs: [move, gates]
+    runs-on: ubuntu-latest
+    environment: auto-update
+    steps:
+      - id: app
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ vars.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ steps.app.outputs.token }}
+      - uses: ./.github/actions/bot-git
+        with:
+          app-slug: ${{ steps.app.outputs.app-slug }}
+          token: ${{ steps.app.outputs.token }}
+          signing-key: ${{ secrets.BOT_SIGNING_KEY }}
+      # Fast-forward, or a signed merge if main moved since (a conflict
+      # fails, and tomorrow's run starts from the new main). pipeline.yml
+      # gates the result before any group sees it. The branch goes only if
+      # nothing was pushed to it meanwhile.
+      - env:
+          SHA: ${{ needs.move.outputs.sha }}
+        run: |
+          git merge -q --no-edit "$SHA"
+          git push -q origin HEAD:main
+          git push -q --force-with-lease="auto/pins-$KIND:$SHA" origin ":auto/pins-$KIND" ||
+            echo "::warning::auto/pins-$KIND moved during the run; left in place"
+
+  alert:
+    needs: [move, gates, land]
+    if: always() && needs.move.result != 'skipped'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: DeterminateSystems/nix-installer-action@v23
+        with:
+          determinate: false
+          diagnostic-endpoint: ""
+          extra-conf: |
+            access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          POSTMARK_API_KEY: ${{ secrets.POSTMARK_API_KEY }}
+          ALERT_FROM: ghcibot@leoank.me
+          ALERT_TO: leoank98@gmail.com
+          STATE: ${{ contains(needs.*.result, 'failure') && 'failed' || 'ok' }}
+          BODY: >-
+            Moving pinned inputs ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}:
+            move ${{ needs.move.result }}, gates ${{ needs.gates.result }}, land ${{ needs.land.result }}.
+        run: |
+          details=
+          if [ "$STATE" = failed ]; then
+            BODY="$BODY Push fixes to auto/pins-$KIND; the next run keeps them."
+            details=$(.github/scripts/failure-summary.sh "$GITHUB_RUN_ID") || details=
+          fi
+          .github/scripts/alert.sh "$STATE" "auto-update: moving $KIND failing" "$BODY" "$details"

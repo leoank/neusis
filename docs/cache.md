@@ -286,5 +286,8 @@ Rejected along the way:
 - [ ] Turn on `neusis.services.attic` for rogue, then the other machines.
 - [ ] CI pushes its builds (auto-updates M7, `auto-update-spec.md` §8): an ephemeral tailnet
       node and a push token as a repo secret.
+- [ ] Then build curiosity in CI (ank, 2026-12-22): drop it from `notInCi`
+      (`registry/deploy-groups/anklab.nix`), superseding ADR-0029. Its N1X kernel is too slow
+      for the hosted runners, so curiosity or a spark builds and pushes it, and CI downloads it.
 - [ ] Sign-off on the draft conclusions of the experiments above, and on ADR-0035 and
       ADR-0036.

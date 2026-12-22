@@ -58,7 +58,7 @@ flowchart LR
   home-manager wiring for those users' bundles.
 - `modules/tests/` mirrors the tree: one `<name>.test.nix` per module, feature and machine.
 - `.github/workflows/`: `tests.yml` and `gates.yml` build and test, `update-inputs.yml`
-  bumps inputs, `pipeline.yml` / `promote.yml` move commits to the `deploy/*` branches
+  bumps inputs, `move-pins.yml` moves the ones pinned to a release or tag, `pipeline.yml` / `promote.yml` move commits to the `deploy/*` branches
   that comin on each enrolled host follows (`auto-update-spec.md`).
   `kalam-zero-release.yml` republishes kalam-zero's `init.lua` on the rolling
   `kalam-zero` release after its headless test passes (ADR-0016).
@@ -73,7 +73,8 @@ flowchart LR
   the generated `flake.nix` (ADR-0002), under a typed `flake.neusis.*` schema (ADR-0003).
 - Modules that run on both platforms dispatch on their options set (ADR-0004), and
   everything is opt-in (ADR-0005).
-- nixpkgs, nix-darwin and home-manager on 26.05, plus `pkgs.unstable`.
+- nixpkgs, nix-darwin and home-manager on the current stable release (26.11), moved to the
+  next one by the bot (ADR-0037), plus `pkgs.unstable`.
 - agenix-rekey for secrets (ADR-0006); nix-unit and NixOS VM tests (ADR-0007);
   Tailscale with profiles (ADR-0008).
 - terranix + OpenTofu for cloud infrastructure (ADR-0010), one base image plus bootstrap

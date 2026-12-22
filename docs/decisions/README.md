@@ -42,6 +42,7 @@ and never renumbered. ADR-0002 to ADR-0014 were backfilled on 2026-11-03 from
 | [ADR-0034](ADR-0034-remote-builders-live-in-a-runtime-file-edited-with-neusis-builders.md) | A machine's remote builders live in a runtime file (`/etc/nix/builders`), seeded from the registry and edited with `neusis builders` | proposed |
 | [ADR-0035](ADR-0035-attic-client-module-pushes-with-watch-store-on-nixos-and-post-build-hook-on-darwin.md) | An attic client module uses the lab's attic on spirit; pushes with watch-store on NixOS and a post-build-hook on darwin; supersedes part of ADR-0014 | proposed |
 | [ADR-0036](ADR-0036-lab-machines-share-builds-through-harmonia-and-attic-on-spirit-takes-pushes-from-outside.md) | The lab machines share builds through harmonia; attic on spirit takes pushes from outside; every cache secret made beforehand by a script, per-user tokens; supersedes part of ADR-0014 | proposed |
+| [ADR-0037](ADR-0037-stay-on-stable-releases-and-let-the-bot-move-the-pinned-refs.md) | The fleet stays on stable releases; the bot moves the inputs pinned to a release or a tag, on a branch of their own | proposed |
 
 Each record:
 

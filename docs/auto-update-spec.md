@@ -122,6 +122,7 @@ Deploy (paid) and bento/morph/krops.
 |---|---|---|
 | `main` | humans (signed, direct) and the bot (signed lock bumps) | history; nothing runs from it |
 | `auto/update-inputs` | bot, force-pushed | lock bump under test |
+| `auto/pins-<kind>` | bot and humans (fixes) | move to a new release or tag under test |
 | `deploy/<group>` | bot only, **fast-forward only** | what that group's hosts run |
 | `testing-<hostname>` | humans | comin trial branch (`test`, nothing persistent) |
 
@@ -243,6 +244,17 @@ Every bot action authenticates as the **GitHub App** `neusis-auto-updates-ci-bot
   push; a conflict fails `land` and alerts. The `main` pipeline then
   gates it again before any group sees it.
 - **`alert`** (any gate red): §6.4.
+
+#### 6.1.1 `move-pins.yml`: new releases and tags
+
+`nix flake update` can't leave the ref an input's URL names. This workflow
+changes the ref (ADR-0037), daily and once per kind: `releases` (07:17 UTC)
+and `tags` (11:17 UTC). Its steps are those of §6.1, except:
+
+- **`move`** runs `move-pins-branch.sh`, which keeps the move on
+  `auto/pins-<kind>` with any fixes pushed there, and merges `main` in.
+- **`land`** fast-forwards `main` or merges, then deletes the branch.
+- `MOVE_PINS_PAUSED` skips it.
 
 ### 6.2 `pipeline.yml`: every push to `main`
 
