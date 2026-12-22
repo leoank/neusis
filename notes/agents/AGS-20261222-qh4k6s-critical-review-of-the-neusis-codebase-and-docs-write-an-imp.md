@@ -52,5 +52,7 @@ were created, so that the plan is approved before it is recorded as the plan; th
 people are not copied into either repo. A first `yajna new agent` call made a duplicate
 page, removed before any commit.
 
-Nothing is committed. The work is under [[REV-20261222-rg6ej3]]; it has no commits yet,
-so no pre-review was run.
+The work is under [[REV-20261222-rg6ej3]]. Ank asked for it to be committed after this
+session's report (fc8a3bd the notebook pages, 46500cd the plan, 6a5ec32 the review); the
+pre-review that followed raised eleven threads, answered in the plan's second draft
+([[AGS-20261222-s1w98n]]).

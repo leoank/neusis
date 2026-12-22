@@ -1,0 +1,29 @@
+== nixos (bare 4kf56qmh2fsn866lzpd92h85lznh4r76)
+  inert      sandhi.nixosModules.sandhi                   
+  inert      sandhi.nixosModules.sandhi-relay             
+  inert      saarthi.nixosModules.saarthi-hub             
+  inert      nitya.nixosModules.server                    
+  inert      nitya.nixosModules.token-probe               
+  inert      anvesana.nixosModules.anvesana-monitor       
+  inert      disko.nixosModules.disko                     
+  inert      bootvine.nixosModules.default                
+== darwin (bare 12fi3hzxik84idpwack6lrlv1nk4491k)
+  inert      sandhi.darwinModules.sandhi                  
+  inert      anvesana.darwinModules.anvesana-monitor      
+  inert      nix-homebrew.darwinModules.nix-homebrew      
+== hm (bare jqn3m470v0nb3whcz26dhincdqsh7xsr)
+  inert      sandhi.homeModules.sandhi                    
+  inert      saarthi.homeModules.saarthi-node             
+  inert      nitya.homeModules.node                       
+  inert      yajna.homeManagerModules.node                
+  inert      yajna.homeManagerModules.hub                 
+  inert      stylix.homeModules.stylix                    
+  NOT INERT  mac-app-util.homeManagerModules.default      derivation differs
+  inert      agenix.homeManagerModules.default            
+== hmlinux (bare r8sxlj3mpzlk9qpshk9xla38wifx23f4)
+  inert      sandhi.homeModules.sandhi                    
+  inert      saarthi.homeModules.saarthi-node             
+  inert      nitya.homeModules.node                       
+  inert      yajna.homeManagerModules.node                
+  inert      yajna.homeManagerModules.hub                 
+  inert      stylix.homeModules.stylix                    

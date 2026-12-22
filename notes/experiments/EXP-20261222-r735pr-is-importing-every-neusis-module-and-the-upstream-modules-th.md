@@ -77,8 +77,18 @@ activation package unchanged.
 
 What it means for the project: the builders can import every neusis module of a
 machine's class, and a machine file then holds enables and data only, once (1) the
-darwin tailscale module is made inert, (2) agenix-rekey is imported when the lab has
-secrets and not otherwise, (3) home `secrets` gets an ordinary enable, and (4) the tools
-are no longer exported apart from their umbrellas (nothing imports one alone). The same
-comparison, bare fixture against fixture with everything imported, belongs in the test
-suite as the check that "nothing happens until enabled" stays true.
+darwin tailscale module is made inert and (2) the tools are no longer exported apart
+from their umbrellas. The secrets modules cannot join that set as this draft first
+said. The pre-review of [[REV-20261222-rg6ej3]] (T1, T2) showed, with probes of its
+own, that the system `secrets` module fails without agenix-rekey's options even when
+not enabled ("The option `age.rekey' does not exist"), and that the home `secrets`
+module imports agenix-rekey itself, so giving it an `enable` does not make it inert.
+agenix, agenix-rekey and the neusis `secrets` module therefore travel together, outside
+the default set: imported by name until a lab can say it has secrets, and added by the
+builders, with the lab's master identity, from then on (section 4.3 of
+`docs/cleanup-plan.md`). The same pre-review confirmed what this run showed one module
+at a time: all darwin modules but tailscale, imported together, leave the bare
+fixture's derivation as it was.
+
+The comparison this run makes, bare fixture against fixture with everything imported,
+belongs in the test suite as the check that "nothing happens until enabled" stays true.

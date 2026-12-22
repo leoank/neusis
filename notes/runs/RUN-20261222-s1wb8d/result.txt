@@ -1,0 +1,4 @@
+library's nixpkgs   /nix/store/f6m1z1j3pnf9kn1v4xdj7mp9q60zq99p-source
+consumer's nixpkgs  /nix/store/5q9z4gxizaxcifgzyvg7nzccqi2chxm5-source
+library   {"cominOptionPresent":true,"marker":"from the library's flake","nixpkgsUsed":"/nix/store/f6m1z1j3pnf9kn1v4xdj7mp9q60zq99p-source","ownCominInput":true,"release":"26.11","toplevel":true}
+consumer  {"cominOptionPresent":true,"marker":"from the library's flake","nixpkgsUsed":"/nix/store/5q9z4gxizaxcifgzyvg7nzccqi2chxm5-source","ownCominInput":false,"release":"27.05","toplevel":true}

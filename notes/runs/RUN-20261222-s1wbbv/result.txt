@@ -1,0 +1,17 @@
+cedar-policy-cli 4.14.1 on Darwin arm64
+--- policies exported from the Nix model
+permit (principal == User::"ank", action in [Action::"login", Action::"sudo", Action::"containers", Action::"virt", Action::"data"], resource in Lab::"anklab");
+permit (principal == User::"ank", action in [Action::"login", Action::"sudo", Action::"containers", Action::"virt", Action::"data"], resource in Lab::"cslab");
+permit (principal == User::"amunoz", action in [Action::"login", Action::"containers", Action::"data"], resource == Machine::"oppy");
+permit (principal == User::"shsingh", action in [Action::"login"], resource in Lab::"cslab");
+permit (principal == User::"shsingh", action in [Action::"login", Action::"containers", Action::"data"], resource == Machine::"ghost001");
+permit (principal == User::"ngogober", action in [Action::"login", Action::"containers", Action::"data"], resource in Lab::"cslab");
+forbid (principal == User::"ngogober", action == Action::"login", resource);
+--- cedar validate
+  ☞ policy set validation passed
+  ╰─▶ no errors or warnings
+
+--- decisions
+compared 60  allowed by Nix 24  allowed by cedar 24  mismatches 0
+the forbid: ngogober login on oppy -> deny (a member binding would permit it)
+ngogober containers on oppy -> allow

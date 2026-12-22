@@ -1,0 +1,11 @@
+== ghost001 (NixOS)
+{"declaredOnMachine":["input","wheel"],"notDeclared":["networkmanager","libvirtd","qemu-libvirtd","podman","docker","ipmiusers"],"roleGroups":["networkmanager","wheel","libvirtd","qemu-libvirtd","input","podman","docker","ipmiusers"]}
+== curiosity (NixOS)
+{"declaredOnMachine":["input","networkmanager","wheel"],"notDeclared":["libvirtd","qemu-libvirtd","podman","docker","ipmiusers"],"roleGroups":["networkmanager","wheel","libvirtd","qemu-libvirtd","input","podman","docker","ipmiusers"]}
+== rogue (darwin)
+{"description":"Ankur Kumar","groupsNamingAnk":[],"home":"/Users/ank","knownUsers":["nixremote","_nixbld1","_nixbld10","_nixbld11","_nixbld12","_nixbld13","_nixbld14","_nixbld15","_nixbld16","_nixbld17","_nixbld18","_nixbld19","_nixbld2","_nixbld20","_nixbld21","_nixbld22","_nixbld23","_nixbld24","_nixbld25","_nixbld26","_nixbld27","_nixbld28","_nixbld29","_nixbld3","_nixbld30","_nixbld31","_nixbld32","_nixbld4","_nixbld5","_nixbld6","_nixbld7","_nixbld8","_nixbld9","nixbld1","nixbld10","nixbld11","nixbld12","nixbld13","nixbld14","nixbld15","nixbld16","nixbld17","nixbld18","nixbld19","nixbld2","nixbld20","nixbld21","nixbld22","nixbld23","nixbld24","nixbld25","nixbld26","nixbld27","nixbld28","nixbld29","nixbld3","nixbld30","nixbld31","nixbld32","nixbld4","nixbld5","nixbld6","nixbld7","nixbld8","nixbld9"],"managedByNixDarwin":false,"trustedUsers":["root","@admin","ank","nixremote"]}
+== one user with two roles on the fixture machine
+admin + guest   extraGroups     ["networkmanager","wheel","libvirtd","qemu-libvirtd","input","podman","docker","ipmiusers"]
+admin + locked  extraGroups     ["networkmanager","wheel","libvirtd","qemu-libvirtd","input","podman","docker","ipmiusers"]
+admin + locked  hashedPassword  "!"
+admin + locked  shell                  error: The option `users.users.alice.shell' has conflicting definition values:

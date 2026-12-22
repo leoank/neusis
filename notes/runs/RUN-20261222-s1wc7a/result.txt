@@ -1,0 +1,5 @@
+repo private=false pushed=2026-12-16T19:00:50Z
+commit ea49d15918825a455d7823aa2818068f2e04821a  host rogue  nix (Nix) 2.35.6
+hosts: ["chiral","karkinos","oppy","spirit"]
+oppy toplevel /nix/store/wdl29n9bvm4pvy6512sdza8p142bbh56-nixos-system-oppy-26.05.20261020.cd4ea8d.drv (255 s)
+{"firewall":true,"groups":54,"kernelModules":["atkbd","ctr","kvm-amd","loop","tls","tun","zfs"],"kernelParams":["nohibernate","amd_iommu=on","iommu=pt","nohibernate","root=fstab","loglevel=4","lsm=landlock,yama,bpf"],"nvidia":"580.159.03","release":"26.05","users":68,"zfsPools":["work"]}
