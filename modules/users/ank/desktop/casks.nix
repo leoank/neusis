@@ -37,6 +37,9 @@
           "linearmouse"
           "affinity"
           "whatcable"
+          # nixpkgs marks zotero's Firefox ESR insecure. No Linux build: there it compiles that
+          # Firefox itself, hours at every bump.
+          "zotero"
         ];
       };
     };

@@ -15,9 +15,9 @@ import (
 // sync with neusis's own inputs (system-pkgs.nix / flakeModules).
 const (
 	DefaultNeusisRef    = "github:leoank/neusis"
-	DefaultNixpkgsRef   = "github:nixos/nixpkgs/nixos-26.05"
-	DefaultHMRef        = "github:nix-community/home-manager/release-26.05"
-	DefaultDarwinRef    = "github:LnL7/nix-darwin/nix-darwin-26.05"
+	DefaultNixpkgsRef   = "github:nixos/nixpkgs/nixos-26.11"
+	DefaultHMRef        = "github:nix-community/home-manager/release-26.11"
+	DefaultDarwinRef    = "github:LnL7/nix-darwin/nix-darwin-26.11"
 	DefaultStateVersion = "26.05"
 	DefaultRegistry     = "home"
 	DefaultLab          = DefaultRegistry

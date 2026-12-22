@@ -31,7 +31,7 @@
             on = home.programs.fzf.enable;
             zsh = home.programs.fzf.enableZshIntegration;
             defaults = home.programs.fzf.defaultOptions;
-            fileWidget = home.programs.fzf.fileWidgetOptions;
+            fileWidget = home.programs.fzf.fileWidget.options;
             off = off.programs.fzf.enable;
           };
           expected = {

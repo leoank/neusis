@@ -417,7 +417,6 @@
             luks = {
               inherit (cfg.boot.initrd.luks.devices.cryptroot) device crypttabExtraOpts allowDiscards;
             };
-            initrdSystemd = cfg.boot.initrd.systemd.enable;
             esp = cfg.fileSystems."/efi".device;
             boot = cfg.fileSystems."/boot".device;
             loader = {
@@ -448,7 +447,6 @@
               crypttabExtraOpts = [ "tpm2-device=auto" ];
               allowDiscards = true;
             };
-            initrdSystemd = true;
             esp = "/dev/disk/by-partuuid/4756e714-769d-448d-8e8d-a34aec27080a";
             boot = "/dev/disk/by-partlabel/disk-nvme-xbootldr";
             loader = {

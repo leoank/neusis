@@ -18,7 +18,7 @@ flavor's `config/default.nix` does nothing but
 so kalam-full always tracks base. The LaTeX layer is modelled on
 [ejmastnak's *Vim + LaTeX* guide](https://www.ejmastnak.com/tutorials/vim-latex/):
 VimTeX for compilation and PDF sync, LuaSnip autosnippets for
-near-instant math entry, `texlab` + `ltex-ls` for language-server
+near-instant math entry, `texlab` + `ltex-ls-plus` for language-server
 features and grammar, and `latexindent` for formatting.
 
 ## What the LaTeX layer adds
@@ -28,7 +28,7 @@ features and grammar, and `latexindent` for formatting.
 | Compilation        | **VimTeX** → `latexmk` (out-of-source `.build/` dir, SyncTeX on)         |
 | PDF viewer         | **Skim** (macOS) / **Zathura** (Linux), forward + inverse search        |
 | Snippets           | **LuaSnip** autosnippets, math-zone aware (`vimtex#syntax#in_mathzone`)  |
-| Language server    | **texlab** (completion, symbols, refs) + **ltex-ls** (grammar/style)     |
+| Language server    | **texlab** (completion, symbols, refs) + **ltex-ls-plus** (grammar/style)     |
 | Formatting         | **latexindent** via base's `conform.nvim`                               |
 | Concealment        | VimTeX conceal + `conceallevel=2` (per-buffer)                          |
 | TeX distribution   | `texlive.combined.scheme-medium`                                         |
@@ -43,7 +43,7 @@ config/
     ├── opts.nix             FileType tex: conceal, spell, wrap, no autoformat
     ├── vimtex.nix           VimTeX + TeX Live + viewer + which-key group
     ├── treesitter.nix       disable TS highlight for latex (VimTeX owns it)
-    ├── lsp.nix              texlab + ltex-ls (layered onto base's lsp)
+    ├── lsp.nix              texlab + ltex-ls-plus (layered onto base's lsp)
     ├── luasnip.nix          enable_autosnippets + load ./snippets
     ├── formatting.nix       conform: tex → latexindent (on-demand only)
     └── snippets/tex/        LuaSnip snippet library (filetype = tex)

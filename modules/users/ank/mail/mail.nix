@@ -134,7 +134,8 @@
               # accounts.conf holds only credential commands, never a password.
               general.unsafe-accounts-conf = true;
               ui = {
-                styleset-name = "terminal";
+                # over stylix, which themes aerc too since 26.11
+                styleset-name = lib.mkForce "terminal";
                 index-columns = "date<10,name<22,flags>4,subject<*";
                 column-date = "{{.DateAutoFormat .Date.Local}}";
                 timestamp-format = "2006-01-02";

@@ -38,7 +38,8 @@
         programs.fzf = {
           enable = true;
           enableZshIntegration = true;
-          inherit (cfg) defaultOptions fileWidgetOptions;
+          inherit (cfg) defaultOptions;
+          fileWidget.options = cfg.fileWidgetOptions;
         };
       };
     };

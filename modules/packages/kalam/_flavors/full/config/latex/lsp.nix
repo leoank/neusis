@@ -6,7 +6,7 @@
 #             diagnostics. Build-on-save is left OFF: VimTeX owns
 #             compilation, and two builders racing on the same aux dir
 #             causes latexmk lock churn.
-#   ltex    — grammar, spelling and style checking for the *prose*
+#   ltex_plus — grammar, spelling and style checking for the *prose*
 #             (LanguageTool under the hood). Noisier than a code LSP by
 #             nature; `<leader>ud` (base) toggles diagnostics if it gets
 #             in the way. Add project words to a spellfile via its code
@@ -26,7 +26,7 @@
       };
     };
 
-    ltex = {
+    ltex_plus = {
       enable = true;
       settings.ltex = {
         language = "en-US";

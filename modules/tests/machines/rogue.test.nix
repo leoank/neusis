@@ -377,7 +377,7 @@
                 && lib.hasInfix "<C-e> = :pipe -s -p nvim -R '+setlocal ft=mail nomodified' -<Enter>" binds;
             };
           expected = {
-            version = "0.21.0";
+            version = "0.22.1";
             defaults = true;
             nvimView = true;
             syncKey = true;

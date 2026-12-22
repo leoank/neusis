@@ -104,9 +104,6 @@ in
           efiSysMountPoint = "/efi";
           canTouchEfiVariables = true;
         };
-        # The TPM unlock (crypttab `tpm2-device=auto`, _curiosity/disko.nix) needs the systemd
-        # initrd; bootvine runs in it too.
-        boot.initrd.systemd.enable = true;
         # Swap in RAM; the @swap subvolume waits for a kernel with hibernation.
         zramSwap.enable = true;
         # Fingerprint sign-in: GDM (its gdm-fingerprint login next to the password one), the
