@@ -1,0 +1,72 @@
+commit 08d125e5162c2344df20e438844d96320f44546a  nix nix (Nix) 2.35.6  host rogue
+
+===== base vs docs
+A /var/folders/h3/f66lrt2j2nv1bhjhy6n5yx1m0000gn/T//oracle-exp.8hvPLG/base  source /nix/store/ba55bf0vyjmx8z00bqbjqfzfil5h8fqv-source
+B /var/folders/h3/f66lrt2j2nv1bhjhy6n5yx1m0000gn/T//oracle-exp.8hvPLG/docs  source /nix/store/whyggpbl4slbjw55akl2adwsz516p455-source
+roots 13  drvPath differs 0  DIFFERENT after rewrite 0
+derivations: A 68155  B 68155  not shared 0 / 0
+evaluation 93 s  comparison 24 s
+EQUAL      darwin-rogue
+EQUAL      home-ank@curiosity
+EQUAL      home-ank@ghost001
+EQUAL      home-ank@karkinos
+EQUAL      home-ank@lgspark1
+EQUAL      home-ank@lgspark3
+EQUAL      home-ank@lgspark4
+EQUAL      home-ank@lgspark5
+EQUAL      home-ank@oppy
+EQUAL      home-ank@rogue
+EQUAL      home-ank@spirit
+EQUAL      nixos-curiosity
+EQUAL      nixos-ghost001
+derivations of B that take the source path as an input (0): 
+wall 118 s
+
+===== base vs move
+A /var/folders/h3/f66lrt2j2nv1bhjhy6n5yx1m0000gn/T//oracle-exp.8hvPLG/base  source /nix/store/ba55bf0vyjmx8z00bqbjqfzfil5h8fqv-source
+B /var/folders/h3/f66lrt2j2nv1bhjhy6n5yx1m0000gn/T//oracle-exp.8hvPLG/move  source /nix/store/9cqbmav7q7dsljiq7xi993mn64vbd1y3-source
+roots 13  drvPath differs 0  DIFFERENT after rewrite 0
+derivations: A 68155  B 68155  not shared 0 / 0
+evaluation 43 s  comparison 20 s
+EQUAL      darwin-rogue
+EQUAL      home-ank@curiosity
+EQUAL      home-ank@ghost001
+EQUAL      home-ank@karkinos
+EQUAL      home-ank@lgspark1
+EQUAL      home-ank@lgspark3
+EQUAL      home-ank@lgspark4
+EQUAL      home-ank@lgspark5
+EQUAL      home-ank@oppy
+EQUAL      home-ank@rogue
+EQUAL      home-ank@spirit
+EQUAL      nixos-curiosity
+EQUAL      nixos-ghost001
+derivations of B that take the source path as an input (0): 
+wall 63 s
+
+===== base vs real
+A /var/folders/h3/f66lrt2j2nv1bhjhy6n5yx1m0000gn/T//oracle-exp.8hvPLG/base  source /nix/store/ba55bf0vyjmx8z00bqbjqfzfil5h8fqv-source
+B /var/folders/h3/f66lrt2j2nv1bhjhy6n5yx1m0000gn/T//oracle-exp.8hvPLG/real  source /nix/store/rll3h04wk42yhrdw175r9f8w0q44kh2l-source
+roots 13  drvPath differs 1  DIFFERENT after rewrite 1
+derivations: A 68155  B 68157  not shared 10 / 12
+evaluation 43 s  comparison 20 s
+EQUAL      darwin-rogue
+EQUAL      home-ank@curiosity
+EQUAL      home-ank@ghost001
+EQUAL      home-ank@karkinos
+EQUAL      home-ank@lgspark1
+EQUAL      home-ank@lgspark3
+EQUAL      home-ank@lgspark4
+EQUAL      home-ank@lgspark5
+EQUAL      home-ank@oppy
+EQUAL      home-ank@rogue
+EQUAL      home-ank@spirit
+EQUAL      nixos-curiosity
+DIFFERENT  nixos-ghost001
+derivations of B that take the source path as an input (0): 
+
+the difference starts in 1 derivation(s) of B:
+
+--- hello-2.12.3.tar.gz (no derivation of that name in A)
+(oracle exit 1)
+wall 63 s

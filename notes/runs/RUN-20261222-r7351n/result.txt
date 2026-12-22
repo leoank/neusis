@@ -1,0 +1,20 @@
+== nixos: 12 neusis modules
+  bare      /nix/store/4kf56qmh2fsn866lzpd92h85lznh4r76-nixos-system-nixos-26.11.20261220.1fbe61b.drv
+  upstream  same as bare
+  all       same as bare
+  NOT INERT up:agenix-rekey                          ERROR error: Failed assertions: - age.rekey.masterIdentities or age.rekey.extraEncryptionPubkeys must be set.
+  inert: 15 of 16
+== darwin: 12 neusis modules
+  bare      /nix/store/12fi3hzxik84idpwack6lrlv1nk4491k-darwin-system-26.11.3b80bdb.drv
+  upstream  same as bare
+  all       /nix/store/rw3aqx7bxj8w3nd43kb3d3svb6xpfxjh-darwin-system-26.11.3b80bdb.drv
+  NOT INERT tailscale                                derivation differs
+  NOT INERT up:agenix-rekey                          ERROR error: Failed assertions: - age.rekey.masterIdentities or age.rekey.extraEncryptionPubkeys must be set.
+  inert: 14 of 16
+== hm: 45 neusis modules
+  bare      /nix/store/jqn3m470v0nb3whcz26dhincdqsh7xsr-home-manager-generation.drv
+  upstream  same as bare
+  all       ERROR error: The option `neusis.terminal-velocity.tools.tmux.enable' in `/nix/store/5wsa399n2m50kzi6l9wiy1cgz0p8z7iw-source/modules/homeModules/terminal-velocity/tmux.nix, via option flake.homeModules.terminal-velocity-tmux' is already declared in `/nix/store/5wsa399n2m50kzi6l9wiy1cgz0p8z7iw-source/module
+  all but the tools exported apart and secrets  same as bare
+  NOT INERT secrets                                  ERROR error: Failed assertions: - age.rekey.masterIdentities or age.rekey.extraEncryptionPubkeys must be set.
+  inert: 44 of 45

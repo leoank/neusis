@@ -1,0 +1,8 @@
+nixos	{"class":"nixos","importApplied":true}
+darwin	{"class":"darwin","importApplied":true}
+hm-standalone	{"class":"homeManager","importApplied":true}
+hm-in-nixos	{"class":"homeManager","importApplied":true}
+neusis-evalNixos	{"class":"nixos","importApplied":true}
+neusis-evalDarwin	{"class":"darwin","importApplied":true}
+flake-parts	"flake"
+nixpkgs 1fbe61b5b2777efca71359c92e61e1a638760997 darwin 3b80bdb26e9ddd3fdf7490a9f5c6df329ab326b0 home-manager 9119e111003c5f7bacaf5c51e554f93d8c32f1f1
