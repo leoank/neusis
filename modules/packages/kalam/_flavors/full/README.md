@@ -31,7 +31,7 @@ features and grammar, and `latexindent` for formatting.
 | Language server    | **texlab** (completion, symbols, refs) + **ltex-ls-plus** (grammar/style)     |
 | Formatting         | **latexindent** via base's `conform.nvim`                               |
 | Concealment        | VimTeX conceal + `conceallevel=2` (per-buffer)                          |
-| TeX distribution   | `texlive.combined.scheme-medium`                                         |
+| TeX distribution   | `texliveMedium`                                                          |
 
 ## Layout
 

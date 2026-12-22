@@ -16,7 +16,7 @@
 { pkgs, lib, ... }:
 let
   isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
-  texlive = pkgs.texlive.combined.scheme-medium;
+  texlive = pkgs.texliveMedium;
 in
 {
   plugins.vimtex = {
