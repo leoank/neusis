@@ -14,7 +14,7 @@
 # That lands the binary at `~/.nix-profile/bin/claude`. Override
 # `claudeBin` if you keep it somewhere else.
 #
-# Darwin-only — the config block is gated on `pkgs.stdenv.isDarwin`
+# Darwin-only — the config block is gated on `pkgs.stdenv.hostPlatform.isDarwin`
 # so importing this on Linux is a no-op.
 { ... }:
 {
@@ -76,7 +76,7 @@
         };
       };
 
-      config = lib.mkIf (cfg.enable && pkgs.stdenv.isDarwin) {
+      config = lib.mkIf (cfg.enable && pkgs.stdenv.hostPlatform.isDarwin) {
         launchd.agents.${agentName} = {
           enable = true;
           config = {

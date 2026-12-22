@@ -13,7 +13,7 @@ rec {
     { pkgs, ... }:
     {
       home.username = "alice";
-      home.homeDirectory = if pkgs.stdenv.isDarwin then "/Users/alice" else "/home/alice";
+      home.homeDirectory = if pkgs.stdenv.hostPlatform.isDarwin then "/Users/alice" else "/home/alice";
       home.stateVersion = "25.11";
     };
 

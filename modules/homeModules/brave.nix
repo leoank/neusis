@@ -76,7 +76,7 @@
           # On Darwin with `useHomebrew = true`, skip the package
           # so home-manager only manages preferences. The cask
           # provides the binary.
-          package = lib.mkIf (!(pkgs.stdenv.isDarwin && cfg.useHomebrew)) pkgs.brave;
+          package = lib.mkIf (!(pkgs.stdenv.hostPlatform.isDarwin && cfg.useHomebrew)) pkgs.brave;
 
           extensions = [
             { id = "cjpalhdlnbpafiamejdnhcphjbkeiagm"; } # ublock origin

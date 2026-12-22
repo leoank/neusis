@@ -94,7 +94,7 @@
 
       config = lib.mkIf cfg.enable (lib.mkMerge [
         # Darwin: user launchd agent.
-        (lib.mkIf pkgs.stdenv.isDarwin {
+        (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
           launchd.agents.qmd-reindex = {
             enable = true;
             config = {
@@ -111,7 +111,7 @@
         })
 
         # Linux: systemd user service + timer.
-        (lib.mkIf pkgs.stdenv.isLinux {
+        (lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
           systemd.user.services.qmd-reindex = {
             Unit.Description = "qmd reindex + embed";
             Service = {

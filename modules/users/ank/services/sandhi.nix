@@ -165,7 +165,7 @@ in
       # The TUN from what the system made: the device by name on Linux, the root helper's
       # socket on darwin; the DNS on the modules' default, 127.0.0.1:53053.
       services.sandhi.tun = lib.mkIf h.sandhiTun (
-        if pkgs.stdenv.isDarwin then { helper = "/var/run/sandhi-helper.sock"; } else { device = "sandhi0"; }
+        if pkgs.stdenv.hostPlatform.isDarwin then { helper = "/var/run/sandhi-helper.sock"; } else { device = "sandhi0"; }
       );
       # mosh's client and server, and the client's ports and name lookup for sandhi's peers
       home.packages = lib.mkIf (!proot) [ pkgs.mosh ];
@@ -173,7 +173,7 @@ in
         mosh = "mosh -p 60001:60010 --experimental-remote-ip=local";
       };
       # On Linux the agenix user unit decrypts the key, which a first join needs; start after it.
-      systemd.user.services.sandhi.Unit = lib.mkIf (home && pkgs.stdenv.isLinux) {
+      systemd.user.services.sandhi.Unit = lib.mkIf (home && pkgs.stdenv.hostPlatform.isLinux) {
         Wants = [ "agenix.service" ];
         After = [ "agenix.service" ];
       };

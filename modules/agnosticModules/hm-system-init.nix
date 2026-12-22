@@ -29,7 +29,7 @@
 
       # NOTE: this module deliberately does NOT import home-manager's
       # nixos/darwin flake module — that's platform-specific and reading
-      # `pkgs.stdenv.isDarwin` here (or any config-derived value) inside
+      # `pkgs.stdenv.hostPlatform.isDarwin` here (or any config-derived value) inside
       # `imports` produces an infinite recursion. The platform-correct
       # home-manager module is added by `mkNeusisOS`/`mkNeusisDarwinOS`
       # before this one, so `home-manager.users.<name>` is already a

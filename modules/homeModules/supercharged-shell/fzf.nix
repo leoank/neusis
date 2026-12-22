@@ -2,7 +2,7 @@
 # Enables `programs.fzf` with the "full" style preset and a
 # `bat`-backed file preview. Zsh integration on by default — gives
 # you Ctrl-T (paste-from-fuzzy-find), Alt-C (cd-from-fuzzy-find), and
-# Ctrl-R (fuzzy history search) bindings.
+# Ctrl-R (fuzzy history search, unless atuin is on) bindings.
 { ... }:
 {
   flake.homeModules.supercharged-shell-fzf =
@@ -40,6 +40,8 @@
           enableZshIntegration = true;
           inherit (cfg) defaultOptions;
           fileWidget.options = cfg.fileWidgetOptions;
+          # atuin's history search owns Ctrl-R where it is on.
+          historyWidget.command = lib.mkIf config.programs.atuin.enable "";
         };
       };
     };

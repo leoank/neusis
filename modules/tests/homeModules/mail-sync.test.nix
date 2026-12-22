@@ -29,7 +29,7 @@
           notmuch.enable = true;
         };
       };
-      isDarwin = testPkgs.stdenv.isDarwin;
+      isDarwin = testPkgs.stdenv.hostPlatform.isDarwin;
       # The command the job runs, from launchd's or systemd's unit.
       commandOf =
         home:

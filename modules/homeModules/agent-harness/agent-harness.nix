@@ -73,7 +73,7 @@
       # extraPkgs` available inside. Identity function on Darwin.
       mkJailed =
         name: agentPkg: stateDirs: extraPkgs:
-        if pkgs.stdenv.isDarwin then
+        if pkgs.stdenv.hostPlatform.isDarwin then
           agentPkg
         else
           jail name agentPkg (
@@ -101,6 +101,8 @@
       # would mix stderr into stdout, so claude runs directly.
       claudeRunPkg = pkgs.writeShellApplication {
         name = "claude";
+        # home-manager picks how to load plugins and MCP servers by the version.
+        derivationArgs.version = lib.getVersion claudePkg;
         text = ''
           if [ -t 0 ] && [ -t 1 ] && [ -z "''${SAARTHI_RUN:-}" ]; then
             exec ${lib.getExe' cfg.tools.claude.saarthi.package "saarthi"} run --command ${lib.getExe' claudePkg "claude"} -- "$@"

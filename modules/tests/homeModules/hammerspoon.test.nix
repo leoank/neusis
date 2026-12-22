@@ -16,7 +16,7 @@
           ];
         };
       home = hs { };
-      isDarwin = testPkgs.stdenv.isDarwin;
+      isDarwin = testPkgs.stdenv.hostPlatform.isDarwin;
       file = cfg: cfg.home.file.".config/hammerspoon";
     in
     {

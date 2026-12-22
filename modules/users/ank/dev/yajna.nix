@@ -55,7 +55,7 @@
         ${hubToken} = {
           rekeyFile = ../../../secrets/ank + "/${hubToken}.age";
         }
-        // lib.optionalAttrs pkgs.stdenv.isDarwin {
+        // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
           path = "${config.home.homeDirectory}/.config/yajna/hub-token";
         };
         ${clientToken} = {

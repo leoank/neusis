@@ -9,7 +9,7 @@
       p = self.packages.${pkgs.stdenv.hostPlatform.system};
     in
     {
-      checks = lib.optionalAttrs pkgs.stdenv.isLinux {
+      checks = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
         vm-packages = t.mkVmTest pkgs {
           name = "vm-packages";
 

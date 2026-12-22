@@ -76,7 +76,7 @@
             };
           expected = {
             # Darwin: the cask provides the binary; Linux: flag is ignored
-            stillBrave = !testPkgs.stdenv.isDarwin;
+            stillBrave = !testPkgs.stdenv.hostPlatform.isDarwin;
             extensionsKept = 4;
           };
         };

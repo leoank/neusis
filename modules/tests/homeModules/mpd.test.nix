@@ -18,7 +18,7 @@
       home = mpd { };
       homeDir = home.home.homeDirectory;
       defaultLog =
-        if testPkgs.stdenv.isDarwin then "${homeDir}/Library/Logs/mpd/log.txt" else "${homeDir}/.local/state/mpd/log";
+        if testPkgs.stdenv.hostPlatform.isDarwin then "${homeDir}/Library/Logs/mpd/log.txt" else "${homeDir}/.local/state/mpd/log";
     in
     {
       tests.hm-mpd = {

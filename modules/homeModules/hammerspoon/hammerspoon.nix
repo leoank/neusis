@@ -44,7 +44,7 @@
         };
       };
 
-      config = lib.mkIf (cfg.enable && pkgs.stdenv.isDarwin) {
+      config = lib.mkIf (cfg.enable && pkgs.stdenv.hostPlatform.isDarwin) {
         home.file.".config/hammerspoon" = {
           source = cfg.configDir;
           recursive = true;

@@ -16,7 +16,7 @@
           ];
         };
       home = job { };
-      isDarwin = testPkgs.stdenv.isDarwin;
+      isDarwin = testPkgs.stdenv.hostPlatform.isDarwin;
       qmd = lib.getExe home.neusis.services.qmd-reindex.package;
       chain = "${qmd} update && ${qmd} embed";
     in

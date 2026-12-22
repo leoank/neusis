@@ -30,7 +30,7 @@
 
         test-hm-home-dir-matches-platform = {
           expr = hm.home.homeDirectory;
-          expected = if testPkgs.stdenv.isDarwin then "/Users/alice" else "/home/alice";
+          expected = if testPkgs.stdenv.hostPlatform.isDarwin then "/Users/alice" else "/home/alice";
         };
 
         test-darwin-base-evaluates = {

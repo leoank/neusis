@@ -47,7 +47,7 @@
       '';
     in
     {
-      checks = lib.optionalAttrs pkgs.stdenv.isLinux {
+      checks = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
         vm-auto-update = t.mkVmTest pkgs {
           name = "vm-auto-update";
 

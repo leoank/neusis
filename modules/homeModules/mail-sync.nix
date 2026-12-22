@@ -62,7 +62,7 @@
             ];
           }
 
-          (lib.mkIf pkgs.stdenv.isDarwin {
+          (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
             launchd.agents.mail-sync = {
               enable = true;
               config = {
@@ -79,7 +79,7 @@
             };
           })
 
-          (lib.mkIf pkgs.stdenv.isLinux {
+          (lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
             systemd.user.services.mail-sync = {
               Unit.Description = "mbsync + notmuch mail sync";
               Service = {

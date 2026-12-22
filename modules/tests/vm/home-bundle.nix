@@ -48,7 +48,7 @@
       };
     in
     {
-      checks = lib.optionalAttrs pkgs.stdenv.isLinux {
+      checks = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
         vm-home-bundle = t.mkVmTest pkgs {
           name = "vm-home-bundle";
 

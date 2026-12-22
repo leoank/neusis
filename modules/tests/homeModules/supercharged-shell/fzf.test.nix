@@ -43,6 +43,30 @@
           };
         };
 
+        # An empty command leaves Ctrl-R unbound in fzf, for atuin.
+        test-leaves-ctrl-r-to-atuin = {
+          expr =
+            map (m: m.programs.fzf.historyWidget.command) [
+              home
+              (t.evalHm {
+                pkgs = testPkgs;
+                modules = [
+                  self.homeModules.supercharged-shell
+                  {
+                    neusis.supercharged-shell.tools = {
+                      fzf.enable = true;
+                      atuin.enable = true;
+                    };
+                  }
+                ];
+              })
+            ];
+          expected = [
+            null
+            ""
+          ];
+        };
+
         test-options-are-overridable = {
           expr = (withTool { defaultOptions = [ "--height 40%" ]; }).programs.fzf.defaultOptions;
           expected = [ "--height 40%" ];

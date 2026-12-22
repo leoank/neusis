@@ -78,7 +78,7 @@
         };
       };
 
-      # NB: don't gate this `mkIf` on `pkgs.stdenv.isDarwin` — `pkgs`
+      # NB: don't gate this `mkIf` on `pkgs.stdenv.hostPlatform.isDarwin` — `pkgs`
       # is derived from the `nixpkgs.{overlays,config}` we set
       # below, so reading it here causes an infinite recursion in
       # the module fixed-point. Caller is responsible for only

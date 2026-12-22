@@ -4,7 +4,7 @@
 # instance if you're running your own.
 #
 # Note: in the legacy `homes/common/dev/terminals.nix`, atuin was
-# gated to Darwin only (`atuin_enable = if pkgs.stdenv.isDarwin then
+# gated to Darwin only (`atuin_enable = if pkgs.stdenv.hostPlatform.isDarwin then
 # true else false`). Here it's cross-platform by default; flip
 # `enable` off per host if some Linux box doesn't want it.
 { ... }:

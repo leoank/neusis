@@ -13,7 +13,7 @@
       m = f.machines.vm;
     in
     {
-      checks = lib.optionalAttrs pkgs.stdenv.isLinux {
+      checks = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
         vm-neusis-os = t.mkVmTest pkgs {
           name = "vm-neusis-os";
 

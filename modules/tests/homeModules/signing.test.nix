@@ -8,7 +8,7 @@
     { lib, testPkgs, ... }:
     let
       t = self.neusis.lib.tests;
-      isDarwin = testPkgs.stdenv.isDarwin;
+      isDarwin = testPkgs.stdenv.hostPlatform.isDarwin;
 
       tool = {
         neusis.signing.programs.tool = {

@@ -78,7 +78,7 @@
           texliveFull
         ]
         # Linux-only PDF viewer (sioyek doesn't build on Darwin).
-        ++ lib.optionals (!pkgs.stdenv.isDarwin) [ pkgs.sioyek ];
+        ++ lib.optionals (!pkgs.stdenv.hostPlatform.isDarwin) [ pkgs.sioyek ];
     in
     {
       imports = [

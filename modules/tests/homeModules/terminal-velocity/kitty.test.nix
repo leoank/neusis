@@ -35,7 +35,7 @@
           };
           expected = {
             on = true;
-            decorations = if testPkgs.stdenv.isDarwin then "titlebar-only" else "yes";
+            decorations = if testPkgs.stdenv.hostPlatform.isDarwin then "titlebar-only" else "yes";
             borders = "yes";
             off = false;
             failed = [ ];

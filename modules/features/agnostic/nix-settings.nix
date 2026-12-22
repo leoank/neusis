@@ -14,7 +14,7 @@
       # enough to fill its disk in a week (2026-11-27). launchd runs a missed calendar job
       # on wake.
       gc_freq =
-        if pkgs.stdenv.isDarwin then
+        if pkgs.stdenv.hostPlatform.isDarwin then
           {
             interval = {
               Hour = 12;
@@ -62,7 +62,7 @@
 
           # Add nix substituters
           nix.settings = {
-            trusted-users = lib.mkIf pkgs.stdenv.isDarwin [
+            trusted-users = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin [
               "@admin"
               config.system.primaryUser
             ];

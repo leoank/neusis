@@ -90,7 +90,7 @@
       config = lib.mkIf cfg.enable (
         lib.mkMerge [
           # Darwin: user launchd agent.
-          (lib.mkIf pkgs.stdenv.isDarwin {
+          (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
             launchd.agents.msgvault-sync = {
               enable = true;
               config = {
@@ -103,7 +103,7 @@
           })
 
           # Linux: systemd user service + timer.
-          (lib.mkIf pkgs.stdenv.isLinux {
+          (lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
             systemd.user.services.msgvault-sync = {
               Unit.Description = "Incremental Gmail sync via msgvault";
               Service = {

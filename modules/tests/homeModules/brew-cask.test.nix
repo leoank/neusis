@@ -24,7 +24,7 @@
         pkgs = testPkgs;
         modules = [ self.homeModules.brew-cask ];
       };
-      isDarwin = testPkgs.stdenv.isDarwin;
+      isDarwin = testPkgs.stdenv.hostPlatform.isDarwin;
     in
     {
       tests.hm-brew-cask = {

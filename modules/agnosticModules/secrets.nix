@@ -108,7 +108,7 @@
 
         # Root password is a NixOS concept; nix-darwin manages root
         # differently, so only wire it on Linux.
-        (mkIf (pkgs.stdenv.isLinux && cfg.rootUserPassPath != null) {
+        (mkIf (pkgs.stdenv.hostPlatform.isLinux && cfg.rootUserPassPath != null) {
           age.secrets.neusis-root-pw-hash.rekeyFile = cfg.rootUserPassPath;
           users.users.root.hashedPasswordFile = config.age.secrets.neusis-root-pw-hash.path;
         })

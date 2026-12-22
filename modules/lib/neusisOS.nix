@@ -65,7 +65,7 @@ let
 
   # Build one `users.users.<name>` module for a (role, user) pair.
   # Cross-platform fields stay unconditional; Linux-only fields are
-  # gated on `pkgs.stdenv.isDarwin`.
+  # gated on `pkgs.stdenv.hostPlatform.isDarwin`.
   mkUser =
     role: userConfig:
     let
@@ -79,7 +79,7 @@ let
         openssh.authorizedKeys.keyFiles = userConfig.sshKeys;
         shell =
           if isLocked then
-            (if pkgs.stdenv.isDarwin then "/usr/bin/false" else "${pkgs.shadow}/bin/nologin")
+            (if pkgs.stdenv.hostPlatform.isDarwin then "/usr/bin/false" else "${pkgs.shadow}/bin/nologin")
           else
             pkgs.${userConfig.shell};
       }
@@ -87,10 +87,10 @@ let
       # home-manager's `home.homeDirectory` ends up `null`. Seed it
       # to `/Users/<name>` on Darwin (NixOS already defaults to
       # `/home/<name>`).
-      // lib.optionalAttrs pkgs.stdenv.isDarwin {
+      // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
         home = "/Users/${userConfig.username}";
       }
-      // lib.optionalAttrs (!pkgs.stdenv.isDarwin) (
+      // lib.optionalAttrs (!pkgs.stdenv.hostPlatform.isDarwin) (
         {
           isNormalUser = true;
           extraGroups = spec.extraGroups;

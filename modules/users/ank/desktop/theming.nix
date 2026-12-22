@@ -50,7 +50,13 @@
 
       # On Linux fontconfig only sees the fonts stylix puts in home.packages, and
       # applies its default families, with home-manager's fontconfig on.
-      fonts.fontconfig.enable = pkgs.stdenv.isLinux;
+      fonts.fontconfig.enable = pkgs.stdenv.hostPlatform.isLinux;
+
+      # stylix names its theme in OpenCode 1's tui.json; OpenCode 2 reads cli.json.
+      programs.opencode = {
+        tui = lib.mkForce { };
+        cli.theme.name = "stylix";
+      };
 
       stylix = {
         enable = true;
@@ -64,8 +70,8 @@
         # Linux (curiosity's GNOME): wallpaper, dark scheme, fonts and the
         # shell theme through dconf, and GTK 3/4 colours; rogue is darwin.
         targets = {
-          gnome.enable = pkgs.stdenv.isLinux;
-          gtk.enable = pkgs.stdenv.isLinux;
+          gnome.enable = pkgs.stdenv.hostPlatform.isLinux;
+          gtk.enable = pkgs.stdenv.hostPlatform.isLinux;
           wezterm.enable = true;
           # tmux off — let our tmux config own its colors.
           tmux.enable = false;

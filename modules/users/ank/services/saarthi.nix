@@ -75,7 +75,7 @@ in
         # mxc, its own Claude config under the state directory, all egress, the nix store and
         # daemon, the profile's tools, git identity, the SSH agent (push without the keys), and
         # CLAUDE.md, skills, commands and agents.
-        (lib.mkIf pkgs.stdenv.isDarwin {
+        (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
           keepAwake = true;
           profiles.sandbox = {
             backend = "seatbelt";
@@ -116,7 +116,7 @@ in
       ];
 
       # On Linux the agenix user unit decrypts the tokens; start after it.
-      systemd.user.services.saarthi-node.Unit = lib.mkIf (home && pkgs.stdenv.isLinux) {
+      systemd.user.services.saarthi-node.Unit = lib.mkIf (home && pkgs.stdenv.hostPlatform.isLinux) {
         Wants = [ "agenix.service" ];
         After = [ "agenix.service" ];
       };
@@ -185,7 +185,7 @@ in
       # `$(getconf DARWIN_USER_TEMP_DIR)`, which a quoted launchd argument would not expand.
       at =
         file:
-        lib.optionalAttrs pkgs.stdenv.isDarwin {
+        lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
           path = "${config.home.homeDirectory}/.config/saarthi/${file}";
         };
     in
@@ -221,7 +221,7 @@ in
         # never goes inside; the sandbox holds a dummy and the node's proxy adds this token to
         # its API requests (saarthi ADR-0038, ADR-0050). Under a hub token the hub adds its
         # own and this file is not read (saarthi ADR-0051).
-        (lib.mkIf pkgs.stdenv.isDarwin {
+        (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
           saarthiSandboxClaudeToken = {
             rekeyFile = ../../../secrets/ank/saarthiSandboxClaudeToken.age;
             path = "${config.home.homeDirectory}/.config/saarthi/sandbox-claude-token";

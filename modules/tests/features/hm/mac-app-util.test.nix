@@ -6,7 +6,7 @@
     { lib, testPkgs, ... }:
     let
       t = self.neusis.lib.tests;
-      isDarwin = testPkgs.stdenv.isDarwin;
+      isDarwin = testPkgs.stdenv.hostPlatform.isDarwin;
       home = t.evalHm {
         pkgs = testPkgs;
         modules = [ self.neusis.features.hm.mac-app-util ];

@@ -37,7 +37,7 @@
       rmpc
       pandoc
     ]
-    ++ pkgs.lib.optionals pkgs.stdenv.isLinux [
+    ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [
       extra-container
       nixos-shell
       quickemu
@@ -46,7 +46,7 @@
       signal-desktop
       pkgs.unstable.obsidian
     ]
-    ++ pkgs.lib.optionals pkgs.stdenv.isDarwin [
+    ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
       # Signal + WhatsApp from fresh-apps.nix (daily upstream builds)
       # instead of homebrew casks. See features/flake/fresh-apps.nix.
       inputs.fresh-apps.packages.${pkgs.stdenv.hostPlatform.system}.signal-desktop

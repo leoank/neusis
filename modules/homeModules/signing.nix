@@ -33,7 +33,7 @@
             enable = lib.mkOption {
               type = lib.types.bool;
               readOnly = true;
-              default = pkgs.stdenv.isDarwin && cfg.keyFile != null && cfg.certFile != null;
+              default = pkgs.stdenv.hostPlatform.isDarwin && cfg.keyFile != null && cfg.certFile != null;
               defaultText = lib.literalMD "on darwin, when `keyFile` and `certFile` are set";
               description = "Whether this home signs its registered programs.";
             };
@@ -66,7 +66,7 @@
             };
           };
 
-          config = lib.mkIf (cfg.programs != { } && pkgs.stdenv.isDarwin) {
+          config = lib.mkIf (cfg.programs != { } && pkgs.stdenv.hostPlatform.isDarwin) {
             assertions = [
               {
                 assertion = cfg.enable;

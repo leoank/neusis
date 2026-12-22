@@ -20,7 +20,7 @@
     let
       cfg = config.neusis.mpd;
       defaultLogFile =
-        if pkgs.stdenv.isDarwin then
+        if pkgs.stdenv.hostPlatform.isDarwin then
           "${config.home.homeDirectory}/Library/Logs/mpd/log.txt"
         else
           "${config.home.homeDirectory}/.local/state/mpd/log";

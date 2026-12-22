@@ -88,7 +88,7 @@
       };
     in
     {
-      checks = lib.optionalAttrs pkgs.stdenv.isDarwin {
+      checks = lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
         auto-update-hook-darwin =
           let
             cfg = darwin {

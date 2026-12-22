@@ -414,7 +414,7 @@
               # Darwin: plain llm-agents packages; Linux: jail wrappers named after the agent,
               # except claude, which is the plain package on both (no jail; mxc to come).
               expect =
-                if testPkgs.stdenv.isDarwin then
+                if testPkgs.stdenv.hostPlatform.isDarwin then
                   map lib.getName (
                     with llmPkgs;
                     [

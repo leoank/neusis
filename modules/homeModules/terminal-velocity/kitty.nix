@@ -51,7 +51,7 @@
         programs.kitty = {
           enable = true;
           settings = {
-            hide_window_decorations = if pkgs.stdenv.isDarwin then "titlebar-only" else "yes";
+            hide_window_decorations = if pkgs.stdenv.hostPlatform.isDarwin then "titlebar-only" else "yes";
             draw_minimal_borders = "yes";
           }
           // cfg.extraSettings;

@@ -49,7 +49,7 @@
 
         test-darwin-daemon-cleans-stale-socket = {
           expr =
-            if testPkgs.stdenv.isDarwin then
+            if testPkgs.stdenv.hostPlatform.isDarwin then
               let
                 args = home.launchd.agents.atuin-daemon.config.ProgramArguments;
               in

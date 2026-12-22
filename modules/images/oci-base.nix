@@ -11,7 +11,7 @@
       ...
     }:
     {
-      packages = lib.optionalAttrs pkgs.stdenv.isLinux {
+      packages = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
         oci-base-image = self.neusis.lib.cloud.mkOciBaseImage { inherit system; };
       };
     };

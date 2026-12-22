@@ -20,7 +20,7 @@
       ...
     }:
     {
-      checks = lib.optionalAttrs pkgs.stdenv.isLinux {
+      checks = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
         neusis-switch-check-cases =
           pkgs.runCommand "neusis-switch-check-cases"
             {

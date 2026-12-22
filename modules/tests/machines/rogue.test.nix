@@ -344,6 +344,24 @@
           ];
         };
 
+        # OpenCode 2 reads its theme from cli.json; stylix still writes OpenCode 1's tui.json.
+        # The claude wrapper has claude's version, by which home-manager loads its plugins.
+        # home-manager warns about either.
+        test-agents-config-without-warnings = {
+          expr = {
+            inherit (home.programs.opencode) tui;
+            theme = home.programs.opencode.cli.theme.name;
+            claudeVersioned = lib.getVersion home.programs.claude-code.package != "";
+            warnings = home.warnings;
+          };
+          expected = {
+            tui = { };
+            theme = "stylix";
+            claudeVersioned = true;
+            warnings = [ ];
+          };
+        };
+
         # binds.conf is aerc's vendored default plus ank's keys: aerc reads no defaults once
         # the file exists. A new aerc fails `version` until users/ank/mail/aerc-binds.conf is
         # refreshed from its share/aerc/binds.conf.

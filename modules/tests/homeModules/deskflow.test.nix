@@ -46,7 +46,7 @@
         profiles.away.server = "desk.example";
       };
       file = home: name: home.home.file.".config/deskflow/${name}".text;
-      isDarwin = testPkgs.stdenv.isDarwin;
+      isDarwin = testPkgs.stdenv.hostPlatform.isDarwin;
     in
     {
       tests.hm-deskflow = {

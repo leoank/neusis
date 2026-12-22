@@ -36,7 +36,7 @@
 # daemon needs `launchd.daemons` on Darwin and `systemd.services` on NixOS —
 # top-level option keys that don't exist on the other platform. `lib.mkIf
 # <plat>` still registers the option PATH (errors "option does not exist" on
-# the other platform), and `lib.optionalAttrs pkgs.stdenv.isLinux` gates
+# the other platform), and `lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux` gates
 # presence eagerly and dead-locks on `pkgs` (infinite recursion, since deciding
 # a top-level key forces the nixpkgs instantiation). The escape: dispatch on
 # `options ? launchd` / `options ? systemd` — a predicate read from the OPTIONS

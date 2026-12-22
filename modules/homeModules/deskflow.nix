@@ -50,7 +50,7 @@
     }:
     let
       cfg = config.neusis.deskflow;
-      inherit (pkgs.stdenv) isDarwin;
+      inherit (pkgs.stdenv.hostPlatform) isDarwin;
       dir = cfg.stateDir;
       relDir = lib.removePrefix "${config.home.homeDirectory}/" dir;
       certificate =

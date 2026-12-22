@@ -50,7 +50,7 @@
         path = "${config.xdg.dataHome}/atuin/session";
       };
       # Before agenix links the key, atuin would make a key of its own there.
-      systemd.user.services.atuin-daemon.Unit = lib.mkIf pkgs.stdenv.isLinux {
+      systemd.user.services.atuin-daemon.Unit = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
         Wants = [ "agenix.service" ];
         After = [ "agenix.service" ];
       };
@@ -98,11 +98,11 @@
       # job signs the programs his services register in `neusis.signing.programs` (saarthi's
       # node, sandhi, deskflow-core; ADR-0033). At a fixed path, as the job's script quotes
       # it and the default's $(getconf …) would not expand.
-      age.secrets.neusisCodesignAnk = lib.mkIf pkgs.stdenv.isDarwin {
+      age.secrets.neusisCodesignAnk = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
         rekeyFile = ../../secrets/ank/neusisCodesignAnk.age;
         path = "${config.home.homeDirectory}/.config/neusis/codesign-ank.pem";
       };
-      neusis.signing = lib.mkIf pkgs.stdenv.isDarwin {
+      neusis.signing = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
         keyFile = config.age.secrets.neusisCodesignAnk.path;
         certFile = ../../secrets/ank/neusisCodesignAnk.crt;
       };

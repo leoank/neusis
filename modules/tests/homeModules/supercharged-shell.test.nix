@@ -43,7 +43,7 @@
           };
           expected = {
             core = true;
-            sioyek = !testPkgs.stdenv.isDarwin;
+            sioyek = !testPkgs.stdenv.hostPlatform.isDarwin;
             failed = [ ];
           };
         };

@@ -16,7 +16,7 @@
           ];
         };
       home = remote { };
-      isDarwin = testPkgs.stdenv.isDarwin;
+      isDarwin = testPkgs.stdenv.hostPlatform.isDarwin;
       agent = cfg: name: cfg.launchd.agents.${name}.config;
     in
     {
