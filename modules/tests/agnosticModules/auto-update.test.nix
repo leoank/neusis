@@ -119,6 +119,18 @@
           };
         };
 
+        # comin 0.15's defaults: retry for ever, and a socket group Darwin lacks.
+        test-comin-one-try-and-a-socket-group-that-exists = {
+          expr = map (c: [ c.services.comin.buildAttemptsLimit c.services.comin.grpc.unix_socket_group ]) [
+            (nixos { })
+            (darwin { })
+          ];
+          expected = [
+            [ 1 "users" ]
+            [ 1 "admin" ]
+          ];
+        };
+
         test-build-timeout-reaches-comin = {
           expr = (nixos { neusis.services.auto-update.buildTimeout = 7200; }).services.comin.buildTimeout;
           expected = 7200;

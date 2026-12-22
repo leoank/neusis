@@ -51,7 +51,7 @@
 { self, inputs, ... }:
 {
   flake-file.inputs.comin = {
-    url = "github:nlewo/comin/v0.14.0";
+    url = "github:nlewo/comin/v0.15.0";
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
@@ -347,6 +347,11 @@
               inherit (cfg) buildTimeout;
               sshAllowedSignersPath = lib.mkIf (cfg.signers != [ ]) "${allowedSignersFile}";
               postDeploymentCommand = lib.getExe hook;
+              # One try per commit: comin's default retries a failed build for ever.
+              buildAttemptsLimit = 1;
+              # comin's default group, `users`, is not on Darwin, where its socket, and so
+              # `comin status` and `suspend`, then silently never come up.
+              grpc = lib.optionalAttrs (options ? launchd) { unix_socket_group = "admin"; };
             };
           }
           // lib.optionalAttrs (options ? system.preSwitchChecks) {

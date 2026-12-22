@@ -29,6 +29,9 @@ evaluate, unstable the same three and one more, with about as much to build on e
 
 ## Consequences
 - A release still needs a person for config fixes. The bot makes it visible and retries it.
+- The running comin deploys the new release, so on a Mac it must already support it. comin 0.14
+  ran nix-darwin's `activate-user`, which 26.11 removed, so rogue's deploy failed and stayed on
+  26.05 (2026-12-22); comin 0.15 needed one manual switch.
 - comin updates itself through this. The gates run it on NixOS in a VM but only build it for
   macOS, so a comin that breaks on rogue is found there; ghost001 gets it a day later.
 - CI doesn't build curiosity (ADR-0029), so a release that only fails to build there still lands,
