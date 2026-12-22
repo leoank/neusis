@@ -13,6 +13,7 @@ protocols: []
 materials: []
 tags: [harmonia, attic, cache, lab]
 review: pending
+found: With harmonia on every lab machine and attic on spirit beside it, does a build on one lab machine reach the others with no push, does a token push to attic reach them, and do builds survive a peer or the cache being down?
 ---
 
 ## Question
@@ -47,7 +48,6 @@ Every hypothesis holds in one run of the script, with no step done by hand insid
 beyond what a user would do (build, `attic push`).
 
 ## Runs
-- [[RUN-20261218-e7ycvf]] three VMs on the lab's modules: oppy's build reached karkinos and spirit from harmonia with no push, a token push to attic reached oppy, every build survived a peer or attic down (up to 93 s with two machines unreachable)
 
 ## Conclusion
 Draft, for ank to approve. Positive: every hypothesis held in run 2. Harmonia on all three lab

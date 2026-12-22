@@ -13,6 +13,7 @@ author: agent:claude
 protocols: []
 materials: []
 tags: []
+found: Can a standalone home-manager home for kumar run on the sparks from the launcher, with every file under the host's XDG directories, one generation per spark, and direnv layouts kept off NFS?
 ---
 
 ## Question
@@ -59,9 +60,8 @@ H1-H4 must hold before a neusis `ank@lgspark*` home is written (phase H6). H5 mu
 the stub line goes into the real `~/.bashrc`, which stays Ank's call.
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261204-ez1gfg]] the lab home on lgspark4 and lgspark5: assertion, build, activation, login, switch loop, direnv, the real login chain; attempt 4 ran clean after three fixed failures (network drop, remote quoting, home-manager's `nix-env` lookup); H1-H5 held, with one leak: the `/ssd` cache home's `.keep` linked under `~/ssd`
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
 
 ## Conclusion
 *Draft by agent:claude, awaiting review.* A stock home-manager home runs per spark from the

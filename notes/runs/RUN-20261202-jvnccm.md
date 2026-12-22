@@ -17,6 +17,8 @@ outputs:
     sha256: 32cf43ef1342148ac323e59450144167a771788196dbf1f0d2a8d9e6dc9fa53c
   - path: notes/runs/RUN-20261202-jvnccm/probe-lgspark2.txt
     sha256: b293d1613b525486cae1234fa5cc768054ba05aea830b6952bcad2e966409bba
+asks: 'read-only probe of lgspark1 over ssh: no setuid container runtime, no usable userns profile, `/ssd` a persistent local `1777` directory'
+found: lgspark2 unreachable
 ---
 
 ## Notes

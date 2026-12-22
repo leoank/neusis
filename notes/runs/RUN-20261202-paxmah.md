@@ -21,6 +21,8 @@ outputs:
     sha256: d503b16c5f36f5559dc3b0f93c31d4551f3d401b440c59188ad97d17ab51d2a4
   - path: notes/runs/RUN-20261202-paxmah/out/lgspark5.tsv
     sha256: 620c7ec1925284ac3246dee1b3f5c19f740ccb40e5a7c9d09b8b7c6c74eba1da
+asks: lgspark4 builds under proot
+found: 'lgspark5 fetches from a signed cache on Ceph, and receives a second build over ssh: both routes work (ssh after two script fixes: daemon-trust-override, signing)'
 ---
 
 ## Notes

@@ -13,6 +13,7 @@ author: agent:claude-neusis-lgspark-nix
 protocols: []
 materials: []
 tags: []
+found: Do the guide's templates (docs/lmb/spark-nix.sh, nix-job.sbatch) use and fill the Ceph cache on /cephfs2, so a second job gets its dev shell from Ceph?
 ---
 
 ## Question
@@ -46,9 +47,8 @@ H1-H4 hold: the templates go into the guide as the recipes, and the old `/cephfs
 is removed.
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261203-07czmr]] two SLURM jobs and a spark through the guide's templates, then the prune dry run: the second job got its shell from Ceph (attempt 1 kept: job B did not start)
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
 
 ## Conclusion
 Draft (agent, 2026-12-03), for Ank to approve. H1-H4 hold: the files in `docs/lmb/` work as

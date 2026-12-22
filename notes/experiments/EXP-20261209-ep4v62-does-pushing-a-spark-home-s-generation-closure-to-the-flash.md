@@ -12,6 +12,7 @@ author: agent:claude
 protocols: []
 materials: []
 tags: []
+found: Does pushing a spark home's generation closure to the /flash lab cache at switch let another spark substitute everything neusis builds itself, at an acceptable cost in push time and /flash quota?
 ---
 
 ## Question
@@ -70,7 +71,6 @@ Is that worth it? Measure:
 - H3: the command's push is fetched by another spark, signature checked.
 
 ## Runs
-- [[RUN-20261209-epdpq3]] lgspark5's generation pushed, then lgspark4's.
   - **H1 holds:** after lgspark5's push, lgspark4's dry run of `ank@lgspark5` builds nothing
     and fetches 11 paths (469 KiB).
   - **H2, partly:** the closure is 18.7 GB of NAR (6.4 GB compressed), not 2–6 GB. The first
@@ -78,14 +78,11 @@ Is that worth it? Measure:
     6,660 paths the spark had never looked up there. A repeat takes 9 s, and 2 s without
     touching every narinfo, which is unnecessary.
   - **The cache:** 7.2 GB compressed, of a 200 GB quota.
-- [[RUN-20261209-g8v8hx]] The command and the push at switch.
   - **H3 holds:** `neusis-cache-push .#default` inside lgspark4's home pushed a throwaway
     flake output (57 s with evaluation), and lgspark5 fetched it from the lab cache, signed.
   - **Push at switch:** the first switch after the change could not push, being run by the
     old launcher. Second switches of lgspark4 and lgspark1 pushed their generations in 13 s
     and 12 s in all, lgspark1's being its first push.
-- [[RUN-20261209-epdpq3]] compute run, not yet described
-- [[RUN-20261209-g8v8hx]] compute run, not yet described
 
 ## Conclusion
 *Draft by agent:claude, 2026-12-09, for Ank's review.*

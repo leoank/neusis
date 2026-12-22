@@ -13,6 +13,7 @@ protocols: []
 materials: []
 tags: [darwin, codesign, tcc]
 review: pending
+found: 'does rcodesign, signing from a self-signed PEM key, give every build the same designated requirement? Yes: identifier + certificate root, embedded, no cdhash (concluded positive, draft for ank)'
 ---
 
 ## Question
@@ -49,9 +50,8 @@ and run. A pass supports building the agenix + rcodesign signing; the grants the
 surviving a rebuild still needs a check on rogue with kanata after the change lands.
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261123-gmqqh7]] two builds signed by rcodesign from a PEM key: same embedded requirement (identifier + certificate root, no cdhash), cross-verified; every criterion met
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
 
 ## Conclusion
 Yes. rcodesign 0.29.0, signing from a self-signed PEM key and certificate with no keychain

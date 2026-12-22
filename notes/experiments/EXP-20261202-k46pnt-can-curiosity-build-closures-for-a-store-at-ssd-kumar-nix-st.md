@@ -13,6 +13,8 @@ author: agent:claude-neusis-lgspark-nix
 protocols: []
 materials: []
 tags: []
+asks: 'abandoned (curiosity is not to be the build machine): hello built there for a store dir of our own and ran natively on lgspark1'
+found: fixed-output sources can be seeded from cache.nixos.org
 ---
 
 ## Question
@@ -59,9 +61,8 @@ sizes go into the admin request as the cost of doing without `/nix/store`. If H1
 record why; if H2 fails (paths differ), find what in the evaluation depends on the host.
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261202-k46qd1]] hello built on curiosity for `/ssd/kumar/nix/store` in 49 min and substituted and run natively on lgspark1; the dev shell and home-manager builds stopped at tzdata's `now.ck` test on curiosity
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
 
 ## Conclusion
 Written when status becomes `concluded`; an agent's draft waits for a human to approve it.

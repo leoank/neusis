@@ -11,6 +11,8 @@ created: 2026-12-01
 author: agent:claude
 script: notes/runs/RUN-20261201-fsmbej/run.sh
 commit: unknown
+asks: TPM2 slots on PCR 7 enroll and unlock loop-file LUKS2 volumes, with and without a PIN, a wrong PIN is refused
+found: PCR 7 the same in four readings across a Windows boot and a reboot (done, 2026-12-02)
 ---
 
 ## Notes

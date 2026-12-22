@@ -3,6 +3,7 @@ id: EXP-20261214-ed8n6r
 type: experiment
 schema_version: 1
 title: Is the sparks direct fabric cabled 2-4-3, and what does RDMA get over it?
+asks: Is the sparks direct fabric cabled 2-4-3, and what does RDMA get over it?
 found: cabled lgspark2–4–3; unprivileged RoCE v1 runs at 109 Gb/s from 3 to 4 but only 13.5 Gb/s from 4 to 3, and lgspark2 can't be logged into
 project: PRJ-0001
 status: concluded         # planned | active | paused | concluded | abandoned
@@ -56,9 +57,8 @@ From rogue through lgspark4 (`run.sh`), unprivileged, a few seconds per test:
 - H3: ssh as kumar refused, IPv6 reachable.
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261214-edhar1]] maps the cabling as predicted: lgspark2 on lgspark4's port 1,
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
   lgspark3 on its port 0. RDMA works without root (RoCE v1 GIDs) at 1.45 µs.
   - lgspark3 → lgspark4 runs at 109 Gb/s per function, PCIe x4-bound.
   - lgspark4 → lgspark3 is capped at 13.5 Gb/s, with no errors, drops or pause frames.

@@ -13,6 +13,7 @@ protocols: []
 materials: []
 tags: [attic, watch-store, darwin]
 review: pending
+found: 'Does attic watch-store work on macOS (rogue''s /nix/store): does a path built on rogue reach an attic cache within seconds, with no push by hand?'
 ---
 
 ## Question
@@ -36,8 +37,6 @@ volume, and push them without a push by hand?
 H1 and H2 hold in one run.
 
 ## Runs
-- [[RUN-20261218-gj5tyn]] on rogue: watch-store pushed nothing in three runs (no `<path>.lock` appears in /nix/store during a build there); a post-build-hook running `attic push` had the path in the cache in 6 s
-- [[RUN-20261218-h2wtg9]] the module's post-build-hook on rogue: builds return in 2-3 s and their outputs (up to 27 MB) are in the cache a second later; with attic down the build still succeeds
 
 ## Conclusion
 Draft, for ank to approve. Negative for watch-store on macOS: on rogue it never pushed a new

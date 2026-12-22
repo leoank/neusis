@@ -13,6 +13,7 @@ author: agent:claude
 protocols: []
 materials: []
 tags: []
+found: Do the sparks build for rogue's nix-daemon under their sandhi names (sandhi-lgspark<N>.leoank.internal through sandhi's TUN), and how does sandhi's path compare with the lab network for moving build inputs?
 ---
 
 ## Question
@@ -53,12 +54,10 @@ From rogue, as ank (rogue's daemon does the builder ssh as root):
 - H2: the sandhi route's median is at least 20 MB/s or a third of the lab route's.
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261211-htq10g]] lgspark4 under its sandhi name. H1 holds: builds in 5 s and 42 s,
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
   as over the lab route. H2 holds against the lab route (2.5 against 2.3 MB/s, ping 52 against
   86 ms), but rogue was off-site, so both were held to its uplink; under 20 MB/s absolute.
-- [[RUN-20261211-j8bmk0]] the built version: lgspark1's home wrote the wrapper itself
   (`launcher daemon`), and rogue's build ran there through `sandhi-lgspark1.leoank.internal`
   in 4 s.
 

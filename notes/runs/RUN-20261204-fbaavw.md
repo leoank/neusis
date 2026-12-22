@@ -21,6 +21,8 @@ outputs:
     sha256: 6ead2028d59f498e696d497b9b3a272887fd48c171ba625a01b9b2df1728e88a
   - path: notes/runs/RUN-20261204-fbaavw/activate-A.log
     sha256: cda6fafb3a4f8b4c69177d8f1ff3e6f55f976ba8d3b7083c7ef397c1d0ed3be6
+asks: layouts B and A with a stock home-manager home and an agenix dummy secret on lgspark4
+found: 'attempt 2: B passed everything with nothing in the real home, A leaked six files into it, the per-spark key decrypted the secret in both; attempt 1 found that activation inside proot reaches the real user systemd'
 ---
 
 ## Notes

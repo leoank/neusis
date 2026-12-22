@@ -13,6 +13,8 @@ author: agent:claude-neusis-lgspark-nix
 protocols: []
 materials: []
 tags: []
+asks: Can a launchd agent on rogue mount the lab's Ceph SMB share with the password from the login keychain, unattended, and come back after the tailnet drops?
+found: null
 ---
 
 ## Question
@@ -52,9 +54,8 @@ H1 and H2 hold: the module mounts from the keychain. If either fails, the log sa
 design changes before any module is written.
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261202-mvs1bz]] keychain item, share list, `mount_smbfs -N` from a shell and from a launchd agent (waiting for the password in the keychain)
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
 
 ## Conclusion
 Written when status becomes `concluded`; an agent's draft waits for a human to approve it.

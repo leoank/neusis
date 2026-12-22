@@ -13,6 +13,7 @@ protocols: []
 materials: []
 tags: [lab, systemd, oom]
 review: pending
+found: Does Restart=on-failure on user@.service bring a lingering user's manager and services back after the kernel OOM killer kills it, and does systemd-oomd on user slices act before the kernel OOM killer on a machine without swap?
 ---
 
 ## Question
@@ -64,7 +65,6 @@ user's `user@`.
 
 ## Runs
 
-- [[RUN-20261214-byfvw9]] NixOS VM test on the lab's nixpkgs: Restart=on-failure brings a
   lingering user's manager and services back after kill -9 and after a kernel OOM kill (stock
   stays failed), RestartSec=5s survives a burst that hits the start limit at the 100 ms
   default; oomd on user slices killed nothing, the kernel acted first in every case (no swap)

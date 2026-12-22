@@ -13,6 +13,7 @@ author: agent:claude
 protocols: []
 materials: []
 tags: []
+found: Does a TPM2 key slot (PCR 7, with and without a PIN) unlock LUKS2 on curiosity, and is PCR 7 stable across reboots and Windows boots?
 ---
 
 ## Question
@@ -49,10 +50,8 @@ the passphrase slot stays either way.
 If both hold, the install enrolls a TPM2+PIN slot on PCR 7 (docs/curiosity-install.md).
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261201-fsmbej]] TPM2 slots on PCR 7 enroll and unlock loop-file LUKS2 volumes, with and without a PIN, a wrong PIN is refused; PCR 7 the same in four readings across a Windows boot and a reboot (done, 2026-12-02)
-- [[RUN-20261201-fsmbej]] compute run, not yet described
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
 
 ## Conclusion
 Draft by agent:claude, for Ank to approve. Both hypotheses hold on the installed curiosity

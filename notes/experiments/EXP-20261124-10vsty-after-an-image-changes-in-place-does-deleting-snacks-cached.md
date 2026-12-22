@@ -13,6 +13,8 @@ protocols: []
 materials: []
 tags: [kalam, snacks, images]
 review: pending
+asks: 'does an image edited in place show its new contents in kalam after dropping snacks'' cache and loaded images? Yes headless: a JPEG''s conversion goes stale, a PNG has none (concluded positive, draft for ank)'
+found: the redraw in kitty is a todo
 ---
 
 ## Question
@@ -52,9 +54,8 @@ holds or is shown untestable headless. Then the command is: delete the cache fil
 current buffer's images (or the whole cache), `clear()`, re-edit the buffer.
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261124-10vt37]] PNG and JPEG edited in place: the JPEG's cached conversion stays stale until deleted (PNG has none); clear() gives fresh image objects for both; H2 and H3 hold, H1 holds for converted formats only
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
 
 Still open, by hand in kitty after the switch (headless has no graphics terminal, and
 kitty's remote control is not reachable from an agent shell): open a markdown file with a

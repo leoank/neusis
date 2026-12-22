@@ -13,6 +13,8 @@ protocols: []
 materials: []
 tags: [mail]
 review: pending
+asks: can oama sign ak2396@cam.ac.uk in to Microsoft 365 IMAP and SMTP with Thunderbird's client id? Sign-in, IMAP and renewal yes
+found: SMTP from aerc still to try
 ---
 
 ## Question
@@ -46,9 +48,8 @@ Steps 2–5 all succeed. Any AADSTS refusal at step 1 is a negative outcome, and
 fallback is to forward Cambridge mail to another account.
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261124-28pd9s]] sign-in with --device passed (2026-11-06, oama 0.22.0 to store the token); 18 days on, IMAP sync and token renewal work; SMTP not tried yet
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
 
 ## Conclusion
 Written once, by a human, when status becomes `concluded`.

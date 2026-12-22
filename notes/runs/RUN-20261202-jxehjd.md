@@ -29,6 +29,8 @@ outputs:
     sha256: d5e3ee7a954a046028a6685868f3cc842b420f184bfa13ae823c241696f9f0b7
   - path: notes/runs/RUN-20261202-jxehjd/out/termux.version.log
     sha256: 7b555765c29c3cd917d506fe08cc506d7b1e8129c4130c97b317c3907649a3a0
+asks: 'four proot variants with fresh stores on `/ssd`: upstream 5.4.0 (with or without seccomp) and 5.5.0 fail `test -x`, the dev shell, home-manager and a rebuild'
+found: the termux fork passes all six
 ---
 
 ## Notes

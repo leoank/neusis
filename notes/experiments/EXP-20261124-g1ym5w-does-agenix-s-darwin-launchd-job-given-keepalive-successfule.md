@@ -13,6 +13,8 @@ protocols: []
 materials: []
 tags: [agenix, darwin, launchd]
 review: pending
+asks: 'why does agenix''s darwin job rerun every ~10 s and wedge after a killed run, and does KeepAlive {SuccessfulExit=false} plus a wrapper clearing unfinished generations fix both? Yes: upstream''s `Crashed = false` reruns it'
+found: the fixed job runs once per load and the wrapper heals a killed run (concluded positive, draft for ank)
 ---
 
 ## Question
@@ -65,9 +67,8 @@ should add both modules for darwin; step 4 holding without step 5 means the wrap
 design; step 1 failing means the loop has another cause and this fix is not it.
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261124-g1z9kr]] five loads of a test job on rogue: upstream reruns every ~10 s (4 runs in 35 s); `keepalive.nix` runs once per load, also on a reload with a new secret; over a killed run's leftover it fails forever; with `wrapper.nix` it clears it and succeeds once
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
 
 ## Conclusion
 Draft for review. All four hypotheses held in [[RUN-20261124-g1z9kr]].

@@ -13,6 +13,8 @@ protocols: []
 materials: []
 tags: [darwin, signing, comin, auto-update]
 review: pending
+asks: Does comin on rogue, run from a copy signed as dev.leoank.comin and granted App Management once, update apps macOS has locked, and keep that grant across a comin rebuild?
+found: null
 ---
 
 ## Question

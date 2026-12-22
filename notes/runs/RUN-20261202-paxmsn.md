@@ -17,6 +17,8 @@ outputs:
     sha256: df0c087a5decca8a165101cfd4cd46394580e94004ccc810bc29065b99468619
   - path: notes/runs/RUN-20261202-paxmsn/out/nvidia-smi.txt
     sha256: e8e567b373d6c64cb9844477590020024eb964949e94ac3f9055446a166e9e6f
+asks: 'lgspark4: proot costs 2.3x on configure, 1.4x on make -j20'
+found: a nix build from source works; saxpy and PyTorch (18.6 TFLOP/s) run on the GB10 from the CUDA cache
 ---
 
 ## Notes

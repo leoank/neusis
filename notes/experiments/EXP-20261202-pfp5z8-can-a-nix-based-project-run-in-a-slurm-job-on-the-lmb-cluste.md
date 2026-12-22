@@ -13,6 +13,7 @@ author: agent:claude-neusis-lgspark-nix
 protocols: []
 materials: []
 tags: []
+found: 'flakes run in SLURM jobs: AlmaLinux nodes allow user namespaces, so nix-user-chroot gives a real /nix with the build sandbox, store per job in SLURM_TMPDIR'
 ---
 
 ## Question
@@ -46,10 +47,8 @@ H3: nodes reach cache.nixos.org, and `/cephfs` and `/ssd` are there in a job.
 H1-H3 answered from the probes, and a way to run a flake in a job named (or the blocker).
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261202-pfp5j1]] read-only probe of hex, hal and max, kumar's SLURM association, and one 1-CPU 2-minute job probing a node 
-- [[RUN-20261202-pgkws3]] a SLURM job on a cpu node: nix-user-chroot over a store in the job's own /ssd directory; hello, the Python dev shell and a sandboxed from-source rebuild all pass(running)
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
 
 ## Conclusion
 Written when status becomes `concluded`; an agent's draft waits for a human to approve it.

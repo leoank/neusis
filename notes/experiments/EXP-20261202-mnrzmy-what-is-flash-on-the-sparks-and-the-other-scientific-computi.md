@@ -13,6 +13,8 @@ author: agent:claude-neusis-lgspark-nix
 protocols: []
 materials: []
 tags: []
+asks: What is /flash on the sparks and the other scientific computing machines, and can it hold a Nix store, its database and caches?
+found: null
 ---
 
 ## Question
@@ -54,9 +56,8 @@ for the next runs of S1 and S3 (and whether S3's closures must be rebuilt for a 
 dir).
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261202-mns01z]] `/flash` on five machines: mount, sharing, POSIX features, locks, SQLite, small-file speed against `/ssd` and the NFS home (running)
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
 
 ## Conclusion
 Written when status becomes `concluded`; an agent's draft waits for a human to approve it.

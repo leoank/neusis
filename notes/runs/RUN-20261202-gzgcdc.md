@@ -10,6 +10,8 @@ status: planned           # planned | in_progress | done | aborted
 created: 2026-12-02
 author: agent:claude
 script: notes/runs/RUN-20261202-gzgcdc/run.sh
+asks: 'the deskflow service on rogue and curiosity after deploying: state, log, TLS, a runtime switch (planned)'
+found: null
 ---
 
 ## Notes

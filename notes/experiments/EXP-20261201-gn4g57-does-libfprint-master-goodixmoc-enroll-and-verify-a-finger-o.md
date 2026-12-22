@@ -13,6 +13,7 @@ author: agent:claude
 protocols: []
 materials: []
 tags: []
+found: Does libfprint master (goodixmoc) enroll and verify a finger on curiosity's Goodix 27c6:6090, and does Windows Hello keep working afterwards?
 ---
 
 ## Question
@@ -45,9 +46,8 @@ If both hold, add fprintd with libfprint master to curiosity. If H1 holds but H2
 whether fingerprint on Linux is worth re-enrolling in Windows each time.
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261201-gn4gxj]] libfprint master enrolls and verifies on the 27c6:6090; Windows Hello and the Linux print coexist on the chip (done, 2026-12-02)
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
 
 ## Conclusion
 Draft by agent:claude, for Ank to approve. Both hypotheses hold on the installed curiosity

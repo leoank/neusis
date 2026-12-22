@@ -12,6 +12,7 @@ author: agent:claude
 protocols: []
 materials: []
 tags: []
+found: Can rogue's nix-daemon offload aarch64-linux builds to a spark through an ssh-ng builder whose remote program is nix daemon in proot, reached with the fleet build key forced to that program?
 ---
 
 ## Question
@@ -74,9 +75,8 @@ real compile take?
 - A failure is diagnosed to a cause (key, sshd, trust, proot, nix), not just recorded.
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261209-ge7t34]] Only lgspark4 as builder: a trivial build in 5 s (H1), hello compiled
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
   from source on the spark in 43 s (H2), both outputs valid on rogue, unsigned (H3). rogue
   still fetched hello's build inputs into its own store first.
 

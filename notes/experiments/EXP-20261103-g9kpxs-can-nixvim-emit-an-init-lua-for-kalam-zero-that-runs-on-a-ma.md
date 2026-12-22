@@ -14,6 +14,8 @@ materials: []
 tags: [kalam, kalam-zero]
 review: pending
 approval: {by: ank, on: 2026-11-03, in: REV-20261103-hv2prm}
+asks: can nixvim emit kalam-zero's init.lua? Yes, with five options
+found: the file passes the headless test on 0.8.3–0.12.4 (concluded positive, draft for ank)
 ---
 
 ## Question
@@ -37,10 +39,8 @@ The generated file has no `/nix/store` path, no `vim.loader` call and no runtime
 edit, and loads without error with its keymaps set on every supported Neovim.
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261103-g9nmnp]] defaults leak 2 store paths and 2 runtimepath edits; five options remove them, and the result loads cleanly in nvim 0.12.4
-- [[RUN-20261103-h3sjsx]] the generated file, oil inlined, passes all 97 headless checks on 0.8.3, 0.9.5, 0.10.4, 0.11.7 and 0.12.4 (0.8 started with `-u`)
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
 
 ## Conclusion
 Yes. nixvim can emit kalam-zero's `init.lua` from the same modules as kalam: nixvim's

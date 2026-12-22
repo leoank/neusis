@@ -13,6 +13,7 @@ author: agent:claude-neusis-lgspark-nix
 protocols: []
 materials: []
 tags: []
+found: What does lgspark1 offer an unprivileged user to put a Nix store at /nix/store, and where can a persistent local store live?
 ---
 
 ## Question
@@ -55,9 +56,8 @@ The probe completes on lgspark1 and every hypothesis can be marked true or false
 output. lgspark2 is a bonus: it was unreachable on 2026-11-17.
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261202-jvnccm]] read-only probe of lgspark1 over ssh: no setuid container runtime, no usable userns profile, `/ssd` a persistent local `1777` directory; lgspark2 unreachable
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
 
 ## Conclusion
 Written when status becomes `concluded`; an agent's draft waits for a human to approve it.

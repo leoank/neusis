@@ -13,6 +13,7 @@ protocols: []
 materials: []
 tags: [builders, distributed-builds, runtime]
 review: pending
+found: 'Can a machine''s remote builders be changed at runtime by editing a file Nix reads through `builders = @file`: does Nix read the file fresh for each build without a switch or daemon restart, and does a line''s host-key column stand in for known_hosts?'
 ---
 
 ## Question
@@ -41,8 +42,6 @@ missing one; when it runs is not in that function.
 H1 to H3 as predicted in one run; then the module sets `builders = @<runtime file>`.
 
 ## Runs
-- [[RUN-20261218-g8gf2f]] on rogue: edits to a builders file took effect on the next build, `@A;@B` used both and skipped a missing file, and the host-key column admitted spirit by IP with its key and refused a wrong one
-- [[RUN-20261218-ghyhd0]] aborted, never run: made here by mistake for the watch-store question ([[EXP-20261218-gj3pqx]])
 
 ## Conclusion
 Draft, for ank to approve. Positive: Nix reads `@file` builders on each build, so a

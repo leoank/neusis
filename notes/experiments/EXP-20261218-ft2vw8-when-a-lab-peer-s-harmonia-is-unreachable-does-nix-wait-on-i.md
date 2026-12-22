@@ -13,6 +13,7 @@ protocols: []
 materials: []
 tags: [harmonia, cache, lab, substituters]
 review: pending
+found: When a lab peer's harmonia is unreachable, does Nix wait on it once per nix command or once per path, and does each new command pay the wait again?
 ---
 
 ## Question
@@ -40,7 +41,6 @@ path: a build with hundreds of new paths would then take hours. Lab machines run
 The times and port counts decide H1 to H3 directly; one run with all three.
 
 ## Runs
-- [[RUN-20261218-ft5h64]] oppy's harmonia dropped: 21 new paths built or substituted in 34 s, the same as one path, from 10 connection attempts each time; a second command paid the 34 s again
 
 ## Conclusion
 Draft, for ank to approve. H1, H2 and H3 held: an unreachable peer costs about 30 s once per

@@ -13,6 +13,7 @@ author: agent:claude-neusis-lgspark-nix
 protocols: []
 materials: []
 tags: []
+found: Can attic run as an unprivileged process on a spark (or a submit host), serve the sparks and SLURM jobs, skip paths the public caches hold, and keep our own signatures?
 ---
 
 ## Question
@@ -59,9 +60,8 @@ H1-H3 hold: attic is a working alternative to the Ceph file cache on lab hardwar
 chooses between them with H2's and H5's numbers. H4 settles R8 of ADR-0014 either way.
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261202-t0tjy4]] attic on a spark: pushes from sparks and a SLURM job, fetches on another spark and a node, upstream filtering, signatures, speed: works without root for sparks and jobs and skips upstream paths; drops our signatures; serves ~20 MB/s per path (attempts 2-4 measured why)
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
 
 ## Conclusion
 Draft (agent, 2026-12-03), for Ank to approve. Attic runs on a spark without root and does the

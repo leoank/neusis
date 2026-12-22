@@ -13,6 +13,7 @@ author: agent:claude
 protocols: []
 materials: []
 tags: []
+found: 'Stock home-manager behind proot binds on a spark: per-file binds or a swapped HOME, against the XDG redirect, and agenix home secrets with a per-spark key'
 ---
 
 ## Question
@@ -62,9 +63,8 @@ throwaway key and a dummy secret.
 - Otherwise the XDG redirect stays.
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261204-fbaavw]] layouts B and A with a stock home-manager home and an agenix dummy secret on lgspark4; attempt 2: B passed everything with nothing in the real home, A leaked six files into it, the per-spark key decrypted the secret in both; attempt 1 found that activation inside proot reaches the real user systemd
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
 
 ## Conclusion
 *Draft by agent:claude, awaiting review.* Layout B, the swapped home, works with a stock

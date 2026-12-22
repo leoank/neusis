@@ -13,6 +13,8 @@ author: agent:claude-neusis-lgspark-nix
 protocols: []
 materials: []
 tags: []
+asks: 'proot on lgspark1 with the store on local disk: only the termux fork passes (dev shell, home-manager, from-source build)'
+found: upstream 5.4.0/5.5.0 break `test -x`
 ---
 
 ## Question
@@ -61,9 +63,8 @@ for daily work or only for running prebuilt tools. If none passes, the logs say 
 or check fails, and S3 (a store dir of our own) becomes the main line.
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261202-jxehjd]] four proot variants with fresh stores on `/ssd`: upstream 5.4.0 (with or without seccomp) and 5.5.0 fail `test -x`, the dev shell, home-manager and a rebuild; the termux fork passes all six
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
 
 ## Conclusion
 Written when status becomes `concluded`; an agent's draft waits for a human to approve it.

@@ -3,6 +3,7 @@ id: EXP-20261214-ed8pcx
 type: experiment
 schema_version: 1
 title: Does an own derper on ghost001 beat DERP London for oppy to lgspark4?
+asks: Does an own derper on ghost001 beat DERP London for oppy to lgspark4?
 found: no, one flow still runs at 0.5 MB/s, so TCP inside the DERP connection caps it, not London's limit; four flows reach 1.5 MB/s against London's 0.6
 project: PRJ-0001
 status: concluded         # planned | active | paused | concluded | abandoned
@@ -50,9 +51,8 @@ reached over TCP 443 like any DERP, carry more? The only host with a public addr
 - H2: oppy's and lgspark4's paths show region 900; no unverified-client rejections for them.
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261214-eszv5t]] with every leoank node homed on ghost001's derper, oppy → lgspark4:
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
   - one flow ran at 0.5 MB/s, as through London;
   - four flows added up to 1.4-1.5 MB/s, about 3× London;
   - both ends idle; path `derp ghost`, 96 ms; no rejected clients.

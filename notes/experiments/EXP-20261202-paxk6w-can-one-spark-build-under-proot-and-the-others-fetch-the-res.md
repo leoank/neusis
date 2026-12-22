@@ -13,6 +13,7 @@ author: agent:claude-neusis-lgspark-nix
 protocols: []
 materials: []
 tags: []
+found: Can one spark build under proot and the others fetch the result from a signed cache on Ceph, or over ssh straight into their stores?
 ---
 
 ## Question
@@ -47,9 +48,8 @@ H1 holds: the Ceph cache is how the sparks share builds (and a later rogue-to-sp
 lands its results the same way). H2 decides whether a direct spark-to-spark copy is available too.
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261202-paxmah]] lgspark4 builds under proot; lgspark5 fetches from a signed cache on Ceph, and receives a second build over ssh: both routes work (ssh after two script fixes: daemon-trust-override, signing)
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
 
 ## Conclusion
 Draft (agent, 2026-12-02), for Ank to approve. Both hypotheses hold, without root, with each

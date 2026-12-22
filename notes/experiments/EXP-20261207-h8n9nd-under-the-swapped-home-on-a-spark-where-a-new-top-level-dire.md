@@ -13,6 +13,7 @@ review: pending
 protocols: []
 materials: []
 tags: []
+found: 'Under the swapped HOME on a spark: where a new top-level directory lands, whether the cache push works with the signing key bound back, which real dotfiles need binding back, and what the launcher costs at login'
 ---
 
 ## Question
@@ -59,9 +60,8 @@ module H6 builds:
   the spark. If it fails, the swap leaks and ADR-0028 needs revisiting.
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261207-h8qfpc]] the swap on lgspark4: new top-level dir, signed push with the key bound back, dot-entry inventory, login cost; H1-H4 held (H4 from followup.sh, 0.17 s per start), nothing written to the real home
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
 
 ## Conclusion
 *Draft by agent:claude, awaiting review.* The swap behaves as ADR-0028 assumes. The launcher

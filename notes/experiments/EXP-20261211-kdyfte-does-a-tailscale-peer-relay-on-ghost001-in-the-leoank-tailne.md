@@ -13,6 +13,7 @@ author: agent:claude
 protocols: []
 materials: []
 tags: []
+found: Does a Tailscale peer relay on ghost001, in the leoank tailnet, carry rogue's sandhi traffic to the sparks faster than Tailscale's shared DERP?
 ---
 
 ## Question
@@ -53,9 +54,8 @@ ghost001 is about 80 ms from rogue, so each relayed packet makes two long hops.
 - H2: the median after is above 5 MB/s.
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261211-kdyg02]] before 2.5 MB/s via DERP; with the relay on ghost001, 6.9-7.1 MB/s
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
   once the path settled, the relay allocating endpoints for rogue and lgspark4.
 
 ## Conclusion

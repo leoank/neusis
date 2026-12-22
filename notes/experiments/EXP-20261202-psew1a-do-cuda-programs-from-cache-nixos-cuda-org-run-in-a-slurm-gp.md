@@ -13,6 +13,7 @@ author: agent:claude-neusis-lgspark-nix
 protocols: []
 materials: []
 tags: []
+found: 'CUDA from the CUDA cache runs in SLURM GPU jobs under nix-user-chroot: PyTorch at 12.5 TFLOP/s on an RTX 2080 Ti'
 ---
 
 ## Question
@@ -39,9 +40,8 @@ H1 and H2 hold: the guide for agents can say how to run CUDA flakes in GPU jobs.
 logs name the cause (driver binding, version, capability).
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261202-psewse]] a GPU job on an RTX 2080 Ti: saxpy and PyTorch (12.5 TFLOP/s matmul) from the CUDA cache run under nix-user-chroot
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
 
 ## Conclusion
 Written when status becomes `concluded`; an agent's draft waits for a human to approve it.

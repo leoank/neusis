@@ -13,6 +13,8 @@ author: agent:claude-neusis-lgspark-nix
 protocols: []
 materials: []
 tags: []
+asks: 'the Ceph file cache as lab default: concurrent pushes and SLURM jobs fine'
+found: a file cache needs whole closures, pruning must remove whole closures, a mistyped path becomes an empty cache
 ---
 
 ## Question
@@ -66,9 +68,8 @@ and the cache goes into every machine's substituters without harm where Ceph is 
 SLURM jobs use the same cache. Any false prediction changes the recipe before it is written down.
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261202-rae3w2]] the five follow-ups against a scratch cache, three attempts (two script bugs): H2, H4 hold; H1 false (a file cache needs the whole closure); H3 false as stated (a pruned reference makes its dependents rebuild); H5 half (a writable parent gets an empty cache)
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
 
 ## Conclusion
 Draft (agent, 2026-12-02), for Ank to approve. The Ceph file cache holds up as the lab default,

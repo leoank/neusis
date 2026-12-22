@@ -13,6 +13,8 @@ protocols: []
 materials: []
 tags: [darwin, signing, saarthi]
 review: pending
+asks: Does saarthi's node on rogue keep its Local Network grant across a saarthi update when it runs from a copy signed as dev.leoank.saarthi?
+found: null
 ---
 
 ## Question
@@ -52,10 +54,8 @@ certificate root = H"<neusis-codesign-ank>"`), the same for every build.
   failure.
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261207-sphh8y]] the signed copy's state on rogue before and after a saarthi update (pending: ank's key, then the update)
-- [[RUN-20261207-sphh8y]] compute run, not yet described
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
 
 ## Conclusion
 Written when status becomes `concluded`; an agent's draft waits for a human to approve it.

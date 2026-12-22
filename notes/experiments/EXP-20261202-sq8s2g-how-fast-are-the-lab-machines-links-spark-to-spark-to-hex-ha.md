@@ -13,6 +13,7 @@ author: agent:claude-neusis-lgspark-nix
 protocols: []
 materials: []
 tags: []
+found: How fast are the lab machines' links (spark to spark, to hex/hal/max and cluster nodes, to the public caches, to Ceph), and can a spark serve a port the others reach?
 ---
 
 ## Question
@@ -59,9 +60,8 @@ Numbers for every link, and H2 answered: they place attic (spark or submit host)
 experiment, and tell whether the Ceph cache should move to `/cephfs2`.
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261202-sq9s5x]] link speeds, iperf3 to lgspark4 from sparks, submit hosts and a cluster node, public cache downloads, Ceph throughput: LAN at line rate everywhere, public downloads erratic per download, Ceph ~30-50 MB/s per stream (attempt 1 kept: a broken iperf3 path)
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
 
 ## Conclusion
 Draft (agent, 2026-12-02), for Ank to approve.

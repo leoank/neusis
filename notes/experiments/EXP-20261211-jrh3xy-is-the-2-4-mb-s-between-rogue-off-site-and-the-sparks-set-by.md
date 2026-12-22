@@ -13,6 +13,7 @@ author: agent:claude
 protocols: []
 materials: []
 tags: []
+found: Is the 2.4 MB/s between rogue off-site and the sparks set by the DERP relay both routes go through, or by rogue's eduroam uplink — would a relay of Ank's own raise it?
 ---
 
 ## Question
@@ -47,9 +48,8 @@ by replacing Tailscale's shared relay; a direct path would remove the relay alto
 - H2: DERP for the lab route; no direct path between rogue and lgspark4 in the logs.
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261211-jrh474]] rogue's link 33-48 MB/s up, lgspark4's 155-236 MB/s down, the
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
   relayed path 2.6 MB/s; the lab route via DERP(lhr); rogue and lgspark4 never direct.
 
 ## Conclusion

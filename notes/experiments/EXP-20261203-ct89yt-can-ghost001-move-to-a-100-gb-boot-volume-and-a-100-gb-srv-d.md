@@ -13,6 +13,7 @@ protocols: []
 materials: []
 tags: [cloud, ghost001, oci]
 review: pending
+found: Can ghost001 move to a 100 GB boot volume and a 100 GB /srv data volume through the oci-anklab stack without replacing the instance or losing /srv?
 ---
 
 ## Question
@@ -48,9 +49,8 @@ or errors, with the plan output kept beside the run. The experiment is positive 
 exists that keeps the instance and /srv's data and ends at ≤ 200 GB.
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261203-ctg3xq]] read-only plan at 100/100: the boot volume grows in place (no instance replacement); the data volume's 150 → 100 also plans in place, which OCI's API is expected to refuse
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
 
 ## Conclusion
 Draft (agent:claude, awaiting the author's approval). Positive. H1 holds: the OCI provider

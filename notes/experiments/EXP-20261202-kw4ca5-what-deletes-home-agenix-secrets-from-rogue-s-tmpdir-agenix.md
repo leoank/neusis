@@ -13,6 +13,7 @@ author: agent:claude-neusis-lgspark-nix
 protocols: []
 materials: []
 tags: []
+found: What deletes home agenix secrets from rogue's $TMPDIR (agenix.d), on what rule, and why did some survive?
 ---
 
 ## Question
@@ -52,9 +53,8 @@ holds, the fix moves home secrets out of `$TMPDIR` (or to system agenix); if not
 point at the deleter.
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261202-kw4dfs]] inventory of `agenix.d`, dirhelper's job and log, canaries with backdated times planted 2026-12-02 and checked 2026-12-03 04:30: the old-modification-time canaries are gone, every old-access-time one with a fresh modification time survived
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
 
 ## Conclusion
 Draft (agent), awaiting review.

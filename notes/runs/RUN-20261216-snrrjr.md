@@ -11,6 +11,8 @@ created: 2026-12-16
 author: agent:claude
 commit: bc66af7            # the run's files were uncommitted; test.nix pins its nixpkgs, attic.patch the lab change
 script: notes/runs/RUN-20261216-snrrjr/run.sh           # executable that re-creates this run, relative to the repo root
+asks: 'the lab''s spirit with the change, and a 3-node VM on its nixpkgs: evaluates, config-checks, pushes and substitutes with only the cache key'
+found: H1 and H2 hold
 ---
 
 ## Notes

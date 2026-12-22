@@ -13,6 +13,7 @@ protocols: []
 materials: []
 tags: [attic, cache, lab]
 review: pending
+found: 'Does the proposed atticd config for spirit work on the lab repo nixpkgs (a32edd7): does it start behind the lab firewall, take a push, and serve a closure another machine substitutes with only the cache key trusted?'
 ---
 
 ## Question
@@ -44,10 +45,9 @@ another machine pushes a closure, and a third substitutes it trusting only the c
 H1 and H2 hold with no change to the config. Any change the test forces goes into the PR.
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
 
-- [[RUN-20261216-snrrjr]] the lab's spirit with the change, and a 3-node VM on its nixpkgs: evaluates, config-checks, pushes and substitutes with only the cache key; H1 and H2 hold
 
 ## Conclusion
 Draft (agent, 2026-12-16), for Ank to approve. Positive, with one change to the config: the

@@ -13,6 +13,7 @@ author: agent:claude
 protocols: []
 materials: []
 tags: []
+found: 'Is /flash a better home than /cephfs2 for the spark Nix binary cache: reachable everywhere the cache is used, and faster to push to and fetch from?'
 ---
 
 ## Question
@@ -52,9 +53,8 @@ spark's `/ssd` and are never shared (ADR-0025).
   noise.
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261204-eh74n3]] pushes and fetches against test caches on `/flash` and `/cephfs2`, raw and small-file speed, reachability (2026-12-04): `/flash` reachable from the sparks, hex and a cluster job; fetch 3.6x (0.86 GB) and 2.3x (7.7 GB) faster than from Ceph, push the same; narinfo lookups about 150x faster
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
 
 ## Conclusion
 Draft (agent), awaiting review.

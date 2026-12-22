@@ -13,6 +13,7 @@ author: agent:claude
 protocols: []
 materials: []
 tags: []
+found: Can a guarded ~/.bashrc stub give an interactive spark login zsh inside the proot Nix env with per-host XDG directories, while leaving non-interactive shells and the x86_64 hosts untouched?
 ---
 
 ## Question
@@ -62,9 +63,8 @@ H1-H4 hold on both sparks and on hex. Any failure of H3 or H4 stops the design: 
 `~/.bashrc` must never break a machine.
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261204-evm1cm]] the stub under `~/.neusis-exp` on lgspark4, lgspark5 and hex: interactive, non-interactive, disabled and broken cases: H1-H4 hold; the stub costs about 3 ms on hex
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
 
 ## Conclusion
 Draft (agent), awaiting review.

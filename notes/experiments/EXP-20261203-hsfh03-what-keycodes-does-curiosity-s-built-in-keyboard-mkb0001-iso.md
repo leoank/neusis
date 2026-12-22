@@ -13,6 +13,8 @@ protocols: []
 materials: []
 tags: []
 review: pending
+asks: what does curiosity's built-in keyboard send? The Fn row gives its media functions and Fn gives F1–F12, swapped by a firmware Fn lock on Fn+Esc
+found: 'Copilot is Shift+Meta+F23, the ISO keys 102ND and BACKSLASH: kanata there without custom.kbd''s F row (concluded positive, draft for ank)'
 ---
 
 ## Question
@@ -32,10 +34,8 @@ H3: the ISO keys are KEY_102ND and KEY_BACKSLASH, which custom.kbd passes throug
 Every listed key accounted for in presses.tsv, its key code (or the absence of one) on a named device, with and without Fn for the top row; that decides whether curiosity runs custom.kbd as is, without its F-row layer, or with a layout of its own.
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261203-hsfh3p]] evtest on event1 and the Video Bus while Ank pressed the protocol: Copilot is Shift+Meta+F23, the ISO keys 102ND and BACKSLASH; the Fn row sent the same media codes in both passes, but Fn+Esc between them toggled the Fn lock, so neither pass had Fn without the lock or the reverse
-- [[RUN-20261203-j5gngy]] the row in each lock state: Fn+Esc toggles a firmware Fn lock; lock off, the row gives its media functions and Fn gives KEY_F1…F12; lock on, the reverse
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
 
 ## Conclusion
 Written when status becomes `concluded`; an agent's draft waits for a human to approve it.

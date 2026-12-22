@@ -13,6 +13,7 @@ review: pending
 protocols: []
 materials: []
 tags: [testing, performance]
+found: Can the T0 nix-unit suite run in parallel shards to cut its wall time, and which test groups dominate it?
 ---
 
 ## Question
@@ -51,11 +52,9 @@ Sharding is worth adopting if some K runs the whole suite at least 2x faster tha
 single-process run, with all 428 tests passing, and summed peak RSS under 20 GB.
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
 
-- [[RUN-20261210-13ef57]] the time spreads over many groups; 3 parallel shards ran the suite in 60.9 s against 175.2 s (2.9x), all 428 passing, 8.7 GB summed; 4 shards slowed each other (71.8 s)
-- [[RUN-20261210-13ef57]] compute run, not yet described
 
 ## Conclusion
 Written when status becomes `concluded`; an agent's draft waits for a human to approve it.

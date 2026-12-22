@@ -14,6 +14,7 @@ materials: []
 tags: [ghost001, saarthi, storage, nix]
 review: approved
 approval: {by: ank, on: 2026-12-07}
+found: Do nix builds writing in /srv/nix-build slow small synced writes on ghost001's /srv volume, where the saarthi hub's SQLite lives, and does the same load on the root disk leave /srv alone?
 ---
 
 ## Question
@@ -55,11 +56,9 @@ and C stays within 2x of A: the build directory moves to the root disk. If C is 
 B, the move is pointless and the volume tier (VPUs) is what to look at instead.
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
 
-- [[RUN-20261207-mpmvrz]] probe on /srv at rest, with a build writing 4 GiB in /srv/nix-build, and with the same write on the root disk: synced writes 4 ms at rest, 3.4 s median and 8.8 s max under the /srv build (21 hub slow statements), 4 ms with the load on root
-- [[RUN-20261207-mpmvrz]] compute run, not yet described
 
 ## Conclusion
 Written when status becomes `concluded`; an agent's draft waits for a human to approve it.

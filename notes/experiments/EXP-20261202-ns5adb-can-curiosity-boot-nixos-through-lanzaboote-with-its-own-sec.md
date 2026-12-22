@@ -13,6 +13,7 @@ author: agent:claude
 protocols: []
 materials: []
 tags: []
+found: Can curiosity boot NixOS through lanzaboote with its own Secure Boot keys next to Microsoft's, and does Windows Hello work again with Secure Boot on?
 ---
 
 ## Question

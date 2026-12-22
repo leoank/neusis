@@ -13,6 +13,8 @@ author: agent:claude
 protocols: []
 materials: []
 tags: []
+asks: 'Does neusis.deskflow work headless: rogue as a launchd server, curiosity as a GNOME Wayland client, TLS pinned, layouts switched at runtime?'
+found: null
 ---
 
 ## Question
@@ -54,9 +56,8 @@ H1-H4 hold. A failure names what to change: a separate Accessibility grant (docu
 module), a portal problem on GNOME (anvesana/n1x or the deskflow package), or the switch.
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261202-gzgcdc]] the deskflow service on rogue and curiosity after deploying: state, log, TLS, a runtime switch (planned)
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
 
 ## Conclusion
 Written when status becomes `concluded`; an agent's draft waits for a human to approve it.

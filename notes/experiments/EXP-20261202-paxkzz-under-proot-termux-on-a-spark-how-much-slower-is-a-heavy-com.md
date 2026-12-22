@@ -13,6 +13,7 @@ author: agent:claude-neusis-lgspark-nix
 protocols: []
 materials: []
 tags: []
+found: Under proot-termux on a spark, how much slower is a heavy compile, and do CUDA programs (deviceQuery, saxpy, PyTorch) run on the GB10 from cache.nixos-cuda.org?
 ---
 
 ## Question
@@ -48,9 +49,8 @@ H2 and H3 hold, and the overhead is measured. If proot's cost for builds is larg
 different builder (or the admin request gains a reason); if CUDA fails, the logs name the cause.
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261202-paxmsn]] lgspark4: proot costs 2.3x on configure, 1.4x on make -j20; a nix build from source works; saxpy and PyTorch (18.6 TFLOP/s) run on the GB10 from the CUDA cache
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
 
 ## Conclusion
 Draft (agent, 2026-12-02), for Ank to approve. Builds and CUDA work under proot-termux on a

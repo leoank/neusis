@@ -19,6 +19,8 @@ outputs:
     sha256: e7214f8d93374bf35d41f9aa5a07d561afbb5aeed0af04ee32202dcd01534aca
   - path: notes/runs/RUN-20261207-mpmvrz/run.log
     sha256: 8ec33a7432a5006663b48ce8195ee52b9aad84594b23ba3002e312db953503d2
+asks: 'probe on /srv at rest, with a build writing 4 GiB in /srv/nix-build, and with the same write on the root disk: synced writes 4 ms at rest, 3.4 s median and 8.8 s max under the /srv build (21 hub slow statements), 4 ms with the load on root'
+found: null
 ---
 
 ## Notes

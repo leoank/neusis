@@ -13,6 +13,7 @@ review: pending
 protocols: []
 materials: []
 tags: []
+found: 'Can a user-level supervisor stand in for systemd on a spark: does a daemon started detached from the launcher survive logout and a dropped ssh, and how do dinit and process-compose handle ordering, restarts and cost inside proot, against systemd --user itself?'
 ---
 
 ## Question
@@ -60,9 +61,8 @@ assumptions need checking on a spark:
   SciComp (Linger or a cron `@reboot`).
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261207-ka0h6n]] systemd --user probe, survival without a session, dinit and process-compose on lgspark4, plus two follow-ups; systemd --user does not start, detached daemons survive with no active session, dinit and process-compose both order and restart, dinit at 3 MB against 48 MB
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
 
 ## Conclusion
 *Draft by agent:claude, awaiting review.* A user-level supervisor started detached from the

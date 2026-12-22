@@ -13,6 +13,7 @@ author: agent:claude-neusis-lgspark-nix
 protocols: []
 materials: []
 tags: []
+found: Does pruning the Ceph file cache by effective age (newest dependent) keep it closed under references, so consumers still fetch everything that remains?
 ---
 
 ## Question
@@ -48,9 +49,8 @@ scratch cache is removed at the end.
 H1-H4 hold: the script goes into the guide as the way to prune, with the age policy Ank picks.
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261202-szer23]] a staged cache with known ages on lgspark4, pruned dry, applied, re-checked, fetched from on lgspark5: exactly the predicted paths went, the rest stayed usable
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
 
 ## Conclusion
 Draft (agent, 2026-12-03), for Ank to approve. H1-H4 hold on the first attempt:

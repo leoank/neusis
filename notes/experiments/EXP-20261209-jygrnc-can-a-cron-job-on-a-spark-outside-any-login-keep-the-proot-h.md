@@ -13,6 +13,7 @@ author: agent:claude
 protocols: []
 materials: []
 tags: []
+found: Can a cron job on a spark, outside any login, keep the proot home's services and their secrets up after a reboot, and switch the home to a new commit like comin?
 ---
 
 ## Question
@@ -74,17 +75,14 @@ On lgspark4, which only Ank and agents use:
 - H3: the switch exits 0 within cron, and the home's generation is the one built from the rev.
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261209-jyxab7]] cron ticks on lgspark4. H1 and H2 hold: the launcher runs from
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
   cron without a session, and a tick restarted dinit and saarthi-node (registered in 2 s) with
   the secrets on `/ssd`. H3 failed in activation only because cron sets no `USER`; with it
   exported (`followup.sh`), a switch to a GitHub rev from cron took 22 s.
-- [[RUN-20261209-kgmwa7]] the built version on lgspark4: the switch installed the cron line
   and mounted the secrets on `/ssd`; a stopped dinit came back within 33 s with no login; the
   tick's signature check passes canary's signed head and fails an unsigned commit; ticks with
   nothing to do log nothing.
-- [[RUN-20261209-kgmwa7]] compute run, not yet described
 
 ## Conclusion
 *Draft by agent:claude, 2026-12-09, for Ank's review.*

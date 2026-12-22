@@ -21,6 +21,8 @@ outputs:
     sha256: c1a1bfae2ad14c81ac31320a2a069fc83ad7eac05383bd31f1319797581e6747
   - path: notes/runs/RUN-20261202-psewse/out/saxpy.log
     sha256: 28c0ee7f419347586f3ff2855c04073463c7751ebd344ba18ecf5d41da25e196
+asks: 'a GPU job on an RTX 2080 Ti: saxpy and PyTorch (12.5 TFLOP/s matmul) from the CUDA cache run under nix-user-chroot'
+found: null
 ---
 
 ## Notes

@@ -13,6 +13,7 @@ author: agent:claude
 protocols: []
 materials: []
 tags: []
+found: Why does rogue reach the sparks at only ~7 MB/s through the peer relay on ghost001 — a per-flow window over the long round trip, or a capacity limit somewhere on the path?
 ---
 
 ## Question
@@ -55,14 +56,11 @@ From rogue:
   proportion to the RTTs (within a factor of 1.5).
 
 ## Runs
-One line per run after its link, what was tried and what it showed; `yajna validate`
-rejects a bare link here. Metric runs also land in results.tsv.
-- [[RUN-20261211-r7c5j9]] on the college network: the path to lgspark4 is direct (55 ms). One
+Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
+results.tsv.
   flow tops out at 14-19 MB/s whatever the RTT; parallel flows reach 23-30 MB/s, rogue's upload.
   During one flow the spark's sandhi uses 94% of a core and its proot tracer 29%.
-- [[RUN-20261211-rc86z7]] from oppy, whose network has no UDP: only DERP lhr, 0.4-0.6 MB/s for
   one flow or four, both ends idle.
-- [[RUN-20261211-rc86z7]] compute run, not yet described
 
 ## Conclusion
 *Draft by agent:claude, 2026-12-11, for Ank's review.*
