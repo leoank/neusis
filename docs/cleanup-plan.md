@@ -67,6 +67,12 @@ with status `accepted`.
 | D17 | `neusis doctor` evaluates the schema instead of parsing sources; its checks move into Nix. | "Evaluate, don't parse" |
 | D18 | What neusis's public history already holds (machine files, host names, encrypted secrets) stays published; no history rewrite. Ank rotates his secrets later. | "I am okay with already public history. I'll rotate my secrets later." |
 | D19 | The home-only labs, cslab and lmb, each get their own ungated `canary` deploy group. | "home only labs get their own ungated canary group" |
+| D21 | A test file declares its cases only; the harness supplies the context and names the group after the file's path. | "Cases only" |
+| D22 | `neusis test --changed` selects eval tests by location: a changed capability's own groups, plus the groups of directories that mention it; everything for core, the harness or the lock. CI always runs everything. | "Directory plus mentions" |
+| D23 | The runner is the `neusis test` extension, for eval tests and for checks; with `--changed`, checks are selected exactly, by which derivations differ from the base. | "One command, 'neusis test'" |
+| D24 | One naming scheme for the harness's helpers and for check names. | "One scheme for both" |
+| D25 | At the end of the migration the three instruction files agents read are brought up to date: `AGENTS.md` in neusis, `AGENTS.md` in rebelfleet, and the guidelines file the agent-harness capability installs on every machine. | "we then also need to update the agents.md file in this repo, in the fleet repo and also in the agent harness capability" |
+| D20 | A capability can be developed in a fleet first and then moved into neusis: the test harness is given to consumers, a fleet's capabilities follow the library's shape and rules, and the procedure is written down. | "can a capability be first developed in a fleet repo and then upstreamed into neusis?"; "add these three things" |
 
 Decisions this document makes, for Ank to accept or change at review, are marked
 *(proposed)* where they appear in section 4 and listed in appendix E. Record them as
@@ -76,7 +82,7 @@ Decisions this document makes, for Ank to accept or change at review, are marked
 
 ### 3.1 Evidence
 
-Eight experiments were run for this plan, each with a script and a recorded run:
+Ten experiments were run for this plan, each with a script and a recorded run:
 
 | Experiment | Finding |
 |------------|---------|
@@ -88,6 +94,8 @@ Eight experiments were run for this plan, each with a script and a recorded run:
 | [[EXP-20261222-s1wat4]] | A flakeModule that takes the library's flake as an argument builds a consumer's machine from the consumer's nixpkgs (27.05 against the library's 26.11), with the library's module and its upstream module (comin, chosen by `_class`), though the consumer has no comin input. |
 | [[EXP-20261222-s1wb5g]] | An access model in Cedar's terms, resolved in a few lines of Nix, agrees with `cedar authorize` (cedar 4.14.1, in the locked nixpkgs) on all 60 decisions of a sample that includes a forbid; the exported policies pass `cedar validate`. |
 | [[EXP-20261222-s1wbqp]] | The lab's repo is public and evaluates oppy to a toplevel derivation from rogue in about four minutes, no build. Its values already differ from `old_modules/` on the firewall (on), the nvidia driver (580.159.03) and the IOMMU (`amd_iommu=on`). |
+| [[EXP-20261222-sxjjm0]] | A consumer that imports the harness as a flakeModule runs its own nix-unit case on its own nixpkgs; the inert case passes for an enable-gated module and fails for one that acts on import. |
+| [[EXP-20261222-szeftz]] | The module system gives each of the 111 test groups its defining file. A run costs 1.8 s before its first case and 95.5 s for all 474; the time is spread, with a few heavy groups (the OCI image: 13 s for three cases). |
 
 Four read-only audits (docs against code, the home-manager layer, the consumer surface
 and tooling, `old_modules/`) and a pre-review of the first draft supplied the rest.
@@ -250,6 +258,25 @@ F15. **The CLI is three tools in one binary, and ten more beside it.**
   `modules/secrets/bootstrap`, `leoank/neusis@main` as the source of templates.
 - The scaffolds are never evaluated by a test.
 
+F16. **The test harness works, and has grown without a design.**
+- A test file is mostly wrapper: `perSystem`, the helpers fetched on the first line (85
+  of 114 files), and a group name written by hand that restates the directory
+  (`hm-brave`, `feature-remote-access`: 107 of 111 groups).
+- The three evaluators have three shapes: `evalHm { pkgs, modules }`,
+  `evalDarwin { modules, system }`, `evalNixos { modules, system }`. Tests get a second
+  package set, `testPkgs`, beside `pkgs`.
+- The fixtures are schema values typed out by hand, every field of three machines, so
+  a new field means editing them.
+- A helper that serves one capability (`seededBuilders`, four files) sits in the shared
+  harness.
+- Checks are named five ways: `nixos-<host>`, `pkg-<name>`, `tofu-validate-<stack>`,
+  `<tool>-cases`, `kalam-zero-headless-…`.
+- The runner is a hundred lines of shell inside a Nix string. It can run everything or
+  nothing: no way to name a group, and no way to run what a change touches, though a
+  full run is a minute and a half.
+- The harness evaluates with neusis's own flake and is in no flakeModule, so a consumer
+  has no tests in this form (F6).
+
 ### 3.4 The questions in the request, answered
 
 - **Does the dendritic flake make sense?** The mechanism does. The organising idea was
@@ -286,6 +313,7 @@ F15. **The CLI is three tools in one binary, and ten more beside it.**
 | Test harness, fixtures, VM tests, the comparison tool | `deploy/<lab>/<group>` and `testing-<host>` branches, gates and promotion workflows |
 | Library docs, library ADRs, tutorials | Fleet runbooks and ADRs, the fleet's notebook |
 | Two example consumers, evaluated in CI | Fleet-only CLI extensions (`lmb-quota`) |
+| | Capabilities being grown here before they move to the library (4.15) |
 
 The rule that decides a doubtful case: **the library names no lab, host, person or
 repository URL.** A module that only wires another flake's module to a lab's secrets is
@@ -569,7 +597,7 @@ modules/
   labs/anklab/              lab.nix, machines/{rogue,ghost001,curiosity}.nix, _curiosity/
   labs/cslab/  labs/lmb/    lab.nix (home-only machines, their builder entries)
   users/ank/                as now
-  fleet/                    saarthi-hub, nitya, sandhi, leoank-peer-relay
+  fleet/<capability>/       saarthi-hub, nitya, sandhi, leoank-peer-relay: a directory each (4.15)
   infra/                    the four terranix stacks
 secrets/  infra/<stack>/terraform.tfstate  docs/  notes/  .github/workflows/
 ```
@@ -624,10 +652,18 @@ which [[EXP-20261222-s1wat4]] shows working:
   `flake-file.inputs` in a separate file, so a plain flake-parts consumer can use them.
   `flakeModules.options`, `.lib` and `.darwin-system-defaults` go: the first two are
   parts of `default` nobody imports alone, the third is `darwinModules.darwin-defaults`.
+- `flakeModules.testing` gives a consumer the test harness (4.14): the option its
+  tests are written into, the evaluators on the library's fixtures and the consumer's
+  pins, the runner, and the inert test applied to whatever the consumer lists in
+  `flake.neusis.modules`. [[EXP-20261222-sxjjm0]] shows it working: a consumer's own
+  case passes on the consumer's nixpkgs, and the inert case fails for a module that acts
+  on import.
 - `examples/minimal` (one NixOS host, plain flake-parts) and `examples/lab-server`
-  (phase 7) are evaluated by a check on every commit, with `neusis` overridden to the
-  working tree and their other inputs following neusis's lock. The bot that moves pins
-  covers them.
+  (phase 7) are evaluated on every commit, with `neusis` overridden to the working tree
+  and their other inputs following neusis's lock. `examples/minimal` carries a small
+  capability of its own, listed in `flake.neusis.modules`, with a test beside it; the
+  same job runs the example's tests, so the harness in a consumer is exercised on every
+  commit. The bot that moves pins covers the examples.
 
 ### 4.10 The CLI
 
@@ -662,14 +698,16 @@ What becomes what:
 | `smb-<mount>` | `neusis smb <mount> mount\|umount` | `smb-mount` |
 | `neusis anywhere`, `neusis cloud` | `neusis machine …` | `core` |
 | the comparison tool | `neusis machine diff` | `testing` |
+| `nix run .#neusis-test` | `neusis test` (4.14) | `testing` |
 | (new) | `neusis access list\|who <machine>\|why <user> <permission> <machine>` | `core` (access) |
 | `lmb-quota` | `neusis lmb quota`, an extension shipped by rebelfleet | the fleet |
 
 The shell programs stay shell; one is rewritten in Go only when it outgrows shell
 *(proposed)*. A program that a unit runs (the auto-update hook, the disk alert, the
 switch check called by comin, the follower from cron) is still called by its store path,
-never through the dispatcher; the extension is the same program for a person. `gclb`,
-`neusis-test` and `write-flake` are not neusis commands and stay as they are.
+never through the dispatcher; the extension is the same program for a person. `gclb` and
+`write-flake` are not neusis commands and stay as they are; `neusis-test` already is one
+(4.14).
 
 **Go layout.** One module, three programs: `cli/core` (dispatcher and the repo group),
 `cli/machine`, `cli/builders`, sharing `internal/`. Each is its own Nix package.
@@ -723,8 +761,10 @@ on what is left. (`dendritic.nix` imports `fleet/` only when the directory exist
 example that evaluates inside the full tree does not show this; the job does. It exists
 from phase 5 until the fleet leaves, and after that it is simply the repo's CI.
 
-**The ladder** stays T0 to T4. Tests sit beside their sources and the harness finds
-them as now, through import-tree.
+**The ladder** stays T0 to T4, with one entry point, `neusis test` (4.14): T0 is
+`neusis test`, T1 `neusis test --checks`, T2 and T3 `neusis test --checks --build`; T4
+stays by hand. `nix flake check` keeps working as the run of everything. Tests sit
+beside their sources and the harness finds them through import-tree.
 
 ### 4.12 The contract others read
 
@@ -747,6 +787,147 @@ One description of the layout, in `docs/architecture.md`. `AGENTS.md` keeps a sh
 map and the commands, each verified against the tree. `docs/overview.md` and
 `modules/README.md` are merged into the architecture and removed. Appendix D gives the
 disposition of every document.
+
+### 4.14 The test harness
+
+**A test file is its cases** (D21). The harness supplies the context, once per system,
+and names the group after the file.
+
+```nix
+# modules/tailscale/tailscale.test.nix   ->   group "tailscale/tailscale"
+{ self, ... }:
+{
+  tests = { t, pkgs, lib, ... }: {
+    test-enabled-runs-the-daemon = {
+      expr = (t.eval.nixos { modules = [ { neusis.tailscale.enable = true; } ]; })
+        .services.tailscale.enable;
+      expected = true;
+    };
+  };
+}
+```
+
+`tests` is a flake-level option whose definitions the harness keeps with the file each
+came from ([[EXP-20261222-szeftz]]: every one of today's 111 groups has exactly one
+defining file). The group is that file's path under its import root, without
+`.test.nix`; nix-unit takes a path as a group name. Nothing is named by hand, so a name
+cannot drift from its place, and a path selects tests.
+
+**One shape for the helpers** (D24). The context's `t`:
+
+| Today | Becomes |
+|-------|---------|
+| `evalNixos { modules, system }`, `evalDarwin { modules, system }`, `evalHm { pkgs, modules }` | `t.eval.nixos`, `t.eval.darwin`, `t.eval.home`, each `{ modules, system ? … }` returning `config` |
+| a machine assembled by hand in a test | `t.eval.machine <fixture machine>`, through `lib.modules.system`, as the builders would |
+| registries and machines typed out in `_fixtures` | `t.eval.fleet { labs; users; }`, a fleet through the schema; `t.fixtures` is one small fleet written that way |
+| `testPkgs` beside `pkgs` | one `pkgs` in the context, overlays applied |
+| `failedAssertions`, `pkgNames`, `hasPkg` | the same, under `t` |
+| `seededBuilders` | moves to the `builds` capability's own test |
+| `mkVmTest pkgs { … }` | `t.vm { … }`; a VM test stays a check, in `<name>.vm.nix` beside its capability |
+| (new) | `t.inert { class, modules }`, the inert case of 4.11 for any module list |
+
+**One scheme for check names** (D24): `<kind>-<name>`, with a fixed list of kinds.
+
+| Kind | What the check is | Today |
+|------|-------------------|-------|
+| `nixos`, `darwin`, `home` | a configuration builds | the same |
+| `pkg` | a package builds | the same |
+| `vm` | a NixOS VM test | the same |
+| `stack` | a terranix stack validates | `tofu-validate-<stack>` |
+| `run` | a program's own cases run | `gclb-cases`, `neusis-promote-cases`, `neusis-switch-check-cases`, `kalam-zero-headless…` |
+
+`check-flake-file` is flake-file's own and keeps its name. The workflows that read a
+renamed check change in the same commit (appendix B).
+
+**The runner is `neusis test`** (D23): the executable `neusis-test`, which the CLI
+finds as an extension. It is a script in a file of its own, with the sharding it has
+today.
+
+```
+neusis test [PATH…]           eval tests whose group path starts with PATH
+  --changed [BASE]            only what the change since BASE reaches (default: main)
+  --checks [--build]          the checks: instantiate (T1), or build (T2, and T3 on Linux)
+  --kind KIND                 with --checks, one kind (vm, pkg, stack, …)
+  --system S   --jobs N       were NEUSIS_TEST_SYSTEM and NEUSIS_TEST_JOBS
+  --list                      the groups and their files
+```
+
+**What `--changed` selects**, and it prints each choice with its reason:
+
+- For eval tests, by location (D22), since a case is a value and has no derivation to
+  compare. A changed test file: its group. Any other changed file in a capability's
+  directory: that directory's groups, and the groups of every directory with a file
+  that mentions the capability (`nixosModules.<name>`, `darwinModules.<name>`,
+  `homeModules.<name>`, or an option under `neusis.<name>.`); a machine that enables it
+  is such a file. A change under `core/`, `testing/` or `flake/`, or to the lock:
+  everything. The inert test and the rule tests (M1, M6) always run.
+- For checks, exactly: the comparison tool of 4.11 lists the checks whose derivation
+  differs from the base, and only those are instantiated or built.
+
+The first is a rule about files and can miss a dependency nobody mentions by name; the
+second cannot miss. So `--changed` is for the loop while working, and CI and the end of
+a phase run everything. [[EXP-20261222-szeftz]] is why it is worth having: a run costs
+1.8 s before its first case, so a change inside one capability runs seconds of tests
+where a full run takes a minute and a half.
+
+**In a consumer.** `flakeModules.testing` (4.9) gives a fleet all of the above with its
+own pins: the `tests` option, the context, the fixtures, `neusis test`, and the inert
+case over `flake.neusis.modules`. In a fleet, a bump of the `neusis` input is a change
+to the lock, so `--changed` runs everything, which is right.
+
+**The heavy groups.** The OCI image's group takes 13 s for three cases, the four stack
+groups 13 s, the five lib groups 19 s. Where a whole system is evaluated to compare a
+few values, evaluate less; time before and after.
+
+### 4.15 A capability grown in a fleet
+
+A capability can start in a fleet and move into the library later (D20). The design
+makes the move a change of place, not a rewrite, if the capability is written the
+library's way from its first commit.
+
+**Two kinds of fleet module.** Wiring that will never be library, because it exists to
+connect the fleet's own services (saarthi-hub, nitya, sandhi), uses the fleet's own
+option namespace (`rebelfleet.<name>`). A capability that could serve another lab is
+written as a library capability that happens to live in the fleet, under
+`neusis.<capability>` *(proposed)*. If neusis later ships a module of the same name,
+the fleet's next lock bump fails with "option declared twice", which is loud and
+immediate, and is the signal to move or rename.
+
+**Its shape** is the library's (4.7): a directory `modules/fleet/<capability>/` holding
+the module, its tests, its CLI extension, its packages. Rules M1 to M5 apply from the
+start. M6 (no lab, host or person) is the one rule a fleet may break, and the less it
+does, the less there is to do at the move: write site facts as options and set them in
+the machine or in a `_common.nix`.
+
+**What a fleet capability has**, the same as a library one:
+
+- It is imported into every machine by being listed in `flake.neusis.modules`.
+- It reads `config.neusis.lab` and `config.neusis.host`, and declares its permission in
+  the access catalogue if it gives people something.
+- Its tests sit beside it and run with the fleet's `neusis test`; being listed in
+  `flake.neusis.modules` puts it under the inert test with no case written (4.14).
+- Its extension is `neusis-<name>` on `PATH`.
+
+**What it cannot do:** add a field to the lab's schema. It takes its data as its own
+options. If it deserves a lab field, the library adds one when the capability moves,
+with the default that reads it (4.4).
+
+**Developing both repos together.** Point the fleet at a local checkout for the
+command at hand: `--override-input neusis path:<checkout>`. The fleet's lock is not
+committed in that state.
+
+**The move.**
+
+1. Ready when: it has run on at least one machine through a deploy cycle; it has
+   tests; M6 holds.
+2. In neusis: add the directory under `modules/`, with its tests and docs. The default
+   sets and the inert test pick it up. An ADR if it is a decision.
+3. In the fleet, in one commit: bump the `neusis` input, delete the fleet's copy and its
+   entry in `flake.neusis.modules`, keep the option values. One commit, because both
+   copies present is the "declared twice" error.
+4. The check: `neusis machine diff <before> WORKTREE` in the fleet reports every root
+   equal. The same module from another place gives the same machines; anything else is
+   explained from the tool's output before the commit.
 
 ## 5. The work
 
@@ -818,7 +999,8 @@ imports from the machine files.
    `darwin.defaults` aggregator, whose members rogue enables one by one. The list of
    third-party caches in `nix-settings` becomes a value rebelfleet sets.
 3. Fleet-only features (saarthi-hub, nitya-server, nitya-token-probe,
-   leoank-peer-relay, the three of sandhi) become modules with an `enable`, exported as
+   leoank-peer-relay, the three of sandhi) become modules with an `enable` under the
+   fleet's own option namespace, not `neusis.` (4.15), exported as
    `nixosModules.*` or `darwinModules.*` and listed in a new option,
    `flake.neusis.modules.{nixos,darwin,home}`, which the builders import everywhere
    (4.6). Their files stay where they are until phase 5 moves them. The metrics
@@ -861,7 +1043,10 @@ Goal: the schema of 4.2, the context of 4.4, the lib of 4.6, and no feature left
    `system.configurationRevision` from the building flake, with its test;
    `homeStateVersion` from the lab in the one place that needs it. `ciMatrix` iterates
    over labs and accepts a home-only machine. Rebuild `mkOciBaseImage`, the VM test
-   helper and `curiosity-live` on `lib.modules.system`.
+   helper and `curiosity-live` on `lib.modules.system`. In the harness: the fixtures
+   become one small fleet written through the schema (`t.eval.fleet`), and
+   `t.eval.machine` evaluates a fixture machine through the module lists (4.14); the
+   hand-typed machines and registries in `_fixtures` go.
 3. Move each lab-wiring feature into defaults (table in 4.4), one capability per
    commit, deleting the feature. Move the secret paths they declared into the lab
    entry. The builders now add the secrets set for a lab that declares `secrets`;
@@ -907,19 +1092,32 @@ lacks; if a root differs, the difference must be exactly those names leaving
 Goal: the tree of 4.7, and the fleet separated inside this repo so that leaving is a
 copy.
 
-1. Move the library into capability directories, tests beside sources, one capability
-   per commit. A move commit changes paths and the relative paths inside the moved
-   files, nothing else.
-2. Move the fleet into a second import root, `fleet/`, with the layout of 4.8:
-   labs, `users/ank`, fleet-only modules, infra stacks, `secrets/`. The generated
-   `flake.nix` imports both roots (`flake-file.outputs` in `dendritic.nix`), the second
-   only when it exists.
-3. Strip personal defaults from library modules into `fleet/users/ank` (F5), and move
+1. The harness first (4.14): the flake-level `tests` option that keeps each
+   definition's file, the context (`t`, one `pkgs`, `lib`), groups named by path,
+   `t.eval.nixos`, `.darwin` and `.home` in one shape, `t.inert`, `t.vm`. Until the last
+   test file is rewritten it also accepts today's `perSystem.tests.<group>` and helper
+   names; then those are removed.
+2. Move the library into capability directories, tests beside sources. Two commits per
+   capability. The first moves: it changes paths and the relative paths inside the
+   moved files, nothing else. The second rewrites that capability's test files to the
+   cases-only shape with the new helper names. Case names do not change and the case
+   count is the same before and after; say both in the commit. `seededBuilders` moves
+   into the `builds` test.
+3. Move the fleet into a second import root, `fleet/`, with the layout of 4.8:
+   labs, `users/ank`, fleet-only modules (a directory per capability, its tests beside
+   it, as in the library), infra stacks, `secrets/`. The generated `flake.nix` imports
+   both roots (`flake-file.outputs` in `dendritic.nix`), the second only when it exists.
+4. Strip personal defaults from library modules into `fleet/users/ank` (F5), and move
    library-shaped code out of the fleet: the three `neusis-ts-*` programs join the
    tailscale capability; `comin-watch` joins auto-update.
-4. Rewrite `flakeModules` as in 4.9. Replace both examples with `examples/minimal`,
-   add the check that evaluates it, and extend `move-pins.sh` to cover `examples/`.
-5. Add the test for M6 and the "library alone" CI job (4.11).
+5. Rewrite `flakeModules` as in 4.9, `flakeModules.testing` among them. Replace both
+   examples with `examples/minimal`, which carries a capability of its own with a test;
+   add the job that evaluates the example and runs its tests; extend `move-pins.sh` to
+   cover `examples/`.
+6. Add the test for M6 and the "library alone" CI job (4.11).
+7. Rename the checks to the one scheme of 4.14 (`stack-<stack>`, `run-<name>`), and
+   the workflows that read them (`tests.yml`, `kalam-zero-release.yml`) in the same
+   commit.
 
 Check after every commit: compare equal; T0. At the end: T1; the example check and the
 library-alone job pass; M6's grep is clean.
@@ -941,12 +1139,17 @@ package sets and units that name them) and compare with `--expect`.
    record under the new keys, so `stable` waits one more soak period: tell Ank before
    it merges.
 3. `neusis access`, reading `lib.access.matrix`.
-4. doctor: the checks as schema assertions and `flake.neusis.doctor`; delete the
+4. `neusis test` (4.14): the runner as a script in its own file, selecting by path,
+   `--changed` by the rule of D22 and, for checks, by the comparison tool; `--checks`,
+   `--kind`, `--list`. The selection rule has cases of its own: a small tree, a set of
+   changed files, the groups expected. Then the heavy groups: time the six slowest,
+   evaluate less where a whole system is built to compare a few values, time again.
+5. doctor: the checks as schema assertions and `flake.neusis.doctor`; delete the
    regular expressions; `neusis repo doctor` on `nix eval`.
-5. Scaffolds on the new schema (`flake.neusis.labs`, an `access` block, secrets wiring
+6. Scaffolds on the new schema (`flake.neusis.labs`, an `access` block, secrets wiring
    that works in a plain flake-parts repo). A CI test runs `neusis repo init` and each
    `repo add` into a temporary directory and evaluates the result.
-6. The fleet's names out of the CLI (4.10). The release for people without Nix builds
+7. The fleet's names out of the CLI (4.10). The release for people without Nix builds
    the core only: `cli/.goreleaser.yaml`, `cli-release.yml` and `cli/install.sh` follow
    the new layout. Release the CLI with the scaffold change (4.12).
 
@@ -998,14 +1201,16 @@ Ank first: rename `master` to `v1`, make the repo private, create an empty `main
 
 1. Run the experiments of section 6 that this phase names, before the step each guards.
 2. `neusis repo init` the repo with the CLI released in phase 6. Whenever the scaffold
-   is wrong, fix it in neusis, not by hand in rebelfleet.
+   is wrong, fix it in neusis, not by hand in rebelfleet. Import
+   `flakeModules.testing`: rebelfleet's T0 is the harness run on its own tests.
 3. Copy `fleet/` from neusis into the layout of 4.8. Set `repo.url` and drop the
    explicit `branch` overrides, so branches become `deploy/<lab>/<group>`. Create the
    `canary` groups of cslab and lmb (D19) and let their homes take the branch from the
    group.
 4. `yajna init project` there. Move the fleet's runbooks and ADRs (appendix D), with a
    table mapping old ADR numbers to new ones, and link the two notebooks through
-   `[repos]`.
+   `[repos]`. Write rebelfleet's `AGENTS.md` and correct the agent-harness guidelines
+   file for the fleet's new home (first versions; phase 10 step 6 has what they say).
 5. Secrets: copy `.age` sources, rekeyed files and bootstrap keys. `agenix rekey` must
    then change nothing; if it wants to, stop: rekeying is Ank's.
 6. Cloud stacks and their encrypted state. The first `plan -detailed-exitcode` on each
@@ -1037,8 +1242,9 @@ Goal: every machine and home follows rebelfleet. Ank runs every command here; th
 implementer writes the runbook in `rebelfleet/docs/` and checks each result.
 
 1. Create the deploy branches in rebelfleet at a signed commit.
-2. rogue: `darwin-rebuild switch --flake <rebelfleet>#rogue`. Check that the switch
-   check lets it through, that comin now polls rebelfleet, that the next commit there
+2. rogue: `darwin-rebuild switch --flake <rebelfleet>#rogue`. Check that the agents'
+   global instructions on rogue now name rebelfleet, that the switch check lets it
+   through, that comin now polls rebelfleet, that the next commit there
    deploys, that `system.configurationRevision` is rebelfleet's commit, and that
    secrets decrypt.
 3. curiosity, then ghost001 (from the rebelfleet checkout, the way the cloud tutorial
@@ -1059,19 +1265,52 @@ the fleet gone.
 
 Goal: a newcomer, human or agent, can use and change neusis from its docs.
 
-1. Docs by appendix D. One layout description. `AGENTS.md` rewritten against the tree,
-   every command run once. `docs/testing.md` split into a reference and history. The
-   site's navigation lists every ADR and the runbooks that stay.
+1. Docs by appendix D. One layout description. `docs/testing.md` split into a reference
+   and history. The site's navigation lists every ADR and the runbooks that stay.
 2. `docs/architecture.md` describes the design of section 4; ADR-0002, 0003, 0004, 0005
    and 0007 are marked superseded in part by the new records.
 3. neusis CI: library tests, the example checks, the scaffold test, the Cedar check.
    Nothing about machines.
 4. Fold what rebelfleet taught back: every place the fleet had to work around the
-   library is a library issue, fixed here or written down as an open question.
+   library is a library issue, fixed here or written down as an open question. A fleet
+   capability that has earned it moves into the library by the procedure of 4.15.
+5. A tutorial, *Growing a capability*, in `docs/`: the shape, the rules, developing the
+   two repos together, and the move, from 4.15.
+6. The three instruction files agents read (D25), each checked line by line against the
+   finished state, every command in them run once:
+   - **neusis `AGENTS.md`**: a library. The layout of 4.7, the rules M1 to M6, how to
+     add a capability and its tests, `neusis test` and its `--changed`, the ladder, the
+     comparison tool, the consumer examples, the notebook. Nothing about machines,
+     secrets or deploy branches, and no command that switches anything.
+   - **rebelfleet `AGENTS.md`**: a fleet. The labs and where a machine, a user's home, a
+     secret and a stack live; what is Ank's to run (switches, rekeying, applying a
+     stack, the cutover's leftovers); `neusis test`, `neusis machine diff`, `neusis
+     access`; the deploy branches per lab; that a change to a module's behaviour is
+     made in neusis and arrives by a lock bump, and how a capability is grown here and
+     moved there (4.15); its own notebook.
+   - **The agent-harness guidelines file** (`agent-harness/AGENTS.md`, installed as each
+     agent's global instructions on every machine). Its *Nix Everywhere* section says
+     the machines are configured by neusis and that a change is made "in the neusis
+     checkout": after the cutover that is wrong on every machine. It must say that the
+     fleet is rebelfleet, built on the neusis library; which repo a change belongs in
+     (a dotfile, a machine, a home, a secret: rebelfleet; what a module does: neusis,
+     then a lock bump); the rebuild commands with rebelfleet's flake; the tell-tales as
+     they are then; and the CLI's new command names. By phase 5 the file's personal
+     sections are Ank's default in `users/ank`, and whatever the library capability
+     still ships as a default names no person and no repository (M6).
+
+   Two of the three cannot wait for this step, and are written earlier in a first
+   version that this step then verifies: rebelfleet's `AGENTS.md` exists from the first
+   commit there (phase 8), since agents work in that repo from then on; and the
+   guidelines file is corrected in rebelfleet before the cutover, so that the switch
+   that moves a machine to rebelfleet also installs instructions that point at it
+   (phase 9).
 
 Check: T0, T1; the scaffold test; a fresh agent given only `AGENTS.md` and
-`docs/architecture.md` can say where to add a capability and how to test it (use the
-pre-reviewer for this).
+`docs/architecture.md` can say where to add a capability and how to test it, and a
+fresh agent on rogue, given only its global instructions, names rebelfleet as the place
+to change a dotfile and neusis as the place to change what a module does (use the
+pre-reviewer for both).
 
 ### Later: access to other resources
 
@@ -1089,7 +1328,7 @@ cannot express. The Cedar check enforces that.
 ## 6. Experiments still to run
 
 Each rests on something nobody has checked. Create the `EXP` page and a run with a
-script before probing, as the eight above were. They need tokens or machines that are
+script before probing, as the ten above were. They need tokens or machines that are
 Ank's to provide.
 
 | Before | Question | What a negative result changes |
@@ -1186,8 +1425,8 @@ What reads a name from outside `modules/`. Change the reader with the name.
 | `.github/workflows/cli-release.yml`, `cli/.goreleaser.yaml`, `cli/install.sh` | one binary, `neusis`, built from the root of `cli/` and published on a `v*` tag; phase 6 makes three programs and the download carries the core only |
 | `.github/workflows/gates.yml` | `neusis.lib.autoUpdate.ciMatrix`, `neusis.registry.deployGroups.anklab`, `checks.<system>.<name>` |
 | `.github/workflows/promote.yml` | `neusis.registry.deployGroups.anklab` (`branch`, `after`, `soakHours`, `machines[].hostname`, `.system`), `.#neusis-promote` |
-| `.github/workflows/tests.yml` | `.#neusis-test`, `NEUSIS_TEST_SYSTEM`, `pkg-*`, `neusis-promote-cases`, `neusis-switch-check-cases`, `kalam-zero-headless*`, `vm-*` |
-| `.github/workflows/kalam-zero-release.yml` | the kalam checks, `packages.x86_64-linux.kalam-zero-init` |
+| `.github/workflows/tests.yml` | `.#neusis-test`, `NEUSIS_TEST_SYSTEM`, `pkg-*`, `neusis-promote-cases`, `neusis-switch-check-cases`, `kalam-zero-headless*`, `vm-*`; phase 5 step 7 renames the `-cases` and `kalam-zero-headless` checks to `run-*`, phase 6 step 4 turns the environment variable into a flag |
+| `.github/workflows/kalam-zero-release.yml` | the kalam checks (renamed `run-*` in phase 5 step 7), `packages.x86_64-linux.kalam-zero-init` |
 | `.github/scripts/alert.sh`, `move-pins.sh` | `.#neusis-notify`; `modules/*.nix`, `cli/internal/wizard/wizard.go`, `.#write-flake` |
 | `gh-pages`: `gen/{meta,options}.nix`, `gen/cli/default.nix`, `nav.md` | `neusis.neusis.lib.*`, `neusis.templates`, `neusis.packages.<system>.*.meta`, `neusis.homeModules`, `neusis.darwinModules`, `neusis.inputs.{home-manager,agenix,agenix-rekey}`, `modules/lib/neusis-options.nix`, every `docs/**/*.md` |
 | The builders and the gates | check names `nixos-<host>`, `darwin-<host>`, `home-<user>@<host>`; branches `deploy/<group>`, `testing-<host>` |
@@ -1233,7 +1472,7 @@ in v1; the lab's repo has it.
 | Document | Disposition |
 |----------|-------------|
 | `README.md` | keep; layout section points to the architecture |
-| `AGENTS.md` | rewrite Layout and Commands against the tree (phase 10); three directories it names do not exist, the dev shell contents are wrong, `/etc/nix/machines` is stale, day-2 for ghost001 is comin, not `neusis cloud deploy` |
+| `AGENTS.md` | rewrite as a library's (phase 10 step 6); three directories it names do not exist, the dev shell contents are wrong, `/etc/nix/machines` is stale, day-2 for ghost001 is comin, not `neusis cloud deploy` |
 | `docs/overview.md`, `modules/README.md` | merge into `docs/architecture.md`, remove |
 | `docs/architecture.md` | rewrite to section 4 |
 | `docs/testing.md` | split: reference (quick start, the ladder, conventions) and history |
@@ -1248,6 +1487,8 @@ in v1; the lab's repo has it.
 | `docs/cleanup.md` | Ank's prompt for this plan, untracked; every `docs/**/*.md` is published by the site, so keep it out of git or move it under `notes/` |
 | `docs/decisions/` | library ADRs stay; fleet ADRs (0008, 0011 to 0014, 0019 to 0037 where they concern machines) are copied to rebelfleet with a number map and stay here as history; README row for 0014 corrected; site navigation lists them all |
 | `cli/README.md`, `cli/docs/` | rewrite for the core, the groups and the extension contract (phase 6) |
+| `modules/homeModules/agent-harness/AGENTS.md` | the guidelines installed on every machine: its *Nix Everywhere* section is corrected for rebelfleet before the cutover and verified in phase 10 step 6; its personal sections are Ank's default in `users/ank` from phase 5 |
+| rebelfleet `AGENTS.md` | new, from rebelfleet's first commit (phase 8), verified in phase 10 step 6 |
 | `old_modules/README.md` | goes with the tree |
 
 ## Appendix E: ADRs to write in phase 0
@@ -1269,4 +1510,6 @@ in v1; the lab's repo has it.
 | next | v1's server capabilities are ported from the lab's repo, then `old_modules/` is removed (D9 to D11) | accepted | ADR-0009 in part |
 | rebelfleet 0001 | A project notebook of its own (D8) | accepted | |
 | rebelfleet 0002 | Private repository; four readers hold a read credential or stop needing one; gates on self-hosted runners (D3, D12) | accepted, details after the experiments | ADR-0012 and 0013 in part |
+| next | The test harness: a test file is its cases, groups are named by path, one shape for the evaluators and one scheme for check names, `neusis test` with selection by location for eval tests and by derivation for checks (D21 to D24, [[EXP-20261222-szeftz]]) | accepted | conventions in ADR-0007 |
+| next | A capability may be grown in a fleet and moved into the library: the harness is exported, `neusis.<capability>` is for modules that follow the library's rules wherever they live, and the move is proven by equal derivations in the fleet (D20, 4.15, [[EXP-20261222-sxjjm0]]) | accepted; the namespace rule proposed | |
 | rebelfleet 0003 | The home-only labs have their own `canary` group, ungated, moving with every tested `main` (D19, 4.8) | accepted | ADR-0031 in part |
