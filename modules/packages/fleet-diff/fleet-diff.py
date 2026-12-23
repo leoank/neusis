@@ -268,7 +268,8 @@ def reorder_problem(old, new, raw):
     packages = raw["structuredAttrs"]["chosenOutputs"]
     need = {i for pair in swapped for i in pair}
     paths = sorted({p for i in need for p in packages[i]["paths"]})
-    missing = [p for p in paths if subprocess.run(NIX + ["build", "--no-link", p], capture_output=True).returncode != 0]
+    root = os.environ.get("FLEET_DIFF_STORE_ROOT", "")
+    missing = [p for p in paths if not os.path.exists(root + p)]
     if missing:
         outs = json.loads(sh(NIX + ["derivation", "show"] + ["/nix/store/" + d for d in input_drvs(raw)]))
         outs = outs.get("derivations", outs)
@@ -277,7 +278,6 @@ def reorder_problem(old, new, raw):
         r = subprocess.run(NIX + ["build", "--no-link"] + wanted, capture_output=True, text=True)
         if r.returncode != 0:
             return f"could not build what changed places: {r.stderr[-400:]}"
-    root = os.environ.get("FLEET_DIFF_STORE_ROOT", "")
     links = attrs["pathsToLink"]
     files = {i: set().union(*(files_of(root + p, links) for p in packages[i]["paths"])) for i in need}
     for i, j in swapped:
