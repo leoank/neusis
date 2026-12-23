@@ -1,31 +1,32 @@
-# Tests for flake.neusis.features.agnostic.nix-settings on both platforms.
+# Tests for systemModules.nix on both platforms.
 { self, inputs, ... }:
 {
   perSystem =
     { lib, ... }:
     let
       t = self.neusis.lib.tests;
-      feature = self.neusis.features.agnostic.nix-settings;
-      darwin = t.evalDarwin { modules = [ feature ]; };
-      nixos = t.evalNixos { modules = [ feature ]; };
+      enabled.neusis.nix = {
+        enable = true;
+        flakeInputs = inputs;
+      };
+      darwin = t.evalDarwin {
+        modules = [
+          self.darwinModules.nix
+          enabled
+        ];
+      };
+      nixos = t.evalNixos {
+        modules = [
+          self.nixosModules.nix
+          enabled
+        ];
+      };
 
       common = cfg: {
         gcAutomatic = cfg.nix.gc.automatic;
         gcOptions = cfg.nix.gc.options;
         optimise = cfg.nix.optimise.automatic;
         flakes = lib.hasInfix "experimental-features = nix-command flakes" cfg.nix.extraOptions;
-        # nixpkgs appends cache.nixos.org and its key on both platforms
-        substituters = lib.all (s: builtins.elem s cfg.nix.settings.substituters) [
-          "https://cache.flox.dev"
-          "https://nix-community.cachix.org"
-          "https://devenv.cachix.org"
-          "https://nix-gaming.cachix.org"
-          "https://ai.cachix.org"
-          "https://numtide.cachix.org"
-          "https://cache.numtide.com"
-        ];
-        keys = builtins.length cfg.nix.settings.trusted-public-keys == builtins.length cfg.nix.settings.substituters;
-        community = lib.any (lib.hasPrefix "nix-community.cachix.org-1:") cfg.nix.settings.trusted-public-keys;
         nixPath = cfg.nix.nixPath;
         registryHasInputs = lib.all (n: cfg.nix.registry ? ${n}) [
           "nixpkgs"
@@ -40,9 +41,6 @@
         gcOptions = "--delete-older-than 15d";
         optimise = true;
         flakes = true;
-        substituters = true;
-        keys = true;
-        community = true;
         nixPath = [ "/etc/nix/path" ];
         registryHasInputs = true;
         etcNixpkgs = true;
@@ -50,7 +48,7 @@
       };
     in
     {
-      tests.feature-nix-settings = {
+      tests.nix = {
         # daily at noon (a Mac is often asleep at midnight), through neusis's script, which
         # roots store paths holding App-Management-locked apps before collecting
         test-darwin-daily-gc-and-trusted-admins = {
@@ -58,7 +56,9 @@
             gcInterval = {
               inherit (darwin.nix.gc.interval) Weekday Hour Minute;
             };
-            gcScript = lib.hasSuffix "-neusis-nix-gc" (lib.last darwin.launchd.daemons.nix-gc.serviceConfig.ProgramArguments);
+            gcScript = lib.hasSuffix "-neusis-nix-gc" (
+              lib.last darwin.launchd.daemons.nix-gc.serviceConfig.ProgramArguments
+            );
             # nix-darwin adds root itself
             trusted = darwin.nix.settings.trusted-users;
             # a failed run's error lands in a file, not nowhere

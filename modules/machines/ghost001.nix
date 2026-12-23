@@ -30,8 +30,7 @@
         imports = [
           # OCI hardware profile — the same one the base image boots with.
           self.neusis.features.nixos.oci-guest
-          self.neusis.features.agnostic.nix-settings
-          self.neusis.features.agnostic.nix-pkgs
+          ./_common.nix
           # agenix + neusis secrets (remoteBuildKey for distributed
           # builds, the tailscale credentials via anklab_mesh).
           self.nixosModules.secrets
@@ -105,7 +104,7 @@
 
         # The root disk is 100 GB and holds the store, and this host also builds for others
         # (distributed-builds): collect garbage during a build when less than 5 GB is free,
-        # up to 15 GB free, on top of the weekly collection in nix-settings.
+        # up to 15 GB free, on top of the weekly collection of `neusis.nix`.
         # Builds unpack and compile on the root disk, nix's default, not on /srv: a build's
         # burst drains at the volume's ~50 MB/s and holds every synced write behind it for
         # seconds, which on /srv stalled the saarthi hub's SQLite (EXP-20261207-mpedww).
@@ -113,7 +112,7 @@
           min-free = 5 * 1024 * 1024 * 1024;
           max-free = 15 * 1024 * 1024 * 1024;
         };
-        # Collect daily, keeping 3 days rather than nix-settings' weekly 15: comin redeploys
+        # Collect daily, keeping 3 days rather than `neusis.nix`'s weekly 15: comin redeploys
         # from git, so an old generation is cheap to rebuild and costs GBs to keep here.
         nix.gc = {
           dates = lib.mkForce "daily";

@@ -18,6 +18,7 @@
             "home-update"
             "mail-sync"
             "mpd"
+            "nix"
             "proot-home"
             "qmd-reindex"
             "rmpc"

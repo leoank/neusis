@@ -47,7 +47,6 @@
           expr = builtins.attrNames self.flakeModules;
           expected = [
             "agenix"
-            "darwin-system-defaults"
             "default"
             "lib"
             "options"

@@ -17,6 +17,8 @@
             "cache"
             "hm-system-init"
             "kanata"
+            "nix"
+            "remote-access"
             "secrets"
             "signing"
             "smb-mount"

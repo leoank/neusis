@@ -1,20 +1,24 @@
-# Tests for flake.neusis.features.darwin.system-defaults.
+# Tests for darwinModules.darwin-defaults.
 { self, ... }:
 {
   perSystem =
     { ... }:
     let
       t = self.neusis.lib.tests;
-      cfg = t.evalDarwin { modules = [ self.neusis.features.darwin.system-defaults ]; };
+      cfg = t.evalDarwin {
+        modules = [
+          self.darwinModules.darwin-defaults
+          { neusis.darwin-defaults.enable = true; }
+        ];
+      };
       d = cfg.system.defaults;
     in
     {
-      tests.feature-darwin-system-defaults = {
+      tests.darwin-defaults = {
         test-dock-finder-and-global-defaults = {
           expr = {
             touchId = cfg.security.pam.services.sudo_local.touchIdAuth;
             verifyNixPath = cfg.system.checks.verifyNixPath;
-            stateVersion = cfg.system.stateVersion;
             dock = {
               inherit (d.dock)
                 autohide
@@ -37,7 +41,6 @@
           expected = {
             touchId = true;
             verifyNixPath = false;
-            stateVersion = 5;
             dock = {
               autohide = true;
               orientation = "left";

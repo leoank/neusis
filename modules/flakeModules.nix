@@ -36,12 +36,6 @@
       ];
     };
 
-    darwin-system-defaults = {
-      imports = [
-        ./features/darwin/system-defaults.nix
-      ];
-    };
-
     # Full neusis integration: option declarations, the bundled
     # `neusisOS` lib (mkNeusisOS, mergeUserConfigs, …), and the
     # agnostic integration modules the builders reach for via

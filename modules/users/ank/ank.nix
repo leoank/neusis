@@ -3,6 +3,13 @@
 # dev/ (agents, yajna, neusis tools, cargo-sweep), services/ (saarthi, sandhi, nitya,
 # tailnet admin), desktop/, mail/, secrets.nix and server.nix; keys/ holds his ssh keys.
 { self, lib, ... }:
+let
+  # nixpkgs with neusis's overlays, which every home of ank's makes for itself
+  nix = {
+    imports = [ self.homeModules.nix ];
+    neusis.nix.enable = true;
+  };
+in
 {
   # Configuring user for neusisOS
   flake.neusis.users.ank.neusisOS = {
@@ -24,7 +31,7 @@
       let
         b = self.neusis.users.ank.hmBundles;
         everywhere = [
-          self.neusis.features.agnostic.nix-pkgs
+          nix
           b.kalam-ide
           b.neusis-cli
           b.terminal-life
@@ -89,7 +96,7 @@
       # saarthi's node and sandhi run under dinit on the sparks, the node with its own token,
       # which the host bundle imports.
       // lib.genAttrs [ "lgspark1" "lgspark3" "lgspark4" "lgspark5" ] (name: [
-        self.neusis.features.agnostic.nix-pkgs
+        nix
         b.kalam-ide
         b.neusis-cli
         b.terminal-life
@@ -102,7 +109,7 @@
       # The lab's servers (hosts/cslab.nix): a lean server home like ghost001's, with saarthi's
       # node and sandhi, their keys home secrets decrypted with each server's own user key.
       // lib.genAttrs [ "oppy" "spirit" "karkinos" ] (name: [
-        self.neusis.features.agnostic.nix-pkgs
+        nix
         b.kalam-ide
         b.neusis-cli
         b.terminal-life

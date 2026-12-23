@@ -4,6 +4,22 @@
 }:
 {
 
+  # Homebrew taps beside core and cask (neusis.homebrew)
+  flake-file.inputs = {
+    deskflow-tap = {
+      url = "github:deskflow/homebrew-tap";
+      flake = false;
+    };
+    pumas-tap = {
+      url = "github:graelo/homebrew-tap";
+      flake = false;
+    };
+    whatcable-tap = {
+      url = "github:darrylmorley/homebrew-whatcable";
+      flake = false;
+    };
+  };
+
   flake.neusis.machines.rogue = {
     system = "aarch64-darwin";
     hostname = "rogue";
@@ -16,13 +32,12 @@
       {
         config,
         inputs,
-        outputs,
+        pkgs,
         ...
       }:
       {
         imports = [
-          self.neusis.features.darwin.defaults
-          self.neusis.features.darwin.setup-keyboard
+          ./_common.nix
           # agenix + neusis secrets (provides the remoteBuildKey the
           # distributed-builds feature consumes).
           self.darwinModules.secrets
@@ -45,6 +60,20 @@
           inputs.sandhi.darwinModules.sandhi
           self.neusis.features.darwin.sandhi
         ];
+        neusis.darwin-defaults.enable = true;
+        neusis.remote-access.enable = true;
+        neusis.homebrew.enable = true;
+        nix-homebrew.taps = {
+          "deskflow/homebrew-tap" = inputs.deskflow-tap;
+          "graelo/homebrew-tap" = inputs.pumas-tap;
+          "darrylmorley/homebrew-whatcable" = inputs.whatcable-tap;
+        };
+        fonts.packages = [ pkgs.nerd-fonts.iosevka ];
+        # Caps Lock is Escape, and kanata's home-row mods on every keyboard.
+        system.keyboard.enableKeyMapping = true;
+        system.keyboard.remapCapsLockToEscape = true;
+        neusis.kanata.enable = true;
+
         # ank's sandhi is on runxi too here (hosts/rogue.nix): its own names for runxi's peers
         # go to sandhi, runxi's domain stays with tailscaled (sandhi ADR-0003, ADR-0012).
         networking.sandhi.domains = [
@@ -121,6 +150,7 @@
           onDemand = true;
         };
         programs.zsh.enable = true;
+        system.stateVersion = 5;
         neusis.secrets = {
           enable = true;
           hostPubkey = self.neusis.machines.rogue.hostPubkey;

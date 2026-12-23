@@ -1,4 +1,4 @@
-# Tests for flake.neusis.features.agnostic.remote-access: ssh + eternal
+# Tests for systemModules.remote-access: ssh + eternal
 # terminal daemons on both platforms.
 { self, ... }:
 {
@@ -6,7 +6,7 @@
     { ... }:
     let
       t = self.neusis.lib.tests;
-      feature = self.neusis.features.agnostic.remote-access;
+      enabled.neusis.remote-access.enable = true;
       summary = cfg: {
         ssh = cfg.services.openssh.enable;
         et = cfg.services.eternal-terminal.enable;
@@ -19,13 +19,27 @@
       };
     in
     {
-      tests.feature-remote-access = {
+      tests.remote-access = {
         test-darwin = {
-          expr = summary (t.evalDarwin { modules = [ feature ]; });
+          expr = summary (
+            t.evalDarwin {
+              modules = [
+                self.darwinModules.remote-access
+                enabled
+              ];
+            }
+          );
           inherit expected;
         };
         test-nixos = {
-          expr = summary (t.evalNixos { modules = [ feature ]; });
+          expr = summary (
+            t.evalNixos {
+              modules = [
+                self.nixosModules.remote-access
+                enabled
+              ];
+            }
+          );
           inherit expected;
         };
       };

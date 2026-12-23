@@ -1,15 +1,23 @@
-# Tests for flake.neusis.features.darwin.nix-homebrew: declarative taps
+# Tests for darwinModules.homebrew: declarative taps
 # for the primary user, immutable.
-{ self, ... }:
+{ self, inputs, ... }:
 {
   perSystem =
     { lib, ... }:
     let
       t = self.neusis.lib.tests;
-      cfg = t.evalDarwin { modules = [ self.neusis.features.darwin.nix-homebrew ]; };
+      cfg = t.evalDarwin {
+        modules = [
+          self.darwinModules.homebrew
+          {
+            neusis.homebrew.enable = true;
+            nix-homebrew.taps."graelo/homebrew-tap" = inputs.pumas-tap;
+          }
+        ];
+      };
     in
     {
-      tests.feature-darwin-nix-homebrew = {
+      tests.homebrew = {
         test-taps-for-the-primary-user = {
           expr = {
             on = cfg.nix-homebrew.enable;
@@ -23,8 +31,6 @@
             on = true;
             user = "alice";
             taps = [
-              "darrylmorley/homebrew-whatcable"
-              "deskflow/homebrew-tap"
               "graelo/homebrew-tap"
               "homebrew/homebrew-cask"
               "homebrew/homebrew-core"

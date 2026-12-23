@@ -392,17 +392,15 @@ let
         type = types.lazyAttrsOf types.deferredModule;
         default = { };
         description = ''
-          nix-darwin-only feature modules (e.g. `system-defaults`,
-          `nix-homebrew`). Consumable from a Darwin host's module
-          list.
+          nix-darwin-only feature modules. Consumable from a Darwin
+          host's module list.
         '';
       };
       agnostic = mkOption {
         type = types.lazyAttrsOf types.deferredModule;
         default = { };
         description = ''
-          Cross-platform feature modules (e.g. `nix-settings`,
-          `nix-pkgs`). Safe to import from either a NixOS or Darwin
+          Cross-platform feature modules. Safe to import from either a NixOS or Darwin
           host because they only touch options common to both.
         '';
       };
@@ -539,7 +537,7 @@ let
           target (`nixos`, `darwin`, `agnostic`, `hm`); each
           inner attr is a deferred module fragment that machine or
           user configurations can pull in by name, e.g.
-          `self.neusis.features.darwin.defaults`.
+          `self.neusis.features.agnostic.anklab_mesh`.
         '';
       };
 

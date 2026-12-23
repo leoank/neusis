@@ -1,4 +1,4 @@
-# Tests for flake.neusis.features.agnostic.nix-pkgs: neusis overlays +
+# Tests for the nixpkgs part of the nix capability: neusis overlays +
 # allowUnfree, usable from a system or a home.
 { self, ... }:
 {
@@ -6,17 +6,30 @@
     { lib, testPkgs, ... }:
     let
       t = self.neusis.lib.tests;
-      feature = self.neusis.features.agnostic.nix-pkgs;
+      enabled.neusis.nix.enable = true;
       overlayCount = builtins.length (builtins.attrValues self.overlays);
-      darwin = t.evalDarwin { modules = [ feature ]; };
-      nixos = t.evalNixos { modules = [ feature ]; };
+      darwin = t.evalDarwin {
+        modules = [
+          self.darwinModules.nix
+          enabled
+        ];
+      };
+      nixos = t.evalNixos {
+        modules = [
+          self.nixosModules.nix
+          enabled
+        ];
+      };
       home = t.evalHm {
         pkgs = testPkgs;
-        modules = [ feature ];
+        modules = [
+          self.homeModules.nix
+          enabled
+        ];
       };
     in
     {
-      tests.feature-nix-pkgs = {
+      tests.nixpkgs = {
         test-applies-neusis-overlays-and-unfree-on-systems = {
           expr = {
             darwinOverlays = builtins.length darwin.nixpkgs.overlays;

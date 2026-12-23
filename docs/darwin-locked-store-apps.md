@@ -7,7 +7,7 @@ locked bundle it fails, and nix aborts the whole collection. On rogue this stopp
 2026-11-22 (a Karabiner driver) and again on 2026-11-27 (WhatsApp), with ~200 GiB of
 garbage left behind.
 
-So on darwin, the daily `nix-gc` job (`features/agnostic/nix-settings.nix`) starts by
+So on darwin, the daily `nix-gc` job (`modules/nix/nix.nix`) starts by
 looking for locked bundles in the store:
 
 - A locked path that is still valid gets a GC root in

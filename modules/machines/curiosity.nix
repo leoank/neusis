@@ -65,8 +65,7 @@ in
           # anvesana's monitoring daemon on :9478, scraped by ghost001's metrics hub.
           inputs.anvesana.nixosModules.anvesana-monitor
           self.neusis.features.agnostic.anvesana-monitor
-          self.neusis.features.agnostic.nix-settings
-          self.neusis.features.agnostic.nix-pkgs
+          ./_common.nix
           self.nixosModules.secrets
           self.neusis.features.agnostic.distributed-builds
           self.neusis.features.agnostic.anklab_mesh

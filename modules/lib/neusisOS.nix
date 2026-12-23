@@ -214,6 +214,7 @@ in
       [
         self.nixosModules.default
         { imports = lib.attrValues self.neusis.modules.nixos; }
+        { neusis.nix.flakeInputs = removeAttrs inputs [ "self" ]; }
         userModule
         { networking.hostName = lib.mkDefault machineName; }
       ]
@@ -309,6 +310,7 @@ in
         modules = [
           self.darwinModules.default
           { imports = lib.attrValues self.neusis.modules.darwin; }
+          { neusis.nix.flakeInputs = removeAttrs inputs [ "self" ]; }
           userModule
           (
             {

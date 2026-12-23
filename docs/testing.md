@@ -363,7 +363,7 @@ configuration rather than an approximation.
 
 Conventions: the test script asserts observable state (`systemctl`,
 files, command output), never Nix values; nodes avoid
-`features.agnostic.nix-pkgs` (the test framework pins `nixpkgs.pkgs`, and
+`neusis.nix.enable` (the test framework pins `nixpkgs.pkgs`, and
 overlays would conflict); heavy closures (texlive, browsers, the
 agent CLIs) stay out of VM nodes — the eval tests already cover their
 wiring.
