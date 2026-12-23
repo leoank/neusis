@@ -93,12 +93,20 @@ def export(spec, dest):
     return dest
 
 
-def nix_eval(tree, body, raw=False):
+def nix_eval(tree, body, raw=False, write=True):
+    """Evaluate `body` with the tree's flake as `f`. Without `write` the derivations are not put in the store,
+    which takes most of the time; an evaluation that has to build something first is made again with it."""
     expr = f'let f = builtins.getFlake "path:{tree}"; in {body}'
-    out = sh(NIX + ["eval", "--impure", "--raw" if raw else "--json", "--expr", expr])
+    args = ["--impure", "--raw" if raw else "--json", "--expr", expr]
+    if not write:
+        r = subprocess.run(NIX + ["eval", "--read-only"] + args, capture_output=True, text=True)
+        if r.returncode == 0:
+            return r.stdout if raw else json.loads(r.stdout)
+    out = sh(NIX + ["eval"] + args)
     return out if raw else json.loads(out)
 
 
+SYSTEMS = ["x86_64-linux", "aarch64-linux", "aarch64-darwin", "x86_64-darwin"]
 CONFIGURATIONS = {
     "nixos": ("nixosConfigurations", "config.system.build.toplevel"),
     "darwin": ("darwinConfigurations", "system"),
@@ -106,16 +114,26 @@ CONFIGURATIONS = {
 }
 
 
+def write_roots(tree, roots, pool):
+    """Put these roots' derivations in the store, to read them."""
+    attrs = {}
+    for r in roots:
+        kind, name = r.split("-", 1)
+        if kind in CONFIGURATIONS:
+            attrs[r] = f'f.{CONFIGURATIONS[kind][0]}."{name}".{CONFIGURATIONS[kind][1]}'
+        else:
+            system = next(s for s in SYSTEMS if name.startswith(s + "-"))
+            attrs[r] = f'f.{"packages" if kind == "pkg" else "checks"}.{system}."{name[len(system) + 1:]}"'
+    list(pool.map(lambda a: nix_eval(tree, f"{a}.drvPath", raw=True), attrs.values()))
+
+
 def roots_of(tree, only, checks, pool, cache):
-    """({root name: drv path}, source store path) of a tree, instantiating each root."""
+    """({root name: drv path}, source store path) of a tree; nothing is written to the store."""
     src = nix_eval(tree, "f.outPath", raw=True)
     key = hashlib.sha1(json.dumps([src, only, checks]).encode()).hexdigest()[:16]
     key = os.path.join(cache, f"roots-{key}.json")
     if os.path.exists(key):
-        drvs = json.load(open(key))
-        # the garbage collector may have taken them since
-        if subprocess.run(NIX + ["path-info"] + sorted(set(drvs.values())), capture_output=True).returncode == 0:
-            return drvs, src
+        return json.load(open(key)), src
     names = nix_eval(
         tree,
         "let n = builtins.attrNames; in {"
@@ -135,7 +153,7 @@ def roots_of(tree, only, checks, pool, cache):
     batches = [{r: e for r, e in b.items() if re.search(only, r)} for b in batches]
 
     def evaluate(b):
-        return nix_eval(tree, "{ " + " ".join(f"{json.dumps(r)} = {e};" for r, e in b.items()) + " }")
+        return nix_eval(tree, "{ " + " ".join(f"{json.dumps(r)} = {e};" for r, e in b.items()) + " }", write=False)
 
     drvs = {}
     for r in pool.map(evaluate, sorted((b for b in batches if b), key=len, reverse=True)):
@@ -313,13 +331,14 @@ def main():
         ta, tb = export(a.a, os.path.join(work, "a")), export(a.b, os.path.join(work, "b"))
         with cf.ThreadPoolExecutor(a.jobs) as pool, cf.ThreadPoolExecutor(2) as trees:
             (ra, sa), (rb, sb) = trees.map(lambda t: roots_of(t, a.only, a.checks, pool, a.cache), (ta, tb))
+            both = sorted(set(ra) & set(rb))
+            differ = [r for r in both if ra[r] != rb[r]]
+            list(trees.map(lambda t: write_roots(t, differ, pool), (ta, tb)))
     finally:
         shutil.rmtree(work, ignore_errors=True)
     t1 = time.time()
-    both = sorted(set(ra) & set(rb))
     if not both:
         die("no root is in both trees")
-    differ = [r for r in both if ra[r] != rb[r]]
     with cf.ThreadPoolExecutor(2) as ex:
         da, db = ex.map(closure, ([ra[r] for r in differ], [rb[r] for r in differ]))
     missing = sorted(set(ra) ^ set(rb))
