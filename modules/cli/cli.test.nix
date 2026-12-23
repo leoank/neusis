@@ -12,6 +12,7 @@
           {
             nativeBuildInputs = [
               config.packages.neusis
+              config.packages.neusis-access
               config.packages.neusis-builders
               config.packages.neusis-machine
               config.packages.neusis-notify
@@ -22,7 +23,7 @@
           ''
             export HOME=$TMPDIR
             neusis | tee listing
-            for name in builders machine notify ts update; do
+            for name in access builders machine notify ts update; do
               grep -E "^  neusis $name +[A-Z]" listing
             done
             if grep "does not answer" listing; then exit 1; fi

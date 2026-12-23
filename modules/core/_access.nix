@@ -63,6 +63,27 @@ in
       lib.listToAttrs (map (a: lib.nameValuePair a.name a.permissions) (access.accountsOn machine))
     ) cfg.machines;
 
+    # Everything `neusis access` shows, as data: every user of the fleet on every machine, whether
+    # there is an account, and `explain` for each permission of the lab. On a machine of which only
+    # the homes are managed (`manage`), the system decides for itself.
+    report.machines = lib.mapAttrs (machine: m: {
+      inherit (m) lab manage;
+      users = lib.mapAttrs (user: _: {
+        account = lib.any (a: a.name == user) (access.accountsOn machine);
+        permissions = lib.genAttrs (access.permissionsOf m.lab) (
+          p:
+          let
+            why = access.explain user p machine;
+          in
+          {
+            inherit (why) allowed;
+            permits = map (b: { inherit (b) role machines; }) why.permits;
+            forbids = map (f: { inherit (f) machines; }) why.forbids;
+          }
+        );
+      }) cfg.users;
+    }) cfg.machines;
+
     # What is wrong with a lab's access, as messages.
     problems =
       lab:

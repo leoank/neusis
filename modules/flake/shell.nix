@@ -13,6 +13,7 @@
           config.agenix-rekey.package
           config.packages.neusis
           config.packages.neusis-machine
+          config.packages.neusis-access
           # `neusis machine bootstrap`: age decrypts the bootstrap tree,
           # nixos-rebuild switches the instance (works from Darwin).
           pkgs.age
