@@ -12,7 +12,7 @@
         modules = [
           self.nixosModules.cloudflare-tunnel
           {
-            neusis.services.cloudflare-tunnel = {
+            neusis.cloudflare-tunnel = {
               enable = true;
               tokenFile = "/run/agenix/cfTunnelToken";
             };
@@ -20,17 +20,6 @@
         ];
       };
       off = t.evalNixos { modules = [ self.nixosModules.cloudflare-tunnel ]; };
-      darwin = t.evalDarwin {
-        modules = [
-          self.darwinModules.cloudflare-tunnel
-          {
-            neusis.services.cloudflare-tunnel = {
-              enable = true;
-              tokenFile = "/run/agenix/cfTunnelToken";
-            };
-          }
-        ];
-      };
 
       unit = nixos.systemd.services.cloudflared-tunnel;
     in
@@ -62,9 +51,9 @@
           expected = false;
         };
 
-        test-darwin-refuses-to-enable = {
-          expr = map (m: lib.hasInfix "NixOS only" m) (t.failedAssertions darwin);
-          expected = [ true ];
+        test-there-is-no-darwin-module = {
+          expr = self.darwinModules ? cloudflare-tunnel;
+          expected = false;
         };
       };
     };

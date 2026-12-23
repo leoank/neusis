@@ -179,8 +179,8 @@
             sshd = cfg.services.openssh.enable;
             flakes = lib.hasInfix "flakes" cfg.nix.extraOptions;
             # cloudflared connector fed by the agenix tunnel token
-            tunnel = cfg.neusis.services.cloudflare-tunnel.enable;
-            tunnelToken = cfg.neusis.services.cloudflare-tunnel.tokenFile == cfg.age.secrets.cfTunnelToken.path;
+            tunnel = cfg.neusis.cloudflare-tunnel.enable;
+            tunnelToken = cfg.neusis.cloudflare-tunnel.tokenFile == cfg.age.secrets.cfTunnelToken.path;
             # leoank's peer relay with its port open (EXP-20261211-kdyfte); the own derper was
             # tried and removed (EXP-20261214-ed8pcx): nothing public on 3478; 443 and UDP 7842
             # are sandhi's iroh relay (users/ank/services/sandhi.nix)
@@ -197,9 +197,9 @@
             };
             # alerts through auto-update's channels
             diskAlert = {
-              inherit (cfg.neusis.services.disk-alert) enable mounts;
+              inherit (cfg.neusis.disk-alert) enable mounts;
               sameCredentials =
-                cfg.neusis.services.disk-alert.notify.environmentFile == cfg.age.secrets.autoUpdateNotify.path;
+                cfg.neusis.disk-alert.notify.environmentFile == cfg.age.secrets.autoUpdateNotify.path;
             };
           };
           expected = {

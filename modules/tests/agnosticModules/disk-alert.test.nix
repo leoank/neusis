@@ -15,7 +15,7 @@
             self.nixosModules.disk-alert
             {
               networking.hostName = "fixture";
-              neusis.services.disk-alert = {
+              neusis.disk-alert = {
                 enable = true;
               }
               // extra;
@@ -108,16 +108,14 @@
           };
         };
 
-        test-darwin-fails-an-assertion = {
-          expr = t.failedAssertions (
-            t.evalDarwin {
-              modules = [
-                self.darwinModules.disk-alert
-                { neusis.services.disk-alert.enable = true; }
-              ];
-            }
-          );
-          expected = [ "neusis.services.disk-alert is NixOS only (it runs a systemd timer)." ];
+        test-there-is-no-darwin-module = {
+          expr = self.darwinModules ? disk-alert;
+          expected = false;
+        };
+
+        test-darwin-refuses-the-nixos-module = {
+          expr = (t.evalDarwin { modules = [ self.nixosModules.disk-alert ]; }).system.stateVersion;
+          expectedError.msg = "class";
         };
       };
     };

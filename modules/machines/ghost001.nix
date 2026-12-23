@@ -92,7 +92,7 @@
         # Warn before a disk fills, through the same channels as deploy failures. /boot at
         # 60%: with one GRUB entry it holds one ~90 MB kernel (36%), and a switch to a new
         # kernel needs room for a second one, so past ~64% that switch would fail.
-        neusis.services.disk-alert = {
+        neusis.disk-alert = {
           enable = true;
           mounts = {
             "/" = 85;
@@ -265,7 +265,7 @@
         # touches this file). Token: `nix run .#cloudflare-leoank.terraform
         # -- output -raw tunnel_token_ghost001` → `agenix edit` → rekey.
         age.secrets.cfTunnelToken.rekeyFile = ../secrets/ank/cfTunnelGhost001.age;
-        neusis.services.cloudflare-tunnel = {
+        neusis.cloudflare-tunnel = {
           enable = true;
           tokenFile = config.age.secrets.cfTunnelToken.path;
         };

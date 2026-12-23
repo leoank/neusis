@@ -3,22 +3,18 @@
 # credentials auto-update uses). It alerts again after a day if the mount stays
 # full, and forgets once it drops below the threshold.
 #
-# NixOS only (systemd). Lives in agnosticModules so it is re-exported as
-# `nixosModules.disk-alert`; enabling it on Darwin fails an assertion rather
-# than silently doing nothing.
+# NixOS only (systemd): there is no `darwinModules.disk-alert`.
 { self, ... }:
 {
-  flake.systemModules.disk-alert =
+  flake.nixosModules.disk-alert =
     {
       config,
-      options,
       lib,
       pkgs,
       ...
     }:
     let
-      cfg = config.neusis.services.disk-alert;
-      isLinux = options ? systemd;
+      cfg = config.neusis.disk-alert;
 
       check = pkgs.writeShellApplication {
         name = "neusis-disk-alert";
@@ -58,7 +54,7 @@
       };
     in
     {
-      options.neusis.services.disk-alert = {
+      options.neusis.disk-alert = {
         enable = lib.mkEnableOption "alerts when a mount fills past a threshold";
 
         mounts = lib.mkOption {
@@ -108,42 +104,34 @@
         };
       };
 
-      config = lib.mkIf cfg.enable (
-        {
-          assertions = [
-            {
-              assertion = isLinux;
-              message = "neusis.services.disk-alert is NixOS only (it runs a systemd timer).";
-            }
-          ];
-        }
-        // lib.optionalAttrs isLinux {
-          systemd.services.neusis-disk-alert = {
-            description = "Alert when a watched mount is nearly full";
-            environment = {
-              DISK_ALERT_MOUNTS = lib.concatStringsSep " " (lib.mapAttrsToList (m: max: "${m}=${toString max}") cfg.mounts);
-              DISK_ALERT_HOST = config.networking.hostName;
-              NTFY_URL = cfg.notify.ntfyUrl;
-              ALERT_FROM = toString cfg.notify.emailFrom;
-              ALERT_TO = lib.concatStringsSep "," cfg.notify.emailTo;
-            }
-            // lib.optionalAttrs (cfg.notify.environmentFile != null) {
-              DISK_ALERT_ENV = cfg.notify.environmentFile;
-            };
-            serviceConfig = {
-              Type = "oneshot";
-              ExecStart = lib.getExe check;
-              StateDirectory = "neusis-disk-alert";
-            };
+      config = lib.mkIf cfg.enable {
+        systemd.services.neusis-disk-alert = {
+          description = "Alert when a watched mount is nearly full";
+          environment = {
+            DISK_ALERT_MOUNTS = lib.concatStringsSep " " (
+              lib.mapAttrsToList (m: max: "${m}=${toString max}") cfg.mounts
+            );
+            DISK_ALERT_HOST = config.networking.hostName;
+            NTFY_URL = cfg.notify.ntfyUrl;
+            ALERT_FROM = toString cfg.notify.emailFrom;
+            ALERT_TO = lib.concatStringsSep "," cfg.notify.emailTo;
+          }
+          // lib.optionalAttrs (cfg.notify.environmentFile != null) {
+            DISK_ALERT_ENV = cfg.notify.environmentFile;
           };
-          systemd.timers.neusis-disk-alert = {
-            wantedBy = [ "timers.target" ];
-            timerConfig = {
-              OnBootSec = "5min";
-              OnUnitActiveSec = cfg.interval;
-            };
+          serviceConfig = {
+            Type = "oneshot";
+            ExecStart = lib.getExe check;
+            StateDirectory = "neusis-disk-alert";
           };
-        }
-      );
+        };
+        systemd.timers.neusis-disk-alert = {
+          wantedBy = [ "timers.target" ];
+          timerConfig = {
+            OnBootSec = "5min";
+            OnUnitActiveSec = cfg.interval;
+          };
+        };
+      };
     };
 }

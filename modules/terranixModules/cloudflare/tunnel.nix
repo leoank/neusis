@@ -4,7 +4,7 @@
 # proxied CNAME `<hostname> → <tunnel-id>.cfargotunnel.com` in the zone
 # the hostname falls under (longest declared zone suffix wins). The host
 # side only needs the tunnel token: `output.tunnel_token_<name>`
-# (sensitive) → an agenix secret → `neusis.services.cloudflare-tunnel`.
+# (sensitive) → an agenix secret → `neusis.cloudflare-tunnel`.
 # Requires `cloudflare-provider` in the same stack.
 { ... }:
 {

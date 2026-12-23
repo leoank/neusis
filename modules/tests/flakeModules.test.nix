@@ -66,6 +66,7 @@
             ];
             agnostic = builtins.attrNames consumer.systemModules;
             nixosModules = lib.all (n: consumer.nixosModules ? ${n}) [
+              "cloudflare-tunnel"
               "hm-system-init"
               "secrets"
             ];
@@ -81,7 +82,6 @@
             ];
             builders = true;
             agnostic = [
-              "cloudflare-tunnel"
               "hm-system-init"
               "secrets"
             ];

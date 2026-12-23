@@ -4,25 +4,21 @@
 # the tunnel token. The token file (an agenix secret) is handed to the
 # unit as a systemd credential; it never enters the store.
 #
-# NixOS only (systemd). Lives in agnosticModules so it is re-exported as
-# `nixosModules.cloudflare-tunnel`; enabling it on Darwin fails an
-# assertion rather than silently doing nothing.
+# NixOS only (systemd): there is no `darwinModules.cloudflare-tunnel`.
 { ... }:
 {
-  flake.systemModules.cloudflare-tunnel =
+  flake.nixosModules.cloudflare-tunnel =
     {
       config,
-      options,
       lib,
       pkgs,
       ...
     }:
     let
-      cfg = config.neusis.services.cloudflare-tunnel;
-      isLinux = options ? systemd;
+      cfg = config.neusis.cloudflare-tunnel;
     in
     {
-      options.neusis.services.cloudflare-tunnel = {
+      options.neusis.cloudflare-tunnel = {
         enable = lib.mkEnableOption "a cloudflared connector for a remotely-managed Cloudflare Tunnel";
 
         package = lib.mkOption {
@@ -43,35 +39,24 @@
         };
       };
 
-      config = lib.mkMerge [
-        {
-          assertions = [
-            {
-              assertion = !cfg.enable || isLinux;
-              message = "neusis.services.cloudflare-tunnel: NixOS only (cloudflared runs under systemd)";
-            }
-          ];
-        }
-
-        (lib.optionalAttrs isLinux {
-          systemd.services.cloudflared-tunnel = lib.mkIf cfg.enable {
-            description = "Cloudflare Tunnel connector (remotely-managed config)";
-            after = [ "network-online.target" ];
-            wants = [ "network-online.target" ];
-            wantedBy = [ "multi-user.target" ];
-            serviceConfig = {
-              ExecStart = "${cfg.package}/bin/cloudflared tunnel --no-autoupdate run --token-file %d/token";
-              LoadCredential = [ "token:${cfg.tokenFile}" ];
-              DynamicUser = true;
-              Restart = "on-failure";
-              RestartSec = "5s";
-              NoNewPrivileges = true;
-              PrivateTmp = true;
-              ProtectSystem = "strict";
-              ProtectHome = true;
-            };
+      config = lib.mkIf cfg.enable {
+        systemd.services.cloudflared-tunnel = {
+          description = "Cloudflare Tunnel connector (remotely-managed config)";
+          after = [ "network-online.target" ];
+          wants = [ "network-online.target" ];
+          wantedBy = [ "multi-user.target" ];
+          serviceConfig = {
+            ExecStart = "${cfg.package}/bin/cloudflared tunnel --no-autoupdate run --token-file %d/token";
+            LoadCredential = [ "token:${cfg.tokenFile}" ];
+            DynamicUser = true;
+            Restart = "on-failure";
+            RestartSec = "5s";
+            NoNewPrivileges = true;
+            PrivateTmp = true;
+            ProtectSystem = "strict";
+            ProtectHome = true;
           };
-        })
-      ];
+        };
+      };
     };
 }
