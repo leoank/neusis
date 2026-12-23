@@ -37,6 +37,16 @@ items with the rest.
 - [x] [[PHS-20261202-s78bb9]] curiosity
 - [ ] [[PHS-20261202-s78cs6]] Fleet metrics
 - [ ] [[PHS-20261203-hq5325]] curiosity desktop
+- [ ] [[PHS-20261223-0gtxa8]] Cleanup 1: dead weight
+- [ ] [[PHS-20261223-0gtyse]] Cleanup 2: modules made uniform
+- [ ] [[PHS-20261223-0gtzw8]] Cleanup 3: labs, and the lib in layers
+- [ ] [[PHS-20261223-0gtzy8]] Cleanup 4: access
+- [ ] [[PHS-20261223-0gv02x]] Cleanup 5: layout, and the fleet staged apart
+- [ ] [[PHS-20261223-0gv01t]] Cleanup 6: the CLI
+- [ ] [[PHS-20261223-0gv1ka]] Cleanup 7: server capabilities, then old_modules goes
+- [ ] [[PHS-20261223-0gv1br]] Cleanup 8: rebelfleet is built
+- [ ] [[PHS-20261223-0gv2y7]] Cleanup 9: cutover
+- [ ] [[PHS-20261223-0gv3d9]] Cleanup 10: the library on its own
 
 ## Open questions
 - Does TCC keep a real grant (Input Monitoring, Local Network, App Management) for a binary re-signed by rcodesign after a rebuild, and does rcodesign sign kitty.app's nested frameworks cleanly? ([[EXP-20261123-gmpz81]] checked only the requirement)
