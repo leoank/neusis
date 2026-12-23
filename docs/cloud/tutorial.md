@@ -1,6 +1,6 @@
 # Cloud machines on OCI — operator runbook
 
-How to take a neusis machine from "a file in `modules/machines/`" to a
+How to take a neusis machine from "a file in `fleet/labs/anklab/machines/`" to a
 running NixOS host on Oracle Cloud, and how to operate it afterwards.
 Design and rationale: `docs/history/cloud-terranix-spec.md`; the build-out
 trail with every gotcha: `docs/history/cloud-terranix-progress.md`. Everything
@@ -10,7 +10,7 @@ here was run for real against `ghost001` (2026-10-24).
 
 | Piece | Where | What it does |
 |---|---|---|
-| terranix stacks | `modules/infra/<stack>.nix` → `nix run .#<stack>.{plan,apply,destroy,terraform}` | `oci-images` uploads/imports the base image, `oci-anklab` provisions network + instances |
+| terranix stacks | `fleet/infra/<stack>.nix` → `nix run .#<stack>.{plan,apply,destroy,terraform}` | `oci-images` uploads/imports the base image, `oci-anklab` provisions network + instances |
 | reusable terranix modules | `modules/terranixModules/` (`state-encryption`, `oci-provider`, `oci-network`, `oci-image`, `oci-instance`) | the OCI resources, typed by `neusis.oci.*` options |
 | base image | `packages.<linux>.oci-base-image` (`modules/images/oci-base.nix`, `lib.cloud.mkOciBaseImage`) | one qcow2 per architecture, no host-specific content |
 | guest profile | `nixosModules.oci-guest` | imported by the image *and* every host, so a switch keeps disk layout + bootloader |
@@ -74,7 +74,7 @@ home bundle delivers them:
    identity: `modules/secrets/bootstrap/<host>/etc/ssh/ssh_host_ed25519_key.age`
    (+ the `.pub` next to it). `hostPubkey` in the machine file is this
    public half, so `agenix rekey` prepares the host's secrets up front.
-2. `modules/machines/<host>.nix`: `system`, `hostPubkey`, `userRegistries`,
+2. `fleet/labs/anklab/machines/<host>.nix`: `system`, `hostPubkey`, `userRegistries`,
    `initialHashedPassword`, and a `module` importing
    `nixosModules.oci-guest`, nix settings, agenix + `nixosModules.secrets`,
    distributed builds and a mesh (`cslab_mesh`). Add it to
@@ -132,7 +132,7 @@ M3 Max; the result is a 2.6 GB qcow2 with an 8 GiB virtual disk.
 
 ## 4. Provision (`oci-anklab`)
 
-1. Declare the network and the instance in `modules/infra/oci-anklab.nix`
+1. Declare the network and the instance in `fleet/infra/oci-anklab.nix`
    (`neusis.oci.network.<n>`, `neusis.oci.instances.<host>` bound to
    `self.neusis.machines.<host>`; shape must match the machine's
    architecture — an assertion checks).
@@ -180,7 +180,7 @@ name, `/run/agenix/` holds its secrets, `systemctl --failed` is empty,
   only over a shared tailnet (rogue ↔ ghost001 over cslab). Probe through
   the daemon: `nix build --max-jobs 0 --builders 'ssh-ng://nixremote@<host>
   aarch64-linux /etc/nix/remote-build-key' --expr '<trivial derivation>'`.
-- **Secrets**: `agenix edit modules/secrets/<dir>/<n>.age`, `agenix
+- **Secrets**: `agenix edit fleet/secrets/<dir>/<n>.age`, `agenix
   rekey`, `git add` the rekeyed files, deploy.
 
 ## 7. Reprovision, rotate, decommission
@@ -219,7 +219,7 @@ and `lib.cloud.mkValidateCheck`. Add `flakeModules.terranix` for the
 stack runner (the terranix input, OpenTofu with the pinned OCI provider,
 the repo-root guard and the `tf.env` sourcing), then write
 `perSystem.terranix.terranixConfigurations.<stack>.modules` exactly as
-`modules/infra/oci-anklab.nix` does.
+`fleet/infra/oci-anklab.nix` does.
 
 ## 9. Public hostnames via Cloudflare Tunnel (`cloudflare-leoank`)
 
@@ -230,7 +230,7 @@ stack. Adding a service is one attribute + `apply`; the host config does
 not change.
 
 ```nix
-# modules/infra/cloudflare-leoank.nix
+# fleet/infra/cloudflare-leoank.nix
 neusis.cloudflare.tunnels.ghost001.services.whoami = {
   hostname = "whoami.leoank.me";          # must fall under neusis.cloudflare.zones
   service = "http://localhost:8080";      # the origin as seen on ghost001
@@ -245,7 +245,7 @@ hostname outside every zone fails an assertion at eval).
 
 **Secrets (one-time):**
 
-1. In the operator tf.env (`agenix edit modules/secrets/ank/ociTfEnv.age`,
+1. In the operator tf.env (`agenix edit fleet/secrets/ank/ociTfEnv.age`,
    then `agenix rekey` + `home-manager switch`), add
    `TF_VAR_cloudflare_api_token=…` — an API token with *Zone › Zone › Read*
    and *Zone › DNS › Edit* on leoank.me plus *Account › Cloudflare Tunnel ›
@@ -258,7 +258,7 @@ hostname outside every zone fails an assertion at eval).
 
    ```bash
    nix run .#cloudflare-leoank.terraform -- output -raw tunnel_token_ghost001 > /tmp/t \
-     && agenix edit -i /tmp/t modules/secrets/ank/cfTunnelGhost001.age && rm -f /tmp/t
+     && agenix edit -i /tmp/t fleet/secrets/ank/cfTunnelGhost001.age && rm -f /tmp/t
    agenix rekey && git add modules/secrets/rekeyed
    nix develop -c neusis cloud deploy ghost001
    ```

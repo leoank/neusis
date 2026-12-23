@@ -59,7 +59,7 @@
             in
             lib.optional (lab != null && lab.builds.publicKeyFile != null) lab.builds.publicKeyFile;
           defaultText = lib.literalMD "the lab's `builds.publicKeyFile`";
-          example = lib.literalExpression "[ ../secrets/common/remote-build.pub ]";
+          example = lib.literalExpression "[ ../../fleet/secrets/common/remote-build.pub ]";
           description = "Public-key files added to the build user's authorized_keys.";
         };
 

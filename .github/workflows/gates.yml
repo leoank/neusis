@@ -113,7 +113,7 @@ jobs:
           determinate: false
           diagnostic-endpoint: ""
           # The hosts substitute llm-agents (qmd, gemini-cli, opencode…)
-          # from numtide's cache (modules/machines/_common.nix);
+          # from numtide's cache (fleet/labs/anklab/machines/_common.nix);
           # without it the runner builds them from source, where npm
           # fetches stall and hashes drift.
           extra-conf: |

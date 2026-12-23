@@ -332,7 +332,7 @@ the same agnostic modules on their NixOS side here.
   with an explicit `--builders 'ssh-ng://ank@spirit x86_64-linux
   /etc/nix/remote-build-key 300 10 big-parallel,benchmark,kvm,nixos-test - <base64 host key>'`
   (trusted users only). The shared build key
-  (`modules/secrets/common/remote-build.pub`) must be in `ank`'s
+  (`fleet/secrets/common/remote-build.pub`) must be in `ank`'s
   `authorized_keys` on each builder.
 - **Locally from a Mac without them**: there is no local Linux builder
   any more (`neusis.builds.linux-builder` exists but rogue stopped

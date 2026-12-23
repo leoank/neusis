@@ -13,10 +13,15 @@
     flake-file.url = lib.mkDefault "github:denful/flake-file";
   };
 
-  # generate the flake output string
-  # This way you can use custom modules directory
+  # The two import roots: the library, and the fleet kept beside it until it has a repository of
+  # its own (ADR-0038). Without fleet/ the flake is the library alone.
   flake-file.outputs = ''
-    inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules)
+    inputs:
+    inputs.flake-parts.lib.mkFlake { inherit inputs; } {
+      imports = map inputs.import-tree (
+        [ ./modules ] ++ (if builtins.pathExists ./fleet then [ ./fleet ] else [ ])
+      );
+    }
   '';
 
 }

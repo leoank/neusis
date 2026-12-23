@@ -3,7 +3,7 @@
 # `neusis.signing.programs.<name>` and runs its `.path` or `.launcher`; one launchd agent,
 # org.nix-community.home.neusis-sign, signs every registered program with the home's key
 # whenever its build changes and reloads the program's `restart` agents onto the new copy.
-# The home sets the key once (ank: the `secrets` bundle, users/ank/secrets.nix):
+# The home sets the key once (ank: the `secrets` bundle, fleet/users/ank/secrets.nix):
 #
 #   neusis.signing = {
 #     keyFile = config.age.secrets.neusisCodesignAnk.path;   # at a fixed path: see below

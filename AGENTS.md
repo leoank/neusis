@@ -60,7 +60,7 @@ Conventions that matter:
   changing one, run `nix run .#write-flake` and commit the regenerated
   `flake.nix` (+ `nix flake update <input>` for the lock).
 - **Files and directories prefixed `_` are skipped by import-tree.** Use this
-  for shared snippets (`machines/_homebrew.nix`) and data. Nothing is parked in
+  for shared snippets (`fleet/labs/anklab/machines/_homebrew.nix`) and data. Nothing is parked in
   the tree; git history has what was removed.
 - **A system module for both platforms** goes in `flake.systemModules.<name>` and
   picks its platform's option keys and upstream module from the `_class` module
@@ -79,7 +79,7 @@ Conventions that matter:
   import every module (ADR-0041). Imported by name, since they act on import:
   `secrets` (systems and homes), `oci-guest`, `mac-app-util`.
 - **The fleet's own modules** (`rebelfleet.*`) go in `flake.neusis.modules.{nixos,darwin,home}`.
-- **Secrets**: agenix-rekey. Edit with `agenix edit modules/secrets/<x>.age`,
+- **Secrets**: agenix-rekey. Edit with `agenix edit fleet/secrets/<x>.age`,
   then `agenix rekey`; commit the rekeyed files under `modules/secrets/rekeyed/`.
 - **stateVersion** (`home.stateVersion`, `system.stateVersion`) records the
   release a host/home was created under. Do not bump it when bumping nixpkgs.
@@ -154,15 +154,15 @@ before touching `notes/`. `yajna` is in the dev shell.
 
 ## Contributing guidelines
 
-- **No surprises**: features are opt-in per user (`modules/users/<user>/`) or
-  per machine (`modules/machines/<host>.nix`), never forced through shared
+- **No surprises**: features are opt-in per user (`fleet/users/<user>/`) or
+  per machine (`fleet/labs/anklab/machines/<host>.nix`), never forced through shared
   defaults.
 - **Personal boundaries**: shells, SSH agents, editors and other user tools
-  live in `modules/users/<user>/` home bundles only.
+  live in `fleet/users/<user>/` home bundles only.
 - **Cross-platform**: never hardcode a system in `flake.nix` (it's generated
   anyway); the machines in `flake.neusis.labs` drive per-system package
   sets.
-- **User management**: add users in `modules/users/` and give them access in the lab,
+- **User management**: add users in `fleet/users/` and give them access in the lab,
   never inline in a machine file.
 - **Surgical commits**: conventional-commit prefixes (`feat(scope):`,
   `fix(scope):`, `chore(...)`, `docs(decisions):`); one concern per commit; the

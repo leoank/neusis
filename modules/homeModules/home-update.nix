@@ -1,6 +1,6 @@
 # home-update: a standalone home-manager home that updates itself like comin (ADR-0031), for a
 # Linux machine whose system is not ours but has a systemd user manager (the lab's servers,
-# users/ank/hosts/cslab.nix). A user timer runs neusis-follow (homeModules/_home-follow), the
+# fleet/users/ank/hosts/cslab.nix). A user timer runs neusis-follow (homeModules/_home-follow), the
 # step the spark homes' cron tick also uses: it picks `branch`'s new head, or `testingBranch`'s
 # when that is on top of it, once an allowed signer signed it; the service then builds this
 # home's `homeConfigurations.<configName>` at that commit and activates it. A head is tried once,

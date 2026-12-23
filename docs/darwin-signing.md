@@ -34,9 +34,9 @@ Programs signed on rogue:
 |---|---|---|---|---|
 | kanata | root daemon | Input Monitoring | `neusis.kanata.darwin.signing` | system |
 | comin | root daemon | App Management | `neusis.auto-update.darwin.signing` | system |
-| saarthi's node | ank's agent | Local Network | the `saarthi-node-secrets` bundle (`users/ank/services/saarthi.nix`) | ank's |
-| sandhi | ank's agent | Local Network | the `sandhi` bundle (`users/ank/services/sandhi.nix`) | ank's |
-| deskflow-core | ank's agent | Accessibility | `neusis.deskflow.darwin.signing` (`users/ank/services/deskflow.nix`) | ank's |
+| saarthi's node | ank's agent | Local Network | the `saarthi-node-secrets` bundle (`fleet/users/ank/services/saarthi.nix`) | ank's |
+| sandhi | ank's agent | Local Network | the `sandhi` bundle (`fleet/users/ank/services/sandhi.nix`) | ank's |
+| deskflow-core | ank's agent | Accessibility | `neusis.deskflow.darwin.signing` (`fleet/users/ank/services/deskflow.nix`) | ank's |
 
 ## Sign another program
 
@@ -71,12 +71,12 @@ the private key goes straight into agenix and is never committed in plaintext:
 ```bash
 d=$(mktemp -d)
 nix shell nixpkgs#openssl -c openssl req -x509 -newkey rsa:2048 -nodes -days 7300 \
-  -keyout "$d/key.pem" -out modules/secrets/common/neusisCodesignSystem.crt \
+  -keyout "$d/key.pem" -out fleet/secrets/common/neusisCodesignSystem.crt \
   -subj "/CN=neusis-codesign-system" \
   -addext "keyUsage=critical,digitalSignature" \
   -addext "extendedKeyUsage=critical,codeSigning" \
   -addext "basicConstraints=critical,CA:false"
-nix develop -c agenix edit -i "$d/key.pem" modules/secrets/common/neusisCodesignSystem.age
+nix develop -c agenix edit -i "$d/key.pem" fleet/secrets/common/neusisCodesignSystem.age
 rm -rf "$d"
 ```
 
@@ -123,12 +123,12 @@ home secret; the private key goes straight into agenix):
 ```bash
 d=$(mktemp -d)
 nix shell nixpkgs#openssl -c openssl req -x509 -newkey rsa:2048 -nodes -days 7300 \
-  -keyout "$d/key.pem" -out modules/secrets/ank/neusisCodesignAnk.crt \
+  -keyout "$d/key.pem" -out fleet/secrets/ank/neusisCodesignAnk.crt \
   -subj "/CN=neusis-codesign-ank" \
   -addext "keyUsage=critical,digitalSignature" \
   -addext "extendedKeyUsage=critical,codeSigning" \
   -addext "basicConstraints=critical,CA:false"
-nix develop -c agenix edit -i "$d/key.pem" modules/secrets/ank/neusisCodesignAnk.age
+nix develop -c agenix edit -i "$d/key.pem" fleet/secrets/ank/neusisCodesignAnk.age
 rm -rf "$d"
 nix develop -c agenix rekey -a
 ```

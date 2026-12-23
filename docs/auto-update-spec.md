@@ -69,7 +69,7 @@ or `*-rebuild switch` by hand.
   - **Decision (2026-10-22): every device lives on `shntnu.github`.**
     ghost001 has moved (its machine file swapped `ank_mesh` for
     `cslab_mesh` on 2026-10-24), and CI joins it in phase 2 (§8.3). There are no cross-tailnet shares.
-- Homebrew on rogue (`machines/_homebrew.nix`): `upgrade = true`,
+- Homebrew on rogue (`fleet/labs/anklab/machines/_homebrew.nix`): `upgrade = true`,
   `cleanup = "uninstall"`. **Unchanged by decision.** We collect data
   first (§9.4).
 - Agnostic modules dispatch on `options ? systemd` / `options ? launchd`.

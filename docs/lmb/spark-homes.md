@@ -142,7 +142,7 @@ from outside proot, that is a subdirectory of the shared home, and nothing else 
   at all (EXP-20261209-jygrnc). `/dev/shm` is no alternative, as `RemoveIPC` empties it at the
   same moment.
 - **gh** logs in from the `ghauthToken` secret through a wrapper that sets `GH_TOKEN` from the
-  file at each run: the `gh-token-login` bundle in `users/ank/secrets.nix`, shared with
+  file at each run: the `gh-token-login` bundle in `fleet/users/ank/secrets.nix`, shared with
   curiosity. git's https credential helper goes through gh.
 
 ### Projects on the shared home: direnv per spark
@@ -231,7 +231,7 @@ sets (EXP-20261209-jygrnc).
 ### saarthi on the sparks
 
 - **What runs:** `saarthi-node` and `saarthi-shells` under dinit, on every spark (the host
-  bundle in `users/ank/hosts/lgspark.nix` imports the saarthi bundles).
+  bundle in `fleet/users/ank/hosts/lgspark.nix` imports the saarthi bundles).
 - **Reaching the hub:** the node joins Ank's leoank tailnet in userspace as
   `saarthi-lgspark<N>`, which works from the lab network, and reaches the hub on ghost001 as
   `saarthi-hub`.
@@ -251,7 +251,7 @@ sets (EXP-20261209-jygrnc).
 ### sandhi on the sparks
 
 - **What runs:** `sandhi up` under dinit on every spark, as `sandhi-lgspark<N>` on leoank
-  (`users/ank/services/sandhi.nix`, sandhi EXP-20261210-re6vgt). It publishes the spark's
+  (`fleet/users/ank/services/sandhi.nix`, sandhi EXP-20261210-re6vgt). It publishes the spark's
   sshd, so a leoank machine reaches it by name: `ssh kumar@sandhi-lgspark1.leoank` through
   `sandhi connect`, or `sandhi-lgspark1.tail73031.ts.net` with any client from a machine
   with sandhi's TUN (rogue, ghost001, curiosity).
@@ -285,7 +285,7 @@ EXP-20261211-htkkp0); curiosity is no longer a builder, and ghost001 is the last
   firewall drops unsolicited inbound UDP on at least one side. Through Tailscale's shared
   London DERP it ran at about 2.5 MB/s, about 15 times below either side's own link
   (EXP-20261211-jrh3xy). A peer relay on ghost001 in leoank (`relay-ghost001`, UDP 40000,
-  `features/nixos/leoank-peer-relay.nix`) carries it at about 7 MB/s (EXP-20261211-kdyfte),
+  `fleet/fleet/leoank-peer-relay/leoank-peer-relay.nix`) carries it at about 7 MB/s (EXP-20261211-kdyfte),
   despite ghost001 being in the US. One nearer London, or a direct path, would do better.
 
 ## Operating it
@@ -318,7 +318,7 @@ every spark's host bundle.
 2. Create its user key in `/ssd/kumar/.neusis` (0600 in 0700) and commit the `.pub` as
    `modules/secrets/ank/lgspark<N>UserKey.pub`.
 3. Add its host key to `modules/machines/lgspark.nix`.
-4. Add it to `sparks` in `users/ank/hosts/lgspark.nix` and to the list in `users/ank/ank.nix`.
+4. Add it to `sparks` in `fleet/users/ank/hosts/lgspark.nix` and to the list in `fleet/users/ank/ank.nix`.
 5. Ank rekeys. Then do the first install.
 
 ## Where the code is
@@ -331,10 +331,10 @@ every spark's host bundle.
 | `modules/homeModules/_proot-home/dinit.nix` | systemd user services → dinit services |
 | `modules/lib/neusis-options.nix`, `modules/lib/neusisOS.nix` | the registry's `homes`: home-only machines, no system |
 | `modules/machines/lgspark.nix` | the sparks in the anklab registry (aarch64-linux, host keys) |
-| `modules/users/ank/hosts/lgspark.nix` | `host-lgspark<N>`: kumar, keys, proot paths, nix.conf, services, saarthi |
-| `modules/users/ank/ank.nix` | which bundles the sparks get |
-| `modules/users/ank/secrets.nix` | `secrets-base`, `gh-token-login` |
-| `modules/tests/homeModules/proot-home.test.nix`, `modules/tests/machines/lgspark.test.nix` | tests |
+| `fleet/users/ank/hosts/lgspark.nix` | `host-lgspark<N>`: kumar, keys, proot paths, nix.conf, services, saarthi |
+| `fleet/users/ank/ank.nix` | which bundles the sparks get |
+| `fleet/users/ank/secrets.nix` | `secrets-base`, `gh-token-login` |
+| `modules/tests/homeModules/proot-home.test.nix`, `fleet/labs/lmb/homes.test.nix` | tests |
 
 ## How we got here
 
