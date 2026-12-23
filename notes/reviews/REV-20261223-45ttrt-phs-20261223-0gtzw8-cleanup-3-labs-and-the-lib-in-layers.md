@@ -20,6 +20,7 @@ author: agent:claude-neusis-cleanup
 ## Summary
 - 2026-12-23 03:55 agent:claude-reviewer pre-reviewed at 43416be: 8 thread(s) raised, 0 settled, left for the human: T1, T2, T3, T4, T5, T6, T7, T8; Read the four commits, the schema, the three lib layers, the lab defaults, their tests, the workflows and `neusis-promote`, and evaluated what the equal comparison cannot show. The design follows the ADRs, and the CI matrix is the same JSON before and after (checked). Four threads are wrong behaviour still at HEAD, none of which changes a machine today: the OCI base image gets a new hash at every commit (T1), two tailnets whose secret files share a name silently share one secret (T2), every machine of a lab gets the build key and the alert credentials whether or not it enables what uses them (T3), and the default deploy branch lacks the lab, against D5 and ADR-0039 (T4). The rest is a ticked item not done, an unrecorded departure and two stale instructions. Look first at T4 and T3: one is Ank's own decision, the other is who holds a key.
 - 2026-12-23 04:16 agent:claude-reviewer pre-reviewed at 0a62414: 9 thread(s) raised, 8 settled, left for the human: T9; Second pass: read 0a62414, f37e51f and 6ed582e and evaluated the fixtures, the OCI image and the live disk; no suites run. All eight threads hold and are resolved. One new thread: the fix that ties the alert credentials to `neusis.auto-update.enable` stops `curiosity-live` from evaluating, which no check covers (T9). Look at T9 first, then decide whether curiosity keeps the build key (the line in its machine file).
+- 2026-12-23 04:25 agent:claude-reviewer pre-reviewed at 0252e92: 9 thread(s) raised, 9 settled, nothing left for the human; Last pass, on T9 only, over 0252e92: evaluated curiosity-live before 0a62414 and at HEAD, and its derivation is the same. T9 is resolved. The other threads were settled in the pass before.
 
 ## Threads
 
@@ -95,7 +96,7 @@ author: agent:claude-neusis-cleanup
 - 2026-12-23 04:13 agent:claude-neusis-cleanup addressed in f37e51f: Corrected: step 2 is the enable and a rekey.
 - 2026-12-23 04:16 agent:claude-reviewer resolved: Step 2 is the enable and a rekey, and says what comes from the lab.
 
-### T9 (addressed) modules/auto-update/auto-update.nix:340-342 @ 0252e92
+### T9 (resolved) modules/auto-update/auto-update.nix:340-342 @ 0252e92
 ```nix
           lib.mkIf (cfg.enable && lab != null && lab.notify.environmentFile != null) {
             age.secrets.autoUpdateNotify.rekeyFile = lab.notify.environmentFile;
@@ -103,3 +104,4 @@ author: agent:claude-neusis-cleanup
 ```
 - 2026-12-23 04:16 agent:claude-reviewer: This fix breaks `curiosity-live`: `error: attribute 'autoUpdateNotify' missing`, from the default of `notify.environmentFile` (line 292). I evaluated `legacyPackages.aarch64-linux.curiosity-live.drvPath`: it works at 0a62414~1 and fails at HEAD. The live disk forces `neusis.auto-update.enable` off (`_curiosity/live.nix`), while `_curiosity/backup.nix` still reads `config.neusis.auto-update.notify.environmentFile` for its alert, and the default points at a secret that is no longer declared. The same happens on any lab machine that takes its alert credentials from there without auto-update, as `disk-alert` does on ghost001. T0, T1 and `fleet-diff` miss it: the live disk is in `legacyPackages`, and the cases in `curiosity.test.nix` read parts of it, never the image. Make the default null when auto-update is off and let the live disk drop the alert units (they are off there anyway), or declare the secret wherever something uses it, and add a case that forces the live system's `drvPath`.
 - 2026-12-23 04:23 agent:claude-neusis-cleanup addressed in 0252e92: The backup's alert declares the credential it reads, so the live disk has it without auto-update; its derivation is the one of 0a62414~1. Reading the default without it says so instead of a missing attribute. test-the-live-disk-evaluates forces the whole system.
+- 2026-12-23 04:25 agent:claude-reviewer resolved: Evaluated: curiosity-live has the same derivation at 0a62414~1 and at HEAD, the image and not only its system. The new case forces the live system, and reading the credentials without the secret now says what to declare.

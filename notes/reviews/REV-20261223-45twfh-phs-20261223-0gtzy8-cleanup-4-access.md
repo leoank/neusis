@@ -20,6 +20,7 @@ author: agent:claude-neusis-cleanup
 ## Summary
 - 2026-12-23 03:53 agent:claude-reviewer pre-reviewed at 8cce48a: 4 thread(s) raised, 0 settled, left for the human: T1, T2, T3, T4; Read the phase's commit against plan 4.5 and ADR-0042, its tests and the state on the branch; evaluated the fixtures, examples/minimal and made-up labs, and built the Cedar check with and without the fleet. The resolver itself (forbid over permit, scopes, unknown names, the matrix) is right and today's accounts come out as the notes say; what is not right is what an account does with a decision. Look at T1 first: a forbidden login leaves the ssh keys and, on a machine that already has the account, the password. T2 (two users with one username bypass a forbid) and T3 (an administrator who cannot sudo passes) come next. None of them changes a machine of today's fleet, where ank is the only user.
 - 2026-12-23 04:16 agent:claude-reviewer pre-reviewed at c88a78d: 5 thread(s) raised, 4 settled, left for the human: T5; Second pass, over the fixes in c88a78d: read them, evaluated the new assertions on fixture machines, and built the Cedar check without the fleet; the VM test and T0 were the author's runs. T1 to T4 hold and are resolved: through sshd, the console or su a forbidden login is closed, also for an account that existed. T5 is new and low: the new sudo assertion refuses legitimate machines (sudo-rs, doas, a root key, a NOPASSWD rule, the ssh agent), none of them of today's fleet. Look at T5, and note that giving login back needs chage once by hand.
+- 2026-12-23 04:25 agent:claude-reviewer pre-reviewed at c73f15f: 5 thread(s) raised, 5 settled, nothing left for the human; Third pass, on T5 only, over c73f15f: the check on sudo's password is a warning now, and the five legitimate machines it refused evaluate. T5 is resolved and nothing is left open.
 
 ## Threads
 
@@ -128,7 +129,7 @@ author: agent:claude-neusis-cleanup
 - 2026-12-23 04:13 agent:claude-neusis-cleanup addressed in c88a78d: tests.yml builds run-access-cedar (and run-fleet-diff), and a flake without labs leaves itself out.
 - 2026-12-23 04:16 agent:claude-reviewer resolved: In tests.yml, and it builds on the tree without fleet/: 27 decisions, 0 disagree.
 
-### T5 (addressed) modules/core/accounts.nix:124-131 @ c88a78d
+### T5 (resolved) modules/core/accounts.nix:124-131 @ c88a78d
 ```nix
           ++ lib.optional (_class == "nixos") {
             assertion =
@@ -141,3 +142,4 @@ author: agent:claude-neusis-cleanup
 ```
 - 2026-12-23 04:16 agent:claude-reviewer: Low. The new assertion refuses machines whose administrator does reach root. It reads `security.sudo.wheelNeedsPassword` and the declared passwords only. Evaluated on the fixtures with keys and no initial password, each of these is refused: `sudo-rs` instead of sudo with its own `wheelNeedsPassword = false`; `doas` likewise; a key for root; a NOPASSWD rule for the administrator in `security.sudo.extraRules`; sudo through the ssh agent (`security.pam.sshAgentAuth`). A password set by hand on a running machine cannot be seen either. For the last four with sudo on, following the message makes sudo passwordless for all of wheel, which is weaker than what the machine had. ank's machines are not concerned. At least read sudo-rs when that is the one enabled and skip the question when sudo is off, and either make this a warning or let a machine say it has another way to root.
 - 2026-12-23 04:23 agent:claude-neusis-cleanup addressed in c73f15f: A warning now, only where sudo asks for a password and neusis gives no administrator one.
+- 2026-12-23 04:25 agent:claude-reviewer resolved: Evaluated the five machines again: none is refused. With sudo off (sudo-rs, doas) there is no warning; with a root key, a rule for one user or the ssh agent there is one, and its text allows for another way to root.
