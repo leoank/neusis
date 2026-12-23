@@ -151,7 +151,7 @@
 
         test-every-user-has-bundles-for-their-hosts = {
           expr = {
-            ank = builtins.attrNames self.neusis.users.ank.neusisOS.machineToBundlesMap;
+            ank = builtins.attrNames self.neusis.users.ank.homes;
           };
           expected = {
             ank = [

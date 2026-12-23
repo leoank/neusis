@@ -26,8 +26,8 @@ day-by-day history before 2026-11-03 is `history/porting.md`.
   manages), where only users' standalone homes are built (ADR-0028).
 - **Machines** (`modules/machines/<host>.nix`): one file per host, importing modules and
   features; `_`-prefixed files are shared snippets.
-- **Users** (`modules/users/<user>/`): home bundles (`hmBundles.<name>`) and a
-  `machineToBundlesMap` saying which bundles land on which host.
+- **Users** (`modules/users/<user>/`): home bundles (`bundles.<name>`) and a
+  `homes` saying which bundles land on which host.
 - **Modules and features**: reusable modules in `agnosticModules/`, `nixosModules/`,
   `darwinModules/`, `homeModules/`; opinionated wiring in `features/`.
 - **Secrets** (`modules/secrets/`): `.age` sources per user and common, rekeyed per host
@@ -40,7 +40,7 @@ day-by-day history before 2026-11-03 is `history/porting.md`.
 ```mermaid
 flowchart LR
   reg[registries] --> lib[lib.neusisOS]
-  users[users + hmBundles] --> lib
+  users[users + bundles] --> lib
   mods[modules + features] --> lib
   mach[machines] --> lib
   lib --> cfg[nixos / darwin / home configurations]

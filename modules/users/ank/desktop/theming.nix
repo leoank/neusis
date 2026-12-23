@@ -14,7 +14,7 @@
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  flake.neusis.users.ank.hmBundles.theming =
+  flake.neusis.users.ank.bundles.theming =
     {
       config,
       lib,

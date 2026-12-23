@@ -5,7 +5,7 @@
 # `flake.darwinModules.hm-system-init`, so the same wiring works on
 # both NixOS and nix-darwin. The module auto-populates
 # `home-manager.users.<name>` from the supplied user registries by
-# reading each user's `machineToBundlesMap.<hostname>` module list.
+# reading each user's `homes.<hostname>` module list.
 #
 # NOTE: this file declares no `flake-file.inputs`. It is part of
 # `flakeModules.default`, which non-dendritic (plain flake-parts)
@@ -34,11 +34,11 @@
 
       # One neusis user → `nameValuePair <username> { imports = …; }`,
       # or null when this user has no bundles mapped to the current
-      # host in `machineToBundlesMap`.
+      # host in `homes`.
       mkHmEntry =
         userCfg:
         let
-          modules = userCfg.machineToBundlesMap.${config.networking.hostName} or null;
+          modules = userCfg.homes.${config.networking.hostName} or null;
         in
         if modules == null then null else nameValuePair userCfg.username { imports = modules; };
 
@@ -56,7 +56,7 @@
           description = ''
             User registries used on this machine. Every user across the
             listed registries gets a `home-manager.users.<name>` entry
-            built from their `machineToBundlesMap.<hostname>` modules.
+            built from their `homes.<hostname>` modules.
 
             Note: this module only wires up home-manager; the accounts
             come from the system builders (`lib.neusisOS`).

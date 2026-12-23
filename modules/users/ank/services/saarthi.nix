@@ -23,7 +23,7 @@ let
     };
 in
 {
-  flake.neusis.users.ank.hmBundles.saarthi-node =
+  flake.neusis.users.ank.bundles.saarthi-node =
     {
       config,
       lib,
@@ -145,7 +145,7 @@ in
 
   # The node's tokens as home secrets (with the `secrets` bundle, where the home has them;
   # ghost001's are its system secrets).
-  flake.neusis.users.ank.hmBundles.saarthi-node-secrets =
+  flake.neusis.users.ank.bundles.saarthi-node-secrets =
     {
       config,
       lib,

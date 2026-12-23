@@ -2,7 +2,7 @@
 {
   flake.neusis.registry.users.anklab = {
     admins = [
-      self.neusis.users.ank.neusisOS
+      self.neusis.users.ank
     ];
 
     regulars = [ ];

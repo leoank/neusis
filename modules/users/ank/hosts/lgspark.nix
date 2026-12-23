@@ -43,11 +43,11 @@ let
     in
     {
       imports = [
-        self.neusis.users.ank.hmBundles.host
+        self.neusis.users.ank.bundles.host
         # the gh login, from the ghauthToken home secret
-        self.neusis.users.ank.hmBundles.gh-token-login
-        self.neusis.users.ank.hmBundles.saarthi-node
-        self.neusis.users.ank.hmBundles.saarthi-node-secrets
+        self.neusis.users.ank.bundles.gh-token-login
+        self.neusis.users.ank.bundles.saarthi-node
+        self.neusis.users.ank.bundles.saarthi-node-secrets
       ];
       ank.host.name = name;
       ank.host.saarthiCtl = ctl;
@@ -153,7 +153,7 @@ let
     };
 in
 {
-  flake.neusis.users.ank.hmBundles = lib.listToAttrs (
+  flake.neusis.users.ank.bundles = lib.listToAttrs (
     map (name: lib.nameValuePair "host-${name}" (bundle name)) sparks
   );
 }

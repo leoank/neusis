@@ -4,7 +4,7 @@
 # seconds; cargo-sweep calls `cargo metadata`, so cargo is on the job's PATH.
 { ... }:
 {
-  flake.neusis.users.ank.hmBundles.cargo-sweep =
+  flake.neusis.users.ank.bundles.cargo-sweep =
     { config, pkgs, ... }:
     let
       log = "${config.home.homeDirectory}/Library/Logs/cargo-sweep.log";

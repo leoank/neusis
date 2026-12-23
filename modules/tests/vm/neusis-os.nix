@@ -1,7 +1,7 @@
 # T3: the fixture NixOS machine, booted as a VM from exactly the module
 # list `mkNeusisOS` assembles (`mkNeusisOSModules`). Proves the whole
 # chain works at runtime: accounts and groups per role, the agenix-seeded
-# initial password, home-manager activation from `machineToBundlesMap`.
+# initial password, home-manager activation from `homes`.
 { self, ... }:
 {
   perSystem =

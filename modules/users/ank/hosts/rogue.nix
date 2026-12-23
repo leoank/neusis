@@ -2,14 +2,14 @@
 # only rogue runs yet.
 { self, inputs, ... }:
 {
-  flake.neusis.users.ank.hmBundles.host-rogue =
+  flake.neusis.users.ank.bundles.host-rogue =
     {
       lib,
       pkgs,
       ...
     }:
     {
-      imports = [ self.neusis.users.ank.hmBundles.host ];
+      imports = [ self.neusis.users.ank.bundles.host ];
       ank.host.name = "rogue";
       # sandhi's TUN (services/sandhi.nix): machines/rogue.nix runs the root helper.
       ank.host.sandhiTun = true;

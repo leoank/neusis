@@ -1,11 +1,11 @@
 # ank's terminal: git, terminals and multiplexers, the shell tools, and his zsh.
 { self, ... }:
 {
-  flake.neusis.users.ank.hmBundles.terminal-life =
+  flake.neusis.users.ank.bundles.terminal-life =
     { config, ... }:
     {
       imports = [
-        self.neusis.users.ank.hmBundles.zsh
+        self.neusis.users.ank.bundles.zsh
       ];
 
       # enable git

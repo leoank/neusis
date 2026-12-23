@@ -9,70 +9,48 @@ let
     types
     ;
 
-  # Per-user metadata. Each `flake.neusis.users.<name>` matches this
-  # shape. `name` from the submodule binder is the attribute key, used
-  # as the default `username`.
+  # A person, belonging to no lab: `flake.neusis.users.<name>`. Labs give access by name.
   userType = types.submodule (
     { name, ... }:
     {
       options = {
-        neusisOS = mkOption {
-          description = "Neusis-managed user metadata.";
-          default = { };
-          type = types.submodule {
-            options = {
-              username = mkOption {
-                type = types.str;
-                default = name;
-                description = "System username. Defaults to the parent attribute name.";
-              };
-              fullName = mkOption {
-                type = types.str;
-                description = "Human-readable full name.";
-              };
-              shell = mkOption {
-                type = types.str;
-                default = "bash";
-                description = "Login shell (e.g. bash, zsh, fish).";
-              };
-              sshKeys = mkOption {
-                type = types.listOf types.path;
-                default = [ ];
-                description = "Public SSH key files authorized for this user.";
-              };
-              machineToBundlesMap = mkOption {
-                type = types.lazyAttrsOf (types.listOf types.deferredModule);
-                default = { };
-                example = lib.literalExpression ''
-                  {
-                    rogue = [ self.neusis.users.ank.hmBundles.darwin
-                              self.neusis.users.ank.hmBundles.dev ];
-                  }
-                '';
-                description = ''
-                  Map from machine hostname to the list of home-manager
-                  module fragments to apply for this user on that host.
-                  Entries are typically references into the user's
-                  `hmBundles`, but any deferred module works.
-
-                  Bundle names are independent of machine names — the
-                  resolver only walks this map; it does not look up a
-                  bundle whose name happens to match the hostname.
-                '';
-              };
-            };
-          };
+        username = mkOption {
+          type = types.str;
+          default = name;
+          description = "System username. Defaults to the attribute name.";
         };
-
-        hmBundles = mkOption {
+        fullName = mkOption {
+          type = types.str;
+          description = "Human-readable full name.";
+        };
+        shell = mkOption {
+          type = types.str;
+          default = "bash";
+          description = "Login shell (e.g. bash, zsh, fish).";
+        };
+        sshKeys = mkOption {
+          type = types.listOf types.path;
+          default = [ ];
+          description = "Public SSH key files authorized for this user.";
+        };
+        bundles = mkOption {
           type = types.lazyAttrsOf types.deferredModule;
           default = { };
           description = ''
-            Named bundles of home-manager module fragments for this
-            user. Bundle names are arbitrary — they need not match
-            machine hostnames. Reference them from
-            `neusisOS.machineToBundlesMap` to select which bundles
-            apply on which machine.
+            Home-manager modules of this user, by any name, to pick from in `homes`.
+          '';
+        };
+        homes = mkOption {
+          type = types.lazyAttrsOf (types.listOf types.deferredModule);
+          default = { };
+          example = lib.literalExpression ''
+            {
+              rogue = with self.neusis.users.ank.bundles; [ darwin dev ];
+            }
+          '';
+          description = ''
+            The home-manager modules this user's home has on each machine, by the machine's
+            name. Usually the user's own `bundles`, but any module works.
           '';
         };
       };
@@ -82,8 +60,8 @@ let
   # Per-lab user grouping by role.
   #
   # Each role list holds *user metadata attrsets* (typically references
-  # to a `flake.neusis.users.<name>.neusisOS` value carrying
-  # `username`, `sshKeys`, `machineToBundlesMap`, …). The earlier
+  # to a `flake.neusis.users.<name>` value carrying
+  # `username`, `sshKeys`, `homes`, …). The earlier
   # `listOf deferredModule` typing here was a bug: `deferredModule`'s
   # merge wraps each value as `{ imports = [orig]; }`, so the account
   # builder saw `username` as missing. `listOf attrs` passes the
@@ -281,7 +259,7 @@ let
           Machines in this lab where neusis manages only users' homes:
           no system configuration, only a standalone home-manager
           configuration `<user>@<host>` for each user with a
-          `machineToBundlesMap.<host>` entry (machines without root,
+          `homes.<host>` entry (machines without root,
           such as a shared cluster's nodes). `hostPubkey` is the
           machine's ssh host key, for the record; nothing is encrypted
           to it.
@@ -424,8 +402,8 @@ let
         description = ''
           Registry of users known to this flake. Attributes merge
           across files — one file can set
-          `flake.neusis.users.ank.neusisOS.fullName` while another
-          sets `flake.neusis.users.ank.neusisOS.sshKeys`.
+          `flake.neusis.users.ank.fullName` while another
+          sets `flake.neusis.users.ank.sshKeys`.
         '';
       };
 

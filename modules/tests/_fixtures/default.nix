@@ -68,7 +68,7 @@ rec {
     fullName = "Alice Fixture";
     shell = "zsh";
     sshKeys = [ ];
-    machineToBundlesMap = {
+    homes = {
       fixture = [ aliceBundle ];
       fixture-darwin = [ aliceBundle ];
     };
@@ -85,7 +85,7 @@ rec {
     fullName = "Bob Fixture";
     shell = "bash";
     sshKeys = [ ];
-    machineToBundlesMap = { };
+    homes = { };
   };
 
   lab = {

@@ -29,7 +29,7 @@
             fullName = "Carol Locked";
             shell = "bash";
             sshKeys = [ ];
-            machineToBundlesMap = { };
+            homes = { };
           }
         ];
       };
@@ -348,7 +348,7 @@
           expected = {
             nixosConfigurations = [ "fixture" ];
             darwinConfigurations = [ "fixture-darwin" ];
-            # bob has no machineToBundlesMap entry, so no home for him.
+            # bob has no homes entry, so no home for him.
             homeConfigurations = [
               "alice@fixture"
               "alice@fixture-darwin"

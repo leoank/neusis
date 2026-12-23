@@ -19,12 +19,12 @@
             imports = [ self.flakeModules.default ];
             systems = [ ];
 
-            flake.neusis.users.alice.neusisOS = {
+            flake.neusis.users.alice = {
               fullName = "Alice Consumer";
               shell = "zsh";
-              machineToBundlesMap.box = [ f.aliceBundle ];
+              homes.box = [ f.aliceBundle ];
             };
-            flake.neusis.registry.users.lab.admins = [ n.users.alice.neusisOS ];
+            flake.neusis.registry.users.lab.admins = [ n.users.alice ];
             flake.neusis.machines.box = {
               system = "x86_64-linux";
               hostPubkey = f.hostPubkey;

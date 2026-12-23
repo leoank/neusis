@@ -5,7 +5,7 @@
   # workstation uses: the language toolchains and TeX, the kitty and wezterm GUIs, the
   # agent CLIs other than Claude Code, and the Playwright MCP server, whose browsers are
   # most of claude-code's closure. Together they were most of the 18 GB home on ghost001.
-  flake.neusis.users.ank.hmBundles.server =
+  flake.neusis.users.ank.bundles.server =
     { lib, pkgs, ... }:
     {
       neusis.supercharged-shell.toolchains.enable = false;

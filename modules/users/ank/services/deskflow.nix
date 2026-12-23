@@ -23,7 +23,7 @@ let
   ];
 in
 {
-  flake.neusis.users.ank.hmBundles.deskflow =
+  flake.neusis.users.ank.bundles.deskflow =
     {
       config,
       lib,

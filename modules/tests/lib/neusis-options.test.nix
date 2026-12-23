@@ -18,7 +18,7 @@
 
       basic = evalOptions [
         {
-          flake.neusis.users.alice.neusisOS.fullName = "Alice Fixture";
+          flake.neusis.users.alice.fullName = "Alice Fixture";
           flake.neusis.machines.box.hostPubkey = f.hostPubkey;
         }
       ];
@@ -27,19 +27,19 @@
       tests.lib-neusis-options = {
         test-user-defaults = {
           expr = {
-            inherit (basic.neusis.users.alice.neusisOS)
+            inherit (basic.neusis.users.alice)
               username
               shell
               sshKeys
-              machineToBundlesMap
+              homes
               ;
-            bundles = basic.neusis.users.alice.hmBundles;
+            bundles = basic.neusis.users.alice.bundles;
           };
           expected = {
             username = "alice";
             shell = "bash";
             sshKeys = [ ];
-            machineToBundlesMap = { };
+            homes = { };
             bundles = { };
           };
         };
@@ -48,15 +48,15 @@
           expr =
             let
               merged = evalOptions [
-                { flake.neusis.users.alice.neusisOS.fullName = "Alice Fixture"; }
-                { flake.neusis.users.alice.neusisOS.shell = "zsh"; }
-                { flake.neusis.users.alice.hmBundles.a = { }; }
-                { flake.neusis.users.alice.hmBundles.b = { }; }
+                { flake.neusis.users.alice.fullName = "Alice Fixture"; }
+                { flake.neusis.users.alice.shell = "zsh"; }
+                { flake.neusis.users.alice.bundles.a = { }; }
+                { flake.neusis.users.alice.bundles.b = { }; }
               ];
             in
             {
-              inherit (merged.neusis.users.alice.neusisOS) fullName shell;
-              bundles = builtins.attrNames merged.neusis.users.alice.hmBundles;
+              inherit (merged.neusis.users.alice) fullName shell;
+              bundles = builtins.attrNames merged.neusis.users.alice.bundles;
             };
           expected = {
             fullName = "Alice Fixture";

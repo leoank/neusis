@@ -24,7 +24,7 @@ let
     { config, ... }:
     {
       imports = [
-        self.neusis.users.ank.hmBundles.host
+        self.neusis.users.ank.bundles.host
         self.homeModules.secrets
       ];
       ank.host.name = name;
@@ -66,7 +66,7 @@ let
     };
 in
 {
-  flake.neusis.users.ank.hmBundles = lib.listToAttrs (
+  flake.neusis.users.ank.bundles = lib.listToAttrs (
     map (name: lib.nameValuePair "host-${name}" (bundle name)) servers
   );
 }

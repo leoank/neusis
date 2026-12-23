@@ -1,6 +1,6 @@
 # System-level homebrew config for darwin hosts. Casks moved to
 # brew-nix (via `flake.homeModules.brew-cask` + the per-user
-# `hmBundles.casks` bundle). Only brews + taps + masApps remain
+# `bundles.casks` bundle). Only brews + taps + masApps remain
 # here — brew-nix is cask-only, so CLI tools that don't have a
 # clean nixpkgs equivalent stay on real homebrew.
 { config, lib, ... }:
@@ -26,7 +26,7 @@
     }) (builtins.attrNames config.nix-homebrew.taps);
 
     # Casks are managed via brew-nix in the per-user `casks`
-    # hmBundle (see `homeModules/brew-cask.nix`). The list below
+    # home bundle (see `homeModules/brew-cask.nix`). The list below
     # is the fallback path for casks brew-nix can't currently
     # build — retry on each `nix flake update brew-nix brew-api`.
     #

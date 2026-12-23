@@ -130,7 +130,7 @@
               ids = c.age.identityPaths;
               key = c.age.rekey.hostPubkey == lib.fileContents ../../secrets/ank/${name}UserKey.pub;
               dir = lib.hasSuffix "/secrets/rekeyed/hm/ank-${name}" (toString c.age.rekey.localStorageDir);
-              # gh logs in with the token secret (hmBundles.gh-token-login)
+              # gh logs in with the token secret (bundles.gh-token-login)
               ghLogin = lib.hasInfix c.age.secrets.ghauthToken.path c.programs.gh.package.drvAttrs.buildCommand;
             }
           ) sparks;

@@ -8,7 +8,7 @@
 {
   # The leoank key as a home secret (the `secrets` bundle), at a fixed path since launchd does
   # not expand agenix's default per-user temporary directory; `nitya-node-<host>` on leoank.
-  flake.neusis.users.ank.hmBundles.nitya-node =
+  flake.neusis.users.ank.bundles.nitya-node =
     { config, ... }:
     {
       imports = [ inputs.nitya.homeModules.node ];

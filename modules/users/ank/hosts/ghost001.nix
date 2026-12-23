@@ -3,8 +3,8 @@
 # secrets, owned by ank (machines/ghost001.nix). The saarthi hub runs here.
 { self, ... }:
 {
-  flake.neusis.users.ank.hmBundles.host-ghost001 = {
-    imports = [ self.neusis.users.ank.hmBundles.host ];
+  flake.neusis.users.ank.bundles.host-ghost001 = {
+    imports = [ self.neusis.users.ank.bundles.host ];
     ank.host = {
       name = "ghost001";
       secrets = "system";

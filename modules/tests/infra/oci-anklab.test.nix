@@ -34,7 +34,7 @@
             data = 100;
             reserved = true;
             backups = false;
-            keys = builtins.length self.neusis.users.ank.neusisOS.sshKeys;
+            keys = builtins.length self.neusis.users.ank.sshKeys;
           };
         };
 

@@ -3,7 +3,7 @@
   # The base of ank's home secrets: agenix-rekey set up with his key (or the machine's user
   # key), the gh token and atuin's sync key and session. Machines that should hold only these
   # (the LMB sparks, hosts/lgspark.nix) take this bundle alone; `secrets` adds the rest.
-  flake.neusis.users.ank.hmBundles.secrets-base =
+  flake.neusis.users.ank.bundles.secrets-base =
     {
       config,
       lib,
@@ -61,7 +61,7 @@
   # survives without `gh auth login` on the machine and keeps the token out of every shell's
   # environment. git's https credential helper goes through gh too. For machines without a
   # login of their own (curiosity's live disk, the LMB sparks).
-  flake.neusis.users.ank.hmBundles.gh-token-login =
+  flake.neusis.users.ank.bundles.gh-token-login =
     { config, pkgs, ... }:
     let
       token = config.age.secrets.ghauthToken.path;
@@ -82,7 +82,7 @@
     };
 
   # Secrets bundle — all of ank's agenix-rekey home secrets (personal tokens).
-  flake.neusis.users.ank.hmBundles.secrets =
+  flake.neusis.users.ank.bundles.secrets =
     {
       config,
       lib,
@@ -91,7 +91,7 @@
     }:
     {
       imports = [
-        self.neusis.users.ank.hmBundles.secrets-base
+        self.neusis.users.ank.bundles.secrets-base
       ];
 
       # ank's code-signing key (neusis-codesign-ank, ADR-0022) on macOS: the home's signing

@@ -106,7 +106,7 @@ in
   # fixed path since launchd does not expand agenix's default per-user temporary directory,
   # or, on ghost001, which has no home secrets, a system secret owned by ank
   # (machines/ghost001.nix), decrypted at activation, before the lingering user services.
-  flake.neusis.users.ank.hmBundles.sandhi =
+  flake.neusis.users.ank.bundles.sandhi =
     {
       config,
       lib,
@@ -197,7 +197,7 @@ in
 
   # The leoank key as a home secret (with the `secrets` bundle, where the home has them;
   # ghost001's is its system secret).
-  flake.neusis.users.ank.hmBundles.sandhi-secrets =
+  flake.neusis.users.ank.bundles.sandhi-secrets =
     {
       config,
       lib,

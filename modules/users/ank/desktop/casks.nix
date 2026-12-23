@@ -8,7 +8,7 @@
 # exclusive on a per-cask basis.
 { self, ... }:
 {
-  flake.neusis.users.ank.hmBundles.casks =
+  flake.neusis.users.ank.bundles.casks =
     { ... }:
     {
       neusis.brew-cask = {

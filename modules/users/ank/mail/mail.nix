@@ -15,7 +15,7 @@
 # EXP-20261106-2s4hg4).
 { self, ... }:
 {
-  flake.neusis.users.ank.hmBundles.mail =
+  flake.neusis.users.ank.bundles.mail =
     {
       config,
       lib,

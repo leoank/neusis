@@ -23,7 +23,7 @@
 # (the `devices` script below says what `prune` deletes).
 { ... }:
 {
-  flake.neusis.users.ank.hmBundles.tailnet-admin =
+  flake.neusis.users.ank.bundles.tailnet-admin =
     {
       config,
       lib,

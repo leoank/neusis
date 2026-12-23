@@ -1,6 +1,6 @@
 # Tests for flake.systemModules.hm-system-init: it turns user registries
 # into `home-manager.users.<name>` entries from each user's
-# machineToBundlesMap.<hostname>, on NixOS and nix-darwin alike.
+# homes.<hostname>, on NixOS and nix-darwin alike.
 { self, ... }:
 {
   perSystem =

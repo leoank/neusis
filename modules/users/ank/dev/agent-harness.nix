@@ -1,7 +1,7 @@
 # ank's coding agents (Claude Code and the others) through the agent-harness home module.
 { self, ... }:
 {
-  flake.neusis.users.ank.hmBundles.agent-harness =
+  flake.neusis.users.ank.bundles.agent-harness =
     {
       config,
       lib,

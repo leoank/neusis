@@ -1,4 +1,4 @@
-# ank: who he is for neusisOS (name, shell, ssh keys) and which home bundles each machine
+# ank: who he is (name, shell, ssh keys) and which home bundles each machine
 # gets. The bundles live beside this file, grouped by topic: shell/ (terminal, git, zsh),
 # dev/ (agents, yajna, neusis tools, cargo-sweep), services/ (saarthi, sandhi, nitya,
 # tailnet admin), desktop/, mail/, secrets.nix and server.nix; keys/ holds his ssh keys.
@@ -8,8 +8,8 @@ let
   nix.neusis.nix.enable = true;
 in
 {
-  # Configuring user for neusisOS
-  flake.neusis.users.ank.neusisOS = {
+  # who he is, and which home each machine gets
+  flake.neusis.users.ank = {
     username = "ank";
     fullName = "Ankur Kumar";
     shell = "zsh";
@@ -24,9 +24,9 @@ in
     # Mapping hm feature bundles to machines: what every machine of ank's gets, then each
     # machine's additions and its host bundle (hosts/<host>.nix), which names the machine for
     # the services and holds what only that machine has.
-    machineToBundlesMap =
+    homes =
       let
-        b = self.neusis.users.ank.hmBundles;
+        b = self.neusis.users.ank.bundles;
         everywhere = [
           nix
           b.kalam-ide

@@ -15,7 +15,7 @@
   # ghost001 (ADR-0050) with the token the hub issued for it, the home secret
   # `yajna<Name>HubToken`, through `sandhi connect` where sandhi has no TUN; and its browser's
   # client token, `yajna<Name>HubClientToken`, is at ~/.config/yajna/hub-client-token.
-  flake.neusis.users.ank.hmBundles.yajna =
+  flake.neusis.users.ank.bundles.yajna =
     {
       config,
       lib,
@@ -87,7 +87,7 @@
   # with a client token reaches each node at /m/<node>/. Its tokens live in its state
   # directory (~/.local/state/yajna/hub): `yajna hub token new node <host>`, `… new client
   # <device> --grant <node>:<notebook>:<read|write>`, `… list`, `… revoke <id>`.
-  flake.neusis.users.ank.hmBundles.yajna-hub =
+  flake.neusis.users.ank.bundles.yajna-hub =
     { pkgs, ... }:
     let
       yajna = inputs.yajna.packages.${pkgs.stdenv.hostPlatform.system}.yajna;

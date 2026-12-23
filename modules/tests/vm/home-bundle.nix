@@ -1,6 +1,6 @@
 # T3: neusis home-manager modules at runtime. alice gets a bundle of
 # supercharged-git / supercharged-shell / terminal-velocity tools through
-# the normal machineToBundlesMap path; the test checks the rendered files
+# the normal homes path; the test checks the rendered files
 # and that the tools run from her profile. Heavy closures (the shell
 # umbrella's toolchains, GUI terminals, agent CLIs) are left out — their
 # wiring is covered at eval level.
@@ -44,7 +44,7 @@
       };
 
       alice = f.alice // {
-        machineToBundlesMap.fixture = [ bundle ];
+        homes.fixture = [ bundle ];
       };
     in
     {

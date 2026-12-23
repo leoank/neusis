@@ -3,7 +3,7 @@
 # gh login.
 { self, ... }:
 {
-  flake.neusis.users.ank.hmBundles.host-curiosity =
+  flake.neusis.users.ank.bundles.host-curiosity =
     {
       config,
       lib,
@@ -12,9 +12,9 @@
     }:
     {
       imports = [
-        self.neusis.users.ank.hmBundles.host
+        self.neusis.users.ank.bundles.host
         # the gh login, from the ghauthToken home secret
-        self.neusis.users.ank.hmBundles.gh-token-login
+        self.neusis.users.ank.bundles.gh-token-login
       ];
       ank.host.name = "curiosity";
       # sandhi's TUN (services/sandhi.nix): machines/curiosity.nix makes sandhi0.

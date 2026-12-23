@@ -2,8 +2,8 @@
 { self, ... }:
 {
   # Creating home manager feature bundles
-  # hmBundles can be named anything and need not match one to one with a machine
-  flake.neusis.users.ank.hmBundles.kalam-ide =
+  # bundles can be named anything and need not match one to one with a machine
+  flake.neusis.users.ank.bundles.kalam-ide =
     { pkgs, ... }:
     {
       home.packages = [
@@ -12,7 +12,7 @@
     };
   # neusis CLI — this flake's own package; added here (not in
   # _packages.nix) because `self` is only in scope at the flake-parts level.
-  flake.neusis.users.ank.hmBundles.neusis-cli =
+  flake.neusis.users.ank.bundles.neusis-cli =
     { pkgs, ... }:
     let
       # `comin-watch`: follow this machine's comin builds live in nix-output-monitor.

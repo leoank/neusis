@@ -1,16 +1,16 @@
-# ank's zsh hmBundle.
+# ank's zsh home bundle.
 # Ported verbatim from `homes/ank/configs/terminal/zsh.nix` into a
 # named bundle so it can be referenced from
-# `flake.neusis.users.ank.neusisOS.machineToBundlesMap.<host>`.
+# `flake.neusis.users.ank.homes.<host>`.
 #
 # To use on a host, add this bundle to that host's entry:
 #
-#   flake.neusis.users.ank.neusisOS.machineToBundlesMap = {
-#     <host> = [ self.neusis.users.ank.hmBundles.zsh ];
+#   flake.neusis.users.ank.homes = {
+#     <host> = [ self.neusis.users.ank.bundles.zsh ];
 #   };
 { ... }:
 {
-  flake.neusis.users.ank.hmBundles.zsh =
+  flake.neusis.users.ank.bundles.zsh =
     {
       config,
       pkgs,

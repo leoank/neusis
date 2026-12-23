@@ -4,7 +4,7 @@
 # machine's host bundle (hosts/<host>.nix) sets it here, with what else differs.
 { ... }:
 {
-  flake.neusis.users.ank.hmBundles.host =
+  flake.neusis.users.ank.bundles.host =
     { lib, ... }:
     {
       options.ank.host = {

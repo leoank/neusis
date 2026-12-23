@@ -326,7 +326,7 @@ in
     # `homes` machines get home configurations only.
     # `homeConfigurations` are keyed `<username>@<hostname>` and
     # produced for every (user, host) pair where the user has a
-    # `machineToBundlesMap.<hostname>` entry.
+    # `homes.<hostname>` entry.
     mkNeusisFlake =
       {
         machineRegistries,
@@ -359,7 +359,7 @@ in
         darwinConfigurations = builtins.listToAttrs (map (mkSystemPair mkNeusisDarwinOS) darwinMachines);
 
         # `<user>@<host> = <hmConfig>` for every user with a
-        # `machineToBundlesMap` entry on this host.
+        # `homes` entry on this host.
         hmPairsFor =
           machine:
           let
@@ -383,7 +383,7 @@ in
           in
           lib.concatMap (
             user:
-            lib.optional (user.machineToBundlesMap ? ${machine.hostname}) (
+            lib.optional (user.homes ? ${machine.hostname}) (
               lib.nameValuePair "${user.username}@${machine.hostname}" (
                 inputs.home-manager.lib.homeManagerConfiguration {
                   pkgs = pkgsFor machine;
@@ -392,7 +392,7 @@ in
                     { imports = lib.attrValues self.neusis.modules.home; }
                     (mkStandaloneDefaults user)
                   ]
-                  ++ user.machineToBundlesMap.${machine.hostname};
+                  ++ user.homes.${machine.hostname};
                 }
               )
             )
