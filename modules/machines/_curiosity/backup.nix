@@ -26,7 +26,7 @@ let
   home = config.users.users.ank.home;
   stamp = "/var/lib/neusis-backup/lab";
   staleDays = 7;
-  inherit (config.neusis.services.auto-update) notify;
+  inherit (config.neusis.auto-update) notify;
 in
 {
   age.secrets.curiosityBackupPassword = {

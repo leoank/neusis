@@ -27,11 +27,10 @@
         extra:
         t.evalNixos {
           modules = [
-            inputs.comin.nixosModules.comin
             self.nixosModules.auto-update
             {
               networking.hostName = "fixture";
-              neusis.services.auto-update = settings;
+              neusis.auto-update = settings;
             }
             extra
           ];
@@ -41,11 +40,10 @@
         extra:
         t.evalDarwin {
           modules = [
-            inputs.comin.darwinModules.comin
             self.darwinModules.auto-update
             {
               networking.hostName = "fixture-darwin";
-              neusis.services.auto-update = settings;
+              neusis.auto-update = settings;
             }
             extra
           ];
@@ -93,7 +91,7 @@
           let
             cfg = darwin {
               homebrew.enable = true;
-              neusis.services.auto-update.notify = {
+              neusis.auto-update.notify = {
                 environmentFile = "/run/agenix/autoUpdateNotify";
                 emailFrom = "bot@example.com";
                 emailTo = [ "alice@example.com" ];
@@ -132,7 +130,7 @@
         };
 
         test-build-timeout-reaches-comin = {
-          expr = (nixos { neusis.services.auto-update.buildTimeout = 7200; }).services.comin.buildTimeout;
+          expr = (nixos { neusis.auto-update.buildTimeout = 7200; }).services.comin.buildTimeout;
           expected = 7200;
         };
 
@@ -180,7 +178,7 @@
         test-darwin-signing-runs-a-signed-comin =
           let
             cfg = darwin {
-              neusis.services.auto-update.darwin.signing.enable = true;
+              neusis.auto-update.darwin.signing.enable = true;
               neusis.signing = {
                 keyFile = "/run/agenix/neusisCodesignSystem";
                 certFile = ../_fixtures/placeholder.age;
@@ -250,7 +248,7 @@
             let
               pre = (darwin { }).system.activationScripts.preActivation.text;
               post = (darwin { }).system.activationScripts.postActivation.text;
-              withCheck = (darwin { neusis.services.auto-update.url = lib.mkForce "https://github.com/o/r.git"; }).system.activationScripts.preActivation.text;
+              withCheck = (darwin { neusis.auto-update.url = lib.mkForce "https://github.com/o/r.git"; }).system.activationScripts.preActivation.text;
             in
             {
               sets = lib.hasInfix ''nix-env -p /nix/var/nix/profiles/system --set "$neusisActivating"'' pre;
@@ -291,7 +289,7 @@
         test-notifications-instantiate = {
           expr =
             (summary (nixos {
-              neusis.services.auto-update.notify = {
+              neusis.auto-update.notify = {
                 environmentFile = "/run/agenix/autoUpdateNotify";
                 emailFrom = "bot@example.com";
                 emailTo = [ "alice@example.com" ];
@@ -303,7 +301,7 @@
         test-no-signers-warns-and-skips-the-check = {
           expr =
             let
-              cfg = nixos { neusis.services.auto-update.signers = lib.mkForce [ ]; };
+              cfg = nixos { neusis.auto-update.signers = lib.mkForce [ ]; };
             in
             {
               signersChecked = cfg.services.comin.sshAllowedSignersPath != null;
@@ -320,7 +318,7 @@
         test-switch-check-on-github = {
           expr =
             let
-              github.neusis.services.auto-update.url = lib.mkForce "https://github.com/o/r.git";
+              github.neusis.auto-update.url = lib.mkForce "https://github.com/o/r.git";
               n = nixos github;
               d = darwin github;
               check = lib.hasInfix "neusis-auto-update-switch-check";
@@ -341,13 +339,12 @@
           };
         };
 
-        # Without comin's module the module still evaluates (the docs site
-        # loads every darwinModule together, comin not among them), and
-        # enabling it names the missing import.
-        test-without-comin = {
+        # The module brings comin's own module for the platform: imported alone it evaluates,
+        # and enabled it has the service.
+        test-brings-comin-itself = {
           expr =
             let
-              bare =
+              alone =
                 extra:
                 t.evalDarwin {
                   modules = [
@@ -358,19 +355,17 @@
                 };
             in
             {
-              disabled = t.failedAssertions (bare { });
-              enabled = t.failedAssertions (bare { neusis.services.auto-update = settings; });
+              disabled = (alone { }).services.comin.enable;
+              enabled = (alone { neusis.auto-update = settings; }).services.comin.enable;
             };
           expected = {
-            disabled = [ ];
-            enabled = [
-              "neusis.services.auto-update needs comin's module: import inputs.comin.darwinModules.comin next to it."
-            ];
+            disabled = false;
+            enabled = true;
           };
         };
 
         test-disabled-leaves-comin-off = {
-          expr = (nixos { neusis.services.auto-update.enable = lib.mkForce false; }).services.comin.enable;
+          expr = (nixos { neusis.auto-update.enable = lib.mkForce false; }).services.comin.enable;
           expected = false;
         };
       };

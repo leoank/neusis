@@ -12,7 +12,6 @@
         host: extra:
         t.evalNixos {
           modules = [
-            inputs.comin.nixosModules.comin
             self.nixosModules.auto-update
             self.neusis.features.agnostic.auto-update
             { networking.hostName = host; }
@@ -24,7 +23,6 @@
         host:
         t.evalDarwin {
           modules = [
-            inputs.comin.darwinModules.comin
             self.darwinModules.auto-update
             self.neusis.features.agnostic.auto-update
             { networking.hostName = host; }
@@ -34,7 +32,7 @@
       summary =
         cfg:
         let
-          au = cfg.neusis.services.auto-update;
+          au = cfg.neusis.auto-update;
         in
         {
           inherit (au)
@@ -81,7 +79,7 @@
         };
 
         test-a-machine-can-poll-faster = {
-          expr = (onNixos "ghost001" { neusis.services.auto-update.pollPeriod = 10; }).services.comin.remotes;
+          expr = (onNixos "ghost001" { neusis.auto-update.pollPeriod = 10; }).services.comin.remotes;
           expected = map (r: r // { poller.period = 10; }) (onNixos "ghost001" { }).services.comin.remotes;
         };
 

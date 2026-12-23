@@ -181,7 +181,7 @@ and then skips the deploy as already done. **Deployer**'s `Operation` is
    `self.neusis.features.agnostic.auto-update`; for failure emails set
    `age.secrets.autoUpdateNotify.rekeyFile =
    ../secrets/common/auto-update-notify.age` and
-   `neusis.services.auto-update.notify.environmentFile =
+   `neusis.auto-update.notify.environmentFile =
    config.age.secrets.autoUpdateNotify.path`, then `agenix rekey` (stage
    the rekeyed file).
 3. Push, and **wait until the group's branch contains that commit**

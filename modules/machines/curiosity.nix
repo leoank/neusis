@@ -73,7 +73,6 @@ in
           self.neusis.features.agnostic.distributed-builds
           self.nixosModules.tailscale
           self.neusis.features.agnostic.anklab_mesh
-          inputs.comin.nixosModules.comin
           self.nixosModules.auto-update
           self.neusis.features.agnostic.auto-update
           # the lab's Ceph share through its SMB gateway
@@ -309,11 +308,11 @@ in
           mountPoint = "/mnt/lmb/cephfs";
         };
         age.secrets.autoUpdateNotify.rekeyFile = ../secrets/common/auto-update-notify.age;
-        neusis.services.auto-update.notify.environmentFile = config.age.secrets.autoUpdateNotify.path;
+        neusis.auto-update.notify.environmentFile = config.age.secrets.autoUpdateNotify.path;
         # comin here also deploys heads signed on curiosity (pushed to testing-curiosity); added to
         # the registry signers, which are all every other host trusts. CI promotes only heads the
         # registry signers signed, so deploy/canary never moves to a commit signed here.
-        neusis.services.auto-update.signers = [
+        neusis.auto-update.signers = [
           {
             principal = "ank@leoank.me";
             key = lib.concatStringsSep " " (

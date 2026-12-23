@@ -1,16 +1,11 @@
 # Pull-based auto-updates with comin (docs/auto-update-spec.md §9).
 #
 # Registers `flake.systemModules.auto-update`, re-exported as
-# `nixosModules.auto-update` and `darwinModules.auto-update`. It
-# configures comin but does not import it: comin's module is
-# platform-specific and an import cannot depend on the platform, so the
-# machine imports it, as with agenix:
+# `nixosModules.auto-update` and `darwinModules.auto-update`. It imports
+# comin's module for the platform itself:
 #
-#   imports = [
-#     inputs.comin.<nixos|darwin>Modules.comin
-#     self.<nixos|darwin>Modules.auto-update
-#   ];
-#   neusis.services.auto-update = {
+#   imports = [ self.<nixos|darwin>Modules.auto-update ];
+#   neusis.auto-update = {
 #     enable = true;
 #     url = "https://github.com/leoank/neusis.git";
 #     branch = "deploy/canary";
@@ -65,7 +60,7 @@
       ...
     }:
     let
-      cfg = config.neusis.services.auto-update;
+      cfg = config.neusis.auto-update;
       system = pkgs.stdenv.hostPlatform.system;
 
       # Homebrew's owner on darwin hosts that manage it: `brew` refuses to
@@ -116,7 +111,8 @@
         [core]
            hooksPath = /dev/null
       '';
-      cominConfigYaml = (import "${inputs.comin}/nix/comin-config.nix" { inherit config pkgs lib; }).cominConfigYaml;
+      cominConfigYaml =
+        (import "${inputs.comin}/nix/comin-config.nix" { inherit config pkgs lib; }).cominConfigYaml;
 
       allowedSignersFile = pkgs.writeText "neusis-allowed-signers" (
         self.neusis.lib.autoUpdate.allowedSigners cfg.signers
@@ -195,9 +191,12 @@
       };
     in
     {
-      imports = [ self.systemModules.signing ];
+      imports = [
+        inputs.comin."${_class}Modules".comin
+        self.systemModules.signing
+      ];
 
-      options.neusis.services.auto-update = {
+      options.neusis.auto-update = {
         enable = lib.mkEnableOption "pull-based auto-updates from a git branch (comin)";
 
         url = lib.mkOption {
@@ -299,141 +298,125 @@
         };
       };
 
-      # Everything comin-related is defined only when comin's module is
-      # imported: a definition of an undeclared option fails even under a
-      # false mkIf, which would break evaluating this module alone (the
-      # docs site does). Enabling it without comin fails an assertion.
       config = lib.mkIf cfg.enable (
         {
-          assertions = [
-            {
-              assertion = options ? services.comin;
-              message = "neusis.services.auto-update needs comin's module: import inputs.comin.${
-                if _class == "darwin" then "darwinModules" else "nixosModules"
-              }.comin next to it.";
-            }
-          ];
-        }
-        // lib.optionalAttrs (options ? services.comin) (
-          {
-            warnings = lib.optional (cfg.signers == [ ]) ''
-              neusis.services.auto-update: no signers, so comin deploys any
-              commit on ${cfg.branch}. Set `signers` to require signed heads.
-            '';
+          warnings = lib.optional (cfg.signers == [ ]) ''
+            neusis.auto-update: no signers, so comin deploys any
+            commit on ${cfg.branch}. Set `signers` to require signed heads.
+          '';
 
-            services.comin = {
-              enable = true;
-              # comin's own module prefers `pkgs.comin` (mkDefault); pin the
-              # binary to the flake the module comes from so the two agree on
-              # the config schema even once nixpkgs carries an older comin.
-              package = cominPackage;
-              remotes = [
-                {
-                  name = "origin";
-                  inherit (cfg) url;
-                  branches = {
-                    main.name = cfg.branch;
-                  }
-                  # Darwin has no `test`: there is no boot entry to leave alone, and
-                  # nix-darwin's activate-system daemon, reloaded during activation,
-                  # re-applies the system profile, so a test deployment put the old
-                  # /etc and user profile back (rogue, 2026-11-19). The testing branch
-                  # deploys with `switch` there.
-                  // lib.optionalAttrs (_class == "darwin") {
-                    testing.operation = "switch";
-                  };
-                  poller.period = cfg.pollPeriod;
+          services.comin = {
+            enable = true;
+            # comin's own module prefers `pkgs.comin` (mkDefault); pin the
+            # binary to the flake the module comes from so the two agree on
+            # the config schema even once nixpkgs carries an older comin.
+            package = cominPackage;
+            remotes = [
+              {
+                name = "origin";
+                inherit (cfg) url;
+                branches = {
+                  main.name = cfg.branch;
                 }
-              ];
-              inherit (cfg) buildTimeout;
-              sshAllowedSignersPath = lib.mkIf (cfg.signers != [ ]) "${allowedSignersFile}";
-              postDeploymentCommand = lib.getExe hook;
-              # One try per commit: comin's default retries a failed build for ever.
-              buildAttemptsLimit = 1;
-              # comin's default group, `users`, is not on Darwin, where its socket, and so
-              # `comin status` and `suspend`, then silently never come up.
-              grpc = lib.optionalAttrs (_class == "darwin") { unix_socket_group = "admin"; };
-            };
-          }
-          // lib.optionalAttrs (options ? system.preSwitchChecks) {
-            system.preSwitchChecks.neusis-auto-update = lib.mkIf (githubRepo != null) "${switchCheck}";
-          }
-          // lib.optionalAttrs (_class == "darwin") {
-            system.activationScripts.preActivation.text = lib.mkMerge [
-              (lib.mkIf (githubRepo != null) (lib.mkBefore "${switchCheck}\n"))
-              # The boot profile follows what is activated (see the header): before the
-              # launchd step can reload activate-system, after the switch check. An activation
-              # that fails points it back, so only one that got through everything keeps it;
-              # one that is killed keeps the new system, as darwin-rebuild does. A manual
-              # darwin-rebuild has set the profile already, and this does nothing.
-              ''
-                if [ -z "''${DRY_RUN:-}" ]; then
-                  neusisBootWas=$(readlink -f /nix/var/nix/profiles/system)
-                  neusisActivating=$(readlink -f "$systemConfig")
-                  if [ "$neusisBootWas" != "$neusisActivating" ]; then
-                    echo "pointing the system profile at $neusisActivating, so a reboot keeps it" >&2
-                    ${config.nix.package}/bin/nix-env -p /nix/var/nix/profiles/system --set "$neusisActivating"
-                    neusisBootBack() {
-                      neusisRc=$?
-                      if [ "$neusisRc" -ne 0 ]; then
-                        echo "activation failed ($neusisRc): pointing the system profile back at $neusisBootWas" >&2
-                        ${config.nix.package}/bin/nix-env -p /nix/var/nix/profiles/system --set "$neusisBootWas"
-                      fi
-                    }
-                    trap neusisBootBack EXIT
-                  fi
-                fi
-              ''
+                # Darwin has no `test`: there is no boot entry to leave alone, and
+                # nix-darwin's activate-system daemon, reloaded during activation,
+                # re-applies the system profile, so a test deployment put the old
+                # /etc and user profile back (rogue, 2026-11-19). The testing branch
+                # deploys with `switch` there.
+                // lib.optionalAttrs (_class == "darwin") {
+                  testing.operation = "switch";
+                };
+                poller.period = cfg.pollPeriod;
+              }
             ];
+            inherit (cfg) buildTimeout;
+            sshAllowedSignersPath = lib.mkIf (cfg.signers != [ ]) "${allowedSignersFile}";
+            postDeploymentCommand = lib.getExe hook;
+            # One try per commit: comin's default retries a failed build for ever.
+            buildAttemptsLimit = 1;
+            # comin's default group, `users`, is not on Darwin, where its socket, and so
+            # `comin status` and `suspend`, then silently never come up.
+            grpc = lib.optionalAttrs (_class == "darwin") { unix_socket_group = "admin"; };
+          };
+        }
+        // lib.optionalAttrs (_class == "nixos") {
+          system.preSwitchChecks.neusis-auto-update = lib.mkIf (githubRepo != null) "${switchCheck}";
+        }
+        // lib.optionalAttrs (_class == "darwin") {
+          system.activationScripts.preActivation.text = lib.mkMerge [
+            (lib.mkIf (githubRepo != null) (lib.mkBefore "${switchCheck}\n"))
+            # The boot profile follows what is activated (see the header): before the
+            # launchd step can reload activate-system, after the switch check. An activation
+            # that fails points it back, so only one that got through everything keeps it;
+            # one that is killed keeps the new system, as darwin-rebuild does. A manual
+            # darwin-rebuild has set the profile already, and this does nothing.
+            ''
+              if [ -z "''${DRY_RUN:-}" ]; then
+                neusisBootWas=$(readlink -f /nix/var/nix/profiles/system)
+                neusisActivating=$(readlink -f "$systemConfig")
+                if [ "$neusisBootWas" != "$neusisActivating" ]; then
+                  echo "pointing the system profile at $neusisActivating, so a reboot keeps it" >&2
+                  ${config.nix.package}/bin/nix-env -p /nix/var/nix/profiles/system --set "$neusisActivating"
+                  neusisBootBack() {
+                    neusisRc=$?
+                    if [ "$neusisRc" -ne 0 ]; then
+                      echo "activation failed ($neusisRc): pointing the system profile back at $neusisBootWas" >&2
+                      ${config.nix.package}/bin/nix-env -p /nix/var/nix/profiles/system --set "$neusisBootWas"
+                    fi
+                  }
+                  trap neusisBootBack EXIT
+                fi
+              fi
+            ''
+          ];
 
-            # comin runs the activation as its own child. When the plist
-            # changes (any comin, config or nixpkgs bump), nix-darwin's
-            # activation unloads comin first, and launchd then kills comin's
-            # whole process group, the activation with it: the new plist is
-            # never loaded and comin stays down (rogue, 2026-11-17). With the
-            # group abandoned only comin stops; the activation, writing to
-            # comin's log file, goes on to copy and load the new plist,
-            # which starts the new comin, as systemd does on NixOS.
-            # ADR-0022: the machine's signing job signs each comin build into the copy the
-            # daemon runs, then reloads comin onto it. A comin update changes that job, so it
-            # reruns; that activation has already restarted comin on the old copy (the
-            # daemon's environment names the build too), so it is reloaded once more.
-            neusis.signing.programs.comin = lib.mkIf signing.enable {
-              inherit (signing) identifier;
-              program = cominBinary;
-              restart = [ "com.github.nlewo.comin" ];
-            };
-            launchd.daemons.comin.command = lib.mkIf signing.enable (lib.mkForce "");
+          # comin runs the activation as its own child. When the plist
+          # changes (any comin, config or nixpkgs bump), nix-darwin's
+          # activation unloads comin first, and launchd then kills comin's
+          # whole process group, the activation with it: the new plist is
+          # never loaded and comin stays down (rogue, 2026-11-17). With the
+          # group abandoned only comin stops; the activation, writing to
+          # comin's log file, goes on to copy and load the new plist,
+          # which starts the new comin, as systemd does on NixOS.
+          # ADR-0022: the machine's signing job signs each comin build into the copy the
+          # daemon runs, then reloads comin onto it. A comin update changes that job, so it
+          # reruns; that activation has already restarted comin on the old copy (the
+          # daemon's environment names the build too), so it is reloaded once more.
+          neusis.signing.programs.comin = lib.mkIf signing.enable {
+            inherit (signing) identifier;
+            program = cominBinary;
+            restart = [ "com.github.nlewo.comin" ];
+          };
+          launchd.daemons.comin.command = lib.mkIf signing.enable (lib.mkForce "");
 
-            launchd.daemons.comin.serviceConfig = {
-              AbandonProcessGroup = true;
-              ProgramArguments = lib.mkIf signing.enable (
-                [ config.neusis.signing.programs.comin.path ]
-                ++ lib.optional config.services.comin.debug "--debug"
-                ++ [
-                  "run"
-                  "--config"
-                  "${cominConfigYaml}"
+          launchd.daemons.comin.serviceConfig = {
+            AbandonProcessGroup = true;
+            ProgramArguments = lib.mkIf signing.enable (
+              [ config.neusis.signing.programs.comin.path ]
+              ++ lib.optional config.services.comin.debug "--debug"
+              ++ [
+                "run"
+                "--config"
+                "${cominConfigYaml}"
+              ]
+            );
+            EnvironmentVariables = {
+              # nix-darwin's activate-user calls grep (comin's module puts
+              # only nix, git and openssh on PATH).
+              PATH = lib.mkForce (
+                lib.makeBinPath [
+                  config.nix.package
+                  pkgs.git
+                  pkgs.openssh
+                  pkgs.gnugrep
                 ]
               );
-              EnvironmentVariables = {
-                # nix-darwin's activate-user calls grep (comin's module puts
-                # only nix, git and openssh on PATH).
-                PATH = lib.mkForce (
-                  lib.makeBinPath [
-                    config.nix.package
-                    pkgs.git
-                    pkgs.openssh
-                    pkgs.gnugrep
-                  ]
-                );
-                GIT_CONFIG_SYSTEM = lib.mkIf signing.enable "${cominGitConfig}";
-                # the build the copy should be, so a comin update changes the plist
-                NEUSIS_COMIN_BUILD = lib.mkIf signing.enable cominBinary;
-              };
+              GIT_CONFIG_SYSTEM = lib.mkIf signing.enable "${cominGitConfig}";
+              # the build the copy should be, so a comin update changes the plist
+              NEUSIS_COMIN_BUILD = lib.mkIf signing.enable cominBinary;
             };
-          }
-        )
+          };
+        }
       );
     };
 }

@@ -44,7 +44,7 @@ in
   # comin deploys `nixosConfigurations.curiosity`, the installed system: switching the live
   # disk to it would mount a disk layout the stick does not have. The stick is rebuilt and
   # rewritten instead.
-  neusis.services.auto-update.enable = lib.mkForce false;
+  neusis.auto-update.enable = lib.mkForce false;
   # Nothing on a live disk is worth backing up, and its snapshots would age out the laptop's.
   systemd.timers.restic-backups-lab.enable = lib.mkForce false;
   systemd.timers.backup-lab-stale.enable = lib.mkForce false;

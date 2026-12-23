@@ -71,7 +71,6 @@
           # auto-updates: comin follows ghost001's deploy group (stable,
           # a day behind rogue) and testing-ghost001, deploys signed heads
           # only, and emails failures (docs/auto-update-guide.md).
-          inputs.comin.nixosModules.comin
           self.nixosModules.auto-update
           self.neusis.features.agnostic.auto-update
           self.nixosModules.disk-alert
@@ -87,7 +86,7 @@
         ];
 
         age.secrets.autoUpdateNotify.rekeyFile = ../secrets/common/auto-update-notify.age;
-        neusis.services.auto-update.notify.environmentFile = config.age.secrets.autoUpdateNotify.path;
+        neusis.auto-update.notify.environmentFile = config.age.secrets.autoUpdateNotify.path;
 
         # Warn before a disk fills, through the same channels as deploy failures. /boot at
         # 60%: with one GRUB entry it holds one ~90 MB kernel (36%), and a switch to a new
@@ -100,7 +99,7 @@
             "/srv" = 85;
           };
           notify = {
-            inherit (config.neusis.services.auto-update.notify)
+            inherit (config.neusis.auto-update.notify)
               environmentFile
               ntfyUrl
               emailFrom

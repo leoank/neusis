@@ -53,11 +53,10 @@
 
           nodes.machine = {
             imports = [
-              inputs.comin.nixosModules.comin
               self.nixosModules.auto-update
             ];
 
-            neusis.services.auto-update = {
+            neusis.auto-update = {
               enable = true;
               url = "/var/lib/neusis-repo";
               branch = "deploy/canary";

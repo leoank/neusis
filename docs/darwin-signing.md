@@ -33,7 +33,7 @@ Programs signed on rogue:
 | Program | Runs as | Grant | Registered by | Key |
 |---|---|---|---|---|
 | kanata | root daemon | Input Monitoring | `neusis.services.kanata.darwin.signing` | system |
-| comin | root daemon | App Management | `neusis.services.auto-update.darwin.signing` | system |
+| comin | root daemon | App Management | `neusis.auto-update.darwin.signing` | system |
 | saarthi's node | ank's agent | Local Network | the `saarthi-node-secrets` bundle (`users/ank/services/saarthi.nix`) | ank's |
 | sandhi | ank's agent | Local Network | the `sandhi` bundle (`users/ank/services/sandhi.nix`) | ank's |
 | deskflow-core | ank's agent | Accessibility | `neusis.deskflow.darwin.signing` (`users/ank/services/deskflow.nix`) | ank's |
@@ -146,7 +146,7 @@ Then switch. Check:
 home-manager copies GUI apps into `~/Applications/Home Manager Apps`. Once an app there has
 run, macOS locks it, and only a process with App Management may change it; comin's root
 daemon has none, so a deploy that updated an opened app failed in the copy (2026-12-08).
-With `neusis.services.auto-update.darwin.signing`, the system's signing job signs comin as
+With `neusis.auto-update.darwin.signing`, the system's signing job signs comin as
 `dev.leoank.comin` into `/Library/Application Support/neusis/signed/dev.leoank.comin/comin`,
 and comin's daemon starts that copy directly, with the git config and PATH comin's wrapper
 would set; after signing a new build the job reloads comin onto it.

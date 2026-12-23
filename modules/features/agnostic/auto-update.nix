@@ -1,20 +1,18 @@
 # Auto-updates for anklab hosts (agnostic feature, config-only).
 #
-# Points `neusis.services.auto-update` at this repo: the host follows the
+# Points `neusis.auto-update` at this repo: the host follows the
 # branch of the anklab deploy group it is in
 # (`registry.deployGroups.anklab`), deploys only heads signed by an
 # anklab signer (`registry.signers.anklab`) and mails failures from
-# ghcibot@leoank.me to leoank98@gmail.com. The modules are imported by
-# the machine, per platform:
+# ghcibot@leoank.me to leoank98@gmail.com. The machine imports the module:
 #
 #   imports = [
-#     inputs.comin.<nixos|darwin>Modules.comin
 #     self.<nixos|darwin>Modules.auto-update
 #     self.neusis.features.agnostic.auto-update
 #   ];
 #
 # A host outside every group fails an assertion. Notifications stay off
-# until the machine sets `neusis.services.auto-update.notify.environmentFile`
+# until the machine sets `neusis.auto-update.notify.environmentFile`
 # (the agenix secret with POSTMARK_API_KEY, and NTFY_TOPIC in phase 2);
 # the deploy log is written regardless. Success pings go to ntfy only, so
 # they are off until ntfy exists (docs/auto-update-spec.md §6.4).
@@ -56,7 +54,7 @@
         # gives every commit its own generation, even one that only touches docs.
         system.configurationRevision = lib.mkDefault (self.rev or self.dirtyRev or null);
 
-        neusis.services.auto-update = {
+        neusis.auto-update = {
           enable = true;
           url = "https://github.com/leoank/neusis.git";
           signers = self.neusis.registry.signers.anklab;

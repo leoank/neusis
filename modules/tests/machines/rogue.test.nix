@@ -531,14 +531,14 @@
             }) cfg.services.comin.remotes;
             signers =
               cfg.services.comin.sshAllowedSignersPath != null
-              && cfg.neusis.services.auto-update.signers == self.neusis.registry.signers.anklab;
-            notify = cfg.neusis.services.auto-update.notify.environmentFile;
-            emailTo = cfg.neusis.services.auto-update.notify.emailTo;
+              && cfg.neusis.auto-update.signers == self.neusis.registry.signers.anklab;
+            notify = cfg.neusis.auto-update.notify.environmentFile;
+            emailTo = cfg.neusis.auto-update.notify.emailTo;
             # comin's daemon has no App Management permission (2026-11-01).
             appManagementCheck = cfg.home-manager.users.ank.targets.darwin.copyApps.enableChecks;
             # so comin runs a signed copy, granted App Management once, that survives its
             # rebuilds (ADR-0022, EXP-20261209-0daxns)
-            cominSigned = cfg.neusis.services.auto-update.darwin.signing.enable && cfg.neusis.signing.programs ? comin;
+            cominSigned = cfg.neusis.auto-update.darwin.signing.enable && cfg.neusis.signing.programs ? comin;
             cominSignKey = cfg.neusis.signing.keyFile;
           };
           expected = {

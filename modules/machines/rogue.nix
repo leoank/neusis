@@ -39,7 +39,6 @@
           # auto-updates: comin follows rogue's deploy group (canary),
           # deploys signed heads only, and emails failures
           # (docs/auto-update-spec.md).
-          inputs.comin.darwinModules.comin
           self.darwinModules.auto-update
           self.neusis.features.agnostic.auto-update
           # anvesana's monitoring daemon on :9478, scraped by ghost001's metrics hub.
@@ -60,7 +59,7 @@
           "anklab-iroh.internal"
         ];
         age.secrets.autoUpdateNotify.rekeyFile = ../secrets/common/auto-update-notify.age;
-        neusis.services.auto-update.notify.environmentFile = config.age.secrets.autoUpdateNotify.path;
+        neusis.auto-update.notify.environmentFile = config.age.secrets.autoUpdateNotify.path;
         # The system's programs that hold a grant run copies signed with
         # neusis-codesign-system, so the grants survive rebuilds (ADR-0022, ADR-0033,
         # docs/darwin-signing.md). The key is root-only; one job signs them all.
@@ -74,7 +73,7 @@
         # comin: home-manager's app copies need App Management, which its root daemon lacks,
         # so a deploy that updated an app macOS had locked failed (2026-12-08). Granted once
         # to the signed copy, it survives comin rebuilds (EXP-20261209-0daxns).
-        neusis.services.auto-update.darwin.signing.enable = true;
+        neusis.auto-update.darwin.signing.enable = true;
         # LMB Ceph: macOS mounts it under /Volumes; /Volumes/lmb/cephfs links there. The password
         # is the LMB account's, the mail bundle's home secret (no copy in the keychain). Mounted
         # on demand (`smb-lmb-cephfs mount` / `umount`): kept mounted, every network change that
