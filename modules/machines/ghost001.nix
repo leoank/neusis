@@ -38,35 +38,28 @@
           # anklab's tailnets (cslab default, leoank switchable): the one ank's machines
           # and their saarthi nodes use.
           self.neusis.features.agnostic.anklab_mesh
-          # saarthi hub (the saarthi flake's module) + self-hosted ntfy,
-          # reachable over the tailnet.
-          inputs.saarthi.nixosModules.saarthi-hub
-          self.neusis.features.nixos.saarthi-hub
-          # nitya's token probe (nitya EXP-20261123-bhfz49): the nitya flake's module,
-          # fed the age.secrets.nitya* below, every 6 hours.
-          inputs.nitya.nixosModules.token-probe
-          self.neusis.features.nixos.nitya-token-probe
-          # nitya's server (nitya ADR-0016): `nitya` on leoank, fed the two secrets below.
-          inputs.nitya.nixosModules.server
-          self.neusis.features.nixos.nitya-server
-          # sandhi0 for ank's sandhi, its route and rule, and leoank's domain routed to its
-          # DNS through resolved (users/ank/services/sandhi.nix, sandhi ADR-0010).
-          inputs.sandhi.nixosModules.sandhi
-          self.neusis.features.nixos.sandhi
-          # the relay anklab-iroh's members are homed on, sandhi-iroh.leoank.me (TCP 443 and
-          # UDP 7842 open in oci-anklab; users/ank/services/sandhi.nix)
-          inputs.sandhi.nixosModules.sandhi-relay
-          self.neusis.features.nixos.sandhi-relay
-          # ank's sandhi is on anklab-iroh here: its own names for that backend's peers
-          { networking.sandhi.domains = [ "anklab-iroh.internal" ]; }
-          # a peer relay for leoank, so rogue and the sparks skip the shared DERP
-          # (EXP-20261211-kdyfte; UDP 40000 open in oci-anklab)
-          self.neusis.features.nixos.leoank-peer-relay
           # auto-updates: comin follows ghost001's deploy group (stable,
           # a day behind rogue) and testing-ghost001, deploys signed heads
           # only, and emails failures (docs/auto-update-guide.md).
           self.neusis.features.agnostic.auto-update
         ];
+
+        # What the fleet runs here. The saarthi hub, with a self-hosted ntfy, reachable over the
+        # tailnet; nitya's server (nitya ADR-0016), `nitya` on leoank, and its token probe every 6
+        # hours (nitya EXP-20261123-bhfz49), fed the age.secrets.nitya* below.
+        rebelfleet.saarthi-hub.enable = true;
+        rebelfleet.nitya.server.enable = true;
+        rebelfleet.nitya.token-probe.enable = true;
+        # sandhi0 for ank's sandhi, its route and rule, and leoank's domain routed to its DNS
+        # through resolved; and the relay anklab-iroh's members are homed on, sandhi-iroh.leoank.me
+        # (TCP 443 and UDP 7842 open in oci-anklab). users/ank/services/sandhi.nix.
+        rebelfleet.sandhi.enable = true;
+        rebelfleet.sandhi.relay.enable = true;
+        # ank's sandhi is on anklab-iroh here: its own names for that backend's peers
+        networking.sandhi.domains = [ "anklab-iroh.internal" ];
+        # a peer relay for leoank, so rogue and the sparks skip the shared DERP
+        # (EXP-20261211-kdyfte; UDP 40000 open in oci-anklab)
+        rebelfleet.leoank-peer-relay.enable = true;
 
         age.secrets.autoUpdateNotify.rekeyFile = ../secrets/common/auto-update-notify.age;
         neusis.auto-update.notify.environmentFile = config.age.secrets.autoUpdateNotify.path;

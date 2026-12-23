@@ -21,6 +21,18 @@
           expected = darwin [ ];
         };
 
+        # and so do the flake's own, which the builders import beside them (flake.neusis.modules)
+        test-this-flakes-modules-change-nothing-until-enabled = {
+          expr = {
+            nixos = nixos (lib.attrValues self.neusis.modules.nixos) == nixos [ ];
+            darwin = darwin (lib.attrValues self.neusis.modules.darwin) == darwin [ ];
+          };
+          expected = {
+            nixos = true;
+            darwin = true;
+          };
+        };
+
         # The comparison sees a module that acts on import.
         test-a-module-that-acts-is-caught = {
           expr = nixos [ { environment.etc.acted.text = ""; } ] == nixos [ ];

@@ -68,12 +68,6 @@ in
           self.neusis.features.agnostic.anklab_mesh
           self.neusis.features.agnostic.auto-update
           inputs.bootvine.nixosModules.default
-          # sandhi0 for ank's sandhi, its route and rule, and leoank's domain routed to its
-          # DNS through resolved (users/ank/services/sandhi.nix, sandhi ADR-0010).
-          inputs.sandhi.nixosModules.sandhi
-          self.neusis.features.nixos.sandhi
-          # ank's sandhi is on anklab-iroh here: its own names for that backend's peers
-          { networking.sandhi.domains = [ "anklab-iroh.internal" ]; }
         ];
 
         # ---------------------------------------------------------------- boot
@@ -284,6 +278,11 @@ in
         users.users.root.hashedPasswordFile = config.age.secrets.commonInitialHashedPassword.path;
 
         # ---------------------------------------------------------------- neusis services
+        # sandhi0 for ank's sandhi, its route and rule, and leoank's domain routed to its DNS
+        # through resolved (users/ank/services/sandhi.nix, sandhi ADR-0010); and ank's sandhi is
+        # on anklab-iroh here: its own names for that backend's peers.
+        rebelfleet.sandhi.enable = true;
+        networking.sandhi.domains = [ "anklab-iroh.internal" ];
         # LMB Ceph at /mnt/lmb/cephfs, mounted on first access. The password is the LMB account's
         # (the same file rogue's mail uses), as a system secret here: root reads it to write the
         # cifs credentials file.

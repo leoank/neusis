@@ -1,7 +1,7 @@
-# Tests for flake.neusis.features.nixos.nitya-token-probe: it turns on nitya's token
+# Tests for rebelfleet.nitya.token-probe: it turns on nitya's token
 # probe with the four nitya agenix secrets as systemd credentials, every 6 hours, as a
 # dynamic user. agenix is stubbed (the machine test exercises it with agenix present).
-{ self, inputs, ... }:
+{ self, ... }:
 {
   perSystem =
     { lib, ... }:
@@ -32,25 +32,30 @@
             );
           };
           # the four secrets a machine defines (ghost001 does)
-          config.age.secrets = lib.genAttrs [
-            "nityaGoogleClient"
-            "nityaGoogleToken"
-            "nityaMicrosoftToken"
-            "nityaICloudToken"
-          ] (_: { rekeyFile = ./nitya-token-probe.test.nix; });
+          config.age.secrets =
+            lib.genAttrs
+              [
+                "nityaGoogleClient"
+                "nityaGoogleToken"
+                "nityaMicrosoftToken"
+                "nityaICloudToken"
+              ]
+              (_: {
+                rekeyFile = ./nitya-token-probe.test.nix;
+              });
         };
       cfg = t.evalNixos {
         system = "aarch64-linux";
         modules = [
           stubAgenix
-          inputs.nitya.nixosModules.token-probe
-          self.neusis.features.nixos.nitya-token-probe
+          self.neusis.modules.nixos.nitya
+          { rebelfleet.nitya.token-probe.enable = true; }
         ];
       };
       s = cfg.systemd.services.nitya-token-probe.serviceConfig;
     in
     {
-      tests.feature-nixos-nitya-token-probe = {
+      tests.fleet-nitya-token-probe = {
         test-wires-probe-to-agenix-secrets = {
           expr = {
             on = cfg.services.nitya-token-probe.enable;

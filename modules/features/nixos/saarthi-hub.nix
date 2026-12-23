@@ -1,10 +1,8 @@
-# Neusis feature: the saarthi hub, wired for ank's fleet (NixOS).
+# `rebelfleet.saarthi-hub`: the saarthi hub, wired for ank's fleet (NixOS).
 #
 # The hub's module comes from the saarthi flake, its source of truth (saarthi
-# ADR-0041): a machine imports `inputs.saarthi.nixosModules.saarthi-hub` (the
-# service) and `self.neusis.features.nixos.saarthi-hub` (this), and needs the
-# secrets service enabled (for agenix) — see machines/ghost001.nix. This feature
-# adds what is the fleet's own: the data volume, the agenix token secrets, and a
+# ADR-0041). A machine that enables this needs `neusis.secrets` (for agenix) —
+# see machines/ghost001.nix. It adds what is the fleet's own: the data volume, the agenix token secrets, and a
 # self-hosted ntfy the hub pushes through.
 #
 # Secrets (edit with `agenix edit modules/secrets/ank/<name>.age`, then
@@ -39,7 +37,7 @@
 # timer; tailscaled re-issues it only when it nears expiry, and the hub re-reads the
 # files hourly. Passkeys are bound to that origin: keep the name. Enrol with
 # `saarthi ctl admin enrol <person>`, and open the page by that exact name only.
-{ ... }:
+{ inputs, ... }:
 {
   # The saarthi flake: the hub and node modules and the `saarthi` and
   # `saarthi-hub` binaries. ank's node bundle and the agent harness read it too;
@@ -49,8 +47,14 @@
     inputs.nixpkgs.follows = "nixpkgs-unstable";
   };
 
-  flake.neusis.features.nixos.saarthi-hub =
-    { config, pkgs, ... }:
+  flake.neusis.modules.nixos.saarthi-hub =
+    {
+      config,
+      options,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       dataDir = "/srv/saarthi";
       # the admin page's name on the host's tailnet (runxi's MagicDNS domain)
@@ -91,108 +95,120 @@
       '';
     in
     {
-      age.secrets.saarthiNodeTokens = {
-        rekeyFile = ../../secrets/ank/saarthiNodeTokens.age;
-        owner = "saarthi-hub";
-        group = "saarthi-hub";
-      };
-      age.secrets.saarthiClientTokens = {
-        rekeyFile = ../../secrets/ank/saarthiClientTokens.age;
-        owner = "saarthi-hub";
-        group = "saarthi-hub";
-      };
-      # The hub's own identity on ank's leoank tailnet (`saarthi-hub` there, saarthi
-      # ADR-0048), where the nodes join with the same anklab key; readable by the service.
-      age.secrets.saarthiHubTailnetKey = {
-        rekeyFile = ../../secrets/anklab/leoankTsAuthKey.age;
-        owner = "saarthi-hub";
-        group = "saarthi-hub";
-      };
-      age.secrets.saarthiClaudeTokens = {
-        rekeyFile = ../../secrets/ank/saarthiClaudeTokens.age;
-        owner = "saarthi-hub";
-        group = "saarthi-hub";
-      };
-      # agenix-rekey's own `hex` generator makes 24 bytes; the hub wants 32
-      age.secrets.saarthiSecretsKey = {
-        rekeyFile = ../../secrets/ank/saarthiSecretsKey.age;
-        generator.script = { pkgs, ... }: "${pkgs.openssl}/bin/openssl rand -hex 32";
-        owner = "saarthi-hub";
-        group = "saarthi-hub";
-      };
+      imports = [ inputs.saarthi.nixosModules.saarthi-hub ];
 
-      services.saarthi-hub = {
-        enable = true;
-        # Persist the SQLite record on the data volume (survives
-        # reprovisioning); reachable over the tailnet only.
-        inherit dataDir;
-        listen = "0.0.0.0:7700";
-        openFirewall = false;
-        # and as `saarthi-hub:7700` on the leoank tailnet, where ank's nodes are
-        tailnets.leoank.authKeyFile = config.age.secrets.saarthiHubTailnetKey.path;
-        nodeTokensFile = config.age.secrets.saarthiNodeTokens.path;
-        clientTokensFile = config.age.secrets.saarthiClientTokens.path;
-        claudeTokensFile = config.age.secrets.saarthiClaudeTokens.path;
-        secretsKeyFile = config.age.secrets.saarthiSecretsKey.path;
-        # a throwaway Haiku turn per Claude account about every half hour keeps
-        # every account's usage fresh (saarthi ADR-0043); ghost001 allows headless
-        # sessions and has no Claude login of its own
-        usageProbeNode = "ghost001";
-        ntfy = "http://127.0.0.1:2586/saarthi";
-        # opened on tailscale0 below, not by the module's openFirewall
-        admin = {
-          listen = "0.0.0.0:${toString adminPort}";
-          origin = "https://${adminName}:${toString adminPort}";
-          certFile = "${dataDir}/admin.crt";
-          keyFile = "${dataDir}/admin.key";
-        };
-      };
-      networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ adminPort ];
+      options.rebelfleet.saarthi-hub.enable = lib.mkEnableOption "the saarthi hub for ank's fleet";
 
-      # the admin page's certificate, before the hub's first start and daily after
-      systemd.services.saarthi-hub-admin-cert = {
-        description = "TLS certificate for the saarthi hub's admin page";
-        after = [
-          "tailscaled.service"
-          "network-online.target"
-        ];
-        wants = [ "network-online.target" ];
-        unitConfig.RequiresMountsFor = dataDir;
-        serviceConfig = {
-          Type = "oneshot";
-          ExecStart = adminCert;
-          # and a later try if it still fails (tailscale down longer, the CA unreachable)
-          Restart = "on-failure";
-          RestartSec = 30;
-        };
-        unitConfig.StartLimitIntervalSec = 600;
-        unitConfig.StartLimitBurst = 5;
-      };
-      systemd.timers.saarthi-hub-admin-cert = {
-        wantedBy = [ "timers.target" ];
-        timerConfig = {
-          OnCalendar = "daily";
-          RandomizedDelaySec = "1h";
-          Persistent = true;
-        };
-      };
-      systemd.services.saarthi-hub.wants = [ "saarthi-hub-admin-cert.service" ];
-      systemd.services.saarthi-hub.after = [ "saarthi-hub-admin-cert.service" ];
+      config = lib.mkIf config.rebelfleet.saarthi-hub.enable (
+        {
+          services.saarthi-hub = {
+            enable = true;
+            # Persist the SQLite record on the data volume (survives
+            # reprovisioning); reachable over the tailnet only.
+            inherit dataDir;
+            listen = "0.0.0.0:7700";
+            openFirewall = false;
+            # and as `saarthi-hub:7700` on the leoank tailnet, where ank's nodes are
+            tailnets.leoank.authKeyFile = config.age.secrets.saarthiHubTailnetKey.path;
+            nodeTokensFile = config.age.secrets.saarthiNodeTokens.path;
+            clientTokensFile = config.age.secrets.saarthiClientTokens.path;
+            claudeTokensFile = config.age.secrets.saarthiClaudeTokens.path;
+            secretsKeyFile = config.age.secrets.saarthiSecretsKey.path;
+            # a throwaway Haiku turn per Claude account about every half hour keeps
+            # every account's usage fresh (saarthi ADR-0043); ghost001 allows headless
+            # sessions and has no Claude login of its own
+            usageProbeNode = "ghost001";
+            ntfy = "http://127.0.0.1:2586/saarthi";
+            # opened on tailscale0 below, not by the module's openFirewall
+            admin = {
+              listen = "0.0.0.0:${toString adminPort}";
+              origin = "https://${adminName}:${toString adminPort}";
+              certFile = "${dataDir}/admin.crt";
+              keyFile = "${dataDir}/admin.key";
+            };
+          };
+          networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ adminPort ];
 
-      # `+`: runs as root, outside the service's sandbox, before the hub starts.
-      systemd.services.saarthi-hub.serviceConfig.ExecStartPre = [ "+${migrate}" ];
+          # the admin page's certificate, before the hub's first start and daily after
+          systemd.services.saarthi-hub-admin-cert = {
+            description = "TLS certificate for the saarthi hub's admin page";
+            after = [
+              "tailscaled.service"
+              "network-online.target"
+            ];
+            wants = [ "network-online.target" ];
+            unitConfig.RequiresMountsFor = dataDir;
+            serviceConfig = {
+              Type = "oneshot";
+              ExecStart = adminCert;
+              # and a later try if it still fails (tailscale down longer, the CA unreachable)
+              Restart = "on-failure";
+              RestartSec = 30;
+            };
+            unitConfig.StartLimitIntervalSec = 600;
+            unitConfig.StartLimitBurst = 5;
+          };
+          systemd.timers.saarthi-hub-admin-cert = {
+            wantedBy = [ "timers.target" ];
+            timerConfig = {
+              OnCalendar = "daily";
+              RandomizedDelaySec = "1h";
+              Persistent = true;
+            };
+          };
+          systemd.services.saarthi-hub.wants = [ "saarthi-hub-admin-cert.service" ];
+          systemd.services.saarthi-hub.after = [ "saarthi-hub-admin-cert.service" ];
 
-      # Self-hosted ntfy for push. base-url is the tailnet name so the
-      # phone can register UnifiedPush endpoints and subscribe; no auth,
-      # single operator on a private tailnet.
-      services.ntfy-sh = {
-        enable = true;
-        settings = {
-          base-url = "http://ghost001:2586";
-          listen-http = ":2586";
-          behind-proxy = false;
-          auth-default-access = "read-write";
-        };
-      };
+          # `+`: runs as root, outside the service's sandbox, before the hub starts.
+          systemd.services.saarthi-hub.serviceConfig.ExecStartPre = [ "+${migrate}" ];
+
+          # Self-hosted ntfy for push. base-url is the tailnet name so the
+          # phone can register UnifiedPush endpoints and subscribe; no auth,
+          # single operator on a private tailnet.
+          services.ntfy-sh = {
+            enable = true;
+            settings = {
+              base-url = "http://ghost001:2586";
+              listen-http = ":2586";
+              behind-proxy = false;
+              auth-default-access = "read-write";
+            };
+          };
+        }
+        # a machine without agenix has no `age` option to define, even under a false condition
+        // lib.optionalAttrs (options ? age) {
+          age.secrets = {
+            saarthiNodeTokens = {
+              rekeyFile = ../../secrets/ank/saarthiNodeTokens.age;
+              owner = "saarthi-hub";
+              group = "saarthi-hub";
+            };
+            saarthiClientTokens = {
+              rekeyFile = ../../secrets/ank/saarthiClientTokens.age;
+              owner = "saarthi-hub";
+              group = "saarthi-hub";
+            };
+            # The hub's own identity on ank's leoank tailnet (`saarthi-hub` there, saarthi
+            # ADR-0048), where the nodes join with the same anklab key; readable by the service.
+            saarthiHubTailnetKey = {
+              rekeyFile = ../../secrets/anklab/leoankTsAuthKey.age;
+              owner = "saarthi-hub";
+              group = "saarthi-hub";
+            };
+            saarthiClaudeTokens = {
+              rekeyFile = ../../secrets/ank/saarthiClaudeTokens.age;
+              owner = "saarthi-hub";
+              group = "saarthi-hub";
+            };
+            # agenix-rekey's own `hex` generator makes 24 bytes; the hub wants 32
+            saarthiSecretsKey = {
+              rekeyFile = ../../secrets/ank/saarthiSecretsKey.age;
+              generator.script = { pkgs, ... }: "${pkgs.openssl}/bin/openssl rand -hex 32";
+              owner = "saarthi-hub";
+              group = "saarthi-hub";
+            };
+          };
+        }
+      );
     };
 }

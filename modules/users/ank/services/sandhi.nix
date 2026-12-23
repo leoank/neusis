@@ -18,11 +18,10 @@
 # Where the host bundle sets `ank.host.sandhiTun`, every port of every leoank peer is reached
 # by its real name by any program (sandhi phase 2): sandhi's DNS answers leoank's domain with
 # an address in 198.19.0.0/16 and its TUN carries the flows. That needs root, given by
-# sandhi's system modules (sandhi ADR-0010) with the `sandhi` features below: on Linux
+# sandhi's system modules (sandhi ADR-0010) through `rebelfleet.sandhi.enable`: on Linux
 # `sandhi0`, its route and rule, and resolved sending the domain to sandhi's DNS (resolved
 # must be on); on darwin the root helper's launchd daemon, which hands sandhi a `utun` and
-# keeps /etc/resolver/<domain>. A machine imports both, `inputs.sandhi.nixosModules.sandhi`
-# or `darwinModules.sandhi` and the feature.
+# keeps /etc/resolver/<domain>.
 #
 # mosh to a peer by name goes through sandhi too (sandhi phase 3, EXP-20261211-c4ywwn): every
 # machine forwards UDP 60001-60010 to itself, where mosh-server listens, and has mosh; where
@@ -39,24 +38,32 @@
 # backend (sandhi ADR-0014): sandhi to sandhi by endpoint id, with no control server and never
 # through a tailnet. Each machine's key is a secret of its own, `<host>SandhiIrohKey`, made by
 # `EDITOR="sandhi key new" agenix edit` (its id, printed then, goes in `irohRoster`); the relay
-# every member is homed on is ghost001's, `sandhi-iroh.leoank.me` (the `sandhi-relay` feature
+# every member is homed on is ghost001's, `sandhi-iroh.leoank.me` (`rebelfleet.sandhi.relay`
 # below, serving only the roster's ids). The same forwards as on leoank but yajna's hub;
 # `ssh rogue.anklab-iroh`, and where the TUN is, `rogue.anklab-iroh.internal` for any program
 # once the machine routes `anklab-iroh.internal` to sandhi (machines/<host>.nix).
-{ self, ... }:
+{ self, inputs, ... }:
 let
   # leoank's MagicDNS domain, so `<peer>.tail73031.ts.net` goes through sandhi; one list for
   # the daemon and the system's DNS routing, which must agree.
   domains = [ "tail73031.ts.net" ];
-  system = {
-    networking.sandhi = {
-      enable = true;
-      user = "ank";
-      # and sandhi's own names for leoank's peers, `<peer>.leoank.internal` (sandhi ADR-0012):
-      # the system's routing only, as sandhi owns the zone for its `leoank` backend
-      domains = domains ++ [ "leoank.internal" ];
+  system =
+    upstream:
+    { config, lib, ... }:
+    {
+      imports = [ upstream ];
+
+      options.rebelfleet.sandhi.enable = lib.mkEnableOption "what ank's sandhi needs from root for its TUN";
+
+      config.networking.sandhi = lib.mkIf config.rebelfleet.sandhi.enable {
+        enable = true;
+        user = "ank";
+        # and sandhi's own names for leoank's peers, `<peer>.leoank.internal` (sandhi ADR-0012):
+        # the system's routing only, as sandhi owns the zone for its `leoank` backend. First,
+        # before those a machine adds.
+        domains = lib.mkBefore (domains ++ [ "leoank.internal" ]);
+      };
     };
-  };
   # anklab-iroh's members by endpoint id (`sandhi key id`), and the relay they are homed on
   irohRoster = {
     rogue = "0e76836163af7826a7100587213d8acb41a4e45279ff2aa8ddc41a1e672b79e1";
@@ -222,21 +229,26 @@ in
       };
     };
 
-  # What sandhi's TUN needs from root, for ank's sandhi on the machines that import it.
-  flake.neusis.features.nixos.sandhi = system;
-  flake.neusis.features.darwin.sandhi = system;
+  # What sandhi's TUN needs from root, for ank's sandhi on the machines that enable it.
+  flake.neusis.modules.nixos.sandhi = system inputs.sandhi.nixosModules.sandhi;
+  flake.neusis.modules.darwin.sandhi = system inputs.sandhi.darwinModules.sandhi;
 
-  # The relay anklab-iroh's members are homed on (sandhi's `nixosModules.sandhi-relay`, which
-  # the machine imports too): `https://sandhi-iroh.leoank.me/`, a DNS-only record to the
+  # The relay anklab-iroh's members are homed on (sandhi's `nixosModules.sandhi-relay`): `https://sandhi-iroh.leoank.me/`, a DNS-only record to the
   # machine (infra/cloudflare-leoank.nix), with a Let's Encrypt certificate of its own, TCP 443
   # and UDP 7842 open (infra/oci-anklab.nix), for the roster's ids only.
-  flake.neusis.features.nixos.sandhi-relay = {
-    services.sandhi-relay = {
-      enable = true;
-      url = "https://${irohRelay}/";
-      contact = "ank@leoank.me";
-      allow = builtins.attrValues irohRoster;
-      openFirewall = true;
+  flake.neusis.modules.nixos.sandhi-relay =
+    { config, lib, ... }:
+    {
+      imports = [ inputs.sandhi.nixosModules.sandhi-relay ];
+
+      options.rebelfleet.sandhi.relay.enable = lib.mkEnableOption "the relay of the anklab-iroh backend";
+
+      config.services.sandhi-relay = lib.mkIf config.rebelfleet.sandhi.relay.enable {
+        enable = true;
+        url = "https://${irohRelay}/";
+        contact = "ank@leoank.me";
+        allow = builtins.attrValues irohRoster;
+        openFirewall = true;
+      };
     };
-  };
 }

@@ -1,9 +1,9 @@
-# Tests for flake.neusis.features.nixos.saarthi-hub: it turns on the hub
+# Tests for rebelfleet.saarthi-hub: it turns on the hub
 # (the saarthi flake's module) with the data volume and the local ntfy,
 # points the token flags at the agenix secret paths, and copies the
 # record over from /srv/rc2s2 before the first start. agenix is stubbed
 # (the real machine test exercises it with agenix present).
-{ self, inputs, ... }:
+{ self, ... }:
 {
   perSystem =
     {
@@ -54,8 +54,8 @@
         system = "aarch64-linux";
         modules = [
           stubAgenix
-          inputs.saarthi.nixosModules.saarthi-hub
-          self.neusis.features.nixos.saarthi-hub
+          self.neusis.modules.nixos.saarthi-hub
+          { rebelfleet.saarthi-hub.enable = true; }
           { services.saarthi-hub.package = fakePkg; }
         ];
       };
@@ -64,7 +64,7 @@
       pre = builtins.head s.ExecStartPre;
     in
     {
-      tests.feature-nixos-saarthi-hub = {
+      tests.fleet-saarthi-hub = {
         test-wires-hub-and-ntfy = {
           expr = {
             hubOn = cfg.services.saarthi-hub.enable;
@@ -95,7 +95,8 @@
               "--admin-listen 0.0.0.0:7701 --admin-origin https://${cfg.networking.hostName}.tail27b080.ts.net:7701"
               + " --admin-cert /srv/saarthi/admin.crt --admin-key /srv/saarthi/admin.key"
             ) e;
-            adminOptions = cfg.services.saarthi-hub.admin.listen != null && cfg.services.saarthi-hub.extraArgs == [ ];
+            adminOptions =
+              cfg.services.saarthi-hub.admin.listen != null && cfg.services.saarthi-hub.extraArgs == [ ];
             adminPortOnTailnet = cfg.networking.firewall.interfaces.tailscale0.allowedTCPPorts;
             certTimer = cfg.systemd.timers.saarthi-hub-admin-cert.timerConfig.OnCalendar;
             hubAfterCert = builtins.elem "saarthi-hub-admin-cert.service" cfg.systemd.services.saarthi-hub.after;

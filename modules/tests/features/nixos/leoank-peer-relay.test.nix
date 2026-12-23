@@ -1,4 +1,4 @@
-# Tests for flake.neusis.features.nixos.leoank-peer-relay: a second, relay-only tailscaled on
+# Tests for rebelfleet.leoank-peer-relay: a second, relay-only tailscaled on
 # leoank (userspace, state in memory, its own socket), joined with the machine's leoank key and
 # serving peer relays on UDP 40000, which the host firewall opens (EXP-20261211-kdyfte).
 { self, ... }:
@@ -30,7 +30,8 @@
         system = "aarch64-linux";
         modules = [
           stubAgenix
-          self.neusis.features.nixos.leoank-peer-relay
+          self.neusis.modules.nixos.leoank-peer-relay
+          { rebelfleet.leoank-peer-relay.enable = true; }
           { networking.hostName = "box1"; }
         ];
       };
@@ -38,7 +39,7 @@
       up = svc.postStart;
     in
     {
-      tests.feature-nixos-leoank-peer-relay = {
+      tests.fleet-leoank-peer-relay = {
         test-relay-only-tailscaled = {
           expr = {
             daemon = lib.all (f: lib.hasInfix f svc.serviceConfig.ExecStart) [

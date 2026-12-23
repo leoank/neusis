@@ -52,10 +52,6 @@
           # deploys signed heads only, and emails failures
           # (docs/auto-update-spec.md).
           self.neusis.features.agnostic.auto-update
-          # sandhi's root helper for ank's sandhi: a utun for its TUN and leoank's domain
-          # routed to its DNS (users/ank/services/sandhi.nix, sandhi ADR-0010).
-          inputs.sandhi.darwinModules.sandhi
-          self.neusis.features.darwin.sandhi
         ];
         neusis.darwin-defaults.enable = true;
         neusis.remote-access.enable = true;
@@ -73,6 +69,9 @@
         system.keyboard.remapCapsLockToEscape = true;
         neusis.kanata.enable = true;
 
+        # sandhi's root helper for ank's sandhi: a utun for its TUN and leoank's domain
+        # routed to its DNS (users/ank/services/sandhi.nix, sandhi ADR-0010).
+        rebelfleet.sandhi.enable = true;
         # ank's sandhi is on runxi too here (hosts/rogue.nix): its own names for runxi's peers
         # go to sandhi, runxi's domain stays with tailscaled (sandhi ADR-0003, ADR-0012).
         networking.sandhi.domains = [

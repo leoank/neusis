@@ -1,4 +1,4 @@
-# Neusis feature: a Tailscale peer relay for anklab's leoank tailnet, on a NixOS host with a
+# `rebelfleet.leoank-peer-relay`: a Tailscale peer relay for anklab's leoank tailnet, on a NixOS host with a
 # public address (EXP-20261211-kdyfte).
 #
 # rogue and the LMB sparks reach each other over leoank (sandhi) only through Tailscale's shared
@@ -15,7 +15,7 @@
 # Its own CLI: `tailscale --socket=/run/tailscale-relay-leoank/tailscaled.sock status`.
 { ... }:
 {
-  flake.neusis.features.nixos.leoank-peer-relay =
+  flake.neusis.modules.nixos.leoank-peer-relay =
     {
       config,
       lib,
@@ -28,33 +28,37 @@
       ts = "${pkgs.tailscale}/bin/tailscale --socket=${sock}";
     in
     {
-      networking.firewall.allowedUDPPorts = [ port ];
+      options.rebelfleet.leoank-peer-relay.enable = lib.mkEnableOption "a peer relay on anklab's leoank tailnet";
 
-      systemd.services.tailscale-relay-leoank = {
-        description = "Tailscale peer relay on anklab's leoank tailnet";
-        wantedBy = [ "multi-user.target" ];
-        wants = [ "network-online.target" ];
-        after = [ "network-online.target" ];
-        # the daemon's socket appears once it listens; then join and serve relays
-        postStart = ''
-          for _ in $(seq 60); do [ -S ${sock} ] && break; sleep 0.5; done
-          ${ts} up --auth-key=file:${config.age.secrets.sandhiLeoankTsAuthKey.path} --hostname=relay-${config.networking.hostName} --accept-dns=false
-          ${ts} set --relay-server-port=${toString port}
-        '';
-        serviceConfig = {
-          ExecStart = lib.concatStringsSep " " [
-            "${pkgs.tailscale}/bin/tailscaled"
-            "--tun=userspace-networking"
-            "--state=mem:"
-            "--statedir=/var/lib/tailscale-relay-leoank"
-            "--socket=${sock}"
-            # its own WireGuard port, any; the relay listens on `port`
-            "--port=0"
-          ];
-          StateDirectory = "tailscale-relay-leoank";
-          RuntimeDirectory = "tailscale-relay-leoank";
-          Restart = "on-failure";
-          RestartSec = 10;
+      config = lib.mkIf config.rebelfleet.leoank-peer-relay.enable {
+        networking.firewall.allowedUDPPorts = [ port ];
+
+        systemd.services.tailscale-relay-leoank = {
+          description = "Tailscale peer relay on anklab's leoank tailnet";
+          wantedBy = [ "multi-user.target" ];
+          wants = [ "network-online.target" ];
+          after = [ "network-online.target" ];
+          # the daemon's socket appears once it listens; then join and serve relays
+          postStart = ''
+            for _ in $(seq 60); do [ -S ${sock} ] && break; sleep 0.5; done
+            ${ts} up --auth-key=file:${config.age.secrets.sandhiLeoankTsAuthKey.path} --hostname=relay-${config.networking.hostName} --accept-dns=false
+            ${ts} set --relay-server-port=${toString port}
+          '';
+          serviceConfig = {
+            ExecStart = lib.concatStringsSep " " [
+              "${pkgs.tailscale}/bin/tailscaled"
+              "--tun=userspace-networking"
+              "--state=mem:"
+              "--statedir=/var/lib/tailscale-relay-leoank"
+              "--socket=${sock}"
+              # its own WireGuard port, any; the relay listens on `port`
+              "--port=0"
+            ];
+            StateDirectory = "tailscale-relay-leoank";
+            RuntimeDirectory = "tailscale-relay-leoank";
+            Restart = "on-failure";
+            RestartSec = 10;
+          };
         };
       };
     };

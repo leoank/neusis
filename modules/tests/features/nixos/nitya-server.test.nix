@@ -1,7 +1,7 @@
-# Tests for flake.neusis.features.nixos.nitya-server: it turns on nitya's server with the
+# Tests for rebelfleet.nitya.server: it turns on nitya's server with the
 # leoank auth key, the delegate key and the Google client as systemd credentials from the
 # three nitya agenix secrets. agenix is stubbed (the machine test exercises it with agenix present).
-{ self, inputs, ... }:
+{ self, ... }:
 {
   perSystem =
     { lib, ... }:
@@ -28,24 +28,29 @@
             );
           };
           # the three secrets a machine defines (ghost001 does)
-          config.age.secrets = lib.genAttrs [
-            "nityaServerTsAuthKey"
-            "nityaDelegateKey"
-            "nityaGoogleClient"
-          ] (_: { rekeyFile = ./nitya-server.test.nix; });
+          config.age.secrets =
+            lib.genAttrs
+              [
+                "nityaServerTsAuthKey"
+                "nityaDelegateKey"
+                "nityaGoogleClient"
+              ]
+              (_: {
+                rekeyFile = ./nitya-server.test.nix;
+              });
         };
       cfg = t.evalNixos {
         system = "aarch64-linux";
         modules = [
           stubAgenix
-          inputs.nitya.nixosModules.server
-          self.neusis.features.nixos.nitya-server
+          self.neusis.modules.nixos.nitya
+          { rebelfleet.nitya.server.enable = true; }
         ];
       };
       s = cfg.systemd.services.nitya-server.serviceConfig;
     in
     {
-      tests.feature-nixos-nitya-server = {
+      tests.fleet-nitya-server = {
         test-wires-server-to-agenix-secrets = {
           expr = {
             on = cfg.services.nitya-server.enable;
