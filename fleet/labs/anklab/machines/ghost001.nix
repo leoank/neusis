@@ -5,7 +5,7 @@
 # bootstrap ghost001` — see docs/history/cloud-terranix-spec.md §5.
 #
 # The host key was generated ahead of time: the private half lives
-# encrypted to the master identity under modules/secrets/bootstrap/ghost001/
+# encrypted to the master identity under fleet/secrets/bootstrap/ghost001/
 # (pushed at bootstrap), the public half is `hostPubkey` here, so
 # `agenix rekey` can prepare this host's secrets before it exists.
 { self, ... }:
@@ -53,7 +53,6 @@
         # a peer relay for leoank, so rogue and the sparks skip the shared DERP
         # (EXP-20261211-kdyfte; UDP 40000 open in oci-anklab)
         rebelfleet.leoank-peer-relay.enable = true;
-
 
         # Warn before a disk fills, through the same channels as deploy failures. /boot at
         # 60%: with one GRUB entry it holds one ~90 MB kernel (36%), and a switch to a new
@@ -249,7 +248,6 @@
           uid = 992;
         };
         users.groups.victoriametrics.gid = 990;
-
 
         # Connector for the tunnel declared in fleet/infra/cloudflare-leoank.nix
         # (remotely-managed ingress, so adding a public service never

@@ -11,7 +11,7 @@ Every `flake-parts` module gets a perconfigured `pkgs` based on the configuratio
 
 # Modules inside the modules folder
 
-Directories and names of the files are inconsequential. The only thing that matters is the flake module declarations inside each file. We have standard flake outputs and some non-standard flake outputs. The non-standard ones are under `flake.neusis`, declared in `modules/core/schema.nix` so that they can be written from several files.
+What a file declares decides what the flake outputs, not where it is. Places still mean something: a capability has one directory, named like its options and its export, and a test's group is its path. We have standard flake outputs and some non-standard flake outputs. The non-standard ones are under `flake.neusis`, declared in `modules/core/schema.nix` so that they can be written from several files.
 
 - standard outputs: nixosModules, packages, shells, nixosConfigurations
 - non-standard: `neusis.{users,labs,modules,lib}`

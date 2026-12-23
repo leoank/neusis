@@ -71,8 +71,9 @@ Conventions that matter:
   in their home bundle. It also holds that a capability's directory, export and options
   share one name (M1).
 - **Machine files and home bundles only enable things and set data**: the builders
-  import every module (ADR-0041). Imported by name, since they act on import:
-  `secrets` (systems and homes), `oci-guest`, `mac-app-util`.
+  import every module (ADR-0041). The builders add `secrets` to every system
+  of a lab that has them. Imported by name, since they act on import: `secrets` in a home
+  (one without a key of its own cannot have it), `oci-guest`, `mac-app-util`.
 - **The fleet's own modules** (`rebelfleet.*`) go in `flake.neusis.modules.{nixos,darwin,home}`.
 - **Secrets**: agenix-rekey. Edit with `agenix edit fleet/secrets/<x>.age`,
   then `agenix rekey`; commit the rekeyed files under `fleet/secrets/rekeyed/`.

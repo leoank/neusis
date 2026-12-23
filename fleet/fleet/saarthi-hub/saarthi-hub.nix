@@ -5,7 +5,7 @@
 # see fleet/labs/anklab/machines/ghost001.nix. It adds what is the fleet's own: the data volume, the agenix token secrets, and a
 # self-hosted ntfy the hub pushes through.
 #
-# Secrets (edit with `agenix edit modules/secrets/ank/<name>.age`, then
+# Secrets (edit with `agenix edit fleet/secrets/ank/<name>.age`, then
 # `agenix rekey`):
 #   saarthiNodeTokens    file of `<node name> <token>` lines
 #   saarthiClientTokens  file of `<client name> <token>` lines

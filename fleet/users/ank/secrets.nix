@@ -20,7 +20,7 @@
       };
 
       # Placeholder tokens — fill real values with
-      # `agenix edit modules/secrets/ank/<name>.age`.
+      # `agenix edit fleet/secrets/ank/<name>.age`.
       age.secrets.ghauthToken.rekeyFile = ../../secrets/ank/ghauthToken.age;
 
       # atuin sync (atuin 18.15): every machine shares one account session and one

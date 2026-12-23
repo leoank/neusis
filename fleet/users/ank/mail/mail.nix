@@ -4,7 +4,7 @@
 #
 # Passwords are agenix secrets at stable paths under ~/.config/mail (a quoted
 # launchd argument does not expand darwin's default $(getconf …) path). Fill
-# them with `agenix edit modules/secrets/ank/<name>.age`, then `agenix rekey`:
+# them with `agenix edit fleet/secrets/ank/<name>.age`, then `agenix rekey`:
 #   mailGmail   a Google app password for leoank98@gmail.com
 #   mailMigadu  the Migadu mailbox password for ank@leoank.me
 #   mailMrclmb  the MRC LMB password for kumar

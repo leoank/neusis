@@ -177,12 +177,9 @@ and then skips the deploy as already done. **Deployer**'s `Operation` is
 ## Enrolling a machine
 
 1. Set `deployGroup` in its machine file.
-2. There, set `neusis.auto-update.enable`; for failure emails also
-   `age.secrets.autoUpdateNotify.rekeyFile =
-   ../secrets/common/auto-update-notify.age` and
-   `neusis.auto-update.notify.environmentFile =
-   config.age.secrets.autoUpdateNotify.path`, then `agenix rekey` (stage
-   the rekeyed file).
+2. There, set `neusis.auto-update.enable = true`. The repository, the branch,
+   the signers and the alerts' credentials come from the lab. Then `agenix
+   rekey` (stage the rekeyed files).
 3. Push, and **wait until the group's branch contains that commit**
    (for `stable`, 24 h after canary got it).
 4. Switch the machine once: `… switch --flake
