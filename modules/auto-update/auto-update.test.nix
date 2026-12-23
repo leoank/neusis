@@ -196,7 +196,7 @@
             failed = t.failedAssertions cfg;
           };
           expected = {
-            program = "/Library/Application Support/neusis/signed/dev.leoank.comin/comin";
+            program = "/Library/Application Support/neusis/signed/org.neusis.comin/comin";
             args = [
               "run"
               "--config"
@@ -206,7 +206,7 @@
             gitOnPath = true;
             namesBuild = true;
             signsBinary = true;
-            identifier = "dev.leoank.comin";
+            identifier = "org.neusis.comin";
             restart = [ "com.github.nlewo.comin" ];
             signJob = true;
             failed = [ ];
@@ -232,7 +232,7 @@
       # comin switches into a profile of its own and nix-darwin activates profiles/system at
       # boot: every activation points that profile at what it activates, first (after the
       # switch check), with an EXIT trap pointing it back if the activation fails, unless it
-      # is a dry run (rogue, 2026-12-08; EXP-20261221-dwc865). Not in postActivation, where a
+      # is a dry run (mac1, 2026-12-08; EXP-20261221-dwc865). Not in postActivation, where a
       # reload of activate-system raced it (2026-12-21). Not on NixOS.
       test-darwin-activation-keeps-the-boot-profile = {
         expr =

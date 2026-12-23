@@ -13,6 +13,14 @@
   flake.neusis.users.ank.bundles.browsers =
     { ... }:
     {
-      neusis.brave.enable = true;
+      neusis.brave = {
+        enable = true;
+        extensions = [
+          { id = "cjpalhdlnbpafiamejdnhcphjbkeiagm"; } # ublock origin
+          { id = "eimadpbcbfnmbkopoojfekhnkhdbieeh"; } # dark reader
+          { id = "faeadnfmdfamenfhaipofoffijhlnkif"; } # into the black hole theme
+          { id = "cdglnehniifkbagbbombnjghhcihifij"; } # kagi search
+        ];
+      };
     };
 }

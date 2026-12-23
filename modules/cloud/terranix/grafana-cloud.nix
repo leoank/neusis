@@ -1,5 +1,5 @@
 # Grafana Cloud for the fleet's metrics (ADR-0026): the stack, a metrics:write access policy and
-# token for the hub's vmagent on ghost001, and dashboards in the stack's Grafana.
+# token for the hub's vmagent, and dashboards in the stack's Grafana.
 #
 #   neusis.grafanaCloud = {
 #     stack = { slug = "<slug>"; import = true; };     # adopt an existing stack
@@ -70,6 +70,11 @@
             stack's Grafana provider, whose token this stack creates, so a first plan could not.
           '';
         };
+        metricsWriteTokenName = lib.mkOption {
+          type = lib.types.str;
+          default = "neusis-metrics-write";
+          description = "The metrics:write token's name in Grafana Cloud; a new name makes a new token.";
+        };
         dashboards = lib.mkOption {
           type = lib.types.attrsOf lib.types.str;
           default = { };
@@ -138,7 +143,7 @@
           provider = "grafana.cloud";
           region = ref "${stack}.region_slug";
           access_policy_id = ref "grafana_cloud_access_policy.metrics_write.policy_id";
-          name = "neusis-metrics-write-ghost001";
+          name = cfg.metricsWriteTokenName;
         };
 
         resource.grafana_cloud_stack_service_account.neusis = {

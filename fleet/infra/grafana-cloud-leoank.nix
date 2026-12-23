@@ -35,6 +35,7 @@
               name = "leoank.grafana.net";
               import = true;
             };
+            metricsWriteTokenName = "neusis-metrics-write-ghost001";
             dashboards = {
               node-health = "${inputs.anvesana}/dashboards/node-health.json";
               run-overlay = "${inputs.anvesana}/dashboards/run-overlay.json";

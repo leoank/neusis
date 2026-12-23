@@ -2,7 +2,7 @@
 #
 # Thin wrapper around `programs.rmpc` that exposes the most-changed
 # knobs (mpd address, volume step, max FPS) as structured options and
-# uses them to render the legacy RON config the rogue `home.nix` had
+# uses them to render the legacy RON config a `home.nix` once had
 # inline. Override `config` to swap in your own RON wholesale.
 { ... }:
 {

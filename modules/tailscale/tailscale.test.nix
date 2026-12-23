@@ -8,20 +8,20 @@
     let
 
       profiles = {
-        leoank = {
-          authKeyFile = "/run/agenix/tsAuthKeyLeoank";
+        work = {
+          authKeyFile = "/run/agenix/tsAuthKeyWork";
           hostName = "fixture";
           extraUpFlags = [ "--ssh" ];
         };
-        cslab = {
-          authKeyFile = "/run/agenix/tsAuthKeyCslab";
+        lab = {
+          authKeyFile = "/run/agenix/tsAuthKeyLab";
         };
       };
 
       enabled = {
         neusis.tailscale = {
           enable = true;
-          defaultProfile = "leoank";
+          defaultProfile = "work";
           inherit profiles;
         };
       };
@@ -64,7 +64,7 @@
       disabled = t.eval.darwin {
         modules = [
           self.darwinModules.tailscale
-          { neusis.tailscale.defaultProfile = "leoank"; }
+          { neusis.tailscale.defaultProfile = "work"; }
         ];
       };
 
@@ -108,8 +108,8 @@
           noSystemd = true;
           cli = true;
           scripts = [
-            "neusis-ts-cslab"
-            "neusis-ts-leoank"
+            "neusis-ts-lab"
+            "neusis-ts-work"
           ];
           failed = [ ];
         };
@@ -142,8 +142,8 @@
           wantedBy = [ "multi-user.target" ];
           noLaunchd = true;
           scripts = [
-            "neusis-ts-cslab"
-            "neusis-ts-leoank"
+            "neusis-ts-lab"
+            "neusis-ts-work"
           ];
           failed = [ ];
         };
@@ -168,8 +168,8 @@
           darwin = false;
           nixos = false;
           stillHasScripts = [
-            "neusis-ts-cslab"
-            "neusis-ts-leoank"
+            "neusis-ts-lab"
+            "neusis-ts-work"
           ];
         };
       };
@@ -215,7 +215,7 @@
                     self.nixosModules.tailscale
                     enabled
                     {
-                      neusis.tailscale.profiles.leoank = {
+                      neusis.tailscale.profiles.work = {
                         forceHostName = true;
                         tailnetOrg = "-";
                         clientIdFile = "/run/agenix/id";
@@ -226,7 +226,7 @@
                   ];
                 };
                 script = builtins.head (
-                  builtins.filter (p: (p.name or "") == "neusis-ts-leoank") cfg.environment.systemPackages
+                  builtins.filter (p: (p.name or "") == "neusis-ts-work") cfg.environment.systemPackages
                 );
               in
               builtins.unsafeDiscardStringContext script.text;
@@ -263,11 +263,11 @@
                   modules = [
                     self.nixosModules.tailscale
                     enabled
-                    { neusis.tailscale.profiles.leoank = extra; }
+                    { neusis.tailscale.profiles.work = extra; }
                   ];
                 };
                 script = builtins.head (
-                  builtins.filter (p: (p.name or "") == "neusis-ts-leoank") cfg.environment.systemPackages
+                  builtins.filter (p: (p.name or "") == "neusis-ts-work") cfg.environment.systemPackages
                 );
               in
               lib.findFirst (lib.hasPrefix "tailscale up ") null (
@@ -289,7 +289,7 @@
 
       test-profile-option-defaults = {
         expr = {
-          inherit (darwin.neusis.tailscale.profiles.cslab)
+          inherit (darwin.neusis.tailscale.profiles.lab)
             hostName
             acceptRoutes
             acceptDns

@@ -53,7 +53,8 @@
               compartment_id = cfg.compartment;
               instance_id = ref "oci_core_instance.${host}.id";
             };
-            oci_core_private_ips.${host}.vnic_id = ref "data.oci_core_vnic_attachments.${host}.vnic_attachments[0].vnic_id";
+            oci_core_private_ips.${host}.vnic_id =
+              ref "data.oci_core_vnic_attachments.${host}.vnic_attachments[0].vnic_id";
           })
         ];
 
@@ -154,7 +155,7 @@
             options = {
               machine = lib.mkOption {
                 type = lib.types.attrs;
-                example = lib.literalExpression "self.neusis.machines.ghost001";
+                example = lib.literalExpression "self.neusis.machines.server1";
                 description = "The neusis machine (`hostname`, `system`) this instance runs.";
               };
               network = lib.mkOption {

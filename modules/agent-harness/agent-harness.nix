@@ -1,6 +1,4 @@
-# Neusis agent-harness home-manager module.
-# Ports `homes/ank/configs/agent_harness/` into a single opt-in
-# umbrella. Wires up several LLM CLIs (claude-code, opencode,
+# Neusis agent-harness home-manager module: one opt-in umbrella. Wires up several LLM CLIs (claude-code, opencode,
 # gemini-cli, antigravity-cli, pi, hermes) and a curated bundle of related tooling
 # (agent-deck, spec-kit, skills, qmd).
 #
@@ -21,6 +19,10 @@
 {
   flake-file.inputs = {
     jail-nix.url = "sourcehut:~alexdavid/jail.nix";
+    saarthi = {
+      url = "github:leoank/saarthi";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
   };
 
   flake.homeModules.agent-harness =
@@ -87,7 +89,7 @@
 
       # --- per-agent wrapped packages ---
 
-      # claude is no longer jailed on Linux (Ank, 2026-11-11): it is to move to mxc confinement
+      # claude is no longer jailed on Linux (2026-11-11): it is to move to mxc confinement
       # through saarthi's launch profiles, which have no Linux (bubblewrap) backend yet, and
       # `saarthi run` cannot pick a profile; until then the plain package, as on Darwin. The other
       # agents keep their jails.
@@ -180,12 +182,13 @@
         };
 
         agentsMd = lib.mkOption {
-          type = lib.types.path;
-          default = ./AGENTS.md;
-          defaultText = lib.literalExpression "./AGENTS.md";
+          type = lib.types.nullOr lib.types.path;
+          default = null;
+          example = lib.literalExpression "./AGENTS.md";
           description = ''
             Behavioral guidelines markdown, copied to each agent's
-            expected path (CLAUDE.md / GEMINI.md / AGENTS.md).
+            expected path (CLAUDE.md / GEMINI.md / AGENTS.md). Null
+            writes none.
           '';
         };
 
@@ -208,17 +211,7 @@
             };
             settings = lib.mkOption {
               type = lib.types.attrs;
-              default = {
-                hooks = {
-                  PostToolUse = [ ];
-                  PreToolUse = [ ];
-                };
-                includeCoAuthoredBy = false;
-                permissions = {
-                  defaultMode = "acceptEdits";
-                };
-                theme = "dark";
-              };
+              default = { };
               description = "Contents of `~/.claude/settings.json` (via `programs.claude-code.settings`).";
             };
             mcpServers = lib.mkOption {
@@ -267,17 +260,7 @@
             };
             settings = lib.mkOption {
               type = lib.types.attrs;
-              default = {
-                context.loadMemoryFromIncludeDirectories = true;
-                general = {
-                  preferredEditor = "nvim";
-                  previewFeatures = true;
-                  vimMode = true;
-                };
-                ide.enabled = true;
-                privacy.usageStatisticsEnabled = false;
-                security.auth.selectedType = "oauth-personal";
-              };
+              default = { };
               description = "Gemini CLI settings.";
             };
           };
@@ -305,44 +288,12 @@
             };
             settings = lib.mkOption {
               type = lib.types.attrs;
-              default = {
-                defaultThinkingLevel = "medium";
-                theme = "dark";
-                compaction = {
-                  enabled = true;
-                  reserveTokens = 16384;
-                  keepRecentTokens = 20000;
-                };
-                retry = {
-                  enabled = true;
-                  maxRetries = 3;
-                };
-                warnings.anthropicExtraUsage = true;
-                packages = [
-                  "pi-subagents"
-                  "pi-mcp-adapter"
-                ];
-              };
+              default = { };
               description = "Contents of `~/.pi/agent/settings.json`.";
             };
             models = lib.mkOption {
               type = lib.types.attrs;
-              default = {
-                providers.lmstudio = {
-                  baseUrl = "http://localhost:1234/v1";
-                  api = "openai-completions";
-                  apiKey = "lm-studio";
-                  models = [
-                    {
-                      id = "google/gemma-4-e4b";
-                      input = [
-                        "text"
-                        "image"
-                      ];
-                    }
-                  ];
-                };
-              };
+              default = { };
               description = "Contents of `~/.pi/agent/models.json`.";
             };
           };
@@ -383,11 +334,11 @@
           # preserved). `programs.claude-code` already manages
           # `~/.claude/`; this is the only place the umbrella's
           # `agentsMd` is bound for claude.
-          home.file.".claude/CLAUDE.md".source = cfg.agentsMd;
+          home.file.".claude/CLAUDE.md" = lib.mkIf (cfg.agentsMd != null) { source = cfg.agentsMd; };
 
           # Claude Code's first-run setup (a theme, then how to sign in) is
           # recorded in ~/.claude.json, its own state file, which a wiped
-          # home (curiosity's live disk) starts without: interactive claude
+          # home (a live disk) starts without: interactive claude
           # then asks again even under `saarthi run`, whose account token is
           # already in its environment. The flag is merged into the live
           # file, never linked (claude rewrites it); a file that is not
@@ -397,7 +348,9 @@
             jq=${lib.getExe pkgs.jq}
             if [ ! -e "$target" ]; then
               run ${pkgs.coreutils}/bin/install -Dm600 $VERBOSE_ARG \
-                ${pkgs.writeText "claude-onboarded.json" (builtins.toJSON { hasCompletedOnboarding = true; })} "$target"
+                ${
+                  pkgs.writeText "claude-onboarded.json" (builtins.toJSON { hasCompletedOnboarding = true; })
+                } "$target"
             elif [ ! -L "$target" ] && ! "$jq" -e '.hasCompletedOnboarding == true' "$target" >/dev/null 2>&1 \
                 && "$jq" -e 'type == "object"' "$target" >/dev/null 2>&1; then
               merged=$(mktemp)
@@ -439,7 +392,7 @@
             "opencode/commands".source = cfg.commandsDir;
             "opencode/agents".source = cfg.agentsDir;
             "opencode/skills".source = cfg.skillsDir;
-            "opencode/AGENTS.md".source = cfg.agentsMd;
+            "opencode/AGENTS.md" = lib.mkIf (cfg.agentsMd != null) { source = cfg.agentsMd; };
           };
         })
 
@@ -452,7 +405,7 @@
             enable = true;
             package = geminiPkg;
             useLegacyGeminiConfig = true;
-            context.GEMINI = cfg.agentsMd;
+            context = lib.mkIf (cfg.agentsMd != null) { GEMINI = cfg.agentsMd; };
             inherit (cfg.tools.gemini) settings;
           };
           home.file = {
@@ -478,7 +431,9 @@
           home.packages = [ antigravityPkg ];
           home.file = {
             ".gemini/config/skills".source = cfg.skillsDir;
-            ".gemini/GEMINI.md" = lib.mkIf (!cfg.tools.gemini.enable) { source = cfg.agentsMd; };
+            ".gemini/GEMINI.md" = lib.mkIf (cfg.agentsMd != null && !cfg.tools.gemini.enable) {
+              source = cfg.agentsMd;
+            };
           };
           home.activation.antigravitySettings = lib.mkIf (cfg.tools.antigravity.settings != { }) (
             let
@@ -506,7 +461,7 @@
         (lib.mkIf cfg.tools.pi.enable {
           home.packages = [ piPkg ];
           home.file = {
-            ".pi/agent/AGENTS.md".source = cfg.agentsMd;
+            ".pi/agent/AGENTS.md" = lib.mkIf (cfg.agentsMd != null) { source = cfg.agentsMd; };
             ".pi/agent/skills".source = cfg.skillsDir;
             ".pi/agent/prompts".source = cfg.commandsDir;
             ".pi/agent/agents".source = cfg.agentsDir;

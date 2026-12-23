@@ -122,12 +122,12 @@
               };
           labs.other = {
             homeStateVersion = "25.11";
-            machines.spark = {
+            machines.gpu1 = {
               system = "aarch64-linux";
               manage = "homes";
               inherit (f) hostPubkey;
               builder = {
-                hostName = "spark.example.internal";
+                hostName = "gpu1.example.internal";
                 order = 2;
                 clients = [ "fixture-darwin" ];
               };
@@ -315,14 +315,14 @@
         expected = {
           nixos = [ "fixture-darwin" ];
           darwin = [
-            "spark.example.internal"
+            "gpu1.example.internal"
             "fixture"
           ];
           keys = [ "/etc/nix/remote-build-key" ];
           file = "@/etc/nix/builders";
           pinned = [
             "fixture"
-            "spark.example.internal"
+            "gpu1.example.internal"
           ];
           lets-in = [ "placeholder.age" ];
         };

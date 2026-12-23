@@ -66,7 +66,7 @@ in
                   options = "--delete-older-than 15d";
                 }
                 // (
-                  # Daily at noon on darwin: a Mac is often asleep or off at midnight, and rogue builds
+                  # Daily at noon on darwin: a Mac is often asleep or off at midnight, and one that builds a lot
                   # enough to fill its disk in a week (2026-11-27). launchd runs a missed calendar job
                   # on wake.
                   if _class == "darwin" then
@@ -113,7 +113,7 @@ in
               inherit nixpkgs;
             }
             # nix-darwin's gc daemon keeps no output, so a failed run left only `last exit code = 1`
-            # in launchctl (rogue, 2026-11-22). systemd's journal already keeps it on NixOS.
+            # in launchctl (2026-11-22). systemd's journal already keeps it on NixOS.
             (lib.optionalAttrs (_class == "darwin") {
               launchd.daemons.nix-gc.serviceConfig = {
                 StandardOutPath = "/var/log/nix-gc.log";
@@ -121,9 +121,9 @@ in
               };
               # macOS App Management locks a store app bundle once it has run (com.apple.macl);
               # this job can never delete it, and nix aborts the whole collection at the first
-              # path it cannot delete (rogue, 2026-11-22 and 2026-11-27). So before collecting,
+              # path it cannot delete (seen on 2026-11-22 and 2026-11-27). So before collecting,
               # root every valid store path holding a locked bundle and name it in the log, for
-              # ank to remove by hand (docs/darwin-locked-store-apps.md). A locked path that is
+              # someone to remove by hand (docs/darwin-locked-store-apps.md). A locked path that is
               # no longer valid (a collection already failed on it) cannot be rooted: the job
               # names it and skips the collection, which would only fail on it again.
               launchd.daemons.nix-gc.command = lib.mkForce (

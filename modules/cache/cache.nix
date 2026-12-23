@@ -4,7 +4,7 @@
 #   imports = [ self.darwinModules.cache ];   # or nixosModules.cache
 #   neusis.cache = {
 #     enable = true;
-#     endpoint = "http://spirit:8080";
+#     endpoint = "http://cache.example.org:8080";
 #     publicKey = "neusis:…";                  # the cache's signing key
 #     push = {
 #       enable = true;
@@ -52,7 +52,7 @@
 
         endpoint = lib.mkOption {
           type = lib.types.str;
-          example = "http://spirit:8080";
+          example = "http://cache.example.org:8080";
           description = "The attic server's URL.";
         };
 

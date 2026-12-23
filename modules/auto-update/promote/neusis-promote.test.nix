@@ -4,7 +4,7 @@
 # NOW; the trusted key is the TEST-ONLY fixture key, and a second key made
 # here plays an untrusted signer. Each commit lists the hosts it enrolls
 # in a file `enrolled`, which a stub ENROLLED_CMD reads instead of
-# evaluating the flake; canary's member is rogue.
+# evaluating the flake; canary's member is mac1.
 #
 #   c1 signed, gated          → canary and fast promoted, stable waiting
 #   c2 signed, gates failed   → canary held
@@ -15,8 +15,8 @@
 #   +24.5 h                   → stable promoted to c1 (c5 has not soaked yet)
 #   +25 h                     → stable promoted to c5
 #   c6 with canary in DEPLOY_HOLD → paused
-#   c7 drops rogue's enrollment → held, would unenroll rogue
-#   c8 enrolls rogue again    → canary promoted
+#   c7 drops mac1's enrollment → held, would unenroll mac1
+#   c8 enrolls mac1 again    → canary promoted
 #   d branched off c1         → held, not a fast-forward
 { ... }:
 {
@@ -59,7 +59,7 @@
             cat > $TMPDIR/groups.json <<'EOF'
             {
               "canary": { "branch": "deploy/canary", "after": null, "soakHours": 0,
-                          "members": [ { "host": "rogue", "kind": "darwin" } ] },
+                          "members": [ { "host": "mac1", "kind": "darwin" } ] },
               "fast": { "branch": "deploy/fast", "after": "canary", "soakHours": 0 },
               "stable": { "branch": "deploy/stable", "after": "canary", "soakHours": 24 }
             }
@@ -70,7 +70,7 @@
             cd $TMPDIR/work
 
             T0=1800000000
-            hosts=rogue
+            hosts=mac1
             commit() { # name key|-
               echo "$1" > state
               echo "$hosts" > enrolled
@@ -154,10 +154,10 @@
             c7=$(commit c7 $TMPDIR/trusted)
             promote $((T0 + 26 * 3600 + 600)) --candidate $c7 --gated true
             expect "unenroll canary" "$(action canary)" held
-            expect "unenroll reason" "$(reason canary)" "$c7 would unenroll rogue (comin off or not on deploy/canary there); take a host out of the group before dropping comin"
+            expect "unenroll reason" "$(reason canary)" "$c7 would unenroll mac1 (comin off or not on deploy/canary there); take a host out of the group before dropping comin"
             expect "unenroll canary ref" "$(at canary)" $c5
 
-            hosts=rogue
+            hosts=mac1
             c8=$(commit c8 $TMPDIR/trusted)
             promote $((T0 + 26 * 3600 + 1200)) --candidate $c8 --gated true
             expect "re-enroll canary" "$(action canary)" promoted

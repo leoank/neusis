@@ -1,14 +1,5 @@
 { inputs, ... }:
 {
-  # yajna.nix — the lab notebook CLI and its Neovim plugin, from
-  # github:leoank/yajna (packages.yajna, packages.yajna-nvim). Its flake
-  # pins nixpkgs-unstable, so point it at ours to dedup the closure.
-  flake-file.inputs = {
-    yajna = {
-      url = "github:leoank/yajna";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
-  };
   # The yajna node on every home with this bundle (yajna ADR-0049): every notebook of the
   # machine, always on, on its socket and a token-guarded loopback port (`yajna node url`).
   # Where the host sets `ank.host.yajnaHubLink`, it also holds a link to the yajna hub on
@@ -25,7 +16,9 @@
     let
       yajna = inputs.yajna.packages.${pkgs.stdenv.hostPlatform.system}.yajna;
       h = config.ank.host;
-      Name = lib.toUpper (lib.substring 0 1 config.neusis.host.name) + lib.substring 1 (-1) config.neusis.host.name;
+      Name =
+        lib.toUpper (lib.substring 0 1 config.neusis.host.name)
+        + lib.substring 1 (-1) config.neusis.host.name;
       hubToken = "yajna${Name}HubToken";
       # this machine's browser's client token for the hub (`yajna hub token new client
       # <name> --grant …` on ghost001): open the hub once with it, `?token=$(cat <path>)`

@@ -34,8 +34,7 @@
     in
     {
       options.neusis.supercharged-git.tools.multi-account = {
-        enable =
-          lib.mkEnableOption "multi-account GitHub setup (SSH aliases + per-directory git identity)";
+        enable = lib.mkEnableOption "multi-account GitHub setup (SSH aliases + per-directory git identity)";
 
         accounts = lib.mkOption {
           type = lib.types.attrsOf (
@@ -117,16 +116,16 @@
           example = lib.literalExpression ''
             {
               work = {
-                userName = "Ankur Kumar";
-                userEmail = "ank@employer.com";
+                userName = "Alice Example";
+                userEmail = "alice@employer.com";
                 sshKey = "~/.ssh/id_ed25519_work";
                 signingKey = "~/.ssh/id_ed25519_work.pub";
                 directories = [ "~/code/work" ];
                 orgs = [ "my-employer" ];
               };
               personal = {
-                userName = "ank";
-                userEmail = "ank@example.com";
+                userName = "alice";
+                userEmail = "alice@example.com";
                 sshKey = "~/.ssh/id_ed25519";
                 directories = [ "~/code/personal" ];
               };

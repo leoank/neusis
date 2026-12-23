@@ -6,7 +6,7 @@
 # nix-unit evaluates on one core, so the groups are split over
 # $NEUSIS_TEST_JOBS processes (default 3) run in parallel, dealt
 # round-robin in attribute order: 3 ran the suite 2.9x faster on
-# rogue, 4 were slower than 3 (EXP-20261210-139qnt).
+# a 14-core Mac, 4 were slower than 3 (EXP-20261210-139qnt).
 # NEUSIS_TEST_JOBS=1 runs it as one process, streaming results.
 sys="${NEUSIS_TEST_SYSTEM:-$NEUSIS_HOST_SYSTEM}"
 jobs="${NEUSIS_TEST_JOBS:-3}"

@@ -17,7 +17,7 @@
           pkgs.age
           pkgs.nixos-rebuild
           # the notebook CLI (notes/, yajna.toml; ADR-0001); the input is
-          # declared in fleet/users/ank/ank.nix
+          # declared in kalam/kalam.nix
           inputs'.yajna.packages.yajna
         ];
 

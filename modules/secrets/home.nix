@@ -70,7 +70,7 @@
         # read-only <name>.tmp in the next generation that every later run
         # fails on. Restart only on failure, and clear unfinished
         # generations before the mount script runs (it gets the script as
-        # $0). Shown on rogue by EXP-20261124-g1ym5w. Upstream: ryantm/agenix
+        # $0). Shown by EXP-20261124-g1ym5w. Upstream: ryantm/agenix
         # #372 (fix in PR #352) and #463; drop this when both are fixed.
         (lib.mkIf (cfg.enable && config.age.enable && pkgs.stdenv.hostPlatform.isDarwin) {
           launchd.agents.activate-agenix.config = {

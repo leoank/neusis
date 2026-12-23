@@ -18,7 +18,7 @@
             self.terranixModules.oci-provider
             self.terranixModules.oci-network
             {
-              neusis.oci.network.anklab = net;
+              neusis.oci.network.lab = net;
             }
           ];
         }).config;
@@ -38,33 +38,33 @@
 
       tcp22 =
         cfg:
-        lib.filter (r: r.protocol == "6") cfg.resource.oci_core_security_list.anklab.ingress_security_rules;
+        lib.filter (r: r.protocol == "6") cfg.resource.oci_core_security_list.lab.ingress_security_rules;
     in
     {
       test-vcn-subnet-and-routing-hang-together = {
         expr = {
-          vcnCidrs = open.resource.oci_core_vcn.anklab.cidr_blocks;
+          vcnCidrs = open.resource.oci_core_vcn.lab.cidr_blocks;
           subnet = {
-            inherit (open.resource.oci_core_subnet.anklab)
+            inherit (open.resource.oci_core_subnet.lab)
               cidr_block
               vcn_id
               route_table_id
               security_list_ids
               ;
           };
-          defaultRoute = map (r: r.network_entity_id) open.resource.oci_core_route_table.anklab.route_rules;
-          igwVcn = open.resource.oci_core_internet_gateway.anklab.vcn_id;
+          defaultRoute = map (r: r.network_entity_id) open.resource.oci_core_route_table.lab.route_rules;
+          igwVcn = open.resource.oci_core_internet_gateway.lab.vcn_id;
         };
         expected = {
           vcnCidrs = [ "10.42.0.0/16" ];
           subnet = {
             cidr_block = "10.42.0.0/16";
-            vcn_id = "\${oci_core_vcn.anklab.id}";
-            route_table_id = "\${oci_core_route_table.anklab.id}";
-            security_list_ids = [ "\${oci_core_security_list.anklab.id}" ];
+            vcn_id = "\${oci_core_vcn.lab.id}";
+            route_table_id = "\${oci_core_route_table.lab.id}";
+            security_list_ids = [ "\${oci_core_security_list.lab.id}" ];
           };
-          defaultRoute = [ "\${oci_core_internet_gateway.anklab.id}" ];
-          igwVcn = "\${oci_core_vcn.anklab.id}";
+          defaultRoute = [ "\${oci_core_internet_gateway.lab.id}" ];
+          igwVcn = "\${oci_core_vcn.lab.id}";
         };
       };
 
@@ -84,13 +84,9 @@
       test-public-ssh-off-drops-port-22-but-keeps-icmp-and-tailscale = {
         expr = {
           tcp = tcp22 closed;
-          protocols = map (
-            r: r.protocol
-          ) closed.resource.oci_core_security_list.anklab.ingress_security_rules;
+          protocols = map (r: r.protocol) closed.resource.oci_core_security_list.lab.ingress_security_rules;
           tailscale = map (r: r.udp_options.min) (
-            lib.filter (
-              r: r.protocol == "17"
-            ) closed.resource.oci_core_security_list.anklab.ingress_security_rules
+            lib.filter (r: r.protocol == "17") closed.resource.oci_core_security_list.lab.ingress_security_rules
           );
         };
         expected = {
@@ -104,14 +100,14 @@
       };
 
       # `udpPorts` adds one UDP rule from anywhere per port, beside tailscale's 41641
-      # (ghost001's leoank peer relay, EXP-20261211-kdyfte)
+      # (a tailnet's peer relay, EXP-20261211-kdyfte)
       test-udp-ports-add-a-rule-each = {
         expr = map (r: r.udp_options.min) (
           lib.filter (r: r.protocol == "17")
             (eval {
               cidr = "10.42.0.0/16";
               udpPorts = [ 40000 ];
-            }).resource.oci_core_security_list.anklab.ingress_security_rules
+            }).resource.oci_core_security_list.lab.ingress_security_rules
         );
         expected = [
           41641
@@ -119,7 +115,7 @@
         ];
       };
 
-      # `tcpPorts` adds one TCP rule from anywhere per port (ghost001's leoank derper,
+      # `tcpPorts` adds one TCP rule from anywhere per port (a tailnet's derper,
       # EXP-20261214-ed8pcx)
       test-tcp-ports-add-a-rule-each = {
         expr =
@@ -134,7 +130,7 @@
                   cidr = "10.42.0.0/16";
                   publicSsh = false;
                   tcpPorts = [ 443 ];
-                }).resource.oci_core_security_list.anklab.ingress_security_rules
+                }).resource.oci_core_security_list.lab.ingress_security_rules
             );
         expected = [
           {

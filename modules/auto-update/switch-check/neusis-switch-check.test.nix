@@ -6,7 +6,7 @@
 #   aaa identical on deploy/canary          → allowed
 #   bbb behind deploy/canary                → allowed
 #   ccc ahead, no testing branch            → refused
-#   ddd ahead on canary, in testing-rogue   → allowed
+#   ddd ahead on canary, in testing-mac1   → allowed
 #   eee-dirty / empty revision              → allowed, warns
 #   GitHub unreachable, or HTTP 500         → allowed, warns
 #   ccc with force-switch                   → allowed once, flag removed
@@ -38,7 +38,7 @@
                     "deploy/canary...bbb": "behind",
                     "deploy/canary...ccc": "ahead",
                     "deploy/canary...ddd": "ahead",
-                    "testing-rogue...ddd": "behind",
+                    "testing-mac1...ddd": "behind",
                 }
 
 
@@ -80,7 +80,7 @@
               export NEUSIS_STATE_DIR=$TMPDIR/state
               mkdir -p $NEUSIS_STATE_DIR
 
-              check() { neusis-switch-check "$1" leoank/neusis deploy/canary testing-rogue; }
+              check() { neusis-switch-check "$1" example/fleet deploy/canary testing-mac1; }
               allowed() { # name rev
                 if check "$2" 2>$TMPDIR/err; then echo "ok: $1"; else
                   echo "FAIL: $1 was refused" >&2; cat $TMPDIR/err >&2; exit 1; fi
@@ -103,7 +103,7 @@
               allowed dirty eee-dirty; warned dirty
               allowed unknown ""; warned unknown
               GITHUB_API=http://127.0.0.1:1 allowed unreachable ccc; warned unreachable
-              neusis-switch-check ccc leoank/neusis broken/x 2>$TMPDIR/err && echo "ok: http 500"; warned "http 500"
+              neusis-switch-check ccc example/fleet broken/x 2>$TMPDIR/err && echo "ok: http 500"; warned "http 500"
               touch $NEUSIS_STATE_DIR/force-switch
               allowed forced ccc; warned forced
               [ ! -e $NEUSIS_STATE_DIR/force-switch ] && echo "ok: force-switch consumed"

@@ -75,7 +75,7 @@
           lib.getExe' cfg.package "deskflow-core";
       # Deskflow's clipboard under Wayland goes through the RemoteDesktop portal's clipboard,
       # which libportal has from 0.10.0; built against an older one (nixpkgs has 0.9.1),
-      # deskflow leaves it out: input works, the clipboard silently does not (curiosity,
+      # deskflow leaves it out: input works, the clipboard silently does not (seen
       # 2026-12-02). Until nixpkgs catches up, deskflow is built against 0.11.0, whose own
       # code already carries nixpkgs' qt6.9 patch.
       deskflowPackage =
@@ -195,7 +195,7 @@
       '';
       # macOS: stop the server and let launchd start it again (KeepAlive), rather than
       # `launchctl kickstart -k`: a server kickstarted from comin's deploy came up connected
-      # but never saw the pointer reach an edge (rogue, 2026-12-02 18:07), while one launchd
+      # but never saw the pointer reach an edge (2026-12-02 18:07), while one launchd
       # restarted itself, or one kickstarted from the login session, did.
       restart =
         if isDarwin then
@@ -251,15 +251,15 @@
           server = lib.mkOption {
             type = lib.types.nullOr lib.types.str;
             default = null;
-            example = "rogue";
+            example = "desk";
             description = "Client: the server to connect to (a host name or address).";
           };
           links = lib.mkOption {
             type = lib.types.attrsOf (lib.types.attrsOf lib.types.str);
             default = { };
             example = {
-              rogue.right = "curiosity";
-              curiosity.left = "rogue";
+              desk.right = "tower";
+              tower.left = "desk";
             };
             description = ''
               Server: the screen layout, per screen the neighbour in each direction (`left`,
@@ -270,7 +270,7 @@
             type = lib.types.attrsOf (lib.types.listOf lib.types.str);
             default = { };
             example = {
-              curiosity = [ "bbaum-pc-7" ];
+              tower = [ "tower-windows" ];
             };
             description = "Server: other names a screen connects under (another OS on the same machine).";
           };
@@ -381,7 +381,7 @@
             home's signing key (`neusis.signing`)'';
           identifier = lib.mkOption {
             type = lib.types.str;
-            default = "dev.leoank.deskflow";
+            default = "org.neusis.deskflow";
             description = "The code-signing identifier; changing it costs a re-grant.";
           };
         };

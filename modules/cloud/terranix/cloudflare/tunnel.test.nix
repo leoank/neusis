@@ -21,12 +21,12 @@
             self.terranixModules.cloudflare-tunnel
             {
               neusis.cloudflare.zones = [
-                "leoank.me"
-                "lab.leoank.me"
+                "example.org"
+                "lab.example.org"
               ];
-              neusis.cloudflare.tunnels.ghost001 = {
+              neusis.cloudflare.tunnels.hub1 = {
                 machine = {
-                  name = "ghost001";
+                  name = "hub1";
                   system = "aarch64-linux";
                 };
                 inherit services;
@@ -37,11 +37,11 @@
 
       cfg = eval {
         whoami = {
-          hostname = "whoami.leoank.me";
+          hostname = "whoami.example.org";
           service = "http://localhost:8080";
         };
         grafana = {
-          hostname = "grafana.lab.leoank.me";
+          hostname = "grafana.lab.example.org";
           service = "https://localhost:3000";
           originRequest.no_tls_verify = true;
         };
@@ -49,22 +49,22 @@
       bare = eval { };
       stray = eval {
         oops = {
-          hostname = "oops.example.org";
+          hostname = "oops.example.net";
           service = "http://localhost:1";
         };
       };
 
-      tunnelRef = "\${cloudflare_zero_trust_tunnel_cloudflared.ghost001.id}";
+      tunnelRef = "\${cloudflare_zero_trust_tunnel_cloudflared.hub1.id}";
     in
     {
       test-tunnel-is-named-after-the-machine-and-managed-remotely = {
         expr = {
-          inherit (cfg.resource.cloudflare_zero_trust_tunnel_cloudflared.ghost001) name config_src account_id;
-          configTunnel = cfg.resource.cloudflare_zero_trust_tunnel_cloudflared_config.ghost001.tunnel_id;
-          source = cfg.resource.cloudflare_zero_trust_tunnel_cloudflared_config.ghost001.source;
+          inherit (cfg.resource.cloudflare_zero_trust_tunnel_cloudflared.hub1) name config_src account_id;
+          configTunnel = cfg.resource.cloudflare_zero_trust_tunnel_cloudflared_config.hub1.tunnel_id;
+          source = cfg.resource.cloudflare_zero_trust_tunnel_cloudflared_config.hub1.source;
         };
         expected = {
-          name = "ghost001";
+          name = "hub1";
           config_src = "cloudflare";
           account_id = "\${var.cloudflare_account_id}";
           configTunnel = tunnelRef;
@@ -76,20 +76,20 @@
         expr = {
           rules = map (
             r: "${r.hostname or "*"} → ${r.service}"
-          ) cfg.resource.cloudflare_zero_trust_tunnel_cloudflared_config.ghost001.config.ingress;
+          ) cfg.resource.cloudflare_zero_trust_tunnel_cloudflared_config.hub1.config.ingress;
           originRequest =
             (lib.findFirst (
-              r: (r.hostname or "") == "grafana.lab.leoank.me"
-            ) null cfg.resource.cloudflare_zero_trust_tunnel_cloudflared_config.ghost001.config.ingress)
+              r: (r.hostname or "") == "grafana.lab.example.org"
+            ) null cfg.resource.cloudflare_zero_trust_tunnel_cloudflared_config.hub1.config.ingress)
             .origin_request;
           bareRules = map (
             r: r.service
-          ) bare.resource.cloudflare_zero_trust_tunnel_cloudflared_config.ghost001.config.ingress;
+          ) bare.resource.cloudflare_zero_trust_tunnel_cloudflared_config.hub1.config.ingress;
         };
         expected = {
           rules = [
-            "grafana.lab.leoank.me → https://localhost:3000"
-            "whoami.leoank.me → http://localhost:8080"
+            "grafana.lab.example.org → https://localhost:3000"
+            "whoami.example.org → http://localhost:8080"
             "* → http_status:404"
           ];
           originRequest = {
@@ -115,21 +115,21 @@
         };
         expected = {
           records = {
-            ghost001_whoami = {
-              name = "whoami.leoank.me";
+            hub1_whoami = {
+              name = "whoami.example.org";
               type = "CNAME";
               content = "${tunnelRef}.cfargotunnel.com";
               proxied = true;
               ttl = 1;
-              zone_id = "\${data.cloudflare_zones.leoank_me.result[0].id}";
+              zone_id = "\${data.cloudflare_zones.example_org.result[0].id}";
             };
-            ghost001_grafana = {
-              name = "grafana.lab.leoank.me";
+            hub1_grafana = {
+              name = "grafana.lab.example.org";
               type = "CNAME";
               content = "${tunnelRef}.cfargotunnel.com";
               proxied = true;
               ttl = 1;
-              zone_id = "\${data.cloudflare_zones.lab_leoank_me.result[0].id}";
+              zone_id = "\${data.cloudflare_zones.lab_example_org.result[0].id}";
             };
           };
           bareHasRecords = false;
@@ -138,13 +138,13 @@
 
       test-token-is-a-sensitive-output = {
         expr = {
-          data = cfg.data.cloudflare_zero_trust_tunnel_cloudflared_token.ghost001.tunnel_id;
-          value = cfg.output.tunnel_token_ghost001.value;
-          sensitive = cfg.output.tunnel_token_ghost001.sensitive;
+          data = cfg.data.cloudflare_zero_trust_tunnel_cloudflared_token.hub1.tunnel_id;
+          value = cfg.output.tunnel_token_hub1.value;
+          sensitive = cfg.output.tunnel_token_hub1.sensitive;
         };
         expected = {
           data = tunnelRef;
-          value = "\${data.cloudflare_zero_trust_tunnel_cloudflared_token.ghost001.token}";
+          value = "\${data.cloudflare_zero_trust_tunnel_cloudflared_token.hub1.token}";
           sensitive = true;
         };
       };
@@ -154,7 +154,7 @@
         expr = stray.resource;
         expectedError = {
           type = "ThrownError";
-          msg = "oops.example.org is under none of the declared zones";
+          msg = "oops.example.net is under none of the declared zones";
         };
       };
     };

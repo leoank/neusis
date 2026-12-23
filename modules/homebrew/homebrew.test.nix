@@ -1,6 +1,6 @@
 # Tests for darwinModules.homebrew: declarative taps
 # for the primary user, immutable.
-{ self, inputs, ... }:
+{ self, ... }:
 {
   tests =
     { t, lib, ... }:
@@ -10,7 +10,7 @@
           self.darwinModules.homebrew
           {
             neusis.homebrew.enable = true;
-            nix-homebrew.taps."graelo/homebrew-tap" = inputs.pumas-tap;
+            nix-homebrew.taps."example/homebrew-tap" = ./.;
           }
         ];
       };
@@ -29,7 +29,7 @@
           on = true;
           user = "alice";
           taps = [
-            "graelo/homebrew-tap"
+            "example/homebrew-tap"
             "homebrew/homebrew-cask"
             "homebrew/homebrew-core"
           ];

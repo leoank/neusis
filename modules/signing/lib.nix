@@ -26,13 +26,11 @@ let
   inherit (config.flake.neusis.lib.darwinSigning) mkSignScript;
   # bootout, then bootstrap from its plist: unlike `kickstart -k`, this does not hang when
   # launchd parked the job waiting for a copy that did not exist yet (kanata, 2026-11-27)
-  reload =
-    pkgs: domain: plistDir: label:
-    ''
-      ${pkgs.coreutils}/bin/timeout 20 /bin/launchctl bootout "${domain}/${label}" || true
-      ${pkgs.coreutils}/bin/timeout 20 /bin/launchctl bootstrap "${domain}" ${pkgs.lib.escapeShellArg "${plistDir}/${label}.plist"} \
-        || warn "could not reload ${label}"
-    '';
+  reload = pkgs: domain: plistDir: label: ''
+    ${pkgs.coreutils}/bin/timeout 20 /bin/launchctl bootout "${domain}/${label}" || true
+    ${pkgs.coreutils}/bin/timeout 20 /bin/launchctl bootstrap "${domain}" ${pkgs.lib.escapeShellArg "${plistDir}/${label}.plist"} \
+      || warn "could not reload ${label}"
+  '';
 in
 {
   flake.neusis.lib.darwinSigning.programModule =
@@ -48,7 +46,7 @@ in
       options = {
         identifier = lib.mkOption {
           type = lib.types.str;
-          example = "dev.leoank.sandhi";
+          example = "dev.example.tool";
           description = ''
             The code-signing identifier. Part of the requirement macOS keys the grant on, so
             it is fixed once: changing it costs a re-grant.
@@ -56,7 +54,7 @@ in
         };
         program = lib.mkOption {
           type = lib.types.str;
-          example = lib.literalExpression ''lib.getExe pkgs.sandhi'';
+          example = lib.literalExpression "lib.getExe pkgs.sandhi";
           description = ''
             The store executable to sign: the real binary, not a wrapper script around it
             (macOS judges the program that runs).

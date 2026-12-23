@@ -47,7 +47,7 @@ let
           default = { };
           example = lib.literalExpression ''
             {
-              rogue = with self.neusis.users.ank.bundles; [ darwin dev ];
+              laptop = with self.neusis.users.alice.bundles; [ darwin dev ];
             }
           '';
           description = ''
@@ -64,7 +64,7 @@ let
     options = {
       principal = mkOption {
         type = types.str;
-        example = "ank@leoank.me";
+        example = "alice@example.org";
         description = "Committer email the key signs for (what `git verify-commit` matches).";
       };
       key = mkOption {

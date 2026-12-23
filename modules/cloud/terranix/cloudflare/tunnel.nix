@@ -101,7 +101,7 @@
             options = {
               machine = lib.mkOption {
                 type = lib.types.attrs;
-                example = lib.literalExpression "self.neusis.machines.ghost001";
+                example = lib.literalExpression "self.neusis.machines.server1";
                 description = "The neusis machine running cloudflared (its `hostname` names the tunnel).";
               };
               services = lib.mkOption {
@@ -112,7 +112,7 @@
                     options = {
                       hostname = lib.mkOption {
                         type = lib.types.str;
-                        example = "whoami.leoank.me";
+                        example = "whoami.example.org";
                         description = "Public hostname; must fall under one of `neusis.cloudflare.zones`.";
                       };
                       service = lib.mkOption {

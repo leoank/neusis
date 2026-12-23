@@ -233,11 +233,11 @@
           expected =
             if isDarwin then
               {
-                program = "${signed.home.homeDirectory}/Library/Application Support/neusis/signed/dev.leoank.deskflow/deskflow-core";
+                program = "${signed.home.homeDirectory}/Library/Application Support/neusis/signed/org.neusis.deskflow/deskflow-core";
                 qtPlugins = true;
                 namesBuild = true;
                 signsRealBinary = true;
-                identifier = "dev.leoank.deskflow";
+                identifier = "org.neusis.deskflow";
                 # reloaded, not kickstarted, which hangs on an agent parked for its copy
                 restart = [ "org.nix-community.home.deskflow" ];
                 signJob = true;

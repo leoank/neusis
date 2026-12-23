@@ -79,11 +79,18 @@
           certFile = ../../../secrets/common/neusisCodesignSystem.crt;
         };
         # kanata, for Input Monitoring.
-        neusis.kanata.darwin.signing.enable = true;
+        neusis.kanata.darwin.signing = {
+          enable = true;
+          # what the grant was given to: another identifier would need it again
+          identifier = "dev.leoank.kanata";
+        };
         # comin: home-manager's app copies need App Management, which its root daemon lacks,
         # so a deploy that updated an app macOS had locked failed (2026-12-08). Granted once
         # to the signed copy, it survives comin rebuilds (EXP-20261209-0daxns).
-        neusis.auto-update.darwin.signing.enable = true;
+        neusis.auto-update.darwin.signing = {
+          enable = true;
+          identifier = "dev.leoank.comin";
+        };
         # LMB Ceph: macOS mounts it under /Volumes; /Volumes/lmb/cephfs links there. The password
         # is the LMB account's, the mail bundle's home secret (no copy in the keychain). Mounted
         # on demand (`smb-lmb-cephfs mount` / `umount`): kept mounted, every network change that

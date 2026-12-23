@@ -23,7 +23,7 @@
           host = "box1";
           configName = "alice@box1";
           # in no lab, so where it updates from is said here
-          autoUpdate.url = "https://github.com/leoank/neusis.git";
+          autoUpdate.url = "https://github.com/example/fleet.git";
           storeDir = "/ssd/alice/store";
           proot = "/ssd/alice/bin/proot";
           nix = "/ssd/alice/bin/nix";
@@ -48,7 +48,12 @@
       translate =
         names: units:
         import ./_files/dinit.nix {
-          inherit lib names pkgs units;
+          inherit
+            lib
+            names
+            pkgs
+            units
+            ;
           home = "/home/alice";
           user = "alice";
           logDir = "/ssd/alice/state/log";
@@ -98,7 +103,7 @@
           store = has ''b=(-b "$R:/nix" -b "$H/home:$HOME")'';
           back = has ''for x in "$HOME"/* ${hd}/.ssh ${hd}/.config/nix "${hd}/.neusis"; do'';
           dirs = has "H=${hd}/.neusis/hosts/box1 R=/ssd/alice/store P=/ssd/alice/bin/proot N=/ssd/alice/bin/nix C=/ssd/alice/nixcmds";
-          switch = has ''sh "''${2:-github:leoank/neusis}" "alice@box1"'';
+          switch = has ''sh "''${2:-github:example/fleet}" "alice@box1"'';
           nixConfig = has "substituters = https://cache.example";
           keys = has "k=$(cat /home/alice/.config/nix/cache.pub /dev/null";
           unfilled = unfilled launcher || unfilled stub;
@@ -436,7 +441,7 @@
                 tick.schedule = "*/5 * * * *";
                 autoUpdate = {
                   branch = "deploy/canary";
-                  testingBranch = "testing-spark";
+                  testingBranch = "testing-box1";
                   signers = [
                     {
                       principal = "alice@example.org";
@@ -447,7 +452,7 @@
               };
             };
             l = h.neusis.proot-home.launcherText;
-            pick = builtins.match ''.*head=\$\(swap (/nix/store/[^ ]+) pick "\$S" "https://github.com/leoank/neusis.git" "deploy/canary" "testing-spark" "(/nix/store/[a-z0-9]+-neusis-allowed-signers)"\).*'' l;
+            pick = builtins.match ''.*head=\$\(swap (/nix/store/[^ ]+) pick "\$S" "https://github.com/example/fleet.git" "deploy/canary" "testing-box1" "(/nix/store/[a-z0-9]+-neusis-allowed-signers)"\).*'' l;
           in
           {
             cronLine = lib.hasInfix ''want="*/5 * * * * $H/bin/launcher tick >>$S/log/tick.log 2>&1 # neusis-tick"'' l;
@@ -462,7 +467,7 @@
               lib.hasInfix "@follow@" l == false
               && lib.hasInfix ''done "$S" "$head" ok'' l
               && lib.hasInfix ''done "$S" "$head" failed'' l;
-            switchesOutside = lib.hasInfix ''NEUSIS_PROOT_HOME= "$H/bin/launcher" switch "github:leoank/neusis/$head"'' l;
+            switchesOutside = lib.hasInfix ''NEUSIS_PROOT_HOME= "$H/bin/launcher" switch "github:example/fleet/$head"'' l;
             user = lib.hasInfix "export USER=\${USER:-$(id -un)}" l;
             # dinit, started by a tick, must not inherit the tick's lock
             lockNotInherited = lib.hasInfix "</dev/null >/dev/null 2>&1 9>&- &" l;

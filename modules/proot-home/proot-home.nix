@@ -1,5 +1,5 @@
 # A home-manager home behind a swapped $HOME in proot (ADR-0028), for machines without root
-# whose home directory is shared with other machines: the LMB sparks (docs/lmb/compute.md).
+# whose home directory is shared with other machines.
 #
 # Each machine keeps its home in <root>/hosts/<host>/home on the shared home; a launcher at
 # <root>/hosts/<host>/bin/launcher enters proot with the machine's own store bound to /nix and
@@ -10,7 +10,7 @@
 #
 # The launcher and the ~/.bashrc stub run outside proot, where the store is not visible, so
 # activation writes them as plain files into <root> (bound back, so on the shared home).
-# Bootstrap on a new machine (docs/lmb/compute.md): build `config.neusis.proot-home.launcher`,
+# Bootstrap on a new machine: build `config.neusis.proot-home.launcher`,
 # copy it to <root>/hosts/<host>/bin/launcher and run `launcher switch`.
 { self, ... }:
 {
@@ -113,12 +113,12 @@
         enable = lib.mkEnableOption "this home behind a swapped $HOME in proot (ADR-0028)";
         host = lib.mkOption {
           type = lib.types.str;
-          example = "lgspark4";
+          example = "box1";
           description = "The machine's short host name (`hostname -s`), which names its directory.";
         };
         configName = lib.mkOption {
           type = lib.types.str;
-          example = "ank@lgspark4";
+          example = "alice@box1";
           description = "The flake's `homeConfigurations` entry `launcher switch` builds.";
         };
         flake = lib.mkOption {
@@ -137,22 +137,22 @@
         };
         storeDir = lib.mkOption {
           type = lib.types.str;
-          example = "/ssd/kumar/proot-exp/store-termux";
+          example = "/ssd/alice/proot-exp/store-termux";
           description = "The machine's own store root on a local disk, bound to /nix.";
         };
         proot = lib.mkOption {
           type = lib.types.str;
-          example = "/ssd/kumar/proot-exp/bin/termux/bin/proot";
+          example = "/ssd/alice/proot-exp/bin/termux/bin/proot";
           description = "proot outside the store (it runs before /nix is bound).";
         };
         nix = lib.mkOption {
           type = lib.types.str;
-          example = "/ssd/kumar/proot-exp/bin/nix";
+          example = "/ssd/alice/proot-exp/bin/nix";
           description = "A static nix outside the store.";
         };
         stateDir = lib.mkOption {
           type = lib.types.str;
-          example = "/ssd/kumar/.neusis";
+          example = "/ssd/alice/.neusis";
           description = ''
             The machine's own state on a local disk: the services' supervisor (its socket, pid
             and `log/`) and, by default, `nixCommandsDir`.
@@ -222,7 +222,7 @@
           url = lib.mkOption {
             type = lib.types.nullOr lib.types.str;
             default = null;
-            example = "file:///net/flash/flash/kumar/nix-cache";
+            example = "file:///net/shared/alice/nix-cache";
             description = ''
               A binary cache the machines share (a `file://` one on shared storage). Set, the
               home gets `neusis-cache-push`, and `launcher switch` pushes each new generation's
@@ -233,7 +233,7 @@
           };
           secretKeyFile = lib.mkOption {
             type = lib.types.str;
-            example = "/lmb/home/kumar/.config/nix/lmb-cache-1.sec";
+            example = "/home/alice/.config/nix/cache-1.sec";
             description = "The cache's signing key, outside the store, readable inside the home.";
           };
         };
@@ -266,7 +266,7 @@
           testingBranch = lib.mkOption {
             type = lib.types.nullOr lib.types.str;
             default = null;
-            example = "testing-lgspark4";
+            example = "testing-box1";
             description = ''
               Also follow this branch, as comin follows its testing branch: when its head is on
               top of `branch`'s, switch to it instead (ADR-0031). Signed the same way.

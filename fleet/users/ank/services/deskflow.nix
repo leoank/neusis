@@ -36,7 +36,10 @@ in
     {
       # macOS with ank's home key (rogue): deskflow-core from nixpkgs, signed so its
       # Accessibility grant survives rebuilds (ADR-0022), not the cask's app.
-      neusis.deskflow.darwin.signing.enable = config.neusis.signing.enable;
+      neusis.deskflow.darwin.signing = {
+        inherit (config.neusis.signing) enable;
+        identifier = "dev.leoank.deskflow";
+      };
 
       neusis.deskflow = {
         enable = true;

@@ -42,11 +42,6 @@
   # The saarthi flake: the hub and node modules and the `saarthi` and
   # `saarthi-hub` binaries. ank's node bundle and the agent harness read it too;
   # it is declared once here.
-  flake-file.inputs.saarthi = {
-    url = "github:leoank/saarthi";
-    inputs.nixpkgs.follows = "nixpkgs-unstable";
-  };
-
   flake.neusis.modules.nixos.saarthi-hub =
     {
       config,

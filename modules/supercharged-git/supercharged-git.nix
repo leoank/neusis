@@ -25,13 +25,13 @@
 
         userName = lib.mkOption {
           type = lib.types.str;
-          example = "Ankur Kumar";
+          example = "Alice Example";
           description = "Git author/committer name.";
         };
 
         userEmail = lib.mkOption {
           type = lib.types.str;
-          example = "ank@example.com";
+          example = "alice@example.com";
           description = "Git author/committer email.";
         };
 

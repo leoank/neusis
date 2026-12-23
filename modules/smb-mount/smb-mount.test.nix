@@ -10,9 +10,9 @@
       share = {
         server = "smb.example.org";
         share = "cephfs";
-        path = "kumar";
-        user = "kumar";
-        owner = "ank";
+        path = "alice";
+        user = "alice";
+        owner = "alice";
         passwordFile = "/run/agenix/lmbPassword";
       };
 
@@ -20,12 +20,12 @@
         modules = [
           self.nixosModules.smb-mount
           {
-            users.users.ank = {
+            users.users.alice = {
               isNormalUser = true;
               group = "users";
             };
             neusis.smb-mount.mounts.lab = share // {
-              mountPoint = "/mnt/lmb/cephfs";
+              mountPoint = "/mnt/lab/cephfs";
             };
           }
         ];
@@ -36,7 +36,7 @@
           self.darwinModules.smb-mount
           {
             neusis.smb-mount.mounts.lab = share // {
-              mountPoint = "/Volumes/lmb/cephfs";
+              mountPoint = "/Volumes/lab/cephfs";
             };
           }
         ];
@@ -47,7 +47,7 @@
       test-nixos-mounts-cifs-on-access-with-a-credentials-unit = {
         expr =
           let
-            fs = nixos.fileSystems."/mnt/lmb/cephfs";
+            fs = nixos.fileSystems."/mnt/lab/cephfs";
             cred = nixos.systemd.services.neusis-smb-cred-lab;
           in
           {
@@ -62,11 +62,11 @@
             failed = t.failedAssertions nixos;
           };
         expected = {
-          device = "//smb.example.org/cephfs/kumar";
+          device = "//smb.example.org/cephfs/alice";
           fsType = "cifs";
           options = [
             "credentials=/run/neusis-smb/lab.cred"
-            "uid=ank"
+            "uid=alice"
             "gid=users"
             "rw"
             "noauto"
@@ -103,7 +103,7 @@
           daemon = [
             "/bin/sh"
             "-c"
-            "/bin/mkdir -p /Volumes/lmb && /usr/sbin/chown ank /Volumes/lmb"
+            "/bin/mkdir -p /Volumes/lab && /usr/sbin/chown alice /Volumes/lab"
           ];
           failed = [ ];
         };
@@ -117,7 +117,7 @@
                 self.darwinModules.smb-mount
                 {
                   neusis.smb-mount.mounts.lab = share // {
-                    mountPoint = "/Volumes/lmb/cephfs";
+                    mountPoint = "/Volumes/lab/cephfs";
                     onDemand = true;
                   };
                 }
@@ -183,7 +183,7 @@
           rendered = true;
           urlName = "neusis.smb-mount.mounts.<name>.url";
           urlDefault = ''"//''${server}/''${share}[/''${path}]"'';
-          derived = "//smb.example.org/cephfs/kumar";
+          derived = "//smb.example.org/cephfs/alice";
         };
       };
     };

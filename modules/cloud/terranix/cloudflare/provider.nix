@@ -13,7 +13,7 @@
     let
       cfg = config.neusis.cloudflare;
       ref = lib.tf.ref;
-      # "leoank.me" → "leoank_me" (a Terraform identifier)
+      # "example.org" → "example_org" (a Terraform identifier)
       tfName = lib.replaceStrings [ "." "-" ] [ "_" "_" ];
     in
     {
@@ -26,7 +26,7 @@
         zones = lib.mkOption {
           type = lib.types.listOf lib.types.str;
           default = [ ];
-          example = [ "leoank.me" ];
+          example = [ "example.org" ];
           description = "DNS zones this stack manages records in, by name.";
         };
         zoneId = lib.mkOption {

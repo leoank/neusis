@@ -1,6 +1,6 @@
 # Tests for the flake-level features: agenix-rekey (dev shell with the
 # `agenix` CLI, rekey wiring, yajna) and the fresh-apps input.
-{ self, inputs, ... }:
+{ self, ... }:
 {
   tests =
     {
@@ -41,11 +41,6 @@
 
       test-flake-file-check-is-registered = {
         expr = self.checks.${system} ? check-flake-file;
-        expected = true;
-      };
-
-      test-fresh-apps-input-is-a-flake = {
-        expr = inputs.fresh-apps ? packages && inputs ? llm-agents && inputs ? jail-nix;
         expected = true;
       };
     };

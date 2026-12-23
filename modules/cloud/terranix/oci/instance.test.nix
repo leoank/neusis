@@ -12,7 +12,7 @@
     }:
     let
       arm = {
-        name = "ghost001";
+        name = "hub1";
         system = "aarch64-linux";
       };
       x86 = {
@@ -29,7 +29,7 @@
             self.terranixModules.oci-network
             self.terranixModules.oci-instance
             {
-              neusis.oci.network.anklab.cidr = "10.42.0.0/16";
+              neusis.oci.network.lab.cidr = "10.42.0.0/16";
               neusis.oci.instances = instances;
             }
           ];
@@ -37,7 +37,7 @@
 
       base = {
         machine = arm;
-        network = "anklab";
+        network = "lab";
         image = "oci-base-aarch64";
         sshAuthorizedKeys = [
           "ssh-ed25519 AAAA1 a"
@@ -46,17 +46,17 @@
       };
 
       full = eval {
-        ghost001 = base // {
+        hub1 = base // {
           dataVolumeGb = 100;
         };
       };
       minimal = eval {
-        ghost001 = base // {
+        hub1 = base // {
           reservedIp = false;
           backupPolicy = null;
         };
       };
-      i = full.resource.oci_core_instance.ghost001;
+      i = full.resource.oci_core_instance.hub1;
     in
     {
       test-instance-follows-the-machine-and-the-defaults = {
@@ -73,7 +73,7 @@
           keys = i.metadata.ssh_authorized_keys;
         };
         expected = {
-          display_name = "ghost001";
+          display_name = "hub1";
           shape = "VM.Standard.A1.Flex";
           shape_config = {
             ocpus = 4;
@@ -86,7 +86,7 @@
             network_type = "PARAVIRTUALIZED";
             boot_volume_type = "PARAVIRTUALIZED";
           };
-          subnet = "\${oci_core_subnet.anklab.id}";
+          subnet = "\${oci_core_subnet.lab.id}";
           keys = "ssh-ed25519 AAAA1 a\nssh-ed25519 AAAA2 b";
         };
       };
@@ -94,7 +94,7 @@
       test-image-is-looked-up-by-name-and-then-ignored = {
         expr = {
           lookup = {
-            inherit (full.data.oci_core_images.ghost001)
+            inherit (full.data.oci_core_images.hub1)
               display_name
               state
               sort_by
@@ -111,7 +111,7 @@
             sort_by = "TIMECREATED";
             sort_order = "DESC";
           };
-          source = "\${data.oci_core_images.ghost001.images[0].id}";
+          source = "\${data.oci_core_images.hub1.images[0].id}";
           ignored = [
             "source_details[0].source_id"
             "metadata"
@@ -123,28 +123,28 @@
         expr = {
           ephemeralIp = i.create_vnic_details.assign_public_ip;
           reserved = {
-            inherit (full.resource.oci_core_public_ip.ghost001) lifetime private_ip_id;
+            inherit (full.resource.oci_core_public_ip.hub1) lifetime private_ip_id;
           };
-          volume = full.resource.oci_core_volume.ghost001-data.size_in_gbs;
+          volume = full.resource.oci_core_volume.hub1-data.size_in_gbs;
           attachment = {
-            inherit (full.resource.oci_core_volume_attachment.ghost001-data) attachment_type volume_id;
+            inherit (full.resource.oci_core_volume_attachment.hub1-data) attachment_type volume_id;
           };
-          backup = full.resource.oci_core_volume_backup_policy_assignment.ghost001-boot.asset_id;
+          backup = full.resource.oci_core_volume_backup_policy_assignment.hub1-boot.asset_id;
           policyLookup = full.data.oci_core_volume_backup_policies.bronze.filter;
-          output = full.output.instances.value.ghost001;
+          output = full.output.instances.value.hub1;
         };
         expected = {
           ephemeralIp = false;
           reserved = {
             lifetime = "RESERVED";
-            private_ip_id = "\${data.oci_core_private_ips.ghost001.private_ips[0].id}";
+            private_ip_id = "\${data.oci_core_private_ips.hub1.private_ips[0].id}";
           };
           volume = 100;
           attachment = {
             attachment_type = "paravirtualized";
-            volume_id = "\${oci_core_volume.ghost001-data.id}";
+            volume_id = "\${oci_core_volume.hub1-data.id}";
           };
-          backup = "\${oci_core_instance.ghost001.boot_volume_id}";
+          backup = "\${oci_core_instance.hub1.boot_volume_id}";
           policyLookup = [
             {
               name = "display_name";
@@ -152,19 +152,19 @@
             }
           ];
           output = {
-            ocid = "\${oci_core_instance.ghost001.id}";
-            public_ip = "\${oci_core_public_ip.ghost001.ip_address}";
-            private_ip = "\${oci_core_instance.ghost001.private_ip}";
+            ocid = "\${oci_core_instance.hub1.id}";
+            public_ip = "\${oci_core_public_ip.hub1.ip_address}";
+            private_ip = "\${oci_core_instance.hub1.private_ip}";
           };
         };
       };
 
       test-minimal-instance-has-ephemeral-ip-and-nothing-optional = {
         expr = {
-          ephemeralIp = minimal.resource.oci_core_instance.ghost001.create_vnic_details.assign_public_ip;
+          ephemeralIp = minimal.resource.oci_core_instance.hub1.create_vnic_details.assign_public_ip;
           resources = lib.sort lib.lessThan (builtins.attrNames minimal.resource);
           data = lib.sort lib.lessThan (builtins.attrNames minimal.data);
-          ip = minimal.output.instances.value.ghost001.public_ip;
+          ip = minimal.output.instances.value.hub1.public_ip;
         };
         expected = {
           ephemeralIp = true;
@@ -181,14 +181,14 @@
             "oci_identity_availability_domains"
             "oci_objectstorage_namespace"
           ];
-          ip = "\${oci_core_instance.ghost001.public_ip}";
+          ip = "\${oci_core_instance.hub1.public_ip}";
         };
       };
 
       test-arm-machine-on-x86-shape-is-refused = {
         expr =
           (eval {
-            ghost001 = base // {
+            hub1 = base // {
               shape.name = "VM.Standard.E4.Flex";
             };
           }).resource;
@@ -214,7 +214,7 @@
       test-unknown-network-is-refused = {
         expr =
           (eval {
-            ghost001 = base // {
+            hub1 = base // {
               network = "nope";
             };
           }).resource;

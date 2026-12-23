@@ -159,7 +159,7 @@
       # ---- homes inside a system
 
       # alice maps a home to these hosts, bob and carol none; the first unit makes the profile
-      # and XDG data directories a fresh home lacks (ghost001's bootstrap, 2026-12-11), on NixOS.
+      # and XDG data directories a fresh home lacks (seen at a cloud machine's bootstrap, 2026-12-11), on NixOS.
       test-homes-follow-the-users = {
         expr =
           lib.mapAttrs

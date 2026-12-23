@@ -5,6 +5,11 @@
 # tailnet interface only; macOS leaves its application firewall as it is.
 { inputs, ... }:
 {
+  flake-file.inputs.anvesana = {
+    url = "github:leoank/anvesana";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
+
   flake.systemModules.metrics =
     {
       _class,

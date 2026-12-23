@@ -14,17 +14,17 @@
 #   imports = [ self.darwinModules.tailscale ];
 #   neusis.tailscale = {
 #     enable = true;
-#     defaultProfile = "leoank";
-#     profiles.leoank = {
-#       authKeyFile = config.age.secrets.tsAuthKeyLeoank.path;
-#       hostName = "rogue";
+#     defaultProfile = "work";
+#     profiles.work = {
+#       authKeyFile = config.age.secrets.tsAuthKeyWork.path;
+#       hostName = "laptop";
 #       forceHostName = true;
-#       tailnetOrg = "leoank.github";
+#       tailnetOrg = "example.github";
 #       clientIdFile = config.age.secrets.tsClientId.path;
 #       clientSecretFile = config.age.secrets.tsClientSecret.path;
 #       disableKeyExpiry = true;
 #     };
-#     profiles.cslab.authKeyFile = config.age.secrets.tsAuthKeyCslab.path;
+#     profiles.lab.authKeyFile = config.age.secrets.tsAuthKeyLab.path;
 #   };
 #
 # Ported verbatim from the old `neusis.tailscale` (modules/nixos/tailscale.nix):
@@ -129,7 +129,7 @@ let
         tailnetOrg = lib.mkOption {
           type = lib.types.nullOr lib.types.str;
           default = null;
-          example = "leoank.github";
+          example = "example.github";
           description = "Tailnet organisation, used by the force-claim / disable-key-expiry OAuth calls.";
         };
         clientIdFile = lib.mkOption {
@@ -416,7 +416,7 @@ in
           # only when tailscaled's copy matches a hash it knows. tailscaled (1.104)
           # now writes an IPv6 nameserver line as well, a copy nix-darwin doesn't know,
           # so every activation after tailscaled rewrote the file stopped with
-          # "Unexpected files in /etc" (rogue, 2026-11-19).
+          # "Unexpected files in /etc" (2026-11-19).
           # The condition is on the entry: on its value alone, the entry would exist
           # with the module imported and not enabled.
           environment.etc."resolver/ts.net" = lib.mkIf cfg.enable {

@@ -1,4 +1,4 @@
-# neusis-follow (_follow/), the step a home's timer and the spark homes' tick share.
+# neusis-follow (_follow/), the step a home's timer and a proot home's tick share.
 { ... }:
 {
   perSystem =

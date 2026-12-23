@@ -16,7 +16,7 @@
         }).config;
 
       two = eval [
-        "leoank.me"
+        "example.org"
         "example-two.org"
       ];
       none = eval [ ];
@@ -47,8 +47,8 @@
         };
         expected = {
           lookups = [
+            "example_org"
             "example_two_org"
-            "leoank_me"
           ];
           name = "example-two.org";
           noZones = false;

@@ -15,8 +15,8 @@
             self.terranixModules.cloudflare-records
             {
               neusis.cloudflare.zones = [
-                "leoank.me"
-                "lab.leoank.me"
+                "example.org"
+                "lab.example.org"
               ];
               neusis.cloudflare.records = records;
             }
@@ -25,13 +25,13 @@
 
       cfg = eval {
         relay = {
-          hostname = "relay.lab.leoank.me";
+          hostname = "relay.lab.example.org";
           variable = "box_public_ip";
         };
       };
       outside = eval {
         stray = {
-          hostname = "relay.example.org";
+          hostname = "relay.example.net";
           variable = "x";
         };
       };
@@ -44,8 +44,8 @@
         };
         expected = {
           record = {
-            zone_id = "\${data.cloudflare_zones.lab_leoank_me.result[0].id}";
-            name = "relay.lab.leoank.me";
+            zone_id = "\${data.cloudflare_zones.lab_example_org.result[0].id}";
+            name = "relay.lab.example.org";
             type = "A";
             content = "\${var.box_public_ip}";
             proxied = false;
@@ -63,7 +63,7 @@
         expr = outside.resource;
         expectedError = {
           type = "ThrownError";
-          msg = "relay.example.org is under none of the declared zones";
+          msg = "relay.example.net is under none of the declared zones";
         };
       };
     };

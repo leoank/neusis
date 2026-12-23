@@ -25,10 +25,6 @@ let
   sparkdata = "/dev/disk/by-label/SPARKDATA";
 in
 {
-  flake-file.inputs.anvesana = {
-    url = "github:leoank/anvesana";
-    inputs.nixpkgs.follows = "nixpkgs";
-  };
   flake-file.inputs.disko = {
     url = "github:nix-community/disko";
     inputs.nixpkgs.follows = "nixpkgs";
@@ -122,7 +118,10 @@ in
         # temperatures, and zone 2 stays within any plausible range (anvesana
         # EXP-20261202-rff1ca), so the monitor leaves them out by name.
         neusis.metrics.monitor.enable = true; # scraped by ghost001's metrics hub
-        services.anvesana-monitor.ignoreZones = [ "thermal_zone1" "thermal_zone2" ];
+        services.anvesana-monitor.ignoreZones = [
+          "thermal_zone1"
+          "thermal_zone2"
+        ];
 
         # The firmware hides SSPM (NVDA8400) from _OSI("Windows 2022"); without it the USB and I2C
         # controllers do not probe. acpi_osi brings it back with no vendor tables involved.

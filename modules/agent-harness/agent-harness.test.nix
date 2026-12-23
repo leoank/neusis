@@ -15,18 +15,27 @@
     let
       llmPkgs = inputs.llm-agents.packages.${system};
 
+      agentsMd = pkgs.writeText "AGENTS.md" "";
       harness =
         extra:
         t.eval.home {
           modules = [
             self.homeModules.agent-harness
-            { neusis.agent-harness = extra; }
+            {
+              neusis.agent-harness = {
+                inherit agentsMd;
+              }
+              // extra;
+            }
           ];
         };
 
       off = harness { };
       base = baseNameOf;
-      src = cfg: path: base (toString cfg.home.file.${path}.source);
+      # without the store's hash, for a file made by the test
+      name =
+        path: lib.last (lib.splitString "-" (base (builtins.unsafeDiscardStringContext (toString path))));
+      src = cfg: path: name cfg.home.file.${path}.source;
     in
     {
       test-everything-off-by-default = {
@@ -82,7 +91,15 @@
       test-claude-wires-settings-and-shared-dirs = {
         expr =
           let
-            cfg = harness { tools.claude.enable = true; };
+            cfg = harness {
+              tools.claude = {
+                enable = true;
+                settings = {
+                  permissions.defaultMode = "acceptEdits";
+                  includeCoAuthoredBy = false;
+                };
+              };
+            };
             cc = cfg.programs.claude-code;
           in
           {
@@ -133,7 +150,12 @@
       test-claude-settings-installed-as-real-file = {
         expr =
           let
-            cfg = harness { tools.claude.enable = true; };
+            cfg = harness {
+              tools.claude = {
+                enable = true;
+                settings.theme = "dark";
+              };
+            };
             target = "${cfg.programs.claude-code.configDir}/settings.json";
             script = cfg.home.activation.claudeSettings;
             plain = s: builtins.unsafeDiscardStringContext (toString s);
@@ -239,7 +261,7 @@
               "opencode/agents"
               "opencode/commands"
               "opencode/skills"
-            ] (n: base (toString cfg.xdg.configFile.${n}.source));
+            ] (n: name cfg.xdg.configFile.${n}.source);
             failed = t.failedAssertions cfg;
           };
         expected = {
@@ -258,13 +280,18 @@
       test-gemini-uses-legacy-config-with-shared-dirs = {
         expr =
           let
-            cfg = harness { tools.gemini.enable = true; };
+            cfg = harness {
+              tools.gemini = {
+                enable = true;
+                settings.general.vimMode = true;
+              };
+            };
             ag = cfg.programs.antigravity-cli;
           in
           {
             on = ag.enable;
             legacy = ag.useLegacyGeminiConfig;
-            context = base (toString ag.context.GEMINI);
+            context = name ag.context.GEMINI;
             vimMode = ag.settings.general.vimMode;
             dirs = map (p: src cfg p) [
               ".gemini/agents"
@@ -345,12 +372,17 @@
       test-pi-writes-settings-models-and-shared-dirs = {
         expr =
           let
-            cfg = harness { tools.pi.enable = true; };
+            cfg = harness {
+              tools.pi = {
+                enable = true;
+                settings.packages = [ "pi-subagents" ];
+                models.providers.lmstudio.baseUrl = "http://localhost:1234/v1";
+              };
+            };
             settings = builtins.fromJSON cfg.home.file.".pi/agent/settings.json".text;
             models = builtins.fromJSON cfg.home.file.".pi/agent/models.json".text;
           in
           {
-            thinking = settings.defaultThinkingLevel;
             packages = settings.packages;
             lmstudio = models.providers.lmstudio.baseUrl;
             dirs = map (p: src cfg p) [
@@ -362,11 +394,7 @@
             failed = t.failedAssertions cfg;
           };
         expected = {
-          thinking = "medium";
-          packages = [
-            "pi-subagents"
-            "pi-mcp-adapter"
-          ];
+          packages = [ "pi-subagents" ];
           lmstudio = "http://localhost:1234/v1";
           dirs = [
             "AGENTS.md"
@@ -374,6 +402,27 @@
             "commands"
             "agents"
           ];
+          failed = [ ];
+        };
+      };
+
+      # No guidelines of anyone's are shipped: without `agentsMd` no agent gets a file.
+      test-no-guidelines-by-default = {
+        expr =
+          let
+            cfg = harness {
+              agentsMd = null;
+              tools = lib.genAttrs [ "claude" "opencode" "gemini" "antigravity" "pi" ] (_: {
+                enable = true;
+              });
+            };
+          in
+          {
+            files = lib.filter (lib.hasSuffix ".md") (lib.attrNames (cfg.home.file // cfg.xdg.configFile));
+            failed = t.failedAssertions cfg;
+          };
+        expected = {
+          files = [ ];
           failed = [ ];
         };
       };

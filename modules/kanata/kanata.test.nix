@@ -150,8 +150,8 @@
             ];
             limit = lib.hasInfix "-gt $((10240 * 1024))" script;
             quietLayers = lib.hasInfix "log-layer-changes no" (builtins.readFile ./custom.kbd);
-            # the F row: media keys for rogue's Apple keyboard on macOS, F1-F12 elsewhere
-            # (curiosity's board does media and its Fn lock in firmware, EXP-20261203-hsfh03)
+            # the F row: media keys for an Apple keyboard on macOS, F1-F12 elsewhere
+            # (some boards do media and their Fn lock in firmware, EXP-20261203-hsfh03)
             fRow =
               let
                 kbd = builtins.readFile ./custom.kbd;
@@ -335,14 +335,14 @@
             failed = t.failedAssertions signed;
           };
         expected = {
-          runs = "/Library/Application Support/neusis/signed/dev.leoank.kanata/kanata";
+          runs = "/Library/Application Support/neusis/signed/org.neusis.kanata/kanata";
           unsigned = "/run/current-system/sw/bin/kanata";
           daemons = [
             "Karabiner-DriverKit-VirtualHIDDevice-Daemon"
             "kanata-default"
             "kanata-logtrim"
           ];
-          identifier = "dev.leoank.kanata";
+          identifier = "org.neusis.kanata";
           # reloaded, not kickstarted: a kickstart hangs on a daemon launchd parked before
           # the copy existed (2026-11-27)
           restart = [ "org.nixos.kanata-default" ];

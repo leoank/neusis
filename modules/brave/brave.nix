@@ -1,8 +1,7 @@
 # Neusis brave-browser home-manager module.
 #
 # Wraps `programs.chromium` with brave as the underlying package
-# and a starter set of extensions (ublock, dark reader, kagi
-# search, a theme). Per-platform notes:
+# and the extensions listed in `extensions`. Per-platform notes:
 #
 #   * Linux  — `programs.chromium` installs brave-browser-bin from
 #              nixpkgs and writes its preferences/extensions config
@@ -13,9 +12,6 @@
 #              the package + writes prefs; if you want the cask,
 #              flip `useHomebrew = true` and add `brave-browser` to
 #              the system's `homebrew.casks` list.
-#
-# Extensions list lives here so it's the same on every machine
-# that enables this module.
 { ... }:
 {
   flake.homeModules.brave =
@@ -31,8 +27,7 @@
     {
       options.neusis.brave = {
         enable = lib.mkEnableOption ''
-          brave browser (via `programs.chromium`) with a curated
-          extension set
+          brave browser (via `programs.chromium`)
         '';
 
         useHomebrew = lib.mkOption {
@@ -47,19 +42,17 @@
           '';
         };
 
-        extraExtensions = lib.mkOption {
-          type = lib.types.listOf (lib.types.submodule {
-            options.id = lib.mkOption {
-              type = lib.types.str;
-              description = "Chrome Web Store extension ID (32 chars).";
-            };
-          });
+        extensions = lib.mkOption {
+          type = lib.types.listOf (
+            lib.types.submodule {
+              options.id = lib.mkOption {
+                type = lib.types.str;
+                description = "Chrome Web Store extension ID (32 chars).";
+              };
+            }
+          );
           default = [ ];
-          description = ''
-            Extensions to install in addition to the kalam defaults
-            (ublock origin, dark reader, into-the-black-hole theme,
-            kagi search).
-          '';
+          description = "Extensions to install.";
         };
 
         extraCommandLineArgs = lib.mkOption {
@@ -78,13 +71,7 @@
           # provides the binary.
           package = lib.mkIf (!(pkgs.stdenv.hostPlatform.isDarwin && cfg.useHomebrew)) pkgs.brave;
 
-          extensions = [
-            { id = "cjpalhdlnbpafiamejdnhcphjbkeiagm"; } # ublock origin
-            { id = "eimadpbcbfnmbkopoojfekhnkhdbieeh"; } # dark reader
-            { id = "faeadnfmdfamenfhaipofoffijhlnkif"; } # into the black hole theme
-            { id = "cdglnehniifkbagbbombnjghhcihifij"; } # kagi search
-          ]
-          ++ cfg.extraExtensions;
+          inherit (cfg) extensions;
 
           commandLineArgs = [
             # macOS audio: stops brave from auto-adjusting input

@@ -20,7 +20,7 @@
         maintainers = lib.mkOption {
           type = lib.types.listOf lib.types.str;
           default = [ ];
-          example = [ "ank" ];
+          example = [ "alice" ];
           description = "Nixpkgs maintainer handles pre-filled into generated derivations.";
         };
       };

@@ -1,7 +1,6 @@
 # home-update: a standalone home-manager home that updates itself like comin (ADR-0031), for a
-# Linux machine whose system is not ours but has a systemd user manager (the lab's servers,
-# fleet/users/ank/hosts/cslab.nix). A user timer runs neusis-follow (_follow/), the
-# step the spark homes' cron tick also uses: it picks `branch`'s new head, or `testingBranch`'s
+# Linux machine whose system is not ours but has a systemd user manager (a lab's
+# servers, say). A user timer runs neusis-follow (_follow/), the step a proot home's cron tick also uses: it picks `branch`'s new head, or `testingBranch`'s
 # when that is on top of it, once an allowed signer signed it; the service then builds this
 # home's `homeConfigurations.<configName>` at that commit and activates it. A head is tried once,
 # a failed one again after an hour. With lingering, the timer runs without a login.
@@ -54,7 +53,7 @@
             else
               throw "neusis.auto-update.configName: not set, and this home is on no machine of a lab";
           defaultText = lib.literalMD "`<user>@<machine>`";
-          example = "ank@oppy";
+          example = "alice@box1";
           description = "The flake's `homeConfigurations` entry to build and activate.";
         };
         branch = lib.mkOption {
@@ -65,7 +64,7 @@
         testingBranch = lib.mkOption {
           type = lib.types.nullOr lib.types.str;
           default = null;
-          example = "testing-oppy";
+          example = "testing-box1";
           description = ''
             Also follow this branch, as comin follows its testing branch: when its head is on top
             of `branch`'s, switch to it instead. Signed the same way.

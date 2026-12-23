@@ -1,6 +1,6 @@
-# A linux-builder VM on a nix-darwin host: `neusis.builds.linux-builder.enable`. No machine
-# of the fleet enables it: the VM held 24 GB on rogue, whose Linux builds go to the remote
-# builders instead.
+# A linux-builder VM on a nix-darwin host: `neusis.builds.linux-builder.enable`. The VM
+# keeps the memory it is given (24 GB once), so remote builders are the better choice where
+# there are any.
 { ... }:
 {
   flake.darwinModules.builds =

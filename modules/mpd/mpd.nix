@@ -1,8 +1,7 @@
 # Neusis mpd home-manager module.
 #
 # Wraps `services.mpd` with platform-aware log/playlist paths and the
-# directory-creation activation script the legacy `rogue.nix` had
-# inline. Opt-in via `neusis.mpd.enable`.
+# activation script that creates them. Opt-in via `neusis.mpd.enable`.
 #
 # Works on Darwin (launchd via home-manager) and Linux (systemd user
 # service via home-manager). The default log path is

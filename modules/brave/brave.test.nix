@@ -1,5 +1,5 @@
 # Tests for flake.homeModules.brave: brave via programs.chromium with the
-# curated extension set; useHomebrew skips the package on Darwin only.
+# extensions given; useHomebrew skips the package on Darwin only.
 { self, ... }:
 {
   tests =
@@ -23,11 +23,14 @@
             }
           ];
         };
-      home = brave { };
+      extension = {
+        id = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+      };
+      home = brave { extensions = [ extension ]; };
       ids = cfg: map (e: e.id) cfg.programs.chromium.extensions;
     in
     {
-      test-enable-installs-brave-with-curated-extensions = {
+      test-enable-installs-brave-with-its-extensions = {
         expr = {
           on = home.programs.chromium.enable;
           pkg = lib.getName home.programs.chromium.package;
@@ -38,53 +41,36 @@
         expected = {
           on = true;
           pkg = "brave";
-          extensions = [
-            "cjpalhdlnbpafiamejdnhcphjbkeiagm"
-            "eimadpbcbfnmbkopoojfekhnkhdbieeh"
-            "faeadnfmdfamenfhaipofoffijhlnkif"
-            "cdglnehniifkbagbbombnjghhcihifij"
-          ];
+          extensions = [ extension.id ];
           args = [ "--disable-features=WebRtcAllowInputVolumeAdjustment" ];
           failed = [ ];
         };
       };
 
-      test-extra-extensions-and-args-are-appended = {
-        expr =
-          let
-            cfg = brave {
-              extraExtensions = [ { id = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"; } ];
-              extraCommandLineArgs = [ "--foo" ];
-            };
-          in
-          {
-            lastExtension = lib.last (ids cfg);
-            count = builtins.length (ids cfg);
-            args = cfg.programs.chromium.commandLineArgs;
-          };
-        expected = {
-          lastExtension = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-          count = 5;
-          args = [
-            "--disable-features=WebRtcAllowInputVolumeAdjustment"
-            "--foo"
-          ];
-        };
+      test-extra-args-are-appended = {
+        expr = (brave { extraCommandLineArgs = [ "--foo" ]; }).programs.chromium.commandLineArgs;
+        expected = [
+          "--disable-features=WebRtcAllowInputVolumeAdjustment"
+          "--foo"
+        ];
       };
 
       test-use-homebrew-skips-the-package-on-darwin-only = {
         expr =
           let
-            cfg = brave { useHomebrew = true; };
+            cfg = brave {
+              useHomebrew = true;
+              extensions = [ extension ];
+            };
           in
           {
             stillBrave = lib.getName cfg.programs.chromium.package == "brave";
-            extensionsKept = builtins.length (ids cfg);
+            extensionsKept = ids cfg;
           };
         expected = {
           # Darwin: the cask provides the binary; Linux: flag is ignored
           stillBrave = !pkgs.stdenv.hostPlatform.isDarwin;
-          extensionsKept = 4;
+          extensionsKept = [ extension.id ];
         };
       };
 

@@ -34,14 +34,14 @@
     {
       test-enables-nix-init-with-maintainers = {
         expr = {
-          on = (withTool { maintainers = [ "ank" ]; }).programs.nix-init.enable;
-          maintainers = (withTool { maintainers = [ "ank" ]; }).programs.nix-init.settings.maintainers;
+          on = (withTool { maintainers = [ "alice" ]; }).programs.nix-init.enable;
+          maintainers = (withTool { maintainers = [ "alice" ]; }).programs.nix-init.settings.maintainers;
           defaultMaintainers = home.programs.nix-init.settings.maintainers;
           off = off.programs.nix-init.enable;
         };
         expected = {
           on = true;
-          maintainers = [ "ank" ];
+          maintainers = [ "alice" ];
           defaultMaintainers = [ ];
           off = false;
         };

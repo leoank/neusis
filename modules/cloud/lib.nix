@@ -35,10 +35,15 @@
               }
               # nixpkgs's OCIImage, with a 1 GiB ESP instead of make-disk-image's 256 MiB:
               # GRUB copies every kept generation's kernel and initrd onto it (~90 MB each
-              # on aarch64), and 249 MB left ghost001 room for one entry (oci-guest).
+              # on aarch64), and 249 MB left room for one entry (oci-guest).
               # Hosts made from earlier images keep their partitions.
               (
-                { config, lib, pkgs, ... }:
+                {
+                  config,
+                  lib,
+                  pkgs,
+                  ...
+                }:
                 {
                   system.build.OCIImage = lib.mkForce (
                     import (inputs.nixpkgs + "/nixos/lib/make-disk-image.nix") {

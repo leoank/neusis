@@ -12,6 +12,8 @@
       neusis.qmd-reindex.enable = true;
       neusis.agent-harness = {
         enable = true;
+        # ank's guidelines, for every agent on every machine
+        agentsMd = ./AGENTS.md;
 
         tools = {
           claude = {
@@ -20,8 +22,7 @@
             # be interrupted and killed from the phone, wherever this home also
             # runs the saarthi node daemon (the saarthi-node bundle: rogue today).
             saarthi.enable = config.services.saarthi-node.enable or false;
-            # `settings` replaces the module default wholesale, so the
-            # defaults are restated here. The yajna repo is a plugin
+            # The yajna repo is a plugin
             # marketplace: its plugin brings the lab-notebook skill and
             # the /yajna:project commands. settings.json is read-only
             # under home-manager, so the plugin is declared here instead
@@ -57,9 +58,58 @@
             };
           };
           opencode.enable = true;
-          gemini.enable = true;
+          gemini = {
+            enable = true;
+            settings = {
+              context.loadMemoryFromIncludeDirectories = true;
+              general = {
+                preferredEditor = "nvim";
+                previewFeatures = true;
+                vimMode = true;
+              };
+              ide.enabled = true;
+              privacy.usageStatisticsEnabled = false;
+              security.auth.selectedType = "oauth-personal";
+            };
+          };
           antigravity.enable = true;
-          pi.enable = true;
+          pi = {
+            enable = true;
+            settings = {
+              defaultThinkingLevel = "medium";
+              theme = "dark";
+              compaction = {
+                enabled = true;
+                reserveTokens = 16384;
+                keepRecentTokens = 20000;
+              };
+              retry = {
+                enabled = true;
+                maxRetries = 3;
+              };
+              warnings.anthropicExtraUsage = true;
+              packages = [
+                "pi-subagents"
+                "pi-mcp-adapter"
+              ];
+            };
+            models = {
+              providers.lmstudio = {
+                baseUrl = "http://localhost:1234/v1";
+                api = "openai-completions";
+                apiKey = "lm-studio";
+                models = [
+                  {
+                    id = "google/gemma-4-e4b";
+                    input = [
+                      "text"
+                      "image"
+                    ];
+                  }
+                ];
+              };
+            };
+          };
           hermes.enable = false;
         };
       };

@@ -9,7 +9,7 @@
       attic = push: {
         neusis.cache = {
           enable = true;
-          endpoint = "http://spirit:8080";
+          endpoint = "http://cache.example.org:8080";
           publicKey = key;
           push = {
             enable = push;
@@ -35,7 +35,7 @@
         };
 
       substituter = cfg: {
-        cache = builtins.elem "http://spirit:8080/neusis" cfg.nix.settings.substituters;
+        cache = builtins.elem "http://cache.example.org:8080/neusis" cfg.nix.settings.substituters;
         trusted = builtins.elem key cfg.nix.settings.trusted-public-keys;
         inherit (cfg.nix.settings) fallback connect-timeout;
         failed = t.failedAssertions cfg;
@@ -107,7 +107,7 @@
 
       test-disabled-sets-nothing = {
         expr =
-          builtins.elem "http://spirit:8080/neusis"
+          builtins.elem "http://cache.example.org:8080/neusis"
             (t.eval.darwin { modules = [ self.darwinModules.cache ]; }).nix.settings.substituters;
         expected = false;
       };

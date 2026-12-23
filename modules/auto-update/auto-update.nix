@@ -24,14 +24,14 @@
 # On darwin every activation points /nix/var/nix/profiles/system at what it
 # activates: comin switches into a profile of its own, and nix-darwin's boot
 # activation applies `profiles/system`, so without this a reboot went back to
-# the last manual switch (rogue, 2026-12-08). It is an activation step, not the
+# the last manual switch (seen on a Mac, 2026-12-08). It is an activation step, not the
 # deploy hook, because a deploy that changes comin's own plist restarts comin
 # mid-deploy and the hook never runs (2026-12-09). It runs first, as
 # darwin-rebuild does before activating, with an EXIT trap pointing the profile
 # back if the activation fails: moved last, a switch that adds or removes an
 # /etc file reloaded `activate-system` (its script lists /etc) while the profile
 # was still the old system, and its boot activation relinked /etc to it
-# (rogue, 2026-12-21; EXP-20261221-dwc865).
+# (seen on a Mac, 2026-12-21; EXP-20261221-dwc865).
 #
 # With `darwin.signing` comin's daemon starts a copy of comin signed with a
 # fixed identity (ADR-0022), so a grant given to it once, App Management for
@@ -245,7 +245,7 @@
           description = ''
             Seconds comin lets a build run before cancelling it. comin's own
             default (1800) is shorter than a cold build of a custom kernel
-            (curiosity's NVIDIA kernel on a fresh live-disk store).
+            (an NVIDIA kernel on a fresh live-disk store).
           '';
         };
 
@@ -280,7 +280,7 @@
             with its key) makes the copy'';
           identifier = lib.mkOption {
             type = lib.types.str;
-            default = "dev.leoank.comin";
+            default = "org.neusis.comin";
             description = "The code-signing identifier; changing it costs a re-grant.";
           };
         };
@@ -370,7 +370,7 @@
                   # Darwin has no `test`: there is no boot entry to leave alone, and
                   # nix-darwin's activate-system daemon, reloaded during activation,
                   # re-applies the system profile, so a test deployment put the old
-                  # /etc and user profile back (rogue, 2026-11-19). The testing branch
+                  # /etc and user profile back (2026-11-19). The testing branch
                   # deploys with `switch` there.
                   // lib.optionalAttrs (_class == "darwin") {
                     testing.operation = "switch";
@@ -423,7 +423,7 @@
             # changes (any comin, config or nixpkgs bump), nix-darwin's
             # activation unloads comin first, and launchd then kills comin's
             # whole process group, the activation with it: the new plist is
-            # never loaded and comin stays down (rogue, 2026-11-17). With the
+            # never loaded and comin stays down (2026-11-17). With the
             # group abandoned only comin stops; the activation, writing to
             # comin's log file, goes on to copy and load the new plist,
             # which starts the new comin, as systemd does on NixOS.

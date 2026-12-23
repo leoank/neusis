@@ -1,10 +1,10 @@
 # SMB shares mounted with the password from a file (an agenix secret), on NixOS and nix-darwin.
 #
 #   imports = [ self.nixosModules.smb-mount ];   # or self.darwinModules.smb-mount
-#   neusis.smb-mount.mounts.lmb-cephfs = {
-#     server = "<gateway>";  share = "cephfs";  path = "kumar";  user = "kumar";
-#     owner = "ank";  passwordFile = config.age.secrets.lmbPassword.path;
-#     mountPoint = "/mnt/lmb/cephfs";
+#   neusis.smb-mount.mounts.lab-cephfs = {
+#     server = "<gateway>";  share = "cephfs";  path = "alice";  user = "alice";
+#     owner = "alice";  passwordFile = config.age.secrets.labPassword.path;
+#     mountPoint = "/mnt/lab/cephfs";
 #   };
 #
 # NixOS: a cifs mount, mounted on first access (systemd automount) and dropped when idle. A
@@ -170,7 +170,9 @@
               # the password reaches osascript on stdin, never as an argument
               result=$(printf '%s\n' \
                 'try' \
-                "mount volume \"smb://''${src#*@}\" as user name \"${lib.escape [ "\"" "\\" "$" "`" ] m.user}\" with password \"$pw\"" \
+                "mount volume \"smb://''${src#*@}\" as user name \"${
+                  lib.escape [ "\"" "\\" "$" "`" ] m.user
+                }\" with password \"$pw\"" \
                 'return "MOUNTED"' \
                 'on error e number n' \
                 'return "ERROR " & n & " " & e' \

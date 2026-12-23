@@ -9,9 +9,17 @@
 # `modules/flake/nixpkgs.nix` — no per-package nixpkgs rebuild.
 { self, ... }:
 {
-  flake-file.inputs.nixvim = {
-    url = "github:nix-community/nixvim/nixos-26.11";
-    inputs.nixpkgs.follows = "nixpkgs";
+  flake-file.inputs = {
+    nixvim = {
+      url = "github:nix-community/nixvim/nixos-26.11";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    # the lab notebook's Neovim plugin (packages.yajna-nvim) and its CLI (packages.yajna). Its
+    # flake pins nixpkgs-unstable, so point it at ours to dedup the closure.
+    yajna = {
+      url = "github:leoank/yajna";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
   };
 
   perSystem =
@@ -48,30 +56,30 @@
           files ? null,
         }:
         ''
-        {
-          echo "-- ${name} (${plugin.version}), inlined by kalam-zero (ADR-0017). Its license:"
-          sed 's/^/-- /' ${plugin.src}/LICENSE
-          (cd ${plugin}/lua && ${
-            if files == null then "find ${name} -name '*.lua' | sort" else "printf '%s\n' ${toString files}"
-          }) | while read -r f; do
-            mod=''${f%.lua}; mod=''${mod%/init}; mod=''${mod//\//.}
-            printf 'package.preload["%s"] = function(...)\n' "$mod"
-            cat "${plugin}/lua/$f"
-            printf '\nend\n'
-          done
-          if [ -d ${plugin}/syntax ]; then
-            echo 'do'
-            echo '  local dir = vim.fn.tempname() .. "-kalam-zero"'
-            echo '  vim.fn.mkdir(dir .. "/syntax", "p")'
-            for s in ${plugin}/syntax/*.vim; do
-              if grep -q ']==]' "$s"; then echo "kalam-zero-init: $s contains ]==]" >&2; exit 1; fi
-              printf '  vim.fn.writefile(vim.split([==[%s]==], "\\n"), dir .. "/syntax/%s")\n' "$(cat "$s")" "$(basename "$s")"
+          {
+            echo "-- ${name} (${plugin.version}), inlined by kalam-zero (ADR-0017). Its license:"
+            sed 's/^/-- /' ${plugin.src}/LICENSE
+            (cd ${plugin}/lua && ${
+              if files == null then "find ${name} -name '*.lua' | sort" else "printf '%s\n' ${toString files}"
+            }) | while read -r f; do
+              mod=''${f%.lua}; mod=''${mod%/init}; mod=''${mod//\//.}
+              printf 'package.preload["%s"] = function(...)\n' "$mod"
+              cat "${plugin}/lua/$f"
+              printf '\nend\n'
             done
-            echo '  vim.opt.runtimepath:append(dir)'
-            echo 'end'
-          fi
-        } >> init.lua
-      '';
+            if [ -d ${plugin}/syntax ]; then
+              echo 'do'
+              echo '  local dir = vim.fn.tempname() .. "-kalam-zero"'
+              echo '  vim.fn.mkdir(dir .. "/syntax", "p")'
+              for s in ${plugin}/syntax/*.vim; do
+                if grep -q ']==]' "$s"; then echo "kalam-zero-init: $s contains ]==]" >&2; exit 1; fi
+                printf '  vim.fn.writefile(vim.split([==[%s]==], "\\n"), dir .. "/syntax/%s")\n' "$(cat "$s")" "$(basename "$s")"
+              done
+              echo '  vim.opt.runtimepath:append(dir)'
+              echo 'end'
+            fi
+          } >> init.lua
+        '';
     in
     {
       packages = variants // {

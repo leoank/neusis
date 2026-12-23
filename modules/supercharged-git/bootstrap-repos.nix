@@ -99,7 +99,7 @@
           type = lib.types.str;
           default = "${config.home.homeDirectory}/code";
           defaultText = lib.literalExpression ''"''${config.home.homeDirectory}/code"'';
-          example = "/Users/ank/work";
+          example = "/Users/alice/work";
           description = ''
             Absolute path to the root under which `gclb-sync` clones
             repos. Created on first run if missing.
@@ -188,15 +188,17 @@
         };
       };
 
-      config = lib.mkIf cfg.enable (lib.mkMerge [
-        {
-          home.packages = [ gclbSync ];
-        }
-        (lib.mkIf cfg.autoRun {
-          home.activation.bootstrapRepos = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-            ${gclbSync}/bin/gclb-sync || true
-          '';
-        })
-      ]);
+      config = lib.mkIf cfg.enable (
+        lib.mkMerge [
+          {
+            home.packages = [ gclbSync ];
+          }
+          (lib.mkIf cfg.autoRun {
+            home.activation.bootstrapRepos = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+              ${gclbSync}/bin/gclb-sync || true
+            '';
+          })
+        ]
+      );
     };
 }

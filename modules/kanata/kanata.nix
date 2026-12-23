@@ -42,7 +42,7 @@
 
       # The driver daemon runs from a copy outside the store. macOS's App Management
       # protects a signed app bundle once it has run, so a store copy could never be
-      # deleted again and stopped every nix-collect-garbage at it (rogue, 2026-11-22).
+      # deleted again and stopped every nix-collect-garbage at it (2026-11-22).
       # A folder per driver build: an old, protected copy never has to be overwritten.
       driver = cfg.package.passthru.darwinDriver;
       daemonAppRoot = "/Library/Application Support/Nix-Karabiner";
@@ -190,7 +190,7 @@
 
           identifier = lib.mkOption {
             type = lib.types.str;
-            default = "dev.leoank.kanata";
+            default = "org.neusis.kanata";
             description = ''
               The code-signing identifier. Part of the requirement macOS keys the grant
               on: changing it costs a re-grant.
@@ -323,7 +323,9 @@
                 };
               };
             }
-            // lib.mapAttrs' (name: kbd: lib.nameValuePair (mkName name) (mkDarwinDaemon name kbd)) cfg.keyboards
+            // lib.mapAttrs' (
+              name: kbd: lib.nameValuePair (mkName name) (mkDarwinDaemon name kbd)
+            ) cfg.keyboards
             # Keeps each kanata log under logMaxKiB, keeping one previous copy (`.0`).
             # Not newsyslog: it rotates by renaming and can only signal a pid file,
             # which kanata has none of, so kanata would keep writing to the renamed file.
@@ -333,22 +335,32 @@
               kanata-logtrim = {
                 script = lib.concatMapStrings (
                   name:
-                  lib.concatMapStrings (
-                    stream:
-                    let
-                      log = "/Library/Logs/${mkName name}.${stream}.log";
-                    in
-                    ''
-                      if [ -f ${log} ] && [ "$(${pkgs.coreutils}/bin/stat -c %s ${log})" -gt $((${toString logMaxKiB} * 1024)) ]; then
-                        ${pkgs.coreutils}/bin/cp -f ${log} ${log}.0 && : > ${log}
-                      fi
-                    ''
-                  ) [ "out" "err" ]
+                  lib.concatMapStrings
+                    (
+                      stream:
+                      let
+                        log = "/Library/Logs/${mkName name}.${stream}.log";
+                      in
+                      ''
+                        if [ -f ${log} ] && [ "$(${pkgs.coreutils}/bin/stat -c %s ${log})" -gt $((${toString logMaxKiB} * 1024)) ]; then
+                          ${pkgs.coreutils}/bin/cp -f ${log} ${log}.0 && : > ${log}
+                        fi
+                      ''
+                    )
+                    [
+                      "out"
+                      "err"
+                    ]
                 ) (builtins.attrNames cfg.keyboards);
                 serviceConfig = {
                   Label = "org.neusis.kanata-logtrim";
                   RunAtLoad = true;
-                  StartCalendarInterval = [ { Hour = 4; Minute = 0; } ];
+                  StartCalendarInterval = [
+                    {
+                      Hour = 4;
+                      Minute = 0;
+                    }
+                  ];
                 };
               };
             }

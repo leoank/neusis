@@ -62,7 +62,7 @@ in
         # NixOS: each home-manager-<user> unit first makes the home's profile and XDG data
         # directories. On a fresh home (a new or reprovisioned machine, before the user ever
         # ran nix) activation stops at "Could not find suitable profile directory", and gh's
-        # extension link at a missing ~/.local/share (ghost001, 2026-12-11). The unit runs
+        # extension link at a missing ~/.local/share (seen on a new server, 2026-12-11). The unit runs
         # as the user, so this does too, inside their own home.
         // lib.optionalAttrs (class == "nixos") {
           systemd.services = lib.listToAttrs (

@@ -30,7 +30,7 @@
             options = {
               hostname = lib.mkOption {
                 type = lib.types.str;
-                example = "relay.leoank.me";
+                example = "relay.example.org";
                 description = "The record's name; must fall under one of `neusis.cloudflare.zones`.";
               };
               type = lib.mkOption {
@@ -43,7 +43,7 @@
               };
               variable = lib.mkOption {
                 type = lib.types.str;
-                example = "ghost001_public_ip";
+                example = "server1_public_ip";
                 description = "The sensitive variable holding the content (`TF_VAR_<variable>` in tf.env).";
               };
             };

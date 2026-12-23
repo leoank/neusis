@@ -11,9 +11,9 @@
       enabled.neusis.metrics.hub = {
         enable = true;
         nodes = {
-          ghost001 = "127.0.0.1:9478";
-          curiosity = "curiosity:9478";
-          rogue = "rogue:9478";
+          hub1 = "127.0.0.1:9478";
+          desktop = "desktop:9478";
+          mac1 = "mac1:9478";
         };
         adminPasswordFile = "/run/agenix/grafanaAdminPassword";
         secretKeyFile = "/run/agenix/grafanaSecretKey";
@@ -66,15 +66,15 @@
           write = "http://127.0.0.1:8428/api/v1/write";
           job = "anvesana";
           targets = [
-            "curiosity=curiosity:9478"
-            "ghost001=127.0.0.1:9478"
-            "rogue=rogue:9478"
+            "desktop=desktop:9478"
+            "hub1=127.0.0.1:9478"
+            "mac1=mac1:9478"
           ];
           benchJob = "anvesana-bench";
           benchTargets = [
-            "curiosity=curiosity:9479"
-            "ghost001=127.0.0.1:9479"
-            "rogue=rogue:9479"
+            "desktop=desktop:9479"
+            "hub1=127.0.0.1:9479"
+            "mac1=mac1:9479"
           ];
           quietErrors = [
             true
