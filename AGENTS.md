@@ -16,12 +16,16 @@ modules/           the live flake (dendritic; one flake-parts module per file)
   dendritic.nix      flake-file bootstrap + import-tree root
   system-pkgs.nix    nixpkgs/nix-darwin inputs, per-system pkgs (+ pkgs.unstable)
   flakeModules.nix   flake.flakeModules.default for consumer repos
-  agnosticModules/   system modules that work on NixOS *and* darwin
-                     (re-exported as nixosModules.* and darwinModules.*)
-  nixosModules/ darwinModules/ homeModules/   platform-specific modules
-  features/          config-only opt-in bundles: flake.neusis.features.{agnostic,nixos,darwin,hm}.*
+  agnosticModules/   system modules: flake.systemModules (exported for NixOS and darwin) or
+                     flake.nixosModules / darwinModules for one platform; default-sets.nix
+                     makes `<class>Modules.default`, which the builders import everywhere
+  homeModules/       home modules; an umbrella's tools are files that add to its module
+  nix/ remote-access/ darwin-defaults/ homebrew/ metrics/ cloud/ mac-app-util/
+                     capabilities laid out as all will be (ADR-0040): module and tests together
+  features/          what is left of features: the lab's wiring (agnostic/, until it becomes option
+                     defaults), the fleet's own modules (nixos/, rebelfleet.*) and flake plumbing
   machines/          one file per host (rogue, ghost001, curiosity); `_`-prefixed = shared snippets
-  users/             per-user home bundles + machineToBundlesMap (ank)
+  users/             per-user home bundles and which machine gets which (`homes`) (ank)
   registry/          machines / users / builders registries (system, roles, keys)
   secrets/           agenix-rekey: common/, <user>/ (plaintext .age), rekeyed/<host>/,
                      bootstrap/<host>/ (pre-generated cloud host keys)
@@ -60,8 +64,15 @@ Conventions that matter:
   picks its platform's option keys and upstream module from the `_class` module
   argument (`nixos`, `darwin`), never with `mkIf` over a platform (ADR-0044). A
   module for one platform goes in `flake.nixosModules` or `flake.darwinModules`.
-- **Reusable modules go in `agnosticModules/`**; opinionated wiring goes in
-  `features/`; machines import modules + features, users pick bundles.
+- **A capability is one module** with an `enable`, options under `neusis.<name>` and
+  the same name as its export (ADR-0047). It changes nothing until enabled (the
+  inert test holds that), imports the upstream module it sits on, and reaches
+  packages, lib and other modules through the `self` and `inputs` of its file,
+  never through module arguments (ADR-0048).
+- **Machine files and home bundles only enable things and set data**: the builders
+  import every module (ADR-0041). Imported by name, since they act on import:
+  `secrets` (systems and homes), `oci-guest`, `mac-app-util`.
+- **The fleet's own modules** (`rebelfleet.*`) go in `flake.neusis.modules.{nixos,darwin,home}`.
 - **Secrets**: agenix-rekey. Edit with `agenix edit modules/secrets/<x>.age`,
   then `agenix rekey`; commit the rekeyed files under `modules/secrets/rekeyed/`.
 - **stateVersion** (`home.stateVersion`, `system.stateVersion`) records the
