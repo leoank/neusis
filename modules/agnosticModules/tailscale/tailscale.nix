@@ -6,7 +6,7 @@
 # between them at runtime. Exactly one profile is active at any moment — this
 # is Tailscale's built-in "fast user switching" (`tailscale switch`), not
 # multiple daemons. For genuinely concurrent tailnets, see the future tsnet
-# application-proxy path (docs/tailmux-proxy-spec.md).
+# application-proxy path (docs/history/tailmux-proxy-spec.md).
 #
 # Configure via `neusis.services.tailscale`:
 #
@@ -380,10 +380,14 @@ in
           # now writes an IPv6 nameserver line as well, a copy nix-darwin doesn't know,
           # so every activation after tailscaled rewrote the file stopped with
           # "Unexpected files in /etc" (rogue, 2026-11-19).
-          environment.etc."resolver/ts.net".knownSha256Hashes = lib.mkIf cfg.enable [
-            # "# Added by tailscaled\nnameserver 100.100.100.100\nnameserver fd7a:115c:a1e0::53\n"
-            "57960503f4bd6e8afe1c6543597386a5af61efdec1bb5b8b0f42960670c1b352"
-          ];
+          # The condition is on the entry: on its value alone, the entry would exist
+          # with the module imported and not enabled.
+          environment.etc."resolver/ts.net" = lib.mkIf cfg.enable {
+            knownSha256Hashes = [
+              # "# Added by tailscaled\nnameserver 100.100.100.100\nnameserver fd7a:115c:a1e0::53\n"
+              "57960503f4bd6e8afe1c6543597386a5af61efdec1bb5b8b0f42960670c1b352"
+            ];
+          };
 
           launchd.daemons.neusis-tailscale-autoconnect = lib.mkIf (cfg.enable && cfg.autoConnect) {
             serviceConfig = {

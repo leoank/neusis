@@ -185,6 +185,14 @@
           };
         };
 
+        # Imported and not enabled, the darwin system is the bare one's derivation: the
+        # resolver file's entry used to exist either way.
+        test-disabled-is-the-bare-darwin-system = {
+          expr =
+            (t.evalDarwin { modules = [ self.darwinModules.tailscale ]; }).system.build.toplevel.drvPath;
+          expected = (t.evalDarwin { modules = [ ]; }).system.build.toplevel.drvPath;
+        };
+
         test-default-profile-must-exist = {
           expr = t.failedAssertions badDefault;
           expected = [
