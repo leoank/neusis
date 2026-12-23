@@ -1,6 +1,6 @@
 # ADR-0004: A module that runs on NixOS and nix-darwin dispatches on its options set, and the machine imports the platform-specific input module
 
-Status: accepted
+Status: superseded by ADR-0044
 Date: 2026-08-16 (the platform import rule dates from 2026-05-31)
 Backfilled: 2026-11-03, from `porting.md` (2026-05-31 *hm-system-init* and *Patterns*,
 2026-08-12 *agenix-rekey on darwin*, 2026-08-16 *The agnostic-module platform-key

@@ -8,11 +8,13 @@ Supersedes: "machines import modules" in ADR-0005
 A machine file imports up to three things per capability (the upstream module, the neusis
 module, a feature); ghost001 has 30 import lines (plan §3.3, F3).
 
-[[EXP-20261222-r735pr]] and [[EXP-20261222-s1w9ks]] imported every neusis module, and the
-upstream modules they sit on, into a bare machine and a bare home: the derivations did not
-change, with four exceptions. `tailscale` acts on darwin when imported (a bug), agenix-rekey
-asserts a master identity, the home `secrets` module is on by default, and mac-app-util
-changes a home.
+[[EXP-20261222-r735pr]] imported all neusis modules of a class, with home-manager, agenix,
+agenix-rekey and comin, into a bare machine and a bare home; [[EXP-20261222-s1w9ks]] tried the
+other upstream modules one at a time; [[EXP-20261223-10rmbz]] imported everything together. The
+derivations did not change, with five exceptions: `tailscale` acted on darwin when imported (a
+bug, fixed since), agenix-rekey asserts a master identity, the home `secrets` module is on by
+default, the tools exported apart cannot be imported beside the umbrella that imports them, and
+mac-app-util changes a home.
 
 ## Decision
 - `nixosModules.default`, `darwinModules.default` and `homeModules.default` hold every

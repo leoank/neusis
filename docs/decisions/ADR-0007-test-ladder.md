@@ -1,6 +1,6 @@
 # ADR-0007: Changes are verified on a T0–T3 ladder: nix-unit over a mirrored test tree, flake checks, and NixOS VM tests
 
-Status: accepted
+Status: accepted; superseded in part by ADR-0040 and ADR-0051
 Date: 2026-10-06
 Backfilled: 2026-11-03, from `testing.md` (§2, §3, §5, §7) and `porting.md` (2026-10-06
 test suite and VM test entries).
