@@ -142,13 +142,13 @@ own directory and the top level), Istore (`science-data-home`, `itsecure-home`, 
 (through Ceph's CIFS gateway). NFS only on machines Scientific Computing installs. On a
 personal Linux machine, `mount -t cifs ... -o username=<user>,uid=...,gid=...`.
 
-On rogue the Ceph share is mounted at `/Volumes/lmb/cephfs` on demand, with `smb-lmb-cephfs mount`
-(and `smb-lmb-cephfs umount` when done; on curiosity it is automounted at `/mnt/lmb/cephfs`), by
+On rogue the Ceph share is mounted at `/Volumes/lmb/cephfs` on demand, with `neusis smb lmb-cephfs mount`
+(and `neusis smb lmb-cephfs umount` when done; on curiosity it is automounted at `/mnt/lmb/cephfs`), by
 the `smb-mount` neusis module, the password from the `mailMrclmb` agenix secret. `/cephfs2` is
-mounted the same way at `/Volumes/lmb/cephfs2` (`smb-lmb-cephfs2 mount`); either Ceph gateway
+mounted the same way at `/Volumes/lmb/cephfs2` (`neusis smb lmb-cephfs2 mount`); either Ceph gateway
 serves either filesystem. teraraid3 is mounted the same way at `/Volumes/lmb/teraraid`
-(`smb-lmb-teraraid mount`), through the NFS server's SMB, and Istore's `science-data-home` (one's
-own folder) at `/Volumes/lmb/istore` (`smb-lmb-istore mount`). Istore's name rotates over three
+(`neusis smb lmb-teraraid mount`), through the NFS server's SMB, and Istore's `science-data-home` (one's
+own folder) at `/Volumes/lmb/istore` (`neusis smb lmb-istore mount`). Istore's name rotates over three
 nodes; each has its own `/32` through bbaum-pc-5 (EXP-20261221-dh6e6d). `globus` (globus-cli) is in ank's rogue home.
 
 **To drives (archive):** 8+ TB drives from stores, in the USB docks on the terminal-room

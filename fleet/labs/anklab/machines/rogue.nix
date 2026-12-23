@@ -93,7 +93,7 @@
         };
         # LMB Ceph: macOS mounts it under /Volumes; /Volumes/lmb/cephfs links there. The password
         # is the LMB account's, the mail bundle's home secret (no copy in the keychain). Mounted
-        # on demand (`smb-lmb-cephfs mount` / `umount`): kept mounted, every network change that
+        # on demand (`neusis smb lmb-cephfs mount` / `umount`): kept mounted, every network change that
         # dropped it raised a macOS "connection interrupted" notification.
         neusis.smb-mount.mounts.lmb-cephfs = {
           server = "cephfs.lmb.internal";
