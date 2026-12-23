@@ -5,7 +5,8 @@ schema_version: 1
 title: Does proot-termux behave on lgspark4 and lgspark5 as on lgspark1, and do the same flakes give the same store paths there?
 project: PRJ-0001
 status: concluded           # planned | active | paused | concluded | abandoned
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23, in: REV-20261202-jv6te8}
 outcome: positive            # null | positive | negative | inconclusive | infra
 influenced_by: [EXP-20261202-jvnbjz]
 created: 2026-12-02

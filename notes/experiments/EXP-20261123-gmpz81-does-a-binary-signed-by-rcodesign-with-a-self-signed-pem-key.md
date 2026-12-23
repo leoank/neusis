@@ -12,7 +12,8 @@ author: agent:claude
 protocols: []
 materials: []
 tags: [darwin, codesign, tcc]
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23, in: REV-20261123-gmqq87}
 found: 'does rcodesign, signing from a self-signed PEM key, give every build the same designated requirement? Yes: identifier + certificate root, embedded, no cdhash (concluded positive, draft for ank)'
 ---
 

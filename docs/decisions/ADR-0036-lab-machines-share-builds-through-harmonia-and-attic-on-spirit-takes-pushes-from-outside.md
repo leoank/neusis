@@ -1,6 +1,6 @@
 # ADR-0036: The lab machines share builds through harmonia, attic on spirit takes pushes from outside, and every cache secret is made beforehand by a script
 
-Status: proposed
+Status: accepted (ank, 2026-12-23)
 Date: 2026-12-18 (recorded 2026-12-22)
 Supersedes in part: [ADR-0014](ADR-0014-attic-cache-on-spirit.md) (the setup steps on spirit
 and the two hand-minted tokens)

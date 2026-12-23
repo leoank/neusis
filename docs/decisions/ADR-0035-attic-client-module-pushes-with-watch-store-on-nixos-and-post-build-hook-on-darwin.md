@@ -1,6 +1,6 @@
 # ADR-0035: An attic client module uses the lab's attic on spirit and pushes with watch-store on NixOS and a post-build-hook on darwin
 
-Status: proposed
+Status: accepted (ank, 2026-12-23)
 Date: 2026-12-18
 Supersedes in part: [ADR-0014](ADR-0014-attic-cache-on-spirit.md) (who signs, and that the lab's
 machines share through attic)

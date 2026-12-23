@@ -12,7 +12,8 @@ author: agent:claude
 protocols: []
 materials: []
 tags: [attic, watch-store, darwin]
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23}
 found: 'Does attic watch-store work on macOS (rogue''s /nix/store): does a path built on rogue reach an attic cache within seconds, with no push by hand?'
 ---
 

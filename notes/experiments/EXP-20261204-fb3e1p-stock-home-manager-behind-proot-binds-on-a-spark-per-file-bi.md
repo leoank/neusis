@@ -5,7 +5,8 @@ schema_version: 1
 title: "Stock home-manager behind proot binds on a spark: per-file binds or a swapped HOME, against the XDG redirect, and agenix home secrets with a per-spark key"
 project: PRJ-0001
 status: concluded         # planned | active | paused | concluded | abandoned
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23}
 outcome: positive         # null | positive | negative | inconclusive | infra
 influenced_by: [EXP-20261204-evhv4d, EXP-20261204-ez0kmz]
 created: 2026-12-04

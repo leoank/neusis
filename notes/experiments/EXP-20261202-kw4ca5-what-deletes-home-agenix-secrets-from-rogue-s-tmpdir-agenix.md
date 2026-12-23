@@ -5,7 +5,8 @@ schema_version: 1
 title: What deletes home agenix secrets from rogue's $TMPDIR (agenix.d), on what rule, and why did some survive?
 project: PRJ-0001
 status: concluded         # planned | active | paused | concluded | abandoned
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23, in: REV-20261202-jv6te8}
 outcome: positive         # null | positive | negative | inconclusive | infra
 influenced_by: []
 created: 2026-12-02

@@ -1,6 +1,6 @@
 # ADR-0023: curiosity keeps ank's sandhi identity on SPARKDATA, restored in the initrd and saved back whenever it changes
 
-Status: proposed
+Status: accepted (ank, 2026-12-23)
 Date: 2026-11-27
 
 ## Context

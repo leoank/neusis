@@ -5,7 +5,8 @@ schema_version: 1
 title: Under proot-termux on a spark, how much slower is a heavy compile, and do CUDA programs (deviceQuery, saxpy, PyTorch) run on the GB10 from cache.nixos-cuda.org?
 project: PRJ-0001
 status: concluded         # planned | active | paused | concluded | abandoned
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23, in: REV-20261202-jv6te8}
 outcome: positive         # null | positive | negative | inconclusive | infra
 influenced_by: [EXP-20261202-jvnbjz, EXP-20261202-p70j2j]
 created: 2026-12-02

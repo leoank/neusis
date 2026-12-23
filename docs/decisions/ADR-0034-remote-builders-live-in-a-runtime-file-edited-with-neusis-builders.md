@@ -1,6 +1,6 @@
 # ADR-0034: A machine's remote builders live in a runtime file, seeded from the registry and edited with `neusis builders`
 
-Status: proposed
+Status: accepted (ank, 2026-12-23)
 Date: 2026-12-18
 
 ## Context

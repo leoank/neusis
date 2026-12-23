@@ -5,7 +5,8 @@ schema_version: 1
 title: Does a TPM2 key slot (PCR 7, with and without a PIN) unlock LUKS2 on curiosity, and is PCR 7 stable across reboots and Windows boots?
 project: PRJ-0001
 status: concluded           # planned | active | paused | concluded | abandoned
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23}
 outcome: positive             # null | positive | negative | inconclusive | infra
 influenced_by: []
 created: 2026-12-01

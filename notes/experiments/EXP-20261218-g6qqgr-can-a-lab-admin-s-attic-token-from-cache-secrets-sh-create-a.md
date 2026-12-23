@@ -12,7 +12,8 @@ author: agent:claude
 protocols: []
 materials: []
 tags: [attic, cache, lab, tokens]
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23}
 found: Can a lab admin's attic token from cache-secrets.sh create a new cache, public or not, and push to it and to neusis, while a regular user's token can only pull and push neusis?
 ---
 

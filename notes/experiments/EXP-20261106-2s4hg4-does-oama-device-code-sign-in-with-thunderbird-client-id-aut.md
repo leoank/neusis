@@ -12,7 +12,8 @@ author: agent:claude
 protocols: []
 materials: []
 tags: [mail]
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23, in: REV-20261106-2s33ep}
 asks: can oama sign ak2396@cam.ac.uk in to Microsoft 365 IMAP and SMTP with Thunderbird's client id? Sign-in, IMAP and renewal yes
 found: SMTP from aerc still to try
 ---

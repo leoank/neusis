@@ -6,7 +6,8 @@ title: Can rogue reach the lab's Istore, teraraid and cephfs2 SMB shares through
 asks: Can rogue reach the lab's Istore, teraraid and cephfs2 SMB shares through its tailnet route, and under which share names, so smb-mount can mount them on demand like lmb-cephfs?                # what it asks; with found:, its line in lists
 found: "cephfs2, teraraid3 and Istore all mount on demand from rogue: cephfs2 was already routed, nfs1 needed one /32 and Istore three (its name rotates over three nodes)"  # what came of it, written when it is concluded
 project: PRJ-0001
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23}
 status: concluded         # planned | active | paused | concluded | abandoned
 outcome: positive         # null | positive | negative | inconclusive | infra
 influenced_by: [EXP-20261202-mvs0hr]

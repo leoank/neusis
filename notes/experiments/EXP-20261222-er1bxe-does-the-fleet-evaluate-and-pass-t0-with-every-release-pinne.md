@@ -14,7 +14,8 @@ author: agent:claude
 protocols: []
 materials: []
 tags: [flake, auto-update, nixpkgs]
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23}
 ---
 
 ## Question

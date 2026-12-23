@@ -5,7 +5,8 @@ schema_version: 1
 title: Do CUDA programs from cache.nixos-cuda.org run in a SLURM GPU job on the lab cluster, under nix-user-chroot with the node's driver?
 project: PRJ-0001
 status: concluded           # planned | active | paused | concluded | abandoned
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23, in: REV-20261202-jv6te8}
 outcome: positive            # null | positive | negative | inconclusive | infra
 influenced_by: [EXP-20261202-pfp5z8, EXP-20261202-paxkzz]
 created: 2026-12-02

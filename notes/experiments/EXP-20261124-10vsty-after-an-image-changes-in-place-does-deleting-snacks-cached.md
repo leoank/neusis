@@ -12,7 +12,8 @@ author: agent:claude
 protocols: []
 materials: []
 tags: [kalam, snacks, images]
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23}
 asks: 'does an image edited in place show its new contents in kalam after dropping snacks'' cache and loaded images? Yes headless: a JPEG''s conversion goes stale, a PNG has none (concluded positive, draft for ank)'
 found: the redraw in kitty is a todo
 ---

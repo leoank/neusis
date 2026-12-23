@@ -5,7 +5,8 @@ schema_version: 1
 title: Can a standalone home-manager home for kumar run on the sparks from the launcher, with every file under the host's XDG directories, one generation per spark, and direnv layouts kept off NFS?
 project: PRJ-0001
 status: concluded         # planned | active | paused | concluded | abandoned
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23}
 outcome: positive         # null | positive | negative | inconclusive | infra
 influenced_by: [EXP-20261204-evhv4d]
 created: 2026-12-04

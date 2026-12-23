@@ -5,7 +5,8 @@ schema_version: 1
 title: How fast are the lab machines' links (spark to spark, to hex/hal/max and cluster nodes, to the public caches, to Ceph), and can a spark serve a port the others reach?
 project: PRJ-0001
 status: concluded         # planned | active | paused | concluded | abandoned
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23, in: REV-20261203-hq26f8}
 outcome: positive         # null | positive | negative | inconclusive | infra
 influenced_by: [EXP-20261202-rabxdn, EXP-20261202-paxkzz]
 created: 2026-12-02

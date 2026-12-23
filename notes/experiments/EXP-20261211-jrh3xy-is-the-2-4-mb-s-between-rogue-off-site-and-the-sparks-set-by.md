@@ -5,7 +5,8 @@ schema_version: 1
 title: Is the 2.4 MB/s between rogue off-site and the sparks set by the DERP relay both routes go through, or by rogue's eduroam uplink — would a relay of Ank's own raise it?
 project: PRJ-0001
 status: concluded         # planned | active | paused | concluded | abandoned
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23}
 outcome: positive         # null | positive | negative | inconclusive | infra
 influenced_by: []
 created: 2026-12-11

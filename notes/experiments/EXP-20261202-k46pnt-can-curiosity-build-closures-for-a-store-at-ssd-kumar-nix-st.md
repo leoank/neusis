@@ -5,7 +5,8 @@ schema_version: 1
 title: Can curiosity build closures for a store at /ssd/kumar/nix/store and lgspark1 substitute them from our own cache, without root, and what does a nixpkgs bump cost?
 project: PRJ-0001
 status: abandoned         # planned | active | paused | concluded | abandoned
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23, in: REV-20261202-jv6te8}
 outcome: inconclusive     # null | positive | negative | inconclusive | infra
 influenced_by: [EXP-20261202-jvnbcp]
 created: 2026-12-02

@@ -9,7 +9,8 @@ outcome: positive         # null | positive | negative | inconclusive | infra
 influenced_by: [EXP-20261204-fb3e1p]
 created: 2026-12-07
 author: agent:claude
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23}
 protocols: []
 materials: []
 tags: []

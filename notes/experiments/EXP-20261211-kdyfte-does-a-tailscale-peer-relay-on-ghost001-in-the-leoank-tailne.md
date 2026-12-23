@@ -5,7 +5,8 @@ schema_version: 1
 title: Does a Tailscale peer relay on ghost001, in the leoank tailnet, carry rogue's sandhi traffic to the sparks faster than Tailscale's shared DERP?
 project: PRJ-0001
 status: concluded         # planned | active | paused | concluded | abandoned
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23}
 outcome: positive         # null | positive | negative | inconclusive | infra
 influenced_by: []
 created: 2026-12-11

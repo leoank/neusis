@@ -7,7 +7,8 @@ asks: Does an own derper on ghost001 beat DERP London for oppy to lgspark4?
 found: no, one flow still runs at 0.5 MB/s, so TCP inside the DERP connection caps it, not London's limit; four flows reach 1.5 MB/s against London's 0.6
 project: PRJ-0001
 status: concluded         # planned | active | paused | concluded | abandoned
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23}
 outcome: negative         # null | positive | negative | inconclusive | infra
 influenced_by: [EXP-20261211-r7c47h, EXP-20261211-kdyfte]
 created: 2026-12-14

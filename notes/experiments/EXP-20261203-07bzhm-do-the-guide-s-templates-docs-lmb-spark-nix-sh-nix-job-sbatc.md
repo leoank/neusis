@@ -5,7 +5,8 @@ schema_version: 1
 title: Do the guide's templates (docs/lmb/spark-nix.sh, nix-job.sbatch) use and fill the Ceph cache on /cephfs2, so a second job gets its dev shell from Ceph?
 project: PRJ-0001
 status: concluded         # planned | active | paused | concluded | abandoned
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23, in: REV-20261203-hq26f8}
 outcome: positive         # null | positive | negative | inconclusive | infra
 influenced_by: [EXP-20261202-rabxdn, EXP-20261202-szdwjv, EXP-20261202-sq8s2g]
 created: 2026-12-03

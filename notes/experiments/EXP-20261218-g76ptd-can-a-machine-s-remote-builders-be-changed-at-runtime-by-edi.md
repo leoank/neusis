@@ -12,7 +12,8 @@ author: agent:claude
 protocols: []
 materials: []
 tags: [builders, distributed-builds, runtime]
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23}
 found: 'Can a machine''s remote builders be changed at runtime by editing a file Nix reads through `builders = @file`: does Nix read the file fresh for each build without a switch or daemon restart, and does a line''s host-key column stand in for known_hosts?'
 ---
 

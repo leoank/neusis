@@ -12,7 +12,8 @@ author: agent:claude
 protocols: []
 materials: []
 tags: [harmonia, attic, cache, lab]
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23}
 found: With harmonia on every lab machine and attic on spirit beside it, does a build on one lab machine reach the others with no push, does a token push to attic reach them, and do builds survive a peer or the cache being down?
 ---
 

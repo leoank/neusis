@@ -5,7 +5,8 @@ schema_version: 1
 title: Can a cron job on a spark, outside any login, keep the proot home's services and their secrets up after a reboot, and switch the home to a new commit like comin?
 project: PRJ-0001
 status: concluded         # planned | active | paused | concluded | abandoned
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23}
 outcome: positive         # null | positive | negative | inconclusive | infra
 influenced_by: []
 created: 2026-12-09

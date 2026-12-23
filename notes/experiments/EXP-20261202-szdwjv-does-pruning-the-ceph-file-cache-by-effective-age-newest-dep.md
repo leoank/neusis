@@ -5,7 +5,8 @@ schema_version: 1
 title: Does pruning the Ceph file cache by effective age (newest dependent) keep it closed under references, so consumers still fetch everything that remains?
 project: PRJ-0001
 status: concluded         # planned | active | paused | concluded | abandoned
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23, in: REV-20261203-hq26f8}
 outcome: positive         # null | positive | negative | inconclusive | infra
 influenced_by: [EXP-20261202-rabxdn]
 created: 2026-12-02

@@ -1,6 +1,6 @@
 # ADR-0026: Fleet metrics — anvesana monitor on the nodes, a metrics hub on ghost001
 
-Status: proposed
+Status: accepted (ank, 2026-12-23)
 Date: 2026-11-27
 
 ## Context

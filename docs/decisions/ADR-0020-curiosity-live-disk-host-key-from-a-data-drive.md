@@ -1,6 +1,6 @@
 # ADR-0020: curiosity is a live disk whose host key comes from a data drive in the initrd; its N1X support comes from anvesana
 
-Status: proposed
+Status: accepted (ank, 2026-12-23)
 Date: 2026-11-11
 
 ## Context

@@ -5,7 +5,8 @@ schema_version: 1
 title: What does lgspark1 offer an unprivileged user to put a Nix store at /nix/store, and where can a persistent local store live?
 project: PRJ-0001
 status: concluded           # planned | active | paused | concluded | abandoned
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23, in: REV-20261202-jv6te8}
 outcome: positive            # null | positive | negative | inconclusive | infra
 influenced_by: []
 created: 2026-12-02

@@ -12,7 +12,8 @@ author: agent:claude
 protocols: []
 materials: []
 tags: [harmonia, cache, lab, substituters]
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23}
 found: When a lab peer's harmonia is unreachable, does Nix wait on it once per nix command or once per path, and does each new command pay the wait again?
 ---
 

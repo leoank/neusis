@@ -5,7 +5,8 @@ schema_version: 1
 title: Does a current proot (5.5.0, termux fork) with the store on local disk run dev shells and build home-manager on lgspark1, and how slow is it?
 project: PRJ-0001
 status: concluded           # planned | active | paused | concluded | abandoned
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23, in: REV-20261202-jv6te8}
 outcome: positive            # null | positive | negative | inconclusive | infra
 influenced_by: [EXP-20261202-jvnbcp]
 created: 2026-12-02

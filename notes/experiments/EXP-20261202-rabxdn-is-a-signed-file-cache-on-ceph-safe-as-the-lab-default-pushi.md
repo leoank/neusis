@@ -5,7 +5,8 @@ schema_version: 1
 title: "Is a signed file cache on Ceph safe as the lab default: pushing only what upstream lacks, two writers at once, pruning, SLURM jobs on both ends, and a missing mount?"
 project: PRJ-0001
 status: concluded         #
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23, in: REV-20261202-jv6te8}
 outcome: positive         # null | positive | negative | inconclusive | infra
 influenced_by: [EXP-20261202-paxk6w]
 created: 2026-12-02

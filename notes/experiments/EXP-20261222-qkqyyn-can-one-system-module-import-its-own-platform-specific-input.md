@@ -14,7 +14,8 @@ author: agent:claude
 protocols: []
 materials: []
 tags: []
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23, in: REV-20261222-rg6ej3}
 ---
 
 ## Question

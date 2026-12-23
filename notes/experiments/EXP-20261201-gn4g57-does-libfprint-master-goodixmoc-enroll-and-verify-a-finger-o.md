@@ -5,7 +5,8 @@ schema_version: 1
 title: Does libfprint master (goodixmoc) enroll and verify a finger on curiosity's Goodix 27c6:6090, and does Windows Hello keep working afterwards?
 project: PRJ-0001
 status: concluded           # planned | active | paused | concluded | abandoned
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23}
 outcome: positive             # null | positive | negative | inconclusive | infra
 influenced_by: []
 created: 2026-12-01

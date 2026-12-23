@@ -12,7 +12,8 @@ author: agent:claude-neusis-curiosity-linux
 protocols: []
 materials: []
 tags: []
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23, in: REV-20261203-hq26f8}
 asks: what does curiosity's built-in keyboard send? The Fn row gives its media functions and Fn gives F1–F12, swapped by a firmware Fn lock on Fn+Esc
 found: 'Copilot is Shift+Meta+F23, the ISO keys 102ND and BACKSLASH: kanata there without custom.kbd''s F row (concluded positive, draft for ank)'
 ---

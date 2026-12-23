@@ -5,7 +5,8 @@ schema_version: 1
 title: Can one spark build under proot and the others fetch the result from a signed cache on Ceph, or over ssh straight into their stores?
 project: PRJ-0001
 status: concluded         # planned | active | paused | concluded | abandoned
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23, in: REV-20261202-jv6te8}
 outcome: positive         # null | positive | negative | inconclusive | infra
 influenced_by: [EXP-20261202-p70j2j]
 created: 2026-12-02

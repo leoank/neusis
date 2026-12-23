@@ -5,7 +5,8 @@ schema_version: 1
 title: What is /flash on the sparks and the other scientific computing machines, and can it hold a Nix store, its database and caches?
 project: PRJ-0001
 status: active            # planned | active | paused | concluded | abandoned
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23, in: REV-20261202-jv6te8}
 outcome: null             # null | positive | negative | inconclusive | infra
 influenced_by: [EXP-20261202-jvnbcp, EXP-20261202-k46pnt]
 created: 2026-12-02

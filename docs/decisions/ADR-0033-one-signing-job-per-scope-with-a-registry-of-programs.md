@@ -1,6 +1,6 @@
 # ADR-0033: darwin programs that keep a grant register in `neusis.signing.programs`, and one signing job per scope signs them all
 
-Status: proposed
+Status: accepted (ank, 2026-12-23)
 Date: 2026-12-16
 
 ## Context

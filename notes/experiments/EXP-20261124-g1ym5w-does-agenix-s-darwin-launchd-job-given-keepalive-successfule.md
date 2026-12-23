@@ -12,7 +12,8 @@ author: agent:claude
 protocols: []
 materials: []
 tags: [agenix, darwin, launchd]
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23}
 asks: 'why does agenix''s darwin job rerun every ~10 s and wedge after a killed run, and does KeepAlive {SuccessfulExit=false} plus a wrapper clearing unfinished generations fix both? Yes: upstream''s `Crashed = false` reruns it'
 found: the fixed job runs once per load and the wrapper heals a killed run (concluded positive, draft for ank)
 ---

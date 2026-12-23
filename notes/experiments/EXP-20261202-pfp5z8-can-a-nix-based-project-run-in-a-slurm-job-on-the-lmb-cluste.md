@@ -5,7 +5,8 @@ schema_version: 1
 title: Can a Nix-based project run in a SLURM job on the LMB cluster's nodes, and with what (user namespaces, proot, a store on the node's /ssd, the Ceph cache)?
 project: PRJ-0001
 status: concluded           # planned | active | paused | concluded | abandoned
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23, in: REV-20261202-jv6te8}
 outcome: positive            # null | positive | negative | inconclusive | infra
 influenced_by: [EXP-20261202-jvnbcp, EXP-20261202-paxk6w]
 created: 2026-12-02

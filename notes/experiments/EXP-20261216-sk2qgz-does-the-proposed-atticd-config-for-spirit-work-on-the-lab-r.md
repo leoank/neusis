@@ -12,7 +12,8 @@ author: agent:claude
 protocols: []
 materials: []
 tags: [attic, cache, lab]
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23}
 found: 'Does the proposed atticd config for spirit work on the lab repo nixpkgs (a32edd7): does it start behind the lab firewall, take a push, and serve a closure another machine substitutes with only the cache key trusted?'
 ---
 

@@ -12,7 +12,8 @@ author: agent:claude
 protocols: []
 materials: []
 tags: [cloud, ghost001, oci]
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23, in: REV-20261203-hq26f8}
 found: Can ghost001 move to a 100 GB boot volume and a 100 GB /srv data volume through the oci-anklab stack without replacing the instance or losing /srv?
 ---
 

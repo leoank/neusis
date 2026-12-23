@@ -12,8 +12,8 @@ author: agent:claude
 protocols: []
 materials: []
 tags: [kalam, kalam-zero]
-review: pending
-approval: {by: ank, on: 2026-11-03, in: REV-20261103-hv2prm}
+review: approved
+approval: {by: ank, on: 2026-12-23}
 asks: can nixvim emit kalam-zero's init.lua? Yes, with five options
 found: the file passes the headless test on 0.8.3–0.12.4 (concluded positive, draft for ank)
 ---

@@ -9,7 +9,8 @@ outcome: positive         # null | positive | negative | inconclusive | infra
 influenced_by: []
 created: 2026-12-10
 author: agent:claude
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23}
 protocols: []
 materials: []
 tags: [testing, performance]

@@ -5,7 +5,8 @@ schema_version: 1
 title: Can a guarded ~/.bashrc stub give an interactive spark login zsh inside the proot Nix env with per-host XDG directories, while leaving non-interactive shells and the x86_64 hosts untouched?
 project: PRJ-0001
 status: concluded         # planned | active | paused | concluded | abandoned
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23}
 outcome: positive         # null | positive | negative | inconclusive | infra
 influenced_by: [EXP-20261202-jvnbjz, EXP-20261202-p70j2j, EXP-20261203-07bzhm]
 created: 2026-12-04

@@ -1,6 +1,6 @@
 # ADR-0024: curiosity is installed next to Windows: btrfs on LUKS2 unlocked by the TPM, systemd-boot on the shared ESP, and the live disk kept as curiosity-live
 
-Status: proposed
+Status: accepted (ank, 2026-12-23)
 Date: 2026-12-01
 
 ## Context

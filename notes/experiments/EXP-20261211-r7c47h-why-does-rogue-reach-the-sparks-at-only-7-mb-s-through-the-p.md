@@ -5,7 +5,8 @@ schema_version: 1
 title: Why does rogue reach the sparks at only ~7 MB/s through the peer relay on ghost001 — a per-flow window over the long round trip, or a capacity limit somewhere on the path?
 project: PRJ-0001
 status: concluded         # planned | active | paused | concluded | abandoned
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-23}
 outcome: negative         # null | positive | negative | inconclusive | infra
 influenced_by: []
 created: 2026-12-11

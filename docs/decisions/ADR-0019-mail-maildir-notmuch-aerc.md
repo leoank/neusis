@@ -1,6 +1,6 @@
 # ADR-0019: ank's mail is a local maildir: mbsync syncs it, notmuch indexes it, aerc reads it, and agents work on it through notmuch
 
-Status: proposed
+Status: accepted (ank, 2026-12-23)
 Date: 2026-11-06
 
 ## Context
