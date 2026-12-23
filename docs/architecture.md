@@ -3,7 +3,7 @@
 The design of the code for [[PRJ-0001]]. Decisions with their alternatives are recorded one
 per file in `decisions/`; this document says how the pieces fit and links them. The
 decisions that predate the notebook were backfilled as ADR-0002 to ADR-0014; the
-day-by-day history before 2026-11-03 is `porting.md`.
+day-by-day history before 2026-11-03 is `history/porting.md`.
 
 ## Goals and constraints
 - Configure every machine of the fleet (macOS laptops, lab Linux builders, OCI cloud
@@ -95,7 +95,7 @@ flowchart LR
 
 ## Phases
 The project page's *Progress* checklist tracks the milestones; the specs that plan the
-larger ones are `auto-update-spec.md` and `cloud-terranix-spec.md`.
+larger ones are `auto-update-spec.md` and `history/cloud-terranix-spec.md`.
 
 ## Open questions
 See *Open questions* on [[PRJ-0001]].

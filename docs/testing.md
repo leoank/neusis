@@ -257,7 +257,7 @@ command green before the next starts. Commit per item
 | 5.4 | `checks.pkg-*` for packages | T1, T2 |
 | 5.5 | `flakeModules` consumer smoke | T0 |
 | **Phase 6 — docs and automation** | | |
-| 6.1 | `AGENTS.md` verification ladder → the four tiers; `docs/porting.md` entry | — |
+| 6.1 | `AGENTS.md` verification ladder → the four tiers; `docs/history/porting.md` entry | — |
 | 6.2 | GitHub Actions `tests.yml`: T0 for `x86_64-linux` + T1 on ubuntu; T2 darwin builds optional on a macOS runner | workflow green |
 | **Phase 7 — VM tests (section 7)** | | |
 | 7.0 | `mkVmTest` in the harness, `_fixtures/vm/` (test-only age identity, encrypted password, SSH keys), `mkNeusisOSModules` in the lib | `nix flake check --no-build --all-systems` |

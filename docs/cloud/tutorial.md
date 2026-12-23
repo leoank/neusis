@@ -2,8 +2,8 @@
 
 How to take a neusis machine from "a file in `modules/machines/`" to a
 running NixOS host on Oracle Cloud, and how to operate it afterwards.
-Design and rationale: `docs/cloud-terranix-spec.md`; the build-out
-trail with every gotcha: `docs/cloud-terranix-progress.md`. Everything
+Design and rationale: `docs/history/cloud-terranix-spec.md`; the build-out
+trail with every gotcha: `docs/history/cloud-terranix-progress.md`. Everything
 here was run for real against `ghost001` (2026-10-24).
 
 ## 0. The pieces
@@ -24,20 +24,49 @@ arguments: `nix run .#oci-anklab.plan -- -detailed-exitcode`.
 
 ## 1. One-time account setup
 
-Done once per tenancy; details and the exact IAM policy are in
-`docs/cloud-terranix-plan.md` ("Operator prerequisites"). In short:
+Done once per tenancy, by hand in the console.
 
-1. Compartment `neusis`, group `neusis-admins` with the policy
-   (`manage all-resources in compartment neusis`, plus `inspect
-   compartments`, `inspect compute-global-image-capability-schema`,
-   `inspect backup-policies` in tenancy).
-2. An API key for the operator user → `ociApiKey` (PEM), `ociConfig`
-   (`[DEFAULT]` profile), `ociTfEnv` as agenix secrets under
-   `modules/secrets/ank/`, delivered by the home bundle.
-3. Pay-As-You-Go. Always Free tenancies have a custom-image quota of 0
-   (the import fails with `QuotaExceeded custom-image-count`) and reclaim
-   A1 instances idle for 7 days; PAYG lifts both while staying inside the
-   free A1 allowance (4 OCPUs / 24 GB, 200 GB block storage).
+**Account.** Note the home region (console → profile → tenancy): Always Free A1 capacity is
+only there. Upgrade to Pay-As-You-Go: Always Free tenancies have a custom-image quota of 0
+(the import fails with `QuotaExceeded custom-image-count`) and reclaim A1 instances idle for 7
+days; PAYG lifts both while staying inside the free A1 allowance (4 OCPUs / 24 GB, 200 GB
+block storage).
+
+**Compartment and IAM** (console → Identity & Security)
+
+1. Compartments → create `neusis` (parent: root). Copy its OCID.
+2. Domains → Default → Groups → create `neusis-admins`.
+3. Users → create `neusis-tf` (no console password needed) → add to `neusis-admins`. (Or use
+   your own user; a separate one is cleaner to rotate and revoke.)
+4. Policies → create `neusis-tf` in the **root** compartment with:
+
+   ```
+   Allow group 'Default'/'neusis-admins' to manage all-resources in compartment neusis
+   Allow group 'Default'/'neusis-admins' to inspect compartments in tenancy
+   Allow group 'Default'/'neusis-admins' to inspect compute-global-image-capability-schema in tenancy
+   Allow group 'Default'/'neusis-admins' to inspect backup-policies in tenancy
+   ```
+
+   Line 1 is everything the stacks create (network, instance, volumes, bucket and object,
+   custom image, its capability schema). Line 2 is `ListAvailabilityDomains` (there is no
+   `availability-domains` resource type; a statement naming one invalidates the whole policy).
+   Line 3 is the tenancy-level global schema the image stack reads, line 4 the Oracle-defined
+   `bronze` backup policy the instance stack looks up. `'Default'/` is the identity-domain
+   qualifier. If a `plan` later fails with `NotAuthorizedOrNotFound`, widen lines 2 to 4, not
+   line 1.
+
+**API key** (console → `neusis-tf` → API keys → Add API key). Choose *Generate API key pair*,
+download the private key, and copy the *Configuration file preview* (`user`, `fingerprint`,
+`tenancy`, `region`). Keep both files out of the repo.
+
+**Secrets**, each with `agenix edit modules/secrets/ank/<name>.age`, then `agenix rekey`; the
+home bundle delivers them:
+
+| Secret | Holds |
+|---|---|
+| `ociApiKey` | the private key PEM |
+| `ociConfig` | the config preview as the `[DEFAULT]` profile |
+| `ociTfEnv` | `TF_VAR_compartment_ocid=…`, `TF_VAR_region=…` and `TF_VAR_state_passphrase=…` (`openssl rand -base64 32`) |
 
 ## 2. Define the machine (before anything exists)
 
@@ -69,12 +98,37 @@ newer one for *future* hosts (existing instances ignore image changes).
   cannot run under binfmt emulation. Build it on a native builder for the
   architecture: ghost001 itself once it exists (`nix build
   .#packages.aarch64-linux.oci-base-image` offloads there), or the ad-hoc
-  `darwin.linux-builder` VM recipe in `docs/cloud-terranix-plan.md`
-  ("Baking the image").
+  VM below.
 - `nix run .#oci-images.plan`, then `.apply`: uploads the qcow2 to the
   `neusis-images` bucket (object `<name>-<storehash>.qcow2`, ≈70 s for
   2.6 GB) and imports it as a custom image with the Arm/UEFI capability
   schema. The image is looked up by display name later, never by OCID.
+
+### Baking without a native builder
+
+`make-disk-image` installs the bootloader inside `vmTools.runInLinuxVM`, whose host-side
+virtiofsd must be a native binary: under binfmt (qemu-user, as on an x86_64 builder) it gets no
+mount ID from `statx` ("mount ID (0) does not match expected value") and the build fails
+whatever the sandbox settings. With no aarch64 Linux builder at hand, bake on a Mac with
+nixpkgs' ad-hoc builder VM; it needs no configuration change:
+
+```bash
+# 1. a native aarch64 VM (8 GB, 4 vCPU; key lands in ./keys, ssh on :31022)
+mkdir -p ~/tmp/linux-builder && cd ~/tmp/linux-builder
+QEMU_OPTS="-m 8G -smp 4" nix run nixpkgs#darwin.linux-builder   # leave running
+# 2. from the repo, ship the derivation in and build it there (TCG, no KVM)
+export NIX_SSHOPTS="-p 31022 -i ~/tmp/linux-builder/keys/builder_ed25519 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null"
+DRV=$(nix eval --raw .#packages.aarch64-linux.oci-base-image.drvPath)
+nix copy --derivation --to ssh-ng://builder@localhost "$DRV"
+ssh $NIX_SSHOPTS builder@localhost "NIX_CONFIG='experimental-features = nix-command' \
+  nix build --option system-features kvm --no-link --print-out-paths '$DRV^out'"
+# 3. bring the output back (unsigned; ank is a trusted user on rogue)
+nix copy --no-check-sigs --from ssh-ng://builder@localhost <printed out path>
+```
+
+Afterwards `nix build .#packages.aarch64-linux.oci-base-image` resolves to the store path
+without rebuilding, and `nix run .#oci-images.apply` uses it. About 10 minutes end to end on an
+M3 Max; the result is a 2.6 GB qcow2 with an 8 GiB virtual disk.
 
 ## 4. Provision (`oci-anklab`)
 
@@ -155,7 +209,7 @@ name, `/run/agenix/` holds its secrets, `systemctl --failed` is empty,
   (or `.destroy` for the whole stack); remove the machine and builder
   entries, `modules/secrets/bootstrap/<host>/` and
   `modules/secrets/rekeyed/<host>/`, `agenix rekey`, delete the node
-  from the tailnet, log it in `docs/porting.md`.
+  from the tailnet, log it with `yajna log`.
 
 ## 8. Consumers
 

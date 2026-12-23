@@ -1,7 +1,7 @@
 # Attic binary cache on spirit — setup guide for the lab admin
 
 **Status:** superseded (2026-12-22). The cache is now set up in the lab's repo with every
-secret made by a script, and nothing here is done by hand; see [cache.md](cache.md) and
+secret made by a script, and nothing here is done by hand; see [cache.md](../cache.md) and
 ADR-0036. Kept as history; it is also out of date on the tailnet and the firewall.
 
 **Audience:** the administrator of `spirit` and `oppy` (NixOS, on the

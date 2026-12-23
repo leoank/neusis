@@ -2,7 +2,7 @@
 # NixOS machine for self-hosted apps, also a low-priority aarch64 builder.
 # Provisioned by the `oci-anklab` terranix stack (modules/infra/) from the
 # shared base image, then switched to this config by `neusis cloud
-# bootstrap ghost001` — see docs/cloud-terranix-spec.md §5.
+# bootstrap ghost001` — see docs/history/cloud-terranix-spec.md §5.
 #
 # The host key was generated ahead of time: the private half lives
 # encrypted to the master identity under modules/secrets/bootstrap/ghost001/

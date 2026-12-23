@@ -251,5 +251,5 @@ traffic between profiles.
 
 ## 10. Hand-off prompt (give this to the build agent)
 
-> See `docs/tailmux-proxy-agent-prompt.md` for a self-contained prompt you can
+> See `docs/history/tailmux-proxy-agent-prompt.md` for a self-contained prompt you can
 > paste into a fresh agent working in a *new* repository.

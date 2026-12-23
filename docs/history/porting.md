@@ -2,15 +2,15 @@
 
 > **Frozen on 2026-11-03.** No new entries. Work since then is recorded in the
 > yajna notebook (`notes/README.md`, `yajna log`), design decisions in
-> [`decisions/`](./decisions/README.md) and the overall design in
-> [`architecture.md`](./architecture.md) — see
-> [ADR-0001](./decisions/ADR-0001-record-work-in-a-yajna-notebook.md). This file
+> [`decisions/`](../decisions/README.md) and the overall design in
+> [`architecture.md`](../architecture.md) — see
+> [ADR-0001](../decisions/ADR-0001-record-work-in-a-yajna-notebook.md). This file
 > stays as the history of everything before.
 
 A working journal of the migration from the legacy layout (`modules/`,
 `machines/`, `homes/`, `users/`, root-level `secrets/`, `lib/`) to the
 dendritic / flake-parts layout under `new_modules/`. Read
-[`overview.md`](./overview.md) first for the high-level structure; this
+[`overview.md`](../overview.md) first for the high-level structure; this
 file collects what bit us along the way and how to avoid it.
 
 ## Where things live now
@@ -1076,7 +1076,7 @@ regressions caught (one mine, one upstream-rename).
 
 Replaced the single `<leader>gg` lazygit shortcut with four
 purpose-built tools, each owning a clean slice of the surface
-(see [`docs/kalam/git-workflow.md`](./kalam/git-workflow.md) for
+(see [`docs/kalam/git-workflow.md`](../kalam/git-workflow.md) for
 the worked-example walkthrough):
 
 | Plugin       | Owns                                                     | Prefix       |
@@ -1778,8 +1778,8 @@ boot. The opinionated wiring is split into two config-only features,
 `features.agnostic.ank_mesh` (personal `leoank` tailnet, the default) and
 `features.agnostic.cslab_mesh` (the `shntnu.github` lab mesh). Concurrent
 tailnets were deliberately deferred to a future tsnet application-proxy — spec
-written in `docs/tailmux-proxy-spec.md` + a hand-off prompt in
-`docs/tailmux-proxy-agent-prompt.md`.
+written in `docs/history/tailmux-proxy-spec.md` + a hand-off prompt in
+`docs/history/tailmux-proxy-agent-prompt.md`.
 
 ### What shipped
 
@@ -1910,12 +1910,12 @@ nickname / force-claim sequencing is identical on both platforms.
 
 ### Deferred: concurrent tailnets via tsnet (tailmux)
 
-`docs/tailmux-proxy-spec.md` specifies an app-level proxy that embeds one
+`docs/history/tailmux-proxy-spec.md` specifies an app-level proxy that embeds one
 `tsnet.Server` **per profile** (own `Dir`, identity, MagicDNS), routes each
 connection to the owning tailnet **by hostname** through a loopback
 CONNECT/SOCKS5 router + PAC, and needs no root — the true "multiple tailnets at
 once" path, complementing (not replacing) this single-tailnet system module.
-`docs/tailmux-proxy-agent-prompt.md` is a self-contained build prompt.
+`docs/history/tailmux-proxy-agent-prompt.md` is a self-contained build prompt.
 
 ### Incidental fix
 
@@ -2287,9 +2287,9 @@ raise `maxJobs` toward 24.
 
 ## 2026-10-19 — cloud machines (terranix): M1 input, flake feature, schema
 
-First milestone of `docs/cloud-terranix-plan.md` (design in
-`docs/cloud-terranix-spec.md`, day-to-day trail in
-`docs/cloud-terranix-progress.md`). `features/flake/terranix.nix` declares
+First milestone of `docs/history/cloud-terranix-plan.md` (design in
+`docs/history/cloud-terranix-spec.md`, day-to-day trail in
+`docs/history/cloud-terranix-progress.md`). `features/flake/terranix.nix` declares
 the `terranix` input and imports its flake-parts module;
 `_terranix-defaults.nix` re-declares `terranix.terranixConfigurations` with
 a submodule that merges into terranix's own and gives every stack the
@@ -2444,7 +2444,7 @@ normal sandbox passed three runs out of three.
 
 ## 2026-10-24 — cloud machines (terranix): M5–M7, ghost001 is live
 
-The whole lifecycle ran for real (trail in `docs/cloud-terranix-progress.md`):
+The whole lifecycle ran for real (trail in `docs/history/cloud-terranix-progress.md`):
 the aarch64 base image baked natively in nixpkgs' ad-hoc
 `darwin.linux-builder` VM (make-disk-image's virtiofsd cannot run under
 binfmt emulation on spirit/oppy), uploaded (69 s) and imported by the

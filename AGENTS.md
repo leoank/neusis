@@ -6,7 +6,7 @@ library and fleet config for Ankur's machines. The flake is organised in the
 module, auto-imported by `import-tree`. Read `docs/overview.md` first, then
 the project page `notes/README.md` and `docs/architecture.md`. Rationale for
 decisions lives in `docs/decisions/` (ADRs) from 2026-11-03 and in
-`docs/porting.md` (frozen engineering log) before that.
+`docs/history/porting.md` (frozen engineering log) before that.
 
 ## Layout
 
@@ -36,11 +36,10 @@ modules/           the live flake (dendritic; one flake-parts module per file)
   lib/ shells/ overlays.nix deploy.nix
 cli/               Go `neusis` CLI: scaffolds consumer repos, `neusis cloud bootstrap|deploy` (flake.packages.<sys>.neusis)
 infra/<stack>/     OpenTofu working dirs; only the encrypted terraform.tfstate is committed
-templates/         `nix flake init -t .#<name>` project templates (exposed by modules/templates.nix)
-scripts/           standalone helper scripts (anywhere.py: nixos-anywhere + age secrets bootstrap)
+scripts/           standalone helper scripts (reprovision-ghost001.sh, nix-file-cache-prune.py)
 examples/          consumer-repo examples (external-flake, flake-parts-consumer)
 docs/              overview, architecture.md, decisions/ (ADRs), per-module tutorials, specs,
-                   porting.md (frozen log); cloud/tutorial.md is the OCI runbook; lmb/compute.md is how to
+                   history/ (finished specs, the frozen porting.md); cloud/tutorial.md is the OCI runbook; lmb/compute.md is how to
                    run Nix on the LMB sparks and SLURM cluster (read it before working there);
                    lmb/spark-homes.md is ank's homes on the sparks: history, design, open work
 notes/             the yajna notebook (yajna.toml at the root): project page README.md (PRJ-0001),
@@ -55,8 +54,8 @@ Conventions that matter:
   changing one, run `nix run .#write-flake` and commit the regenerated
   `flake.nix` (+ `nix flake update <input>` for the lock).
 - **Files and directories prefixed `_` are skipped by import-tree.** Use this
-  for shared snippets (`machines/_homebrew.nix`) and for parking a module
-  without deleting it (`homeModules/_msgvault-sync.nix`).
+  for shared snippets (`machines/_homebrew.nix`) and data. Nothing is parked in
+  the tree; git history has what was removed.
 - **Platform-agnostic system modules** must not reference `systemd.*` or
   `launchd.*` directly under `mkIf`; dispatch on `options ? systemd` /
   `options ? launchd` (see `agnosticModules/tailscale/tailscale.nix` and the

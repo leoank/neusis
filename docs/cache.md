@@ -7,7 +7,7 @@ and [ADR-0036](decisions/ADR-0036-lab-machines-share-builds-through-harmonia-and
 This page explains how the pieces fit, why each one is built the way it is, and how to run
 them.
 
-It replaces the setup ask in [attic-cache-setup.md](attic-cache-setup.md), which is kept for
+It replaces the setup ask in [attic-cache-setup.md](history/attic-cache-setup.md), which is kept for
 history. The LMB machines share builds through a separate file cache, described in
 [ADR-0025](decisions/ADR-0025-lmb-machines-share-builds-through-a-signed-file-cache-on-ceph.md)
 and [ADR-0027](decisions/ADR-0027-lmb-nix-file-cache-moves-to-flash.md) and not covered here.

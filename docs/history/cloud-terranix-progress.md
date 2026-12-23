@@ -1,8 +1,10 @@
 # Cloud machines with terranix — progress log
 
+> **Status: finished** (the work it logs landed by 2026-10-24). Kept as history.
+
 Timestamped record of what happened while executing
-`docs/cloud-terranix-plan.md`. Newest entry last. Decisions and
-rationale that outlive this project go to `docs/porting.md`; this file
+`docs/history/cloud-terranix-plan.md`. Newest entry last. Decisions and
+rationale that outlive this project go to `docs/history/porting.md`; this file
 is the day-to-day trail (what was tried, what was measured, what is
 blocked on whom).
 
@@ -10,7 +12,7 @@ Status line format: `<date> <time TZ> — <phase/milestone> — <what>`.
 
 ---
 
-- 2026-10-07 — spec drafted (`docs/cloud-terranix-spec.md`), nine open
+- 2026-10-07 — spec drafted (`docs/history/cloud-terranix-spec.md`), nine open
   decisions.
 - 2026-10-16 — all nine decisions answered in §12 (ghost001, Always Free
   A1, apps box + low-priority builder, OpenTofu, encrypted state in git,

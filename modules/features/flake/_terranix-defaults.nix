@@ -4,7 +4,7 @@
 # the two declarations). Imported by ./terranix.nix; kept separate so the
 # tests can evaluate it against `inputs.terranix.flakeModule` alone.
 #
-# Findings behind each line are in docs/cloud-terranix-plan.md (S3):
+# Findings behind each line are in docs/history/cloud-terranix-plan.md (S3):
 # `prefixText` runs *inside* `workdir`, `workdir` is relative to the
 # invoking cwd, and the bare `.terraform` wrapper does not refresh
 # `config.tf.json`.

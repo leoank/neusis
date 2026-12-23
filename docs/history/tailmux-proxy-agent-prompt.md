@@ -1,5 +1,7 @@
 # Agent hand-off prompt — build a multi-tailnet application proxy
 
+> **Status: superseded** by sandhi (ADR-0021). Kept as history; nothing is built from it.
+
 Copy everything in the block below into a fresh coding agent working in a new,
 empty repository. It is self-contained (does not depend on the neusis repo).
 

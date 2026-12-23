@@ -21,7 +21,7 @@
 #
 # On darwin it turns off home-manager's App Management check: comin's
 # root daemon lacks that macOS permission, so the check aborted every
-# unattended deploy (docs/porting.md, 2026-11-01).
+# unattended deploy (docs/history/porting.md, 2026-11-01).
 { self, ... }:
 {
   flake.neusis.features.agnostic.auto-update =

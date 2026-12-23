@@ -108,7 +108,7 @@
       };
 
       # Oracle Cloud operator credentials for the terranix stacks
-      # (docs/cloud-terranix-plan.md, "Operator prerequisites"): the API
+      # (docs/cloud/tutorial.md §1): the API
       # signing key and its ~/.oci/config profile for the provider, and
       # the TF_VAR_* env file the stack wrapper sources (compartment
       # OCID, state passphrase). Placeholders until filled the same way.

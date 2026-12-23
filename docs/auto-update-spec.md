@@ -4,8 +4,8 @@ Status: **decided** (2026-10-21/22/24; decisions in §14). Open items left
 are in §13 and are external dependencies, not design choices. The build
 plan is §15, in two phases: **phase 1** is signed, gated, pull-based
 updates with email alerts; **phase 2** adds the attic binary cache and
-ntfy. Work that lands is logged in `docs/porting.md`. Companion doc for
-the lab admin (phase 2): `docs/attic-cache-setup.md`. Day-to-day use
+ntfy. Work that lands is logged in `docs/history/porting.md`. Companion doc for
+the lab admin (phase 2): `docs/history/attic-cache-setup.md`. Day-to-day use
 (trying changes, pausing, alerts, enrolling): `docs/auto-update-guide.md`.
 
 Goal: keep the fleet current without anyone running `nix flake update`
@@ -413,7 +413,7 @@ doesn't need to join the tailnet.
 ### 8.1 Choice: attic on spirit
 
 attic (self-hosted) on **spirit**, set up by the lab admin following
-`docs/attic-cache-setup.md`:
+`docs/history/attic-cache-setup.md`:
 
 - nixpkgs' `services.atticd`;
 - SQLite plus local storage on spirit;
@@ -615,7 +615,7 @@ Phase 1:
 
 Phase 2:
 
-3. **The admin applies `docs/attic-cache-setup.md`.** They have agreed.
+3. **The admin applies `docs/history/attic-cache-setup.md`.** They have agreed.
    That covers atticd on spirit, the tokens and the `tag:neusis-ci`
    OAuth client.
 4. **ntfy topic:** pick a long random topic on ntfy.sh, stored as the
@@ -728,7 +728,7 @@ cleanup, done on 2026-12-01.
 
 6. **M6 Tailnet** (done early, 2026-10-24): ghost001 moved from
    `ank_mesh` to `cslab_mesh`. Check: ghost001 reaches spirit.
-7. **M7 Cache:** the admin applies `docs/attic-cache-setup.md`. We
+7. **M7 Cache:** the admin applies `docs/history/attic-cache-setup.md`. We
    create the cache and add the `neusis-cache` feature, the cache
    signing key, and the sign + push step in `gates.yml` (CI joins the
    tailnet as `tag:neusis-ci`). Check: CI pushes ghost001's closure and

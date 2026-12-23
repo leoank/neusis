@@ -1,9 +1,12 @@
 # Cloud machines with terranix — architecture
 
-Status: **decided** (2026-10-16; decisions in §12). Build plan: `docs/cloud-terranix-plan.md`.
+> **Status: built.** Kept as history; ADR-0010 and ADR-0011 are the decisions, the runbook is
+> [`cloud/tutorial.md`](../cloud/tutorial.md).
+
+Status: **decided** (2026-10-16; decisions in §12). Build plan: `docs/history/cloud-terranix-plan.md`.
 Once this is locked in, it gets turned into a milestone plan; decisions
 taken during review are recorded in §12 and, as work lands, in
-`docs/porting.md`.
+`docs/history/porting.md`.
 
 Goal: create and manage cloud machines from neusis as code. The
 infrastructure (network, image, instance) is described in Nix with
@@ -416,7 +419,7 @@ needed. Reserved IP and block volumes survive.
 apply (or `destroy` for the whole stack). Then remove the machine from
 the registry, delete `modules/secrets/bootstrap/ghost001/` and
 `modules/secrets/rekeyed/ghost001/`, `agenix rekey`, and remove the node
-from the tailnet. Log it in `docs/porting.md`.
+from the tailnet. Log it in `docs/history/porting.md`.
 
 ## 6. State and secrets
 

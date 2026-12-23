@@ -5,7 +5,7 @@
 # metadata). Imported by BOTH the base image (lib.cloud.mkOciBaseImage)
 # and every OCI host, so a `nixos-rebuild switch` from base to host keeps
 # the same disk layout and bootloader — the invariant the base-image
-# approach relies on (docs/cloud-terranix-spec.md §4.4).
+# approach relies on (docs/history/cloud-terranix-spec.md §4.4).
 { ... }:
 {
   flake.neusis.features.nixos.oci-guest =

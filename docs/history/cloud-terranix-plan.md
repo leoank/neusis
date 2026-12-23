@@ -1,11 +1,15 @@
 # Cloud machines with terranix — build plan
 
-Companion to `docs/cloud-terranix-spec.md` (the architecture; decisions
+> **Status: done** (2026-10-24, all milestones). Kept as history; the runbook is
+> [`cloud/tutorial.md`](../cloud/tutorial.md), which has the operator prerequisites and the
+> image recipe now.
+
+Companion to `docs/history/cloud-terranix-spec.md` (the architecture; decisions
 in its §12 are final). This file is the work breakdown: three spikes
 that retire the unknowns, then eight milestones that land the design.
 Each milestone is one or a few conventional commits, has an explicit
 verification rung, and leaves `main` green. Progress and surprises go to
-`docs/porting.md` as usual; this file only changes when the plan does.
+`docs/history/porting.md` as usual; this file only changes when the plan does.
 
 Decisions carried in from the spec: machine **`ghost001`**, Always Free
 A1.Flex (aarch64-linux), self-hosted-apps box that also joins
@@ -24,7 +28,7 @@ manual against the live tenancy). **Live** = touches the OCI account.
 
 Goal: answer §9 of the spec with evidence before any module is written.
 Nothing from here is committed except findings in
-`docs/cloud-terranix-progress.md` (and `docs/porting.md` once a
+`docs/history/cloud-terranix-progress.md` (and `docs/history/porting.md` once a
 milestone lands).
 
 ### Operator prerequisites (Ankur, manual; gates S1 and M4)

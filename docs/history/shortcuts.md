@@ -1,5 +1,7 @@
 # Shortcuts
 
+> **Status: out of date.** v1's shortcuts; kept as history.
+
 ## Machines
 
 | Machine | OS | Username | tmux | zsh | hammerspoon | kitty | nvim |
