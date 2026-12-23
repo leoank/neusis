@@ -7,7 +7,7 @@ project: PRJ-0001
 status: active
 since: 51f7157aeada87740bb2f0bbd7b018997b074612
 until: null               # the commit it finished at: yajna phase done
-commits: [f4d3d437c83ec55ffc7fa302e47ff0e475c96495]
+commits: [f4d3d437c83ec55ffc7fa302e47ff0e475c96495, f137175fda9534f14aec255db6927ff3b9d6bafe]
 created: 2026-12-23
 author: agent:claude-neusis-cleanup
 tags: []
@@ -68,3 +68,14 @@ package list; missing from the list above by name).
 - An extension's name is one word. The listing runs `--help` on every `neusis-<word>` on PATH,
   and `neusis-ts-<profile>`, on machines not switched yet, acts on any call.
 - `neusis machine decrypt` is kept from `neusis anywhere decrypt`; the plan's table leaves it out.
+
+Step 2, tailscale: T0 500/500 on both systems, `vm-tailscale` passes. Against step 1 the
+machines and homes differ in the package sets, `etc`, the home's files, and the lists made from
+those (`hm-putter.json`, `activate-system-start` and `darwin-system-*`, which name each /etc
+link, and `home-manager-applications` and `-fonts`): not in the list above by name.
+- Otherwise than the plan (§4.10, "the two sets need no wrapper to combine"): a group whose
+  commands come from the system and from the home would be two executables of one name, and
+  only the first on PATH runs. `neusis-ts` is one package without configuration, installed by
+  both, which runs what each side links under `/etc/neusis/ts` and `~/.config/neusis/ts`.
+  `neusis update` is the same case (`watch` in a home) and has no configuration of its own.
+
