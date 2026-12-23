@@ -13,7 +13,6 @@
             "agent-harness"
             "brave"
             "brew-cask"
-            "claude-remote"
             "deskflow"
             "hammerspoon"
             "home-update"
