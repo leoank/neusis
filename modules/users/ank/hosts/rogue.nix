@@ -10,7 +10,6 @@
     }:
     {
       imports = [ self.neusis.users.ank.bundles.host ];
-      ank.host.name = "rogue";
       # sandhi's TUN (services/sandhi.nix): machines/rogue.nix runs the root helper.
       ank.host.sandhiTun = true;
       # rogue's yajna node links to the hub on ghost001 (dev/yajna.nix, yajna ADR-0050)

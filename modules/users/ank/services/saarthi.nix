@@ -32,7 +32,7 @@ in
     }:
     let
       h = config.ank.host;
-      inherit (tokens h.name) nodeToken clientToken;
+      inherit (tokens config.neusis.host.name) nodeToken clientToken;
       home = h.secrets == "home";
       # A home secret's path, or the machine's own secret owned by ank.
       secretPath = name: if home then config.age.secrets.${name}.path else "/run/agenix/${name}";
@@ -47,7 +47,7 @@ in
           # The hub's own name on the leoank tailnet (its tsnet identity on ghost001).
           inherit hub;
           tokenFile = secretPath nodeToken;
-          inherit (h) name;
+          inherit (config.neusis.host) name;
           # A shell on this machine from the app, through the hub (saarthi ADR-0054).
           terminal = true;
           # The saarthi live checks start throwaway sessions here; the live hub must not
@@ -155,7 +155,7 @@ in
     let
       h = config.ank.host;
       home = h.secrets == "home";
-      inherit (tokens h.name) nodeToken clientToken;
+      inherit (tokens config.neusis.host.name) nodeToken clientToken;
       # ADR-0022, ADR-0033: the node daemon, saarthi-node, signed as dev.leoank.saarthi into
       # a fixed path outside the store by the home's signing job, with ank's key. Since
       # saarthi ADR-0083 the package has two binaries: `saarthi-node`, the daemon and shell

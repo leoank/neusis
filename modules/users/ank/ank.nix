@@ -22,18 +22,22 @@ in
       ../../secrets/ank/curiosityUserKey.pub
     ];
     # Mapping hm feature bundles to machines: what every machine of ank's gets, then each
-    # machine's additions and its host bundle (hosts/<host>.nix), which names the machine for
-    # the services and holds what only that machine has.
+    # machine's additions and its host bundle (hosts/<host>.nix), which holds what only that
+    # machine has.
     homes =
       let
         b = self.neusis.users.ank.bundles;
-        everywhere = [
+        # the shell, the editor and the agents, on every machine
+        base = [
           nix
           b.kalam-ide
           b.neusis-cli
           b.terminal-life
           # Claude Code, and the hooks for the saarthi node's sessions.
           b.agent-harness
+        ];
+        # and on ank's own machines, his services
+        everywhere = base ++ [
           b.saarthi-node
           b.sandhi
         ];
@@ -92,12 +96,7 @@ in
       # sandhi (no TUN there: no root), its state and socket on the spark's /ssd; no nitya.
       # saarthi's node and sandhi run under dinit on the sparks, the node with its own token,
       # which the host bundle imports.
-      // lib.genAttrs [ "lgspark1" "lgspark3" "lgspark4" "lgspark5" ] (name: [
-        nix
-        b.kalam-ide
-        b.neusis-cli
-        b.terminal-life
-        b.agent-harness
+      // lib.genAttrs [ "lgspark1" "lgspark3" "lgspark4" "lgspark5" ] (name: base ++ [
         b.secrets-base
         b.sandhi
         b.sandhi-secrets
@@ -105,12 +104,7 @@ in
       ])
       # The lab's servers (hosts/cslab.nix): a lean server home like ghost001's, with saarthi's
       # node and sandhi, their keys home secrets decrypted with each server's own user key.
-      // lib.genAttrs [ "oppy" "spirit" "karkinos" ] (name: [
-        nix
-        b.kalam-ide
-        b.neusis-cli
-        b.terminal-life
-        b.agent-harness
+      // lib.genAttrs [ "oppy" "spirit" "karkinos" ] (name: base ++ [
         b.saarthi-node
         b.saarthi-node-secrets
         b.sandhi

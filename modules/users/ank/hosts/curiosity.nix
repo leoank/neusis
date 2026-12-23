@@ -16,7 +16,6 @@
         # the gh login, from the ghauthToken home secret
         self.neusis.users.ank.bundles.gh-token-login
       ];
-      ank.host.name = "curiosity";
       # sandhi's TUN (services/sandhi.nix): machines/curiosity.nix makes sandhi0.
       ank.host.sandhiTun = true;
       # and anklab-iroh, the iroh backend (services/sandhi.nix)

@@ -27,7 +27,6 @@ let
         self.neusis.users.ank.bundles.host
         self.homeModules.secrets
       ];
-      ank.host.name = name;
       ank.host.saarthiCtl = false;
       # anklab-iroh, the iroh backend (services/sandhi.nix)
       ank.host.sandhiIroh = true;

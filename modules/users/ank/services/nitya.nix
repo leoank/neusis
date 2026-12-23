@@ -18,7 +18,7 @@
       };
       services.nitya-node = {
         enable = true;
-        hostname = "nitya-node-${config.ank.host.name}";
+        hostname = "nitya-node-${config.neusis.host.name}";
         authKeyFile = config.age.secrets.nityaNodeTsAuthKey.path;
       };
     };

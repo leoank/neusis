@@ -142,19 +142,19 @@ in
             forwards lib
           # ghost001 runs yajna's hub (yajna ADR-0049, EXP-20261214-g3c206): every machine's
           # yajna node dials it here, `sandhi-ghost001.tail73031.ts.net:7465`
-          ++ lib.optional (h.name == "ghost001") {
+          ++ lib.optional (config.neusis.host.name == "ghost001") {
             port = 7465;
             to = "127.0.0.1:7465";
           };
           tailnet = {
-            hostname = "sandhi-${h.name}";
+            hostname = "sandhi-${config.neusis.host.name}";
             authKeyFile =
               if home then config.age.secrets.sandhiLeoankTsAuthKey.path else "/run/agenix/sandhiLeoankTsAuthKey";
           };
         };
         backends.runxi = lib.mkIf h.sandhiRunxi {
           tailnet = {
-            hostname = "sandhi-${h.name}";
+            hostname = "sandhi-${config.neusis.host.name}";
             authKeyFile = config.age.secrets.sandhiRunxiTsAuthKey.path;
           };
         };
@@ -221,7 +221,7 @@ in
         };
         # this machine's anklab-iroh key, where the host is on it
         sandhiIrohKey = lib.mkIf h.sandhiIroh {
-          rekeyFile = ../../../secrets/ank/${h.name}SandhiIrohKey.age;
+          rekeyFile = ../../../secrets/ank/${config.neusis.host.name}SandhiIrohKey.age;
           path = "${config.home.homeDirectory}/.config/sandhi/iroh-key";
         };
       };

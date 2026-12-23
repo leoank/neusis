@@ -111,7 +111,7 @@
           expr = {
             user = oppy.home.username;
             dir = oppy.home.homeDirectory;
-            names = map (n: (home n).ank.host.name) servers;
+            names = map (n: (home n).neusis.host.name) servers;
             kitty = oppy.programs.kitty.enable;
             saarthi = {
               inherit (oppy.services.saarthi-node) enable name hub;

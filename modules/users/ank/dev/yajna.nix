@@ -25,7 +25,7 @@
     let
       yajna = inputs.yajna.packages.${pkgs.stdenv.hostPlatform.system}.yajna;
       h = config.ank.host;
-      Name = lib.toUpper (lib.substring 0 1 h.name) + lib.substring 1 (-1) h.name;
+      Name = lib.toUpper (lib.substring 0 1 config.neusis.host.name) + lib.substring 1 (-1) config.neusis.host.name;
       hubToken = "yajna${Name}HubToken";
       # this machine's browser's client token for the hub (`yajna hub token new client
       # <name> --grant …` on ghost001): open the hub once with it, `?token=$(cat <path>)`

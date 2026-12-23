@@ -1,22 +1,15 @@
-# Which machine one of ank's homes is on, for the bundles that are the same everywhere but
-# for a name, a key or a path (services/saarthi.nix, services/sandhi.nix, services/nitya.nix).
-# Home-manager is not told the host's name (neither inside a system nor standalone), so each
-# machine's host bundle (hosts/<host>.nix) sets it here, with what else differs.
+# What differs between the machines ank's homes are on, for the bundles that are the same
+# everywhere but for a key, a path or a service (services/saarthi.nix, services/sandhi.nix).
+# Each machine's host bundle (hosts/<host>.nix) sets it. The machine's name is
+# `neusis.host.name`: the services take their identities from it (`saarthi-<name>`,
+# `sandhi-<name>`, `nitya-node-<name>` on leoank, and the saarthi tokens
+# `saarthi<Name>NodeToken` and `saarthi<Name>ClientToken`).
 { ... }:
 {
   flake.neusis.users.ank.bundles.host =
     { lib, ... }:
     {
       options.ank.host = {
-        name = lib.mkOption {
-          type = lib.types.str;
-          example = "rogue";
-          description = ''
-            The machine's name. The services take their identities from it:
-            `saarthi-<name>`, `sandhi-<name>`, `nitya-node-<name>` on leoank, and the
-            saarthi tokens `saarthi<Name>NodeToken` and `saarthi<Name>ClientToken`.
-          '';
-        };
         secrets = lib.mkOption {
           type = lib.types.enum [
             "home"

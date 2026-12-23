@@ -49,7 +49,6 @@ let
         self.neusis.users.ank.bundles.saarthi-node
         self.neusis.users.ank.bundles.saarthi-node-secrets
       ];
-      ank.host.name = name;
       ank.host.saarthiCtl = ctl;
       # anklab-iroh, the iroh backend (services/sandhi.nix): userspace, homed on the relay
       # over 443, so it needs no root

@@ -30,7 +30,7 @@ in
       ...
     }:
     let
-      name = config.ank.host.name;
+      name = config.neusis.host.name;
       isServer = name == server;
     in
     {
