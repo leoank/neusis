@@ -164,7 +164,8 @@ jobs:
         with:
           name: built-${{ matrix.host }}
           path: ${{ runner.temp }}/${{ matrix.host }}
-          retention-days: 1
+          # a job may be re-run days later, and then needs what the others built
+          retention-days: 14
           overwrite: true
 
   # A matrix has one result for all its jobs, so each system that was built leaves an artifact

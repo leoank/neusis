@@ -154,9 +154,16 @@
             expect "+25h stable ref" "$(at stable)" $c5
 
             c6=$(commit c6 $TMPDIR/trusted)
-            DEPLOY_HOLD="other, one/canary" promote $((T0 + 26 * 3600)) --candidate $c6 --gated true --built "mac1 box1"
+            DEPLOY_HOLD="two/canary, one/canary" promote $((T0 + 26 * 3600)) --candidate $c6 --gated true --built "mac1 box1"
             expect "hold canary" "$(action one/canary)" paused
             expect "hold canary ref" "$(at canary)" $c5
+
+            before=$(at canary)
+            if DEPLOY_HOLD=canary promote $((T0 + 26 * 3600)) --candidate $c6 --gated true --built "mac1 box1" 2>err; then
+              echo "FAIL: a hold on no group went unnoticed"; exit 1
+            fi
+            grep "DEPLOY_HOLD names canary, which is no group; there are: one/canary" err
+            expect "an unknown hold moves nothing" "$(at canary)" $before
 
             hosts=""
             c7=$(commit c7 $TMPDIR/trusted)

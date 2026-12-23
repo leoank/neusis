@@ -70,6 +70,14 @@ out=$(mktemp)
 tmp=$(mktemp -d)
 trap 'rm -rf "$out" "$tmp"' EXIT
 
+# A name that is no group would hold nothing, silently.
+for g in $hold; do
+  jq -e --arg g "$g" 'has($g)' "$groups" >/dev/null || {
+    echo "neusis update promote: DEPLOY_HOLD names $g, which is no group; there are: $(jq -r 'keys | join(", ")' "$groups")" >&2
+    exit 1
+  }
+done
+
 git fetch -q "$remote" "+refs/heads/deploy/*:refs/remotes/$remote/deploy/*"
 git fetch -q "$remote" "+$notes:$notes" 2>/dev/null || true
 
