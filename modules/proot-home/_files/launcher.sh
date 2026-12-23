@@ -160,7 +160,7 @@ services() {
   echo "$DI/bin/dinit" >"$S/dinit.bin"
 }
 
-# like comin (EXP-20261209-jygrnc, ADR-0031): neusis-follow, inside the swap, picks
+# like comin (EXP-20261209-jygrnc, ADR-0031): `neusis update follow`, inside the swap, picks
 # @updateBranch@'s new head, or @updateTesting@'s when that is on top of it, once a trusted signer
 # signed it; this switches to it. A head is tried once; a failed switch again after an hour. A
 # manual `launcher switch` stays until the branch moves.

@@ -1,4 +1,4 @@
-# T2: neusis-promote (modules/auto-update/promote/) against a local bare
+# T2: neusis-update promote (promote.sh) against a local bare
 # "origin", in the build sandbox. Groups: canary (from main), fast (after
 # canary, no soak) and stable (after canary, 24 h). Time is driven through
 # NOW; the trusted key is the TEST-ONLY fixture key, and a second key made
@@ -23,11 +23,11 @@
   perSystem =
     { pkgs, config, ... }:
     {
-      checks.run-neusis-promote =
-        pkgs.runCommand "run-neusis-promote"
+      checks.run-neusis-update-promote =
+        pkgs.runCommand "run-neusis-update-promote"
           {
             nativeBuildInputs = [
-              config.packages.neusis-promote
+              config.packages.neusis-update
               pkgs.git
               pkgs.jq
               pkgs.openssh
@@ -86,7 +86,7 @@
             promote() { # now [args…] → report in $TMPDIR/r.json
               local now=$1
               shift
-              NOW=$now neusis-promote --groups $TMPDIR/groups.json --report $TMPDIR/r.json --push "$@"
+              NOW=$now neusis-update promote --groups $TMPDIR/groups.json --report $TMPDIR/r.json --push "$@"
             }
             action() { jq -r --arg g "$1" '.[] | select(.group == $g) | .action' $TMPDIR/r.json; }
             reason() { jq -r --arg g "$1" '.[] | select(.group == $g) | .reason' $TMPDIR/r.json; }

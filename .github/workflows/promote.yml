@@ -1,5 +1,5 @@
 # Move the deploy/<group> branches (docs/auto-update-spec.md §4.3) with
-# neusis-promote, as the bot. pipeline.yml calls it with each gated main
+# `neusis update promote`, as the bot. pipeline.yml calls it with each gated main
 # head; the hourly run has no candidate and only moves the groups that
 # follow another group, once their soak time has passed.
 #
@@ -65,7 +65,7 @@ jobs:
           nix eval --json --impure --expr '
             (builtins.getFlake (toString ./.)).neusis.lib.labs.promotionPlan' > "$RUNNER_TEMP/groups.json"
           git fetch -q origin "${CANDIDATE:-main}"
-          nix run .#neusis-promote -- --groups "$RUNNER_TEMP/groups.json" \
+          nix run .#neusis-update -- promote --groups "$RUNNER_TEMP/groups.json" \
             ${CANDIDATE:+--candidate "$CANDIDATE" --gated "$GATED"} \
             --report report.json --push
           {

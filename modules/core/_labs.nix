@@ -77,7 +77,7 @@ in
         }
       ) (lib.attrNames cfg.labs);
 
-    # What `neusis-promote` moves, over every lab: each deploy group's branch, what it trails and
+    # What `neusis update promote` moves, over every lab: each deploy group's branch, what it trails and
     # its members. It knows a group by its bare name, so two labs may not share one yet.
     promotionPlan =
       let
@@ -100,7 +100,7 @@ in
       if lib.allUnique names then
         lib.listToAttrs groups
       else
-        throw "neusis: two labs have a deploy group of the same name, which neusis-promote cannot tell apart";
+        throw "neusis: two labs have a deploy group of the same name, which `neusis update promote` cannot tell apart";
 
     # What is wrong with the labs, as messages: checked before anything is built from them.
     problems = lib.concatLists (

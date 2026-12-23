@@ -104,7 +104,7 @@ in
         # Files installed as they are, whose text is part of the machines: phase 6 of the cleanup,
         # which changes the programs, empties this list.
         later = [
-          "auto-update/promote/neusis-promote.sh"
+          "auto-update/update/promote.sh"
           "hammerspoon/hammerspoon.nix"
           "kanata/custom.kbd"
           "proot-home/_files/launcher.sh"

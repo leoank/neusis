@@ -1,8 +1,8 @@
-# neusis-promote — move the deploy/<group> branches to the commits their
+# neusis update promote — move the deploy/<group> branches to the commits their
 # hosts may run (docs/auto-update-spec.md §4.3).
 #
-#   neusis-promote --groups FILE [--candidate SHA --gated true|false]
-#                  [--report FILE] [--remote NAME] [--push]
+#   neusis update promote --groups FILE [--candidate SHA --gated true|false]
+#                         [--report FILE] [--remote NAME] [--push]
 #
 # FILE is `{ <group>: { branch, after, soakHours, members } }`, the lab's
 # deploy groups with `members` a list of `{ host, kind }` (kind
@@ -33,8 +33,8 @@
 
 usage() {
   cat >&2 <<'EOF'
-usage: neusis-promote --groups FILE [--candidate SHA --gated true|false]
-                      [--report FILE] [--remote NAME] [--push]
+usage: neusis update promote --groups FILE [--candidate SHA --gated true|false]
+                             [--report FILE] [--remote NAME] [--push]
 EOF
   exit 2
 }
@@ -54,7 +54,7 @@ while [ $# -gt 0 ]; do
     --remote) remote="$2"; shift 2 ;;
     --push) push=1; shift ;;
     -h | --help) usage ;;
-    *) echo "neusis-promote: unknown argument $1" >&2; usage ;;
+    *) echo "neusis update promote: unknown argument $1" >&2; usage ;;
   esac
 done
 [ -n "$groups" ] || usage

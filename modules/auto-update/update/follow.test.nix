@@ -1,20 +1,20 @@
-# neusis-follow (_follow/), the step a home's timer and a proot home's tick share.
+# neusis-update follow (follow.sh), the step a home's timer and a proot home's tick share.
 { ... }:
 {
   perSystem =
-    { pkgs, ... }:
+    { pkgs, config, ... }:
     {
-      # T2: neusis-follow against a local repository (file://), in the build sandbox:
+      # T2: neusis-update follow against a local repository (file://), in the build sandbox:
       #   canary signed                                  → canary's head, then nothing once done
       #   testing on top of canary, signed               → testing's head
       #   testing not on top of canary                   → canary's head
       #   a head nobody trusted signed                   → nothing, and not tried again
       #   a failed switch                                → nothing for an hour
-      checks.run-neusis-follow =
-        pkgs.runCommand "run-neusis-follow"
+      checks.run-neusis-update-follow =
+        pkgs.runCommand "run-neusis-update-follow"
           {
             nativeBuildInputs = [
-              (pkgs.callPackage ./_follow { })
+              config.packages.neusis-update
               pkgs.git
               pkgs.openssh
             ];
@@ -43,11 +43,11 @@
             forged=$(commit stranger forged)
             cd ..
             url=file://$PWD/repo
-            pick() { neusis-follow pick "$1" "$url" "$2" "$3" "$HOME/signers" 2>/dev/null; }
+            pick() { neusis-update follow pick "$1" "$url" "$2" "$3" "$HOME/signers" 2>/dev/null; }
             expect() { [ "$1" = "$2" ] || { echo "FAIL $3: got '$1', want '$2'"; exit 1; }; }
 
             expect "$(pick s1 deploy/canary "")" "$base" "canary"
-            neusis-follow done s1 "$base" ok 2>/dev/null
+            neusis-update follow done s1 "$base" ok 2>/dev/null
             expect "$(pick s1 deploy/canary "")" "" "canary, once done"
             expect "$(pick s2 deploy/canary testing-box1)" "$ahead" "testing on top"
             # testing-other forks from base; testing-box1 (ahead) is not in it
@@ -56,7 +56,7 @@
             expect "$(cat s4/update.seen)" "$forged" "forged recorded"
             expect "$(pick s4 forged "")" "" "forged, again"
             expect "$(pick s5 deploy/canary "")" "$base" "before failing"
-            neusis-follow done s5 "$base" failed 2>/dev/null
+            neusis-update follow done s5 "$base" failed 2>/dev/null
             expect "$(pick s5 deploy/canary "")" "" "failed, within the hour"
             echo "all cases passed"
             touch $out

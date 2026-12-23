@@ -1,6 +1,7 @@
 # home-update: a standalone home-manager home that updates itself like comin (ADR-0031), for a
 # Linux machine whose system is not ours but has a systemd user manager (a lab's
-# servers, say). A user timer runs neusis-follow (_follow/), the step a proot home's cron tick also uses: it picks `branch`'s new head, or `testingBranch`'s
+# servers, say). A user timer runs `neusis update follow` (update/), the step a proot home's cron tick also
+# uses: it picks `branch`'s new head, or `testingBranch`'s
 # when that is on top of it, once an allowed signer signed it; the service then builds this
 # home's `homeConfigurations.<configName>` at that commit and activates it. A head is tried once,
 # a failed one again after an hour. With lingering, the timer runs without a login.
@@ -15,7 +16,8 @@
     }:
     let
       cfg = config.neusis.auto-update;
-      follow = lib.getExe (pkgs.callPackage ./_follow { });
+      neusisUpdate = self.packages.${pkgs.stdenv.hostPlatform.system}.neusis-update;
+      follow = lib.getExe neusisUpdate.follow;
       allowedSigners = pkgs.writeText "neusis-allowed-signers" (
         lib.concatMapStrings (x: "${x.principal} ${x.key}\n") cfg.signers
       );
@@ -41,7 +43,10 @@
       '';
     in
     {
-      imports = [ self.homeModules.context ];
+      imports = [
+        self.homeModules.context
+        self.homeModules.cli
+      ];
 
       options.neusis.auto-update = {
         enable = lib.mkEnableOption "updating this standalone home from a deploy branch, like comin (ADR-0031)";
@@ -96,6 +101,8 @@
 
       config = lib.mkIf cfg.enable {
         neusis.auto-update.script = update;
+        neusis.cli.enable = true;
+        home.packages = [ neusisUpdate ];
         assertions = [
           {
             assertion = cfg.signers != [ ];

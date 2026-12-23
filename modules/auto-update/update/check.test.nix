@@ -1,4 +1,4 @@
-# T2: neusis-switch-check (modules/auto-update/switch-check/) against a
+# T2: neusis-update check (check.sh) against a
 # stub of GitHub's compare API on 127.0.0.1, in the build sandbox (Linux
 # only: the darwin sandbox has no loopback server). The stub answers
 # `compare/<branch>...<rev>` from a table; branches it doesn't know are 404.
@@ -21,11 +21,11 @@
     }:
     {
       checks = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-        run-neusis-switch-check =
-          pkgs.runCommand "run-neusis-switch-check"
+        run-neusis-update-check =
+          pkgs.runCommand "run-neusis-update-check"
             {
               nativeBuildInputs = [
-                config.packages.neusis-switch-check
+                config.packages.neusis-update
                 pkgs.python3
               ];
               stub = pkgs.writeText "compare-stub.py" ''
@@ -80,7 +80,7 @@
               export NEUSIS_STATE_DIR=$TMPDIR/state
               mkdir -p $NEUSIS_STATE_DIR
 
-              check() { neusis-switch-check "$1" example/fleet deploy/canary testing-mac1; }
+              check() { neusis-update check "$1" example/fleet deploy/canary testing-mac1; }
               allowed() { # name rev
                 if check "$2" 2>$TMPDIR/err; then echo "ok: $1"; else
                   echo "FAIL: $1 was refused" >&2; cat $TMPDIR/err >&2; exit 1; fi
@@ -103,7 +103,7 @@
               allowed dirty eee-dirty; warned dirty
               allowed unknown ""; warned unknown
               GITHUB_API=http://127.0.0.1:1 allowed unreachable ccc; warned unreachable
-              neusis-switch-check ccc example/fleet broken/x 2>$TMPDIR/err && echo "ok: http 500"; warned "http 500"
+              neusis-update check ccc example/fleet broken/x 2>$TMPDIR/err && echo "ok: http 500"; warned "http 500"
               touch $NEUSIS_STATE_DIR/force-switch
               allowed forced ccc; warned forced
               [ ! -e $NEUSIS_STATE_DIR/force-switch ] && echo "ok: force-switch consumed"

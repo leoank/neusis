@@ -39,7 +39,7 @@
 # machine's signing job makes the copy, with the machine's key (`neusis.signing`,
 # ADR-0033).
 #
-# A manual switch first runs neusis-switch-check (a NixOS pre-switch
+# A manual switch first runs `neusis update check` (a NixOS pre-switch
 # check, a darwin preActivation step): it refuses a commit that no branch
 # comin follows contains yet, since comin would deploy that branch's head
 # over it, which on a first enrollment can remove comin. It needs
@@ -87,7 +87,7 @@
         if m == null then null else lib.removeSuffix ".git" (lib.head m);
 
       switchCheck = pkgs.writeShellScript "neusis-auto-update-switch-check" ''
-        if ! ${lib.getExe self.packages.${system}.neusis-switch-check} ${
+        if ! ${lib.getExe self.packages.${system}.neusis-update.check} ${
           lib.escapeShellArgs [
             (toString config.system.configurationRevision)
             githubRepo
@@ -207,6 +207,7 @@
         inputs.comin."${_class}Modules".comin
         self.systemModules.signing
         self.systemModules.context
+        self.systemModules.cli
       ];
 
       options.neusis.auto-update = {
@@ -343,6 +344,11 @@
         ))
 
         (lib.mkIf (cfg.enable && lab != null) { neusis.auto-update.signers = lab.signers; })
+
+        (lib.mkIf cfg.enable {
+          neusis.cli.enable = true;
+          environment.systemPackages = [ self.packages.${system}.neusis-update ];
+        })
 
         # comin's root daemon lacks macOS's App Management, so home-manager's check for it
         # aborted every unattended deploy (docs/history/porting.md, 2026-11-01).

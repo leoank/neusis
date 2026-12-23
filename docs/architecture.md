@@ -79,7 +79,7 @@ flowchart LR
 - `cli/`: the Go `neusis` CLI (ADR-0049): the core (`core/`: the repo group, and `neusis <name>` as the
   executable `neusis-<name>` on PATH) and the extensions `machine/` and `builders/`.
 - Packages live with their capability: kalam (nixvim flavours, including kalam-zero for
-  machines without Nix), gclb, `neusis-notify`, `neusis-promote`; the CLI's is in `core/`.
+  machines without Nix), gclb, `neusis-notify`, `neusis update promote`; the CLI's is in `core/`.
 
 ## Stack
 - Nix flakes with flake-parts, the dendritic pattern via import-tree, and flake-file for
@@ -98,7 +98,7 @@ flowchart LR
   ADR-0036; all of it in [cache.md](cache.md)). The spark homes, which have no root
   for comin, follow `deploy/canary` the same way from a cron tick (ADR-0030); the lab
   servers' homes from a systemd user timer, also their `testing-<host>` branch, through the
-  same step, `neusis-follow` (ADR-0031).
+  same step, `neusis update follow` (ADR-0031).
 - darwin programs that hold a privacy grant run from copies signed with self-signed keys
   kept in agenix (ADR-0022), registered in `neusis.signing.programs` and signed by one
   launchd job per scope, the system's and a home's (ADR-0033).

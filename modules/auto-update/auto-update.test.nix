@@ -59,6 +59,10 @@
         buildTimeout = cfg.services.comin.buildTimeout;
         hook = lib.hasSuffix "/bin/neusis-auto-update-hook" cfg.services.comin.postDeploymentCommand;
         version = lib.getVersion cfg.services.comin.package;
+        commands = map (n: t.hasPkg n cfg.environment.systemPackages) [
+          "neusis"
+          "neusis-update"
+        ];
         warnings = cfg.warnings;
         failed = t.failedAssertions cfg;
       };
@@ -79,6 +83,10 @@
         buildTimeout = 3600;
         hook = true;
         version = "0.14.0";
+        commands = [
+          true
+          true
+        ];
         warnings = [ ];
         failed = [ ];
       };

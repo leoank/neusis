@@ -56,8 +56,8 @@
           kalam =
             t.hasPkg "nixvim" home.home.packages && t.hasPkg "nixvim" cfg.home-manager.users.ank.home.packages;
           neusisCli = t.hasPkg "neusis" home.home.packages;
-          # comin's builds live in nom, on every machine with the neusis-cli bundle
-          cominWatch = t.hasPkg "comin-watch" home.home.packages;
+          # comin's builds live in nom: `neusis update watch`
+          cominWatch = t.hasPkg "neusis-update" cfg.environment.systemPackages;
           yajnaConfig = home.xdg.configFile."yajna/config.toml".text;
           # yajna's zsh completion is sourced in ank's zsh
           yajnaCompletion = lib.hasInfix "yajna-zsh-completion" home.programs.zsh.initContent;

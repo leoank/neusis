@@ -101,7 +101,12 @@
             cfg.autoUpdate.url
             (if update && cfg.autoUpdate.testingBranch != null then cfg.autoUpdate.testingBranch else "")
             (if update then "${allowedSigners}" else "")
-            (if update then lib.getExe (pkgs.callPackage ../auto-update/_follow { }) else "")
+            (
+              if update then
+                lib.getExe self.packages.${pkgs.stdenv.hostPlatform.system}.neusis-update.follow
+              else
+                ""
+            )
           ]
           text;
       dir = "${cfg.root}/hosts/${cfg.host}";

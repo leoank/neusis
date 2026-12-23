@@ -1,13 +1,13 @@
-# neusis-follow: which commit a standalone home-manager home should switch to, like comin (ADR-0031).
-# Shared by the spark homes' cron tick (homeModules/proot-home.nix, which runs it inside the
-# swap) and the home-update timer (homeModules/home-update.nix).
+# neusis update follow: which commit a standalone home-manager home should switch to, like comin (ADR-0031).
+# Shared by the spark homes' cron tick (modules/proot-home, which runs it inside the
+# swap) and the home-update timer (../home.nix).
 #
-#   neusis-follow pick STATE URL BRANCH TESTING SIGNERS
+#   neusis update follow pick STATE URL BRANCH TESTING SIGNERS
 #     Print the commit to switch to, or nothing. It is BRANCH's head, or TESTING's (empty for
 #     none) when that branch is on top of BRANCH, as comin's testing branch; and only once it
 #     moved, and only if a key in SIGNERS (an ssh allowed-signers file) signed it. A head is
 #     tried once, a failed one again after an hour; one that is not signed is not tried again.
-#   neusis-follow done STATE REV ok|failed
+#   neusis update follow done STATE REV ok|failed
 #     Record how the switch to REV went.
 #
 # STATE holds `update.seen`, the last head handled (or "<rev> failed"), and `follow.git`, a bare
@@ -64,7 +64,7 @@ case $cmd in
     fi
     ;;
   *)
-    echo "usage: neusis-follow pick STATE URL BRANCH TESTING SIGNERS | done STATE REV ok|failed" >&2
+    echo "usage: neusis update follow pick STATE URL BRANCH TESTING SIGNERS | done STATE REV ok|failed" >&2
     exit 2
     ;;
 esac

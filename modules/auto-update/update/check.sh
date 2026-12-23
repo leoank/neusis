@@ -1,7 +1,7 @@
-# neusis-switch-check — refuse to activate a commit comin would replace
+# neusis update check — refuse to activate a commit comin would replace
 # (docs/auto-update-spec.md §9.5).
 #
-#   neusis-switch-check REV OWNER/REPO BRANCH [BRANCH…]
+#   neusis update check REV OWNER/REPO BRANCH [BRANCH…]
 #
 # Succeeds when one of the BRANCHes on GitHub already contains REV, the
 # commit the new system was built from; those are the branches comin
@@ -16,7 +16,7 @@
 # https://api.github.com (tests).
 
 [ $# -ge 3 ] || {
-  echo "usage: neusis-switch-check REV OWNER/REPO BRANCH [BRANCH…]" >&2
+  echo "usage: neusis update check REV OWNER/REPO BRANCH [BRANCH…]" >&2
   exit 2
 }
 rev=$1
@@ -25,7 +25,7 @@ shift 2
 api=${GITHUB_API:-https://api.github.com}
 force=${NEUSIS_STATE_DIR:-/var/lib/neusis-auto-update}/force-switch
 
-warn() { echo "neusis-switch-check: warning: $*" >&2; }
+warn() { echo "neusis update check: warning: $*" >&2; }
 
 if [ -e "$force" ]; then
   rm -f "$force"
@@ -64,7 +64,7 @@ for branch in "$@"; do
 done
 
 cat >&2 <<EOF
-neusis-switch-check: refusing to activate $rev: no branch comin follows ($*)
+neusis update check: refusing to activate $rev: no branch comin follows ($*)
 contains it yet. comin would deploy the head of $1 over this system, and on
 a first enrollment that head may not run comin at all, which removes it.
 Push the commit to main and wait until CI promotes it to $1, or, to switch

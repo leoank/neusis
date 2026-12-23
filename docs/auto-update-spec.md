@@ -180,7 +180,7 @@ A group that fails a gate stays at its last good commit and alerts
 CI never moves a deploy branch backwards. Emergency stop: put the group
 in `DEPLOY_HOLD`, or suspend comin on the host.
 
-**Implementation (M4):** `neusis-promote` (`modules/auto-update/promote/`) applies
+**Implementation (M4):** `neusis update promote` (`modules/auto-update/update/promote.sh`) applies
 these rules for every group, `after` chains first, so a group with no
 soak follows its `after` group in the same run. It verifies with the
 signers of the group's *current* head (what its hosts will check), or
@@ -189,7 +189,7 @@ recorded as a git note on `refs/notes/neusis-deploy` (`<group>
 <epoch>`), which is where soak times come from: a group with `after`
 moves to the newest commit its `after` group reached at least
 `soakHours` ago. Keeping the clock in git makes the rules testable
-offline (`checks.<sys>.run-neusis-promote`). A group in `DEPLOY_HOLD`
+offline (`checks.<sys>.run-neusis-update-promote`). A group in `DEPLOY_HOLD`
 is reported as paused and doesn't alert.
 
 ## 5. Commit signing (humans and CI)
@@ -517,12 +517,12 @@ comin removes itself when it deploys a commit in which its host isn't
 enrolled: the config it switches to has no comin. Two guards stop that
 (added 2026-10-30):
 
-- **Promotion (CI):** `neusis-promote` evaluates every group member at
+- **Promotion (CI):** `neusis update promote` evaluates every group member at
   the group's head and at the candidate. A member that runs comin on the
   group's branch at the head but not at the candidate holds the group
   ("would unenroll"). To unenroll a host deliberately, take it out of the
   group first; it is then no longer a member.
-- **Manual switch (host):** `neusis-switch-check` runs before
+- **Manual switch (host):** `neusis update check` runs before
   activation: a NixOS pre-switch check, and the first `preActivation`
   step on darwin. It asks GitHub's compare API whether the branches comin
   follows (`deploy/<group>`, then `testing-<host>`) already contain the
@@ -712,7 +712,7 @@ cleanup, done on 2026-12-01.
    experiment is recorded either way. Done: run 40138344573 built
    ghost001 and rogue; the OCI image was dropped (§7.1).
 4. **M4 Pipelines:** the App, the bot signing key, `update-inputs.yml`,
-   `pipeline.yml`, `promote.yml` with `neusis-promote`, email + issue
+   `pipeline.yml`, `promote.yml` with `neusis update promote`, email + issue
    alerts, and the rulesets. `tests.yml` drops its own `push: main`
    trigger, since `pipeline.yml` runs it through `gates.yml` on every
    push to main; `gates.yml` and `tests.yml` take the commit to test as

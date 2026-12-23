@@ -1,4 +1,4 @@
-# neusis's own tools in ank's homes: kalam (the editor), the CLI and comin-watch.
+# neusis's own tools in ank's homes: kalam (the editor), and the CLI.
 { self, ... }:
 {
   # Creating home manager feature bundles
@@ -12,6 +12,5 @@
     };
   flake.neusis.users.ank.bundles.neusis-cli = {
     neusis.cli.enable = true;
-    neusis.auto-update.watch.enable = true;
   };
 }

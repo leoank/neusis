@@ -428,10 +428,10 @@
       };
 
       # `launcher tick` from cron (EXP-20261209-jygrnc): the launcher keeps its marked crontab
-      # line, restarts services that are down, and with autoUpdate asks neusis-follow (inside
+      # line, restarts services that are down, and with autoUpdate asks neusis update follow (inside
       # the swap) for the branch's head, or its testing branch's when on top of it, once a
       # listed signer signed it, and switches to it from outside (ADR-0031); off, no line, and
-      # no neusis-follow in the launcher.
+      # no neusis update follow in the launcher.
       test-tick-and-auto-update = {
         expr =
           let
@@ -457,7 +457,7 @@
           {
             cronLine = lib.hasInfix ''want="*/5 * * * * $H/bin/launcher tick >>$S/log/tick.log 2>&1 # neusis-tick"'' l;
             ticks = lib.hasInfix "  tick)" l && lib.hasInfix "[ -z \"deploy/canary\" ] || update" l;
-            follows = pick != null && lib.hasSuffix "/bin/neusis-follow" (lib.elemAt pick 0);
+            follows = pick != null && lib.hasSuffix "/bin/neusis-update-follow" (lib.elemAt pick 0);
             signers =
               pick != null
               &&
@@ -473,7 +473,8 @@
             lockNotInherited = lib.hasInfix "</dev/null >/dev/null 2>&1 9>&- &" l;
             offNoLine = lib.hasInfix ''[ -z "" ] || want='' launcher;
             offNoUpdate =
-              lib.hasInfix "[ -z \"\" ] || update" launcher && !(lib.hasInfix "-neusis-follow/bin" launcher);
+              lib.hasInfix "[ -z \"\" ] || update" launcher
+              && !(lib.hasInfix "-neusis-update-follow/bin" launcher);
           };
         expected = {
           cronLine = true;
