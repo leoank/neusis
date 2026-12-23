@@ -19,7 +19,7 @@ modules/           the live flake (dendritic; one flake-parts module per file)
   agnosticModules/   system modules that work on NixOS *and* darwin
                      (re-exported as nixosModules.* and darwinModules.*)
   nixosModules/ darwinModules/ homeModules/   platform-specific modules
-  features/          config-only opt-in bundles: flake.neusis.features.{agnostic,darwin,hm,flake}.*
+  features/          config-only opt-in bundles: flake.neusis.features.{agnostic,nixos,darwin,hm}.*
   machines/          one file per host (rogue, ghost001, curiosity); `_`-prefixed = shared snippets
   users/             per-user home bundles + machineToBundlesMap (ank)
   registry/          machines / users / builders registries (system, roles, keys)
