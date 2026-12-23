@@ -38,11 +38,10 @@ After install: open the app once, grant Accessibility permissions in
 
 ## 1. Enable the module
 
-Import in any home-manager bundle, then enable:
+A home that neusis builds has the module already: enable it in any bundle.
+Elsewhere, import `inputs.neusis.homeModules.hammerspoon` first.
 
 ```nix
-imports = [ self.homeModules.hammerspoon ];
-
 neusis.hammerspoon.enable = true;
 ```
 

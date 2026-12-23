@@ -369,7 +369,7 @@ let
                 default = null;
                 description = ''
                   Source of the hashed password every account that can log in starts with, on
-                  NixOS. Needed as soon as the lab has such an account.
+                  NixOS. Needed as soon as the lab has such an account without `sshKeys`.
                 '';
               };
             };

@@ -54,7 +54,7 @@
         storageMode = cfg.age.rekey.storageMode;
         storageDir = toString cfg.age.rekey.localStorageDir;
         # None of neusis's own secrets unless named (its build key comes with the
-        # distributed-builds feature).
+        # lab's `builds.keyFile`).
         buildKey = cfg.age.secrets ? remoteBuildKey;
       };
     in

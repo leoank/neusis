@@ -1,4 +1,4 @@
-# Tests for the `flake.neusis` schema (neusis-options.nix),
+# Tests for the `flake.neusis` schema (schema.nix),
 # evaluated the way a consumer would: a fresh flake-parts evaluation that
 # imports only the options module.
 { self, inputs, ... }:

@@ -17,16 +17,15 @@ Sister to [`supercharged-git`](../supercharged-git/tutorial.md) and
 [`supercharged-shell`](../supercharged-shell/tutorial.md). No
 overlap — these three umbrellas can all be enabled together.
 
-Import the umbrella into one of your home-manager bundles:
+A home that neusis builds has the module already: enable it in any bundle.
+Elsewhere, import `inputs.neusis.homeModules.terminal-velocity` first.
 
 ```nix
-imports = [ self.homeModules.terminal-velocity ];
+neusis.terminal-velocity.enable = true;
 ```
 
-Importing declares every
-`neusis.terminal-velocity.tools.*` option but enables none — opt in
-piecemeal. There's no umbrella-level `enable`; each tool stands on
-its own.
+The umbrella's `enable` installs nothing by itself: each tool is chosen under
+`neusis.terminal-velocity.tools.*`, and works only with the umbrella on.
 
 ---
 
@@ -285,12 +284,7 @@ with mosh — pick whichever your target host has.
 ## Putting it all together
 
 ```nix
-imports = [
-  self.homeModules.supercharged-git
-  self.homeModules.supercharged-shell
-  self.homeModules.terminal-velocity
-];
-
+neusis.terminal-velocity.enable = true;
 neusis.terminal-velocity.tools = {
   wezterm.enable = true;
   kitty.enable = true;

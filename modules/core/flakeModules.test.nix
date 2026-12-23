@@ -96,6 +96,35 @@
         };
       };
 
+      # An installer image, say: a configuration of no lab stays an output and is no check.
+      test-a-configuration-of-no-lab-is-no-check = {
+        expr =
+          let
+            flake =
+              (inputs.flake-parts.lib.evalFlakeModule
+                {
+                  self = flake // {
+                    outPath = "/consumer";
+                  };
+                  inputs = { inherit (inputs) nixpkgs home-manager flake-parts; };
+                }
+                {
+                  imports = [ self.flakeModules.default ];
+                  systems = [ "x86_64-linux" ];
+                  flake.nixosConfigurations.installer = consumer.nixosConfigurations.box;
+                }
+              ).config.flake;
+          in
+          {
+            configurations = builtins.attrNames flake.nixosConfigurations;
+            checks = builtins.attrNames flake.checks.x86_64-linux;
+          };
+        expected = {
+          configurations = [ "installer" ];
+          checks = [ ];
+        };
+      };
+
       test-default-module-gives-a-consumer-the-lib-and-no-modules-of-its-own = {
         expr = {
           lib = builtins.attrNames consumer.neusis.lib;

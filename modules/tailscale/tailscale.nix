@@ -1,7 +1,6 @@
 # Neusis tailscale system module — agnostic (NixOS + nix-darwin).
 #
-# Re-exported to `self.nixosModules.tailscale` / `self.darwinModules.tailscale`
-# via re-export-all.nix. Runs ONE system-wide tailscaled at a time, but lets
+# Exported as `nixosModules.tailscale` and `darwinModules.tailscale`. Runs ONE system-wide tailscaled at a time, but lets
 # you declare several named *profiles* (distinct tailnet logins) and switch
 # between them at runtime. Exactly one profile is active at any moment — this
 # is Tailscale's built-in "fast user switching" (`tailscale switch`), not

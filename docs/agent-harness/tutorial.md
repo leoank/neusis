@@ -16,11 +16,8 @@ Sister module to `supercharged-git` / `supercharged-shell` /
 `terminal-velocity`. No tool overlap — all four umbrellas can be
 enabled together.
 
-Import:
-
-```nix
-imports = [ self.homeModules.agent-harness ];
-```
+A home that neusis builds has the module already: enable it in any bundle.
+Elsewhere, import `inputs.neusis.homeModules.agent-harness` first.
 
 ---
 
@@ -227,13 +224,6 @@ instead, matching the variable name.
 ## Putting it all together
 
 ```nix
-imports = [
-  self.homeModules.supercharged-git
-  self.homeModules.supercharged-shell
-  self.homeModules.terminal-velocity
-  self.homeModules.agent-harness
-];
-
 neusis.agent-harness = {
   enable = true;
   tools = {

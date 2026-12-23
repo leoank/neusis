@@ -110,7 +110,8 @@ in
     let
       here = m: m.system == system && self.neusis.lib.labs.inCi m;
       named = prefix: lib.mapAttrs' (n: lib.nameValuePair "${prefix}-${n}");
-      of = output: lib.filterAttrs (n: _: here cfg.machines.${n}) output;
+      # a configuration the flake writes itself, of no lab, is no check
+      of = output: lib.filterAttrs (n: _: cfg.machines ? ${n} && here cfg.machines.${n}) output;
     in
     {
       checks =

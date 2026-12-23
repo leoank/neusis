@@ -60,8 +60,7 @@
             rekeyFile for the shared distributed-build SSH key, exposed
             as `age.secrets.remoteBuildKey` at `/etc/nix/remote-build-key`
             (consumed by `neusis.builds.client`). `null` (the default)
-            declares no such secret: a consumer names its own key, and
-            neusis's distributed-builds feature sets neusis's.
+            declares no such secret.
           '';
         };
       }
