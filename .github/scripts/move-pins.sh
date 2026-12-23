@@ -3,7 +3,7 @@
 # branch (nixos-26.05, release-26.05, …) or a version tag (v0.14.0). ADR-0037.
 #
 #   move-pins.sh releases|tags          print what would move, nothing if all is current
-#   move-pins.sh releases|tags --write  move it: the URLs in modules/ (and the CLI's defaults,
+#   move-pins.sh releases|tags --write  move it: the URLs in modules/, fleet/ and examples/ (and the CLI's defaults,
 #                                       for releases), flake.nix and flake.lock
 #
 # A release counts once nixpkgs has its plain tag (26.11; the betas are 26.11-beta) and every
@@ -16,7 +16,7 @@ kind=$1
 write=${2:-}
 cd "$(git rev-parse --show-toplevel)"
 
-files() { git ls-files 'modules/*.nix' 'fleet/*.nix' ':!*.test.nix' cli/internal/wizard/wizard.go; }
+files() { git ls-files 'modules/*.nix' 'fleet/*.nix' 'examples/*.nix' ':!*.test.nix' cli/internal/wizard/wizard.go; }
 # Every pinned flake URL in those files: github:owner/repo/<ref matching $1>
 pins() { files | xargs grep -hoE "\"github:[^/\"]+/[^/\"]+/$1\"" | tr -d '"' | sort -u; }
 refs() { git ls-remote "$1" "https://github.com/$2" | sed 's|.*refs/[a-z]*/||'; }
