@@ -4,10 +4,10 @@ type: phase
 schema_version: 1
 title: "Cleanup 6: the CLI"
 project: PRJ-0001
-status: active
+status: done
 since: 51f7157aeada87740bb2f0bbd7b018997b074612
-until: null               # the commit it finished at: yajna phase done
-commits: [f4d3d437c83ec55ffc7fa302e47ff0e475c96495, f137175fda9534f14aec255db6927ff3b9d6bafe, f3f3a6b5491dda4494fa11493f82ca243f2236e7, a4e6af131da877e2752ef72b81d7d8212f533177, 5f076e4ff21c49a315a340871cb5dd9ea3399708, 9e6402402d44e6b8a74b3da4e16bcc22a294cd29, 458ab8d196006c70dbcdca19728d6d6e12541ce7, 23548c80c2fd0528c26871c30f45d4cbf6bf3192, 97b5078ad19539048e4d1d4ab6c1f525edb215aa, e98d408648596db7ad6be0f48004d97074616d85, f365d822a7c43dfa11eb37e606276fc734089566, 549f12a00f03bc7bde749875e7a2a97d744cd525, afb1698e76c278d1d4c3074a06a3bd1d0445858d, f42dd066dfe14eba66688c07a6ef45410ed04f14, f9be4b779b0bdca4c4d14bf84c3220f8287aa69e, 06c5cef94d680384e07ad91b1bbd45ba28f49242, 30c5917228ea0e6806657f95af8d88f7cb98d6e9, e46ae85264a81801e05067397374920e05db5f2f, 2932ba5611e4f41a37c6bf6171d89833f9868749, e73351534143fa46a3330f879864d9ef6fe045f9]
+until: 72017e7c9b016bc89ff6afc7ad75a4f0deb0fb59
+commits: [f4d3d437c83ec55ffc7fa302e47ff0e475c96495, f137175fda9534f14aec255db6927ff3b9d6bafe, f3f3a6b5491dda4494fa11493f82ca243f2236e7, a4e6af131da877e2752ef72b81d7d8212f533177, 5f076e4ff21c49a315a340871cb5dd9ea3399708, 9e6402402d44e6b8a74b3da4e16bcc22a294cd29, 458ab8d196006c70dbcdca19728d6d6e12541ce7, 23548c80c2fd0528c26871c30f45d4cbf6bf3192, 97b5078ad19539048e4d1d4ab6c1f525edb215aa, e98d408648596db7ad6be0f48004d97074616d85, f365d822a7c43dfa11eb37e606276fc734089566, 549f12a00f03bc7bde749875e7a2a97d744cd525, afb1698e76c278d1d4c3074a06a3bd1d0445858d, f42dd066dfe14eba66688c07a6ef45410ed04f14, f9be4b779b0bdca4c4d14bf84c3220f8287aa69e, 06c5cef94d680384e07ad91b1bbd45ba28f49242, 30c5917228ea0e6806657f95af8d88f7cb98d6e9, e46ae85264a81801e05067397374920e05db5f2f, 2932ba5611e4f41a37c6bf6171d89833f9868749, e73351534143fa46a3330f879864d9ef6fe045f9, 72017e7c9b016bc89ff6afc7ad75a4f0deb0fb59]
 created: 2026-12-23
 author: agent:claude-neusis-cleanup
 tags: []
@@ -146,4 +146,14 @@ For Ank before the merge, besides the above:
 - Commands renamed that fingers may know: `comin-watch` is `neusis update watch`, `smb-<mount>` is
   `neusis smb <mount>`, `neusis-ts-<tailnet>` is `neusis ts switch <tailnet>`, `neusis cloud` is
   `neusis machine`.
+
+The pre-review raised fourteen threads in three passes, all settled. One would have blocked:
+`neusis ts switch` refused every profile but the last by name, which the VM test, switching to the
+last, did not see. Now each is switched to, there and in `run-neusis-ts`.
+
+At the end (72017e7): T0 507/507 on both systems, 403/403 for the library alone; T1 on the three
+systems, with the fleet and without; the seven VM tests; both scaffolds and the example;
+`fleet-diff main` with nothing outside the list; the docs site builds. Seen in it and left:
+`.github/scripts/move-pins.sh:32` pipes into `grep -q` under pipefail as `neusis-ts` did, so it can
+miss a release branch that is there. It is older than this phase.
 

@@ -9,10 +9,10 @@ session_id: e14b3376-8f32-4dd9-9b95-762b19305847
 host: rogue
 started: 2026-12-23T13:19+00:00
 active: 2026-12-23T16:09+00:00
-finished: null
+finished: 2026-12-23T16:27+0000
 created_entities: [REV-20261223-emmvjs]
 edited_entities: [PHS-20261223-0gv01t]
-outcome: pending          # done | failed | aborted | pending
+outcome: done             # done | failed | aborted | pending
 created: 2026-12-23
 author: agent:claude-neusis-cleanup-cli
 ---
@@ -33,3 +33,5 @@ merged (51f7157), by the same rules: commits on this branch, no merge, push or s
 - Main's pipeline waits for a macOS runner: rogue's build was cancelled for want of one in the
   push's run and again when re-run at Ank's word; a second re-run was asked for. Until one builds,
   canary is held.
+- Not done, and Ank's: approving, merging, pushing, any switch, the CLI's release tag. Not run: the
+  changed workflows.
