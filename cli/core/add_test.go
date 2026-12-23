@@ -177,4 +177,18 @@ func TestAUserOfAnotherLab(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(dir, "modules/users/al/al.pub")); err == nil {
 		t.Error("the key was written for a user that was not")
 	}
+	// and in the lab their file has them in, there is nothing to add
+	if out, err := neusis(t, dir, "add", "user", "al", "--yes", "--lab", "home"); err == nil || strings.Contains(out, "bindings") {
+		t.Errorf("%v: %s", err, out)
+	}
+}
+
+func TestAnotherKeyIsNotKeptSilently(t *testing.T) {
+	dir := fleet(t, "home")
+	key := filepath.Join(t.TempDir(), "new.pub")
+	mustWriteFile(t, key, "ssh-ed25519 BBBB")
+	mustWriteFile(t, filepath.Join(dir, "modules/users/al/al.pub"), "ssh-ed25519 AAAA")
+	if out, err := neusis(t, dir, "add", "user", "al", "--yes", "--ssh-key", key); err == nil || !strings.Contains(out, "is another key") {
+		t.Errorf("%v: %s", err, out)
+	}
 }

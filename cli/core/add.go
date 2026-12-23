@@ -3,7 +3,9 @@ package main
 import (
 	"bytes"
 	"fmt"
+	"io"
 	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 
@@ -274,23 +276,25 @@ func newAddUserCmd() *cobra.Command {
 			}
 			interactive := !yes && isTTY()
 			if interactive {
-				if err := runUserForm(w, &u); err != nil {
+				if keyPath, err = runUserForm(&u); err != nil {
 					return err
 				}
 				if u.Lab, err = labOf(root, u.Lab); err != nil {
 					return err
 				}
-			} else if keyPath != "" {
-				if err := copyUserKey(w, &u, keyPath); err != nil {
-					return err
-				}
 			}
+			// all that can be wrong is found before anything is written
 			normalizeUser(&u)
 			if err := wizard.ValidateIdent(u.Name); err != nil {
 				return fmt.Errorf("user name: %w", err)
 			}
-			if err := newUser(w, &u); err != nil {
+			if err := newUser(cmd.ErrOrStderr(), w, &u); err != nil {
 				return err
+			}
+			if keyPath != "" {
+				if err := copyUserKey(w, &u, keyPath); err != nil {
+					return err
+				}
 			}
 			if err := gen.User(w, u); err != nil {
 				return err
@@ -311,7 +315,8 @@ func newAddUserCmd() *cobra.Command {
 	return cmd
 }
 
-func runUserForm(w *scaffold.Writer, u *tmpl.User) error {
+// runUserForm asks for a user, and returns the path of their public key, if any.
+func runUserForm(u *tmpl.User) (string, error) {
 	roleOpts := make([]huh.Option[string], 0, len(wizard.Roles))
 	for _, r := range wizard.Roles {
 		roleOpts = append(roleOpts, huh.NewOption(r.Role+" — "+r.Help, r.Role))
@@ -348,13 +353,7 @@ func runUserForm(w *scaffold.Writer, u *tmpl.User) error {
 				Value(&keyPath),
 		),
 	)
-	if err := form.Run(); err != nil {
-		return err
-	}
-	if keyPath != "" {
-		return copyUserKey(w, u, keyPath)
-	}
-	return nil
+	return keyPath, form.Run()
 }
 
 func copyUserKey(w *scaffold.Writer, u *tmpl.User, keyPath string) error {
@@ -365,30 +364,41 @@ func copyUserKey(w *scaffold.Writer, u *tmpl.User, keyPath string) error {
 	if err := wizard.ValidateIdent(u.Name); err != nil {
 		return fmt.Errorf("user name: %w", err)
 	}
-	if err := newUser(w, u); err != nil {
-		return err
-	}
 	if bytes.Contains(data, []byte("PRIVATE KEY")) {
 		return fmt.Errorf("%s is a private key; give the public one (%s.pub)", keyPath, keyPath)
 	}
-	if err := w.WriteFile(strings.TrimSuffix(gen.UserPath(u.Name), ".nix")+".pub", data); err != nil {
+	path := strings.TrimSuffix(gen.UserPath(u.Name), ".nix") + ".pub"
+	if there, err := os.ReadFile(filepath.Join(w.Root, path)); err == nil && !w.Force && !bytes.Equal(there, data) {
+		return fmt.Errorf("%s is there already, and is another key; --force overwrites it", path)
+	}
+	if err := w.WriteFile(path, data); err != nil {
 		return err
 	}
 	u.KeyFile = "./" + u.Name + ".pub"
 	return nil
 }
 
-// newUser fails for a user there is, with what gives them a role in another lab.
-func newUser(w *scaffold.Writer, u *tmpl.User) error {
+// newUser fails for a user there is, after writing to out what gives them a role in a lab their
+// file does not name. Written there and not in the error, whose lines are joined when it is shown.
+func newUser(out io.Writer, w *scaffold.Writer, u *tmpl.User) error {
 	path := gen.UserPath(u.Name)
-	if w.Force || !w.Exists(path) {
+	if err := isNew(w, path, "user "+u.Name); err == nil {
 		return nil
 	}
-	return fmt.Errorf(`user %[1]s is there already (%[2]s). For a role in the lab %[3]s, add there:
+	b, err := os.ReadFile(filepath.Join(w.Root, path))
+	if err == nil && !strings.Contains(string(b), "labs."+u.Lab+".") {
+		fmt.Fprintf(out, `For a role in the lab %[1]s, add to %[2]s:
 
-  flake.neusis.labs.%[3]s.access.bindings = [
-    { users = [ "%[1]s" ]; role = "%[4]s"; }
-  ];`, u.Name, path, u.Lab, u.Role)
+  flake.neusis.labs.%[1]s.access.bindings = [
+    {
+      users = [ "%[3]s" ];
+      role = "%[4]s";
+    }
+  ];
+
+`, u.Lab, path, u.Name, u.Role)
+	}
+	return isNew(w, path, "user "+u.Name)
 }
 
 func normalizeUser(u *tmpl.User) {

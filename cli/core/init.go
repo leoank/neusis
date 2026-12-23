@@ -127,10 +127,16 @@ Run with no flags to be guided interactively, or pass flags (with
 			}
 			if addUser {
 				u := tmpl.User{Lab: lab, Shell: "bash", Role: "admin"}
-				if err := runUserForm(w, &u); err != nil {
+				key, err := runUserForm(&u)
+				if err != nil {
 					return err
 				}
 				normalizeUser(&u)
+				if key != "" {
+					if err := copyUserKey(w, &u, key); err != nil {
+						return err
+					}
+				}
 				if err := gen.User(w, u); err != nil {
 					return err
 				}
