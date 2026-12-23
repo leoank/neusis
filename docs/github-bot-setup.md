@@ -11,7 +11,7 @@ github.com or with `gh` from a machine logged in as `leoank`.
 not as you: its tokens last an hour, it is installed on this one repo,
 and a ruleset can let *only* the bot move `deploy/*` (spec §10). The bot
 also **signs** its commits with its own SSH key, because hosts deploy
-only commits signed by a key in `modules/registry/signers/` (spec §5).
+only commits signed by one of the lab's `signers` (`fleet/labs/_ank.nix`) (spec §5).
 The App can move branches but cannot sign; the signing key can sign but
 cannot push. A leak of one is not enough.
 
@@ -127,7 +127,7 @@ tags* should now show *Selected branches and tags: main*. Leave
 *Required reviewers* off, or every daily bump would wait for you.
 
 **Rotation:** make a new key the same way, put its public line in
-`modules/registry/signers/anklab.nix` next to the old one, commit
+`fleet/labs/_ank.nix` next to the old one, commit
 (signed by you), let it deploy, then remove the old line. Hosts verify
 with the signers of the config they are running, so the new key has to
 be live everywhere before it signs anything.
@@ -200,7 +200,7 @@ Then send me:
   pipelines commit as `<slug>[bot]`, with the noreply address derived
   from the bot account's ID;
 - **the signing key's public line** (`ssh-ed25519 AAAA… neusis-bot
-  signing`). It goes into `modules/registry/signers/anklab.nix`, in a
+  signing`). It goes into `fleet/labs/_ank.nix`, in a
   commit you sign, with the bot's commit address as its principal:
   `git verify-commit` matches the principal against the committer email.
 
@@ -211,5 +211,5 @@ Neither is secret.
 To shut the bot out at once, uninstall the App (repo **Settings → GitHub
 Apps → Configure → Uninstall**) and delete `BOT_SIGNING_KEY`. Hosts stop
 accepting bot-signed commits only after the signer is removed from the
-registry and that change has deployed. Until then, `DEPLOY_HOLD` (spec
+`signers` and that change has deployed. Until then, `DEPLOY_HOLD` (spec
 §4.3) freezes the deploy branches.

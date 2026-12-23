@@ -1,6 +1,6 @@
 # ADR-0003: flake.neusis.* is a typed schema, and every module that writes under it imports the options that declare it
 
-Status: accepted
+Status: accepted; superseded in part by ADR-0039 and ADR-0042
 Date: 2026-05-31
 Backfilled: 2026-11-03, from `porting.md` (*The single most important rule*, *Schema
 cheat sheet*, the 2026-05-31 entry's schema section and *Patterns*).

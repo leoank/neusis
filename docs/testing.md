@@ -1,6 +1,8 @@
 # Testing neusis — design and work scope
 
-Status: **implemented** (2026-10-06): phases 0–7 of the work scope are
+Status: sections 3.2, 3.4, 3.6 and 7.3 are how tests are written now (ADR-0051,
+2026-12-23). The rest is the design as first implemented (2026-10-06), with the paths and
+names of then: phases 0–7 of the work scope are
 in, including the NixOS VM tier; phase 8 is deferred. Section 6 lists what the suite found. Decisions
 marked ✅ are final; section 5 records how each open question was settled.
 
@@ -14,6 +16,7 @@ nix run .#neusis-test -- --help                       # extra args go to nix-uni
 nix flake check --no-build --all-systems              # T1 (~40 s)
 nix build .#checks.aarch64-darwin.darwin-rogue        # T2, one check
 nix build .#checks.x86_64-linux.vm-neusis-os -L        # T3, one VM test (on a KVM builder)
+nix run .#fleet-diff -- HEAD WORKTREE                  # a refactor: every system, home and package the same derivation (ADR-0046)
 ```
 
 ## 1. Why
@@ -86,47 +89,43 @@ section 7. T4 is the only rung that touches something outside Nix (the
 OCI tenancy and a live host); it is read-only by construction (`plan`,
 `systemctl --failed`, …) and needs the operator's `tf.env`, so it is run
 by hand after an infra or host change, never by CI. The offline half of
-the cloud code sits lower: `checks.<sys>.tofu-validate-<stack>` (T2,
+the cloud code sits lower: `checks.<sys>.stack-<stack>` (T2,
 `tofu validate` with Nix-provided plugins) and the terranix-module and
 machine unit tests (T0).
 
-### 3.2 Where tests live ✅ mirror tree `modules/tests/**/<name>.test.nix`
+### 3.2 Where tests live
 
-Options considered:
+Beside what they test: `modules/tailscale/tailscale.test.nix` tests
+`modules/tailscale/tailscale.nix`, and so in `fleet/`. import-tree picks them up; a VM test
+is `<name>.vm.nix`. (Until 2026-12-23 they were in a mirror tree, `modules/tests/`; ADR-0040
+says why that ended.) `flakeModules.*` import files by explicit path, so test files never
+leak to consumers.
 
-| | Layout | Pros | Cons |
-|---|---|---|---|
-| A | `modules/homeModules/brave.test.nix` next to `brave.nix` | Dendritic-idiomatic; test is one `ls` away from its module | ~80 extra files interleaved in the tree |
-| **B ✅** | Mirror tree `modules/tests/homeModules/brave.test.nix` | One place to look; the live tree stays uncluttered; still inside `modules/` so import-tree picks tests up with no wiring | Distance from code; two trees to keep in sync |
-| C | Top-level `tests/` of plain Nix files (home-manager / nix-darwin style), one `modules/tests.nix` imports them | Familiar to nixpkgs people | Needs its own loader; loses the "every file is a flake-parts module" uniformity |
+A test file is its cases. The harness gives the context and names the group after the file,
+here `tailscale/tailscale`:
 
-Chosen: **B**, keeping the `<name>.test.nix` suffix so a test file is
-recognisable anywhere. The tree under `modules/tests/` mirrors the live
-tree one to one:
-
+```nix
+{ self, ... }:
+{
+  tests =
+    { t, pkgs, lib, ... }:
+    {
+      test-enabled-runs-the-daemon = {
+        expr =
+          (t.eval.nixos {
+            modules = [
+              self.nixosModules.tailscale
+              { neusis.tailscale.enable = true; }
+            ];
+          }).services.tailscale.enable;
+        expected = true;
+      };
+    };
+}
 ```
-modules/tests/
-  harness.nix              flake.neusis.lib.tests + perSystem.tests option + neusis-test runner
-  harness.test.nix         smoke tests for the harness itself
-  _fixtures/               alice, lab registry, fixture machines, base modules (import-tree skips `_`)
-  lib/neusisOS.test.nix
-  agnosticModules/tailscale.test.nix
-  homeModules/brave.test.nix
-  homeModules/supercharged-git/gh.test.nix
-  features/agnostic/nix-settings.test.nix
-  machines/rogue.test.nix
-  packages/checks.nix      checks.<sys>.pkg-* glue
-  …
-```
 
-A test file is an ordinary flake-parts module. It never touches the
-module's own output, only `perSystem.neusis.tests.*` (T0) and
-`perSystem.checks.*` (T1/T2). `flakeModules.*` imports files by explicit
-path, so test files never leak to consumers.
-
-Fixtures (fake user, lab registry, fixture machines, minimal base modules
-for HM / nix-darwin / NixOS) live in `modules/tests/_fixtures/` — `_` so
-import-tree skips them; the harness imports them by path.
+`modules/testing/` has the harness (`_harness.nix`), the runner (`neusis-test.sh`), the
+fixtures (`_fixtures/`: base modules per platform and one small fleet) and `fleet-diff/`.
 
 ### 3.3 Runner ✅ nix-unit, no new flake input (initially)
 
@@ -141,35 +140,32 @@ We can add the nix-unit input later if we want T0 inside `nix flake
 check`; nothing in the test files would change.
 
 The runner is a package rather than a devShell entry because the devShell
-is being moved to `modules/features/flake/shell.nix` in parallel work; add
+is being moved to `modules/flake/shell.nix` in parallel work; add
 `config.packages.neusis-test` to it once that lands.
 
-### 3.4 Harness: `flake.neusis.lib.tests`
+### 3.4 The context: `t`
 
-One file, `modules/tests/harness.nix`, exposes:
+| Helper | What it gives |
+|---|---|
+| `t.eval.nixos`, `.darwin`, `.home` `{ modules, system ? … }` | the `config` of a bare machine, or of alice's home, with the modules beside it |
+| `t.eval.machine <name>` | the `config` of a machine of the fixture fleet, built as the builders do |
+| `t.eval.fleet { labs; users; }` | a consumer's whole flake, through the schema |
+| `t.inert { class, modules }` | a case: the modules change nothing until something is enabled |
+| `t.failedAssertions cfg`, `t.pkgNames pkgs`, `t.hasPkg name pkgs` | `[ ]` when every assertion holds; the names in a package list |
+| `t.fixtures` | the fixtures: `users`, `lab`, `hostPubkey`, `placeholder`, … |
+| `t.builds.seeded` | a capability's own helper, defined in its directory and reached under its name |
 
-```nix
-evalHm      { pkgs, modules }     # homeManagerConfiguration with alice fixture → config
-evalDarwin  { modules }           # darwinSystem (aarch64-darwin) with minimal fixture → config
-evalNixos   { system ? x86_64-linux, modules }  # nixosSystem with minimal fixture → config
-failedAssertions cfg              # [] when every `assertions` entry holds
-pkgNames    [ pkgs ]              # sorted unique package names of a package list
-hasPkg      name [ pkgs ]
-fixtures.{alice, lab, machines, builders, hmBase, darwinBase, nixosBase}
-```
+Beside `t`: `pkgs` (one per system, with neusis's overlays), `lib`, `system`, and the
+perSystem `config`. A VM test uses the perSystem argument `vmTest`.
 
-Tests receive `testPkgs` (perSystem `pkgs` with neusis's overlays applied
-once per system, so `pkgs.unstable` / `pkgs.inputs.*` resolve as they do on
-real hosts) and pass it to `evalHm`.
+The group `neusis-modules` is made with no case written: what a flake lists in
+`flake.neusis.modules` changes nothing until it is enabled. `flakeModules.testing` gives a
+consumer all of this on its own pins (`examples/minimal`).
 
 Two nix-unit facts shape the harness: it only runs attributes whose name
-starts with `test` and silently ignores the rest (the `perSystem.tests`
-option throws on any other name), and it evaluates on a thread with the
+starts with `test` and silently ignores the rest (the harness throws on any other name), and it evaluates on a thread with the
 default stack, which segfaults on deep derivations such as `texliveFull`
 (the `neusis-test` wrapper raises the stack to the hard limit first).
-
-Each `eval*` injects the same `specialArgs` the real builders do
-(`inputs`, `outputs = self`) so modules that take `outputs` work unchanged.
 
 nix-unit compares plain values, so tests project `config` down to strings,
 bools and lists (`pkgNames`, `config.home.file."x".text`,
@@ -180,26 +176,30 @@ bools and lists (`pkgNames`, `config.home.file."x".text`,
 | Layer | Test kind | Examples |
 |---|---|---|
 | `lib/neusisOS.nix` | T0 unit + `expectedError` | `mergeUserConfigs` concatenates per role; `locked` plural regression; `mkNeusisFlake` names homes `alice@fixture`; missing `initialHashedPassword` throws the documented message; Darwin `nixpkgs` override throws; admin gets `wheel`, locked gets `nologin` + `hashedPassword = "!"`; HM wiring present iff registries non-empty |
-| `lib/neusis-options.nix` | T0 | `hostname`/`username` default to the attr name; wrong types rejected |
+| `core/schema.nix` | T0 | `hostname`/`username` default to the attr name; wrong types rejected |
 | `agnosticModules/*` | T0 on **both** `evalDarwin` and `evalNixos` | tailscale: `launchd.daemons.neusis-tailscale-autoconnect` on Darwin, `systemd.services.…` with `Type = oneshot` on NixOS, neither leaks to the other; `defaultProfile` assertion; hm-system-init populates `home-manager.users.alice` from `machineToBundlesMap`; kanata / build-client / build-server / secrets likewise |
 | `homeModules/*` (41 files) | T0 via `evalHm`, per file, Darwin + Linux pkgs | enable → expected packages and files; disabled → nothing leaks; each `tools.<x>` toggle; option passthrough (`brave.extraExtensions`, git `userName`); `failedAssertions == []` |
 | `features/*` | T0 | `nix-settings` sets experimental features; `darwin.defaults` composes without conflicts; `distributed-builds` drops the local host from `nix.buildMachines` given the fixture builders registry; `mac-app-util` imports |
 | `machines/*` | T0 invariants + T2 build | hostName / computerName / primaryUser; `home.stateVersion == "25.11"` and `system.stateVersion == 5` (encodes the "do not bump" policy); every registry user has an HM entry; `checks.aarch64-darwin.darwin-<host>` and `home-<user>@<host>` auto-generated from the registry |
 | fixture NixOS machine | T0 | the only place `mkNeusisOS` runs end to end: users, groups, HM wiring, password guard |
 | `packages/*` | T2 | `checks.<sys>.pkg-<name>` for kalam, kalam-full, gclb, neusis (`buildGoModule` runs `go test` in its check phase, so the CLI is covered by its build) |
-| `packages/neusis-promote` | T2 | `checks.<sys>.neusis-promote-cases`: the promotion rules against a local bare origin in the sandbox — gated candidate, red gates, unsigned and untrusted heads, fast-forward, soak, `DEPLOY_HOLD`, a commit that would unenroll a member |
-| `packages/neusis-switch-check` | T2 | `checks.<linux>.neusis-switch-check-cases`: the pre-switch check against a stub of GitHub's compare API — contained, behind, ahead, the testing branch, dirty and unknown revisions, GitHub down, `force-switch` |
-| `packages/kalam` (kalam-zero) | T0 + T2 | `pkg-kalam-zero.*`: the flavour's overrides of base and its one plugin; `checks.<sys>.kalam-zero-headless{,-no-rg}` install `kalam-zero-init`'s `init.lua` as a user would and run every fallback headless, with and without ripgrep; on x86_64-linux `kalam-zero-headless-nvim-0_{8,9,10,11}` repeat it on the official Neovim release builds (ADR-0016) |
+| `packages/neusis-promote` | T2 | `checks.<sys>.run-neusis-promote`: the promotion rules against a local bare origin in the sandbox — gated candidate, red gates, unsigned and untrusted heads, fast-forward, soak, `DEPLOY_HOLD`, a commit that would unenroll a member |
+| `packages/fleet-diff` | T2 | `checks.<sys>.run-fleet-diff`: the comparison on a made-up fleet of bare derivations — a docs-only change, a moved module, a real change, a root in one tree only, `--expect`, `--allow-reorder`, `WORKTREE` with a file git does not know and with a submodule |
+| `packages/neusis-switch-check` | T2 | `checks.<linux>.run-neusis-switch-check`: the pre-switch check against a stub of GitHub's compare API — contained, behind, ahead, the testing branch, dirty and unknown revisions, GitHub down, `force-switch` |
+| `packages/kalam` (kalam-zero) | T0 + T2 | `pkg-kalam-zero.*`: the flavour's overrides of base and its one plugin; `checks.<sys>.run-kalam-zero-headless{,-no-rg}` install `kalam-zero-init`'s `init.lua` as a user would and run every fallback headless, with and without ripgrep; on x86_64-linux `run-kalam-zero-headless-nvim-0_{8,9,10,11}` repeat it on the official Neovim release builds (ADR-0016) |
 | `flakeModules.*` | T0 consumer smoke | a nested `mkFlake` importing `self.flakeModules.default` the way `examples/flake-parts-consumer` does; asserts `flake.neusis.lib.neusisOS.mkNeusisFlake` exists and a one-machine registry produces `nixosConfigurations.fixture` |
 
 ### 3.6 Conventions
 
-- Test file name: `modules/tests/<mirror path>/<module>.test.nix`. Each
-  file owns one group, `tests.<layer>-<module>.test-<what>`, e.g.
-  `tests.hm-brave.test-enable-installs-brave`. nix-unit only runs
-  attributes whose name starts with `test`; the harness throws on any
-  other name so a typo cannot silently drop a test.
-- One `let cfg = evalHm {…}` per scenario; several asserts per scenario
+- Test file name: `<file>.test.nix` beside the file. A case is `test-<what>`: nix-unit only
+  runs attributes whose name starts with `test`, and the harness throws on any other name so
+  a typo cannot silently drop a test.
+- A check is named `<kind>-<name>`: `nixos-`, `darwin-`, `home-` and `pkg-` build something,
+  `vm-` is a VM test, `stack-` validates a terranix stack, `run-` runs something that passes
+  or fails.
+- `core/rules.test.nix` holds two rules for the library: a capability has one name, and
+  nothing names a lab, host or person of the fleet's.
+- One `let cfg = t.eval.home {…}` per scenario; several asserts per scenario
   are fine, one scenario per behaviour.
 - Platform-specific expectations go through `pkgs.stdenv.isDarwin` inside
   the test so the same file is valid under `tests.aarch64-darwin` and
@@ -230,7 +230,7 @@ command green before the next starts. Commit per item
 | **Phase 1 — lib** | | |
 | 1.1 | `tests/lib/neusisOS.test.nix` | T0 |
 | 1.2 | `tests/lib/neusis-options.test.nix` | T0 |
-| 1.3 | `tests/lib/kalam.test.nix` (pure helpers only) | T0 |
+| 1.3 | `kalam/lib.test.nix` (pure helpers only) | T0 |
 | **Phase 2 — agnosticModules (both platforms)** | | |
 | 2.1 | tailscale | T0 |
 | 2.2 | hm-system-init | T0 |
@@ -255,7 +255,7 @@ command green before the next starts. Commit per item
 | 5.4 | `checks.pkg-*` for packages | T1, T2 |
 | 5.5 | `flakeModules` consumer smoke | T0 |
 | **Phase 6 — docs and automation** | | |
-| 6.1 | `AGENTS.md` verification ladder → the four tiers; `docs/porting.md` entry | — |
+| 6.1 | `AGENTS.md` verification ladder → the four tiers; `docs/history/porting.md` entry | — |
 | 6.2 | GitHub Actions `tests.yml`: T0 for `x86_64-linux` + T1 on ubuntu; T2 darwin builds optional on a macOS runner | workflow green |
 | **Phase 7 — VM tests (section 7)** | | |
 | 7.0 | `mkVmTest` in the harness, `_fixtures/vm/` (test-only age identity, encrypted password, SSH keys), `mkNeusisOSModules` in the lib | `nix flake check --no-build --all-systems` |
@@ -295,14 +295,14 @@ pinned them with `expectedError` now assert the fixed behaviour.
 
 | Where | What the suite found | Resolution |
 |---|---|---|
-| `agnosticModules/kanata/kanata.nix` | Did not evaluate on NixOS: the Darwin block was gated with `lib.mkIf pkgs.stdenv.isDarwin`, which still registers `launchd` / `system.activationScripts.preActivation` on Linux; the Linux forwarding to `services.kanata` was commented out. | Dispatch on `options ? launchd` / `options ? systemd` like tailscale.nix; Linux forwarding restored and tested. |
-| `agnosticModules/build-server.nix` | Did not evaluate on NixOS, even disabled: `users.knownUsers` (Darwin-only) under `mkIf pkgs.stdenv.isDarwin`. | Same dispatch; NixOS system user tested. |
-| `homeModules/terminal-velocity/sesh.nix` | `tools.sesh` without `tools.tmux` tripped home-manager's `programs.fzf.tmux.enableShellIntegration` assertion. | sesh.nix sets it itself. |
-| `homeModules/secrets.nix` | Importing without enabling failed: agenix-rekey's HM module asserts `age.rekey.masterIdentities` once loaded. | Import means enable: `enable` defaults to `true`; `false` is rejected with a neusis assertion. |
+| `kanata/kanata.nix` | Did not evaluate on NixOS: the Darwin block was gated with `lib.mkIf pkgs.stdenv.isDarwin`, which still registers `launchd` / `system.activationScripts.preActivation` on Linux; the Linux forwarding to `services.kanata` was commented out. | Dispatch on `options ? launchd` / `options ? systemd` like tailscale.nix; Linux forwarding restored and tested. |
+| `builds/server.nix` | Did not evaluate on NixOS, even disabled: `users.knownUsers` (Darwin-only) under `mkIf pkgs.stdenv.isDarwin`. | Same dispatch; NixOS system user tested. |
+| `terminal-velocity/sesh.nix` | `tools.sesh` without `tools.tmux` tripped home-manager's `programs.fzf.tmux.enableShellIntegration` assertion. | sesh.nix sets it itself. |
+| `secrets/home.nix` | Importing without enabling failed: agenix-rekey's HM module asserts `age.rekey.masterIdentities` once loaded. | Import means enable: `enable` defaults to `true`; `false` is rejected with a neusis assertion. |
 | `features/hm/setup-terminals.nix` | Read `./wezterm.lua`, `./gclb.py`, `./zellij*.kdl` that were never ported; unused since terminal-velocity. | Removed. |
 | `registry/users/{all,cslab,cslab_karkinos}.nix` | Stale `self.registry` / `self.lib` / `self.users` paths; `cslab_karkinos.nix` defined `cslab` a second time; `all` omitted `kumaranklab`. | Paths fixed, karkinos has its own key, `all` merges every lab. |
 | `packages/kalam` | `kalam-py` could not evaluate on Darwin (Wayland `badPlatforms`), breaking `nix flake check`. | `py` and `v2` flavours removed; `kalam` and `kalam-full` remain. |
-| `homeModules/supercharged-git/multi-account.nix` | home-manager 26.05 deprecation warnings: `programs.ssh.matchBlocks` → `settings`, legacy `Host *` defaults. | Ported to `programs.ssh.settings`; `enableDefaultConfig = mkDefault false`. The suite now runs warning-free. |
+| `supercharged-git/multi-account.nix` | home-manager 26.05 deprecation warnings: `programs.ssh.matchBlocks` → `settings`, legacy `Host *` defaults. | Ported to `programs.ssh.settings`; `enableDefaultConfig = mkDefault false`. The suite now runs warning-free. |
 | `examples/{external-flake,flake-parts-consumer}` | Used the pre-refactor API (`userConfig`, `homeManager`, `neusisOS.homeModules`, `self.flake.neusis`), referenced files that did not exist, and the flake-parts one imported `flakeModules.lib` which lacks the integration modules `mkNeusisOS` needs. | Rewritten against `userRegistries` / `machineToBundlesMap` / `flakeModules.default` with placeholder key and secret; both evaluate (`nix eval .#nixosConfigurations.myhost…` in each directory). |
 
 ## 7. VM tests (T3)
@@ -330,10 +330,10 @@ the same agnostic modules on their NixOS side here.
   with an explicit `--builders 'ssh-ng://ank@spirit x86_64-linux
   /etc/nix/remote-build-key 300 10 big-parallel,benchmark,kvm,nixos-test - <base64 host key>'`
   (trusted users only). The shared build key
-  (`modules/secrets/common/remote-build.pub`) must be in `ank`'s
+  (`fleet/secrets/common/remote-build.pub`) must be in `ank`'s
   `authorized_keys` on each builder.
 - **Locally from a Mac without them**: there is no local Linux builder
-  any more (`features.darwin.linux-builder` exists but rogue stopped
+  any more (`neusis.builds.linux-builder` exists but rogue stopped
   importing it on 2026-10-17 — the VM reserved 24 GB). `nix.linux-builder`
   can be re-enabled per host for offline work; inside that VM QEMU falls
   back to software emulation (minutes per test).
@@ -344,24 +344,18 @@ the same agnostic modules on their NixOS side here.
 
 ### 7.3 Layout and helpers
 
-```
-modules/tests/vm/<name>.nix        perSystem.checks."vm-<name>" (Linux only)
-modules/tests/_fixtures/vm/        TEST-ONLY age identity, encrypted password, SSH keys (README inside)
-```
-
-`flake.neusis.lib.tests.mkVmTest pkgs { name; nodes; testScript; … }`
-wraps `runNixOSTest`, prefixes the name with `neusis-`, and passes the
-same `specialArgs` (`inputs`, `outputs`) as the real builders so machine
-and home modules work unchanged. `fixtures.vmNode` is the base for login
-hosts (agenix + openssh + zsh + the test age identity), and
-`fixtures.machines.vm` is the fixture machine with the real encrypted
-password. `mkNeusisOSModules` (lib) gives a VM node exactly the module
-list `mkNeusisOS` builds, so `vm-neusis-os` boots the full machine
-configuration rather than an approximation.
+A VM test is `<name>.vm.nix` beside its capability and sets
+`perSystem.checks."vm-<name>"`, on Linux only, with the perSystem argument `vmTest`: it
+passes everything to `runNixOSTest` and prefixes the name with `neusis-`.
+`fixtures.vmNode` is the base for login hosts (agenix + openssh + zsh + the test age
+identity), and `modules/testing/_fixtures/vm/` holds that TEST-ONLY identity, an encrypted
+password and SSH keys (README inside). `neusis.lib.modules.system <machine>` is exactly the
+module list the builders use, so `vm-neusis-os` boots the full machine configuration rather
+than an approximation.
 
 Conventions: the test script asserts observable state (`systemctl`,
 files, command output), never Nix values; nodes avoid
-`features.agnostic.nix-pkgs` (the test framework pins `nixpkgs.pkgs`, and
+`neusis.nix.enable` (the test framework pins `nixpkgs.pkgs`, and
 overlays would conflict); heavy closures (texlive, browsers, the
 agent CLIs) stay out of VM nodes — the eval tests already cover their
 wiring.
@@ -407,7 +401,7 @@ Two consequences, both only visible on a store that has never built it
   `nix flake check --no-build` fails on `nixos-ghost001` with "path …-ank
   is not valid" (agenix-rekey's home rekeyed dir, a Linux IFD it won't
   build), while `nix eval .#checks.aarch64-linux.nixos-ghost001.drvPath`
-  — and the `home-ank@ghost001` / `tofu-validate-*` checks — instantiate
+  — and the `home-ank@ghost001` / `stack-*` checks — instantiate
   fine through the Linux builders. Use `nix eval` for the Linux hosts.
 - `builtins.readFile` of a derivation output inside a test is also IFD;
   prefer attributes that carry the content (`writeText`'s `.text`).

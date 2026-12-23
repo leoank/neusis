@@ -1,19 +1,19 @@
 # Cloud machines on OCI — operator runbook
 
-How to take a neusis machine from "a file in `modules/machines/`" to a
+How to take a neusis machine from "a file in `fleet/labs/anklab/machines/`" to a
 running NixOS host on Oracle Cloud, and how to operate it afterwards.
-Design and rationale: `docs/cloud-terranix-spec.md`; the build-out
-trail with every gotcha: `docs/cloud-terranix-progress.md`. Everything
+Design and rationale: `docs/history/cloud-terranix-spec.md`; the build-out
+trail with every gotcha: `docs/history/cloud-terranix-progress.md`. Everything
 here was run for real against `ghost001` (2026-10-24).
 
 ## 0. The pieces
 
 | Piece | Where | What it does |
 |---|---|---|
-| terranix stacks | `modules/infra/<stack>.nix` → `nix run .#<stack>.{plan,apply,destroy,terraform}` | `oci-images` uploads/imports the base image, `oci-anklab` provisions network + instances |
-| reusable terranix modules | `modules/terranixModules/` (`state-encryption`, `oci-provider`, `oci-network`, `oci-image`, `oci-instance`) | the OCI resources, typed by `neusis.oci.*` options |
-| base image | `packages.<linux>.oci-base-image` (`modules/images/oci-base.nix`, `lib.cloud.mkOciBaseImage`) | one qcow2 per architecture, no host-specific content |
-| guest profile | `features.nixos.oci-guest` | imported by the image *and* every host, so a switch keeps disk layout + bootloader |
+| terranix stacks | `fleet/infra/<stack>.nix` → `nix run .#<stack>.{plan,apply,destroy,terraform}` | `oci-images` uploads/imports the base image, `oci-anklab` provisions network + instances |
+| reusable terranix modules | `modules/cloud/terranix/` (`state-encryption`, `oci-provider`, `oci-network`, `oci-image`, `oci-instance`) | the OCI resources, typed by `neusis.oci.*` options |
+| base image | `packages.<linux>.oci-base-image` (`modules/cloud/oci-base-image.nix`, `lib.cloud.mkOciBaseImage`) | one qcow2 per architecture, no host-specific content |
+| guest profile | `nixosModules.oci-guest` | imported by the image *and* every host, so a switch keeps disk layout + bootloader |
 | CLI | `neusis cloud bootstrap <host>`, `neusis cloud deploy <host>` | first switch (pushes the pre-generated host key) and day-2 switches |
 | state | `infra/<stack>/terraform.tfstate`, encrypted client-side, committed | the only copy; the passphrase is a secret |
 | operator secrets | `~/.oci/config`, `~/.oci/neusis_api_key.pem`, `~/.config/neusis/tf.env` (ank's `secrets` home bundle) | OCI API key + `TF_VAR_region`, `TF_VAR_compartment_ocid`, `TF_VAR_state_passphrase` |
@@ -24,37 +24,66 @@ arguments: `nix run .#oci-anklab.plan -- -detailed-exitcode`.
 
 ## 1. One-time account setup
 
-Done once per tenancy; details and the exact IAM policy are in
-`docs/cloud-terranix-plan.md` ("Operator prerequisites"). In short:
+Done once per tenancy, by hand in the console.
 
-1. Compartment `neusis`, group `neusis-admins` with the policy
-   (`manage all-resources in compartment neusis`, plus `inspect
-   compartments`, `inspect compute-global-image-capability-schema`,
-   `inspect backup-policies` in tenancy).
-2. An API key for the operator user → `ociApiKey` (PEM), `ociConfig`
-   (`[DEFAULT]` profile), `ociTfEnv` as agenix secrets under
-   `modules/secrets/ank/`, delivered by the home bundle.
-3. Pay-As-You-Go. Always Free tenancies have a custom-image quota of 0
-   (the import fails with `QuotaExceeded custom-image-count`) and reclaim
-   A1 instances idle for 7 days; PAYG lifts both while staying inside the
-   free A1 allowance (4 OCPUs / 24 GB, 200 GB block storage).
+**Account.** Note the home region (console → profile → tenancy): Always Free A1 capacity is
+only there. Upgrade to Pay-As-You-Go: Always Free tenancies have a custom-image quota of 0
+(the import fails with `QuotaExceeded custom-image-count`) and reclaim A1 instances idle for 7
+days; PAYG lifts both while staying inside the free A1 allowance (4 OCPUs / 24 GB, 200 GB
+block storage).
+
+**Compartment and IAM** (console → Identity & Security)
+
+1. Compartments → create `neusis` (parent: root). Copy its OCID.
+2. Domains → Default → Groups → create `neusis-admins`.
+3. Users → create `neusis-tf` (no console password needed) → add to `neusis-admins`. (Or use
+   your own user; a separate one is cleaner to rotate and revoke.)
+4. Policies → create `neusis-tf` in the **root** compartment with:
+
+   ```
+   Allow group 'Default'/'neusis-admins' to manage all-resources in compartment neusis
+   Allow group 'Default'/'neusis-admins' to inspect compartments in tenancy
+   Allow group 'Default'/'neusis-admins' to inspect compute-global-image-capability-schema in tenancy
+   Allow group 'Default'/'neusis-admins' to inspect backup-policies in tenancy
+   ```
+
+   Line 1 is everything the stacks create (network, instance, volumes, bucket and object,
+   custom image, its capability schema). Line 2 is `ListAvailabilityDomains` (there is no
+   `availability-domains` resource type; a statement naming one invalidates the whole policy).
+   Line 3 is the tenancy-level global schema the image stack reads, line 4 the Oracle-defined
+   `bronze` backup policy the instance stack looks up. `'Default'/` is the identity-domain
+   qualifier. If a `plan` later fails with `NotAuthorizedOrNotFound`, widen lines 2 to 4, not
+   line 1.
+
+**API key** (console → `neusis-tf` → API keys → Add API key). Choose *Generate API key pair*,
+download the private key, and copy the *Configuration file preview* (`user`, `fingerprint`,
+`tenancy`, `region`). Keep both files out of the repo.
+
+**Secrets**, each with `agenix edit fleet/secrets/ank/<name>.age`, then `agenix rekey`; the
+home bundle delivers them:
+
+| Secret | Holds |
+|---|---|
+| `ociApiKey` | the private key PEM |
+| `ociConfig` | the config preview as the `[DEFAULT]` profile |
+| `ociTfEnv` | `TF_VAR_compartment_ocid=…`, `TF_VAR_region=…` and `TF_VAR_state_passphrase=…` (`openssl rand -base64 32`) |
 
 ## 2. Define the machine (before anything exists)
 
 1. Generate the host key locally and store it encrypted to the master
-   identity: `modules/secrets/bootstrap/<host>/etc/ssh/ssh_host_ed25519_key.age`
+   identity: `fleet/secrets/bootstrap/<host>/etc/ssh/ssh_host_ed25519_key.age`
    (+ the `.pub` next to it). `hostPubkey` in the machine file is this
    public half, so `agenix rekey` prepares the host's secrets up front.
-2. `modules/machines/<host>.nix`: `system`, `hostPubkey`, `userRegistries`,
-   `initialHashedPassword`, and a `module` importing
-   `features.nixos.oci-guest`, nix settings, agenix + `nixosModules.secrets`,
-   distributed builds and a mesh (`cslab_mesh`). Add it to
-   `registry/machines/anklab.nix`; optionally to the builders registry.
-3. `agenix rekey`, then **`git add` the new `modules/secrets/rekeyed/<host>/`
+2. `fleet/labs/anklab/machines/<host>.nix`: `system`, `hostPubkey`, and a `module` that
+   imports `nixosModules.oci-guest` and `nixosModules.secrets` and enables `neusis.nix`,
+   `neusis.builds.client` and `neusis.tailscale`. Optionally `builder`, to build for the
+   lab's other machines. Its accounts come from the lab's `access`, and the homes on it
+   from each user's `homes.<host>`.
+3. `agenix rekey`, then **`git add` the new `fleet/secrets/rekeyed/<host>/`
    files** — a git flake only sees tracked files; an untracked rekeyed
    dir fails eval with "Rekeyed secret … not found". This covers
-   `initialHashedPassword` too: on a host that imports agenix-rekey,
-   `mkNeusisOS` declares it as a `rekeyFile`. Rekey *before* the first
+   the lab's `initialHashedPassword` too: on a host that imports `secrets`,
+   the lib declares it as a `rekeyFile`. Rekey *before* the first
    switch, or the seeded password never lands and the account stays
    locked (`passwd -S` → `L`; NixOS keeps an existing shadow entry when
    `users.mutableUsers = true`).
@@ -69,16 +98,41 @@ newer one for *future* hosts (existing instances ignore image changes).
   cannot run under binfmt emulation. Build it on a native builder for the
   architecture: ghost001 itself once it exists (`nix build
   .#packages.aarch64-linux.oci-base-image` offloads there), or the ad-hoc
-  `darwin.linux-builder` VM recipe in `docs/cloud-terranix-plan.md`
-  ("Baking the image").
+  VM below.
 - `nix run .#oci-images.plan`, then `.apply`: uploads the qcow2 to the
   `neusis-images` bucket (object `<name>-<storehash>.qcow2`, ≈70 s for
   2.6 GB) and imports it as a custom image with the Arm/UEFI capability
   schema. The image is looked up by display name later, never by OCID.
 
+### Baking without a native builder
+
+`make-disk-image` installs the bootloader inside `vmTools.runInLinuxVM`, whose host-side
+virtiofsd must be a native binary: under binfmt (qemu-user, as on an x86_64 builder) it gets no
+mount ID from `statx` ("mount ID (0) does not match expected value") and the build fails
+whatever the sandbox settings. With no aarch64 Linux builder at hand, bake on a Mac with
+nixpkgs' ad-hoc builder VM; it needs no configuration change:
+
+```bash
+# 1. a native aarch64 VM (8 GB, 4 vCPU; key lands in ./keys, ssh on :31022)
+mkdir -p ~/tmp/linux-builder && cd ~/tmp/linux-builder
+QEMU_OPTS="-m 8G -smp 4" nix run nixpkgs#darwin.linux-builder   # leave running
+# 2. from the repo, ship the derivation in and build it there (TCG, no KVM)
+export NIX_SSHOPTS="-p 31022 -i ~/tmp/linux-builder/keys/builder_ed25519 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null"
+DRV=$(nix eval --raw .#packages.aarch64-linux.oci-base-image.drvPath)
+nix copy --derivation --to ssh-ng://builder@localhost "$DRV"
+ssh $NIX_SSHOPTS builder@localhost "NIX_CONFIG='experimental-features = nix-command' \
+  nix build --option system-features kvm --no-link --print-out-paths '$DRV^out'"
+# 3. bring the output back (unsigned; ank is a trusted user on rogue)
+nix copy --no-check-sigs --from ssh-ng://builder@localhost <printed out path>
+```
+
+Afterwards `nix build .#packages.aarch64-linux.oci-base-image` resolves to the store path
+without rebuilding, and `nix run .#oci-images.apply` uses it. About 10 minutes end to end on an
+M3 Max; the result is a 2.6 GB qcow2 with an 8 GiB virtual disk.
+
 ## 4. Provision (`oci-anklab`)
 
-1. Declare the network and the instance in `modules/infra/oci-anklab.nix`
+1. Declare the network and the instance in `fleet/infra/oci-anklab.nix`
    (`neusis.oci.network.<n>`, `neusis.oci.instances.<host>` bound to
    `self.neusis.machines.<host>`; shape must match the machine's
    architecture — an assertion checks).
@@ -94,7 +148,7 @@ nix develop -c neusis cloud bootstrap <host>          # from the repo root
 ```
 
 Reads the IP from the stack output, waits for SSH, pushes the host key
-from `modules/secrets/bootstrap/<host>/` (decrypted with your master
+from `fleet/secrets/bootstrap/<host>/` (decrypted with your master
 identity), restarts sshd, verifies the host key, then
 `nixos-rebuild switch --flake .#<host> --target-host root@<ip>` (built
 locally / on the lab builders, copied over). Finish with a reboot: a
@@ -122,11 +176,11 @@ name, `/run/agenix/` holds its secrets, `systemctl --failed` is empty,
   instance replacement. NixOS does not format it: once, `mkfs.ext4 -L
   data /dev/sdb` on the host, then mount it declaratively
   (`fileSystems."/srv"` by label with `nofail`, see `ghost001.nix`).
-- **Builder**: a host in the builders registry is reachable by its peers
+- **Builder**: a host with a `builder` entry is reachable by its peers
   only over a shared tailnet (rogue ↔ ghost001 over cslab). Probe through
   the daemon: `nix build --max-jobs 0 --builders 'ssh-ng://nixremote@<host>
   aarch64-linux /etc/nix/remote-build-key' --expr '<trivial derivation>'`.
-- **Secrets**: `agenix edit modules/secrets/<dir>/<n>.age`, `agenix
+- **Secrets**: `agenix edit fleet/secrets/<dir>/<n>.age`, `agenix
   rekey`, `git add` the rekeyed files, deploy.
 
 ## 7. Reprovision, rotate, decommission
@@ -153,19 +207,18 @@ name, `/run/agenix/` holds its secrets, `systemctl --failed` is empty,
   new passphrase as primary, old as fallback, `apply`, drop the fallback.
 - **Decommission**: remove the instance from the stack → `plan`/`apply`
   (or `.destroy` for the whole stack); remove the machine and builder
-  entries, `modules/secrets/bootstrap/<host>/` and
-  `modules/secrets/rekeyed/<host>/`, `agenix rekey`, delete the node
-  from the tailnet, log it in `docs/porting.md`.
+  entries, `fleet/secrets/bootstrap/<host>/` and
+  `fleet/secrets/rekeyed/<host>/`, `agenix rekey`, delete the node
+  from the tailnet, log it with `yajna log`.
 
 ## 8. Consumers
 
-`flakeModules.default` now carries the cloud surface: the five
-`terranixModules`, `features.nixos.oci-guest`, `lib.cloud.mkOciBaseImage`
-and `lib.cloud.mkValidateCheck`. Add `flakeModules.terranix` for the
-stack runner (the terranix input, OpenTofu with the pinned OCI provider,
-the repo-root guard and the `tf.env` sourcing), then write
-`perSystem.terranix.terranixConfigurations.<stack>.modules` exactly as
-`modules/infra/oci-anklab.nix` does.
+A consumer takes the parts from its `neusis` input: `inputs.neusis.terranixModules.*`,
+`inputs.neusis.nixosModules.oci-guest`, and `inputs.neusis.neusis.lib.cloud.mkOciBaseImage`
+and `.mkValidateCheck`. Import `flakeModules.terranix` for the stack runner (OpenTofu with
+the pinned providers, the repo-root guard and the `tf.env` sourcing; it brings terranix
+itself), then write `perSystem.terranix.terranixConfigurations.<stack>.modules` as
+`fleet/infra/oci-anklab.nix` does.
 
 ## 9. Public hostnames via Cloudflare Tunnel (`cloudflare-leoank`)
 
@@ -176,7 +229,7 @@ stack. Adding a service is one attribute + `apply`; the host config does
 not change.
 
 ```nix
-# modules/infra/cloudflare-leoank.nix
+# fleet/infra/cloudflare-leoank.nix
 neusis.cloudflare.tunnels.ghost001.services.whoami = {
   hostname = "whoami.leoank.me";          # must fall under neusis.cloudflare.zones
   service = "http://localhost:8080";      # the origin as seen on ghost001
@@ -191,7 +244,7 @@ hostname outside every zone fails an assertion at eval).
 
 **Secrets (one-time):**
 
-1. In the operator tf.env (`agenix edit modules/secrets/ank/ociTfEnv.age`,
+1. In the operator tf.env (`agenix edit fleet/secrets/ank/ociTfEnv.age`,
    then `agenix rekey` + `home-manager switch`), add
    `TF_VAR_cloudflare_api_token=…` — an API token with *Zone › Zone › Read*
    and *Zone › DNS › Edit* on leoank.me plus *Account › Cloudflare Tunnel ›
@@ -204,8 +257,8 @@ hostname outside every zone fails an assertion at eval).
 
    ```bash
    nix run .#cloudflare-leoank.terraform -- output -raw tunnel_token_ghost001 > /tmp/t \
-     && agenix edit -i /tmp/t modules/secrets/ank/cfTunnelGhost001.age && rm -f /tmp/t
-   agenix rekey && git add modules/secrets/rekeyed
+     && agenix edit -i /tmp/t fleet/secrets/ank/cfTunnelGhost001.age && rm -f /tmp/t
+   agenix rekey && git add fleet/secrets/rekeyed
    nix develop -c neusis cloud deploy ghost001
    ```
    (`cfTunnelGhost001.age` holds a placeholder until then, so the config

@@ -1,0 +1,68 @@
+# Stable code signatures for the system's programs on darwin (ADR-0022, ADR-0033): a module
+# registers the program it runs in `neusis.signing.programs.<name>`, runs
+# `neusis.signing.programs.<name>.path` (or `.launcher`), and one launchd daemon,
+# org.neusis.sign, signs every registered program with the machine's key whenever its
+# build changes and reloads the program's `restart` daemons onto the new copy. The machine
+# sets the key once:
+#
+#   neusis.signing = {
+#     keyFile = config.age.secrets.neusisCodesignSystem.path;   # root-only
+#     certFile = ../secrets/common/neusisCodesignSystem.crt;
+#   };
+#
+# The options exist on NixOS too, so a module for both platforms registers a program
+# without asking which one it is on; only darwin has a job. Every module that uses it imports
+# it (kanata, auto-update).
+{ self, ... }:
+{
+  flake.systemModules.signing =
+    {
+      config,
+      _class,
+      lib,
+      pkgs,
+      ...
+    }:
+    let
+      cfg = config.neusis.signing;
+      isDarwin = _class == "darwin";
+    in
+    {
+      options.neusis.signing = import ./_options.nix {
+        inherit lib pkgs cfg;
+        inherit (self.neusis.lib) darwinSigning;
+      };
+
+      config = lib.mkMerge [
+        { neusis.signing.dir = lib.mkDefault "/Library/Application Support/neusis/signed"; }
+        (lib.mkIf (cfg.programs != { }) (
+          lib.optionalAttrs isDarwin {
+            assertions = [
+              {
+                assertion = cfg.keyFile != null && cfg.certFile != null;
+                message = "neusis.signing: programs to sign (${lib.concatStringsSep ", " (builtins.attrNames cfg.programs)}) but no keyFile and certFile.";
+              }
+            ];
+            # A job of its own, not activation: agenix decrypts the key in its own launchd
+            # daemon, beside activation and at boot. Its script names every program, so a
+            # new build of any of them reloads (and so reruns) it; the others' stamps match
+            # and are left alone.
+            launchd.daemons.neusis-sign = {
+              script = self.neusis.lib.darwinSigning.mkJobScript {
+                inherit pkgs;
+                inherit (cfg) programs keyFile dir;
+                certFile = "${cfg.certFile}";
+                domain = "system";
+                plistDir = "/Library/LaunchDaemons";
+              };
+              serviceConfig = {
+                Label = "org.neusis.sign";
+                RunAtLoad = true;
+                StandardErrorPath = "/Library/Logs/neusis-sign.log";
+              };
+            };
+          }
+        ))
+      ];
+    };
+}

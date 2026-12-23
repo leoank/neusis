@@ -16,8 +16,8 @@ with its key, set once, and one launchd job:
 
 | Scope | Module | Key | Job | Log |
 |---|---|---|---|---|
-| the system's daemons | `agnosticModules/signing.nix` | `neusisCodesignSystem`, root-only | `org.neusis.sign` | `/Library/Logs/neusis-sign.log` |
-| a home's agents | `homeModules/signing.nix` | the home's, ank's `neusisCodesignAnk` | `org.nix-community.home.neusis-sign` | `~/Library/Logs/neusis-sign.log` |
+| the system's daemons | `signing/system.nix` | `neusisCodesignSystem`, root-only | `org.neusis.sign` | `/Library/Logs/neusis-sign.log` |
+| a home's agents | `signing/home.nix` | the home's, ank's `neusisCodesignAnk` | `org.nix-community.home.neusis-sign` | `~/Library/Logs/neusis-sign.log` |
 
 The job is not an activation step: nix-darwin's agenix decrypts secrets in its own launchd
 job, beside activation, so the key may appear a moment later. Its script names every
@@ -26,17 +26,17 @@ program, so a new build of any of them reloads the job. For each program it sign
 store program changed (a stamp beside the copy), then reloads the program's `restart` jobs
 onto the copy (bootout and bootstrap, bounded). It never fails a switch: with no key it keeps
 the previous signed copy, or runs the program unsigned, and warns in the log. The step itself
-is `neusis.lib.darwinSigning.mkSignScript` (`modules/lib/darwin-signing.nix`).
+is `neusis.lib.darwinSigning.mkSignScript` (`modules/signing/lib.nix`).
 
 Programs signed on rogue:
 
 | Program | Runs as | Grant | Registered by | Key |
 |---|---|---|---|---|
-| kanata | root daemon | Input Monitoring | `neusis.services.kanata.darwin.signing` | system |
-| comin | root daemon | App Management | `neusis.services.auto-update.darwin.signing` | system |
-| saarthi's node | ank's agent | Local Network | the `saarthi-node-secrets` bundle (`users/ank/services/saarthi.nix`) | ank's |
-| sandhi | ank's agent | Local Network | the `sandhi` bundle (`users/ank/services/sandhi.nix`) | ank's |
-| deskflow-core | ank's agent | Accessibility | `neusis.deskflow.darwin.signing` (`users/ank/services/deskflow.nix`) | ank's |
+| kanata | root daemon | Input Monitoring | `neusis.kanata.darwin.signing` | system |
+| comin | root daemon | App Management | `neusis.auto-update.darwin.signing` | system |
+| saarthi's node | ank's agent | Local Network | the `saarthi-node-secrets` bundle (`fleet/users/ank/services/saarthi.nix`) | ank's |
+| sandhi | ank's agent | Local Network | the `sandhi` bundle (`fleet/users/ank/services/sandhi.nix`) | ank's |
+| deskflow-core | ank's agent | Accessibility | `neusis.deskflow.darwin.signing` (`fleet/users/ank/services/deskflow.nix`) | ank's |
 
 ## Sign another program
 
@@ -71,12 +71,12 @@ the private key goes straight into agenix and is never committed in plaintext:
 ```bash
 d=$(mktemp -d)
 nix shell nixpkgs#openssl -c openssl req -x509 -newkey rsa:2048 -nodes -days 7300 \
-  -keyout "$d/key.pem" -out modules/secrets/common/neusisCodesignSystem.crt \
+  -keyout "$d/key.pem" -out fleet/secrets/common/neusisCodesignSystem.crt \
   -subj "/CN=neusis-codesign-system" \
   -addext "keyUsage=critical,digitalSignature" \
   -addext "extendedKeyUsage=critical,codeSigning" \
   -addext "basicConstraints=critical,CA:false"
-nix develop -c agenix edit -i "$d/key.pem" modules/secrets/common/neusisCodesignSystem.age
+nix develop -c agenix edit -i "$d/key.pem" fleet/secrets/common/neusisCodesignSystem.age
 rm -rf "$d"
 ```
 
@@ -91,7 +91,7 @@ neusis.signing = {
   keyFile = config.age.secrets.neusisCodesignSystem.path;
   certFile = ../secrets/common/neusisCodesignSystem.crt;
 };
-neusis.services.kanata.darwin.signing.enable = true;
+neusis.kanata.darwin.signing.enable = true;
 ```
 
 Then `agenix rekey -a`, commit, and switch.
@@ -123,12 +123,12 @@ home secret; the private key goes straight into agenix):
 ```bash
 d=$(mktemp -d)
 nix shell nixpkgs#openssl -c openssl req -x509 -newkey rsa:2048 -nodes -days 7300 \
-  -keyout "$d/key.pem" -out modules/secrets/ank/neusisCodesignAnk.crt \
+  -keyout "$d/key.pem" -out fleet/secrets/ank/neusisCodesignAnk.crt \
   -subj "/CN=neusis-codesign-ank" \
   -addext "keyUsage=critical,digitalSignature" \
   -addext "extendedKeyUsage=critical,codeSigning" \
   -addext "basicConstraints=critical,CA:false"
-nix develop -c agenix edit -i "$d/key.pem" modules/secrets/ank/neusisCodesignAnk.age
+nix develop -c agenix edit -i "$d/key.pem" fleet/secrets/ank/neusisCodesignAnk.age
 rm -rf "$d"
 nix develop -c agenix rekey -a
 ```
@@ -146,7 +146,7 @@ Then switch. Check:
 home-manager copies GUI apps into `~/Applications/Home Manager Apps`. Once an app there has
 run, macOS locks it, and only a process with App Management may change it; comin's root
 daemon has none, so a deploy that updated an opened app failed in the copy (2026-12-08).
-With `neusis.services.auto-update.darwin.signing`, the system's signing job signs comin as
+With `neusis.auto-update.darwin.signing`, the system's signing job signs comin as
 `dev.leoank.comin` into `/Library/Application Support/neusis/signed/dev.leoank.comin/comin`,
 and comin's daemon starts that copy directly, with the git config and PATH comin's wrapper
 would set; after signing a new build the job reloads comin onto it.

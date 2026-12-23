@@ -5,15 +5,11 @@ twelve tool sub-modules that ship under it. Each section shows the
 home-manager snippet to enable a piece, then a couple of concrete
 workflows it unlocks.
 
-This assumes you've already imported the umbrella into one of your
-home-manager bundles:
+A home that neusis builds has the module already: enable it in any bundle.
+Elsewhere, import `inputs.neusis.homeModules.supercharged-git` first.
 
-```nix
-imports = [ self.homeModules.supercharged-git ];
-```
-
-Importing the umbrella declares every `neusis.supercharged-git.tools.*`
-option but enables none of them — you opt in piecemeal.
+Every tool is an option under `neusis.supercharged-git.tools.*`, and none is
+enabled until you say so.
 
 ---
 

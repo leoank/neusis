@@ -1,8 +1,9 @@
 # Cleanup plan: the library and the fleet come apart
 
-Status: draft for Ank's review, 2026-12-23. Written by agent:claude over several
+Status: approved by Ank, 2026-12-23, and being implemented on `neusis/cleanup`; the phases'
+pages (PHS, *Cleanup 1* to *10*) say how far it is and where it was departed from. Written by agent:claude over several
 sessions on 2026-12-22 and 23 ([[AGS-20261222-qh4k6s]] the first) from the request in
-`docs/cleanup.md`. Nothing in it is implemented. It is addressed to the agent who will
+`docs/cleanup.md`. It is addressed to the agent who will
 implement it. It has been pre-reviewed three times ([[REV-20261222-rg6ej3]], threads T1
 to T17), and each thread is answered in the text.
 

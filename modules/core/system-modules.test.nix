@@ -1,0 +1,84 @@
+# Every flake.systemModules.<name> must be reachable as both
+# self.nixosModules.<name> and self.darwinModules.<name>.
+{ self, inputs, ... }:
+{
+  tests =
+    { t, lib, ... }:
+    let
+      system = builtins.attrNames self.systemModules;
+    in
+    {
+      test-system-module-set = {
+        expr = system;
+        expected = [
+          "accounts"
+          "auto-update"
+          "builds"
+          "cache"
+          "context"
+          "kanata"
+          "metrics"
+          "nix"
+          "remote-access"
+          "secrets"
+          "signing"
+          "smb-mount"
+          "tailscale"
+        ];
+      };
+
+      # Imported by name and through another module, a module counts once.
+      test-a-module-imported-twice-counts-once = {
+        expr =
+          (t.eval.nixos {
+            modules = [
+              self.nixosModules.signing
+              { imports = [ self.systemModules.signing ]; }
+            ];
+          }).neusis.signing.programs;
+        expected = { };
+      };
+
+      # Two flakes that ship a module of one name: the options are declared twice.
+      test-the-same-name-from-another-flake-is-an-error = {
+        expr =
+          let
+            consumer =
+              (inputs.flake-parts.lib.evalFlakeModule
+                {
+                  inputs = inputs // {
+                    self = inputs.self // {
+                      outPath = "/a/consumer";
+                    };
+                  };
+                }
+                {
+                  imports = [
+                    ./system-modules.nix
+                    ../signing/system.nix
+                  ];
+                  systems = [ ];
+                }
+              ).config.flake;
+          in
+          (t.eval.nixos {
+            modules = [
+              self.nixosModules.signing
+              consumer.nixosModules.signing
+            ];
+          }).neusis.signing.programs;
+        expectedError.msg = "already declared";
+      };
+
+      test-re-exported-to-nixos-and-darwin = {
+        expr = {
+          nixos = lib.all (n: self.nixosModules ? ${n}) system;
+          darwin = lib.all (n: self.darwinModules ? ${n}) system;
+        };
+        expected = {
+          nixos = true;
+          darwin = true;
+        };
+      };
+    };
+}

@@ -130,8 +130,8 @@ from outside proot, that is a subdirectory of the shared home, and nothing else 
   the full `secrets` bundle (Ank, 2026-12-07).
 - **Per-spark keys:** each spark has its own user key `/ssd/kumar/.neusis/id_ed25519` (0600 in a
   0700 directory, on local disk, never on NFS), because the host keys are root-only. The public
-  halves are `modules/secrets/ank/lgspark<N>UserKey.pub`, and the rekeyed files are under
-  `modules/secrets/rekeyed/hm/ank-lgspark<N>/`.
+  halves are `fleet/secrets/ank/lgspark<N>UserKey.pub`, and the rekeyed files are under
+  `fleet/secrets/rekeyed/hm/ank-lgspark<N>/`.
 - **Mounting:** there is no systemd in proot, so the launcher runs the agenix unit's
   `ExecStart` itself inside the swap. It does this at login or tick if the secrets are not
   mounted yet, and always after `launcher switch`.
@@ -142,7 +142,7 @@ from outside proot, that is a subdirectory of the shared home, and nothing else 
   at all (EXP-20261209-jygrnc). `/dev/shm` is no alternative, as `RemoveIPC` empties it at the
   same moment.
 - **gh** logs in from the `ghauthToken` secret through a wrapper that sets `GH_TOKEN` from the
-  file at each run: the `gh-token-login` bundle in `users/ank/secrets.nix`, shared with
+  file at each run: the `gh-token-login` bundle in `fleet/users/ank/secrets.nix`, shared with
   curiosity. git's https credential helper goes through gh.
 
 ### Projects on the shared home: direnv per spark
@@ -177,7 +177,7 @@ logind session stays `closing`, which keeps the real user manager up, so `/run/u
 the mounted secrets stay too. dinit (3 MB) was picked over process-compose (48 MB).
 
 - **Choosing services:** `neusis.proot-home.services = [ "<name>" … ]` picks systemd user
-  services the home already defines. `modules/homeModules/_proot-home/dinit.nix` translates
+  services the home already defines. `modules/proot-home/_files/dinit.nix` translates
   them into dinit services.
 - **What translates:** `ExecStart`, `ExecStartPre`, `Environment`, `EnvironmentFile`,
   `WorkingDirectory`, `Type` (simple/exec → process, oneshot → scripted), `RemainAfterExit`,
@@ -216,7 +216,7 @@ sets (EXP-20261209-jygrnc).
      (ADR-0031), run inside the swap, `git ls-remote`s for the head (and `autoUpdate.testingBranch`'s,
      null on the sparks). A new head's commits are fetched into `/ssd/kumar/.neusis/follow.git`
      and checked with `git verify-commit` against the anklab signers
-     (`registry/signers/anklab.nix`), as comin does. Signed, the tick runs
+     (the lab's `signers`), as comin does. Signed, the tick runs
      `launcher switch github:leoank/neusis/<rev>`; not signed, it logs that and never tries that
      head again. A failed switch is tried again after an hour.
   2. remounts missing secrets and starts dinit if it is down, or restarts it if the services
@@ -231,7 +231,7 @@ sets (EXP-20261209-jygrnc).
 ### saarthi on the sparks
 
 - **What runs:** `saarthi-node` and `saarthi-shells` under dinit, on every spark (the host
-  bundle in `users/ank/hosts/lgspark.nix` imports the saarthi bundles).
+  bundle in `fleet/users/ank/hosts/lgspark.nix` imports the saarthi bundles).
 - **Reaching the hub:** the node joins Ank's leoank tailnet in userspace as
   `saarthi-lgspark<N>`, which works from the lab network, and reaches the hub on ghost001 as
   `saarthi-hub`.
@@ -251,7 +251,7 @@ sets (EXP-20261209-jygrnc).
 ### sandhi on the sparks
 
 - **What runs:** `sandhi up` under dinit on every spark, as `sandhi-lgspark<N>` on leoank
-  (`users/ank/services/sandhi.nix`, sandhi EXP-20261210-re6vgt). It publishes the spark's
+  (`fleet/users/ank/services/sandhi.nix`, sandhi EXP-20261210-re6vgt). It publishes the spark's
   sshd, so a leoank machine reaches it by name: `ssh kumar@sandhi-lgspark1.leoank` through
   `sandhi connect`, or `sandhi-lgspark1.tail73031.ts.net` with any client from a machine
   with sandhi's TUN (rogue, ghost001, curiosity).
@@ -273,7 +273,7 @@ The three sparks are rogue's builders for aarch64-linux, under their sandhi name
 EXP-20261211-htkkp0); curiosity is no longer a builder, and ghost001 is the last resort.
 - **The entry:** `ssh-ng://kumar@sandhi-lgspark<N>.leoank.internal`, the fleet key, 6 jobs,
   speedFactor 3, the spark's host key pinned, `clients = [ rogue ]`
-  (`registry/builders/anklab.nix`). Root on rogue resolves the name through sandhi's TUN.
+  (`fleet/labs/lmb/lab.nix`). Root on rogue resolves the name through sandhi's TUN.
 - **The spark's side:** kumar's `authorized_keys` (shared by every LMB machine, hand-written)
   forces the fleet key to `/ssd/kumar/.neusis/bin/nix-daemon-build`. The home writes that file
   (`neusis.proot-home.buildServer`); it runs `launcher daemon`, nix's daemon on stdio in the
@@ -285,7 +285,7 @@ EXP-20261211-htkkp0); curiosity is no longer a builder, and ghost001 is the last
   firewall drops unsolicited inbound UDP on at least one side. Through Tailscale's shared
   London DERP it ran at about 2.5 MB/s, about 15 times below either side's own link
   (EXP-20261211-jrh3xy). A peer relay on ghost001 in leoank (`relay-ghost001`, UDP 40000,
-  `features/nixos/leoank-peer-relay.nix`) carries it at about 7 MB/s (EXP-20261211-kdyfte),
+  `fleet/fleet/leoank-peer-relay/leoank-peer-relay.nix`) carries it at about 7 MB/s (EXP-20261211-kdyfte),
   despite ghost001 being in the US. One nearer London, or a direct path, would do better.
 
 ## Operating it
@@ -309,32 +309,32 @@ EXP-20261211-htkkp0); curiosity is no longer a builder, and ghost001 is the last
 | first install on a spark | compute.md, "First install on a spark": build `…config.neusis.proot-home.launcher`, install it as `~/.neusis/hosts/<spark>/bin/launcher`, run `launcher switch` |
 
 **saarthi on a new spark:** mint a node token for it on the hub's admin page and save it with
-`agenix edit modules/secrets/ank/saarthiLgspark<N>NodeToken.age`, **only the token** (`sn_…`).
+`agenix edit fleet/secrets/ank/saarthiLgspark<N>NodeToken.age`, **only the token** (`sn_…`).
 Then `agenix rekey`, commit, and `launcher switch` on the spark. The saarthi bundles come with
 every spark's host bundle.
 
 **Adding a spark** (say lgspark2, once it answers again):
 1. Make sure `/ssd/kumar/proot-exp/{bin,store-termux}` exist there (compute.md).
 2. Create its user key in `/ssd/kumar/.neusis` (0600 in 0700) and commit the `.pub` as
-   `modules/secrets/ank/lgspark<N>UserKey.pub`.
-3. Add its host key to `modules/machines/lgspark.nix`.
-4. Add it to `sparks` in `users/ank/hosts/lgspark.nix` and to the list in `users/ank/ank.nix`.
+   `fleet/secrets/ank/lgspark<N>UserKey.pub`.
+3. Add it and its host key to `fleet/labs/lmb/lab.nix`.
+4. Add it to `sparks` in `fleet/users/ank/hosts/lgspark.nix` and to the list in `fleet/users/ank/ank.nix`.
 5. Ank rekeys. Then do the first install.
 
 ## Where the code is
 
 | file | what |
 |---|---|
-| `modules/homeModules/proot-home.nix` | the module: options, launcher and stub, guard, `reloadSystemd` no-op, dinit wiring, `neusis-services` |
-| `modules/homeModules/_proot-home/launcher.sh` | the launcher (template; `@…@` filled by the module) |
-| `modules/homeModules/_proot-home/bashrc.sh` | the `~/.bashrc` stub |
-| `modules/homeModules/_proot-home/dinit.nix` | systemd user services → dinit services |
-| `modules/lib/neusis-options.nix`, `modules/lib/neusisOS.nix` | the registry's `homes`: home-only machines, no system |
-| `modules/machines/lgspark.nix` | the sparks in the anklab registry (aarch64-linux, host keys) |
-| `modules/users/ank/hosts/lgspark.nix` | `host-lgspark<N>`: kumar, keys, proot paths, nix.conf, services, saarthi |
-| `modules/users/ank/ank.nix` | which bundles the sparks get |
-| `modules/users/ank/secrets.nix` | `secrets-base`, `gh-token-login` |
-| `modules/tests/homeModules/proot-home.test.nix`, `modules/tests/machines/lgspark.test.nix` | tests |
+| `modules/proot-home/proot-home.nix` | the module: options, launcher and stub, guard, `reloadSystemd` no-op, dinit wiring, `neusis-services` |
+| `modules/proot-home/_files/launcher.sh` | the launcher (template; `@…@` filled by the module) |
+| `modules/proot-home/_files/bashrc.sh` | the `~/.bashrc` stub |
+| `modules/proot-home/_files/dinit.nix` | systemd user services → dinit services |
+| `modules/core/schema.nix`, `modules/core/_build.nix` | `manage = "homes"`: home-only machines, no system |
+| `fleet/labs/lmb/lab.nix` | the sparks (aarch64-linux, host keys, builder entries) |
+| `fleet/users/ank/hosts/lgspark.nix` | `host-lgspark<N>`: kumar, keys, proot paths, nix.conf, services, saarthi |
+| `fleet/users/ank/ank.nix` | which bundles the sparks get |
+| `fleet/users/ank/secrets.nix` | `secrets-base`, `gh-token-login` |
+| `modules/proot-home/proot-home.test.nix`, `fleet/labs/lmb/homes.test.nix` | tests |
 
 ## How we got here
 

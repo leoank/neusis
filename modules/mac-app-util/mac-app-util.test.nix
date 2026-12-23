@@ -1,0 +1,40 @@
+# Tests for homeModules.mac-app-util: pulls in the
+# mac-app-util home-manager module (Spotlight trampolines for nix apps).
+{ self, ... }:
+{
+  tests =
+    {
+      t,
+      lib,
+      pkgs,
+      ...
+    }:
+    let
+      isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
+      home = t.eval.home {
+        modules = [ self.homeModules.mac-app-util ];
+      };
+    in
+    {
+      test-adds-trampoline-activation = {
+        expr =
+          if isDarwin then
+            {
+              activation = home.home.activation ? trampolineApps;
+              options = home.targets.darwin ? mac-app-util;
+              failed = t.failedAssertions home;
+            }
+          else
+            {
+              activation = true;
+              options = true;
+              failed = [ ];
+            };
+        expected = {
+          activation = true;
+          options = true;
+          failed = [ ];
+        };
+      };
+    };
+}

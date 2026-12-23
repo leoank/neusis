@@ -1,6 +1,6 @@
 # ADR-0005: Modules take their data as options and do nothing until enabled; features are config-only; users and machines opt in
 
-Status: accepted
+Status: accepted; superseded in part by ADR-0041 and ADR-0045
 Date: 2026-06-16
 Backfilled: 2026-11-03, from `AGENTS.md` (*Contributing guidelines*), `porting.md`
 (2026-06-16 umbrellas and opt-in services, 2026-08-12 *Patterns confirmed*, 2026-08-16

@@ -1,7 +1,7 @@
 # Installing NixOS on curiosity, next to Windows
 
 Stage 1 part E of anvesana's plan (DOC-20261122-327b2e), for the layout in ADR-0024 and
-`modules/machines/_curiosity/disko.nix`. Before this: C: is archived and checked (parts B and
+`fleet/labs/anklab/machines/_curiosity/disko.nix`. Before this: C: is archived and checked (parts B and
 C), and shrunk to about 250 GB with the freed space left unallocated (part D).
 
 On the shrink: `shrink desired=` is the amount to *remove*, in MB. C: is 1,925,356 MiB, so
@@ -130,8 +130,8 @@ The fingerprint reader (EXP-20261201-gn4g57) is tried on the installed system to
   `btrfs inspect-internal map-swapfile -r /swap/swapfile`.
 - Backup: ank's work (`~/workspace`, `~/Projects`, Claude Code's sessions) goes to teraraid3
   every three hours when the lab is reachable, encrypted by restic
-  (`modules/machines/_curiosity/backup.nix`). To restore here: `sudo restic-lab snapshots`,
+  (`fleet/labs/anklab/machines/_curiosity/backup.nix`). To restore here: `sudo restic-lab snapshots`,
   then `sudo restic-lab restore latest --target <dir>`. On a new machine: mount
   `//nfs1.lmb.internal/teraraid3/kumar`, and give restic `backups/curiosity` and the password
-  from `agenix view modules/secrets/ank/curiosityBackupPassword.age`. Without that password the
+  from `agenix view fleet/secrets/ank/curiosityBackupPassword.age`. Without that password the
   backup cannot be read by anyone, so the master identity must survive the laptop.

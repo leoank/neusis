@@ -1,6 +1,6 @@
 # Make git commit as the auto-update App's bot user and, given its key,
 # sign with it (docs/auto-update-spec.md §5). The committer address is the
-# bot's noreply address, which is its principal in the signers registry.
+# bot's noreply address, which is its principal in the labs' signers.
 name: bot-git
 description: Commit as the auto-update bot, optionally signing with its SSH key.
 inputs:

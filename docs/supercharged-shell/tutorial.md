@@ -10,15 +10,11 @@ Sister to [`supercharged-git`](../supercharged-git/tutorial.md) and
 [`terminal-velocity`](../terminal-velocity/tutorial.md) — designed
 to be enabled together without overlap.
 
-Import the umbrella into one of your home-manager bundles:
+A home that neusis builds has the module already: enable it in any bundle.
+Elsewhere, import `inputs.neusis.homeModules.supercharged-shell` first.
 
-```nix
-imports = [ self.homeModules.supercharged-shell ];
-```
-
-Importing the umbrella declares every
-`neusis.supercharged-shell.tools.*` option but enables none — you opt
-in piecemeal.
+Every tool is an option under `neusis.supercharged-shell.tools.*`, and none
+is enabled until you say so.
 
 ---
 
@@ -338,12 +334,6 @@ unchanged; `z` is the smarter sibling.
 A reasonable starting point for a daily-driver workstation:
 
 ```nix
-imports = [
-  self.homeModules.supercharged-git
-  self.homeModules.supercharged-shell
-  self.homeModules.terminal-velocity
-];
-
 neusis.supercharged-git = {
   enable = true;
   userName = "Ankur Kumar";

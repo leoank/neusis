@@ -218,7 +218,7 @@ The short version; everything else (design, operating table, incidents, open wor
 **Status:** in use on lgspark1, 4 and 5 since 2026-12-08, and on lgspark3 since 2026-12-14. The `~/.bashrc` line is in place, so
 every interactive ssh login to a spark lands in that spark's own zsh.
 
-- **What it is:** `ank@lgspark<N>`, home-only machines in the registry (no system; user
+- **What it is:** `ank@lgspark<N>`, home-only machines of the lab `lmb` (no system; user
   `kumar`, `/lmb/home/kumar`). The launcher `~/.neusis/hosts/<spark>/bin/launcher` enters proot
   with the spark's store on `/nix` and its own home `~/.neusis/hosts/<spark>/home` bound over
   `$HOME`.
@@ -361,7 +361,7 @@ A spark or a job pushing to this cache and another fetching from it is tested en
   `date -v` or `touch -t` must call `/usr/bin/stat`, `/bin/date`, `/usr/bin/touch`.
 - Home-manager agenix secrets on darwin used to live in `$TMPDIR` (`/var/folders/…/T`), which
   macOS cleans of files unread for three days, so secrets vanished (EXP-20261202-kw4ca5). Fixed
-  2026-12-04: `homeModules/secrets` puts them in `~/.config/agenix`. The report to agenix
+  2026-12-04: `neusis.secrets` puts them in `~/.config/agenix`. The report to agenix
   upstream is still Ank's.
 - Upstreams such as savannah and codeberg fail often (codeberg answered 503 during the first
   spark-home build; a retry worked); a store outside `/nix/store` that must build from

@@ -20,7 +20,7 @@
 #      ntfy, nitya-token-probe, ank's sandhi identity). Not tailscaled's: the new instance joins
 #      runxi with its auth key and force-claims the name, as at any bootstrap.
 #   2. replace the instance (apply -replace=oci_core_instance.ghost001)
-#   3. bootstrap: host key from modules/secrets/bootstrap/ghost001, then switch to the system
+#   3. bootstrap: host key from fleet/secrets/bootstrap/ghost001, then switch to the system
 #      from step 0
 #   4. restore the saved state, then reboot (so the kernel host name is ghost001)
 #   5. smoke checks

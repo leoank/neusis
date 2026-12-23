@@ -38,11 +38,10 @@ After install: open the app once, grant Accessibility permissions in
 
 ## 1. Enable the module
 
-Import in any home-manager bundle, then enable:
+A home that neusis builds has the module already: enable it in any bundle.
+Elsewhere, import `inputs.neusis.homeModules.hammerspoon` first.
 
 ```nix
-imports = [ self.homeModules.hammerspoon ];
-
 neusis.hammerspoon.enable = true;
 ```
 
@@ -148,7 +147,7 @@ Because `home.file."<...>".source = ./.` symlinks into the Nix
 store, you **can't edit `~/.hammerspoon/init.lua` directly** — it's
 read-only. The supported flow is:
 
-1. Edit the source: `modules/homeModules/hammerspoon/init.lua`.
+1. Edit the source: `modules/hammerspoon/init.lua`.
 2. `git add` the change.
 3. `home-manager switch --flake .#<user>@<host>`.
 4. Hammerspoon menubar → *Reload Config* (or `hs.reload()`).

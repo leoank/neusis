@@ -16,11 +16,8 @@ Sister module to `supercharged-git` / `supercharged-shell` /
 `terminal-velocity`. No tool overlap — all four umbrellas can be
 enabled together.
 
-Import:
-
-```nix
-imports = [ self.homeModules.agent-harness ];
-```
+A home that neusis builds has the module already: enable it in any bundle.
+Elsewhere, import `inputs.neusis.homeModules.agent-harness` first.
 
 ---
 
@@ -47,17 +44,18 @@ any individual agent is fine if you only want the extras.
 ## 1. Shared directories
 
 These four options control the data shared across every enabled
-agent. Defaults point at the bundled assets next to the module
-(`./agents`, `./commands`, `./skills`, `./AGENTS.md`).
+agent. The directories default to the bundled assets next to the module
+(`./agents`, `./commands`, `./skills`). `agentsMd` has no default: the
+guidelines are yours to write, and without it no agent gets the file.
 
 ```nix
 neusis.agent-harness = {
   enable = true;
+  agentsMd = ./AGENTS.md;
   # Override any of these to swap in your own scaffold:
   # agentsDir   = ./my-agents;
   # commandsDir = ./my-commands;
   # skillsDir   = ./my-skills;
-  # agentsMd    = ./MY-AGENTS.md;
 };
 ```
 
@@ -82,11 +80,7 @@ neusis.agent-harness.tools.claude.enable = true;
 ```
 
 Enables `programs.claude-code` with the bundled
-`skillsDir`/`commandsDir`/`agentsDir` and a sensible default
-settings file (`acceptEdits` permissions, dark theme, no
-co-authored-by trailer).
-
-Override settings:
+`skillsDir`/`commandsDir`/`agentsDir`. No settings are made for you:
 
 ```nix
 neusis.agent-harness.tools.claude.settings = {
@@ -152,14 +146,13 @@ neusis.agent-harness.tools.opencode.settings = {
 neusis.agent-harness.tools.gemini.enable = true;
 ```
 
-Enables `programs.gemini-cli` with vim-mode + nvim editor +
-preview features. `context.GEMINI` is wired to the umbrella's
+Enables Gemini CLI. `context.GEMINI` is wired to the umbrella's
 `agentsMd`. The shared dirs are linked into `~/.gemini/{agents,commands,skills}`.
 
-Defaults:
+There are no default settings. For example:
 
 ```nix
-{
+neusis.agent-harness.tools.gemini.settings = {
   context.loadMemoryFromIncludeDirectories = true;
   general = {
     preferredEditor = "nvim";
@@ -169,15 +162,6 @@ Defaults:
   ide.enabled = true;
   privacy.usageStatisticsEnabled = false;
   security.auth.selectedType = "oauth-personal";
-}
-```
-
-Override:
-
-```nix
-neusis.agent-harness.tools.gemini.settings = {
-  general.vimMode = false;
-  privacy.usageStatisticsEnabled = true;
 };
 ```
 
@@ -199,10 +183,10 @@ config files directly via `home.file`:
 - `~/.pi/agent/settings.json` ← `cfg.tools.pi.settings` (JSON-encoded)
 - `~/.pi/agent/models.json` ← `cfg.tools.pi.models` (JSON-encoded)
 
-Defaults (full set in the module source):
+Both are empty until you set them. For example, with a local LLM gateway:
 
 ```nix
-settings = {
+neusis.agent-harness.tools.pi.settings = {
   defaultThinkingLevel = "medium";
   theme = "dark";
   compaction = {
@@ -210,10 +194,9 @@ settings = {
     reserveTokens = 16384;
     keepRecentTokens = 20000;
   };
-  # … retry, warnings, packages
 };
 
-models = {
+neusis.agent-harness.tools.pi.models = {
   providers.lmstudio = {
     baseUrl = "http://localhost:1234/v1";
     api = "openai-completions";
@@ -221,13 +204,6 @@ models = {
     models = [ { id = "google/gemma-4-e4b"; input = [ "text" "image" ]; } ];
   };
 };
-```
-
-Point pi at a different local LLM gateway:
-
-```nix
-neusis.agent-harness.tools.pi.models.providers.lmstudio.baseUrl =
-  "http://devbox.local:9876/v1";
 ```
 
 ---
@@ -248,13 +224,6 @@ instead, matching the variable name.
 ## Putting it all together
 
 ```nix
-imports = [
-  self.homeModules.supercharged-git
-  self.homeModules.supercharged-shell
-  self.homeModules.terminal-velocity
-  self.homeModules.agent-harness
-];
-
 neusis.agent-harness = {
   enable = true;
   tools = {
@@ -332,7 +301,6 @@ keep that in mind when granting them filesystem-level tools.
   Treat it as starting material; create your own under
   `skills/<name>/` and they'll get picked up the same way (every
   enabled agent links the whole `skillsDir`).
-- `AGENTS.md` is intentionally short (~60 lines of behavioral
-  rules). Extend it before sharing the umbrella across team
-  members — agent quality is dominated by the prompt, not the
-  binary.
+- Write an `AGENTS.md` of your own for `agentsMd` before sharing the
+  umbrella across team members: agent quality is dominated by the
+  prompt, not the binary.

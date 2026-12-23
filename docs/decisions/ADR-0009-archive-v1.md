@@ -1,6 +1,6 @@
 # ADR-0009: The v1 tree is archived (v1 branch and tag, old_modules/ kept verbatim and buildable), not deleted
 
-Status: accepted
+Status: accepted; superseded in part by ADR-0050
 Date: 2026-10-06
 Backfilled: 2026-11-03, from `porting.md` (2026-10-06 *merge prep*) and
 `old_modules/README.md`.
