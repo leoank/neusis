@@ -35,7 +35,6 @@
           expr = builtins.attrNames self.neusis.features.darwin;
           expected = [
             "defaults"
-            "linux-builder"
             "nix-homebrew"
             "sandhi" # users/ank/services/sandhi.nix
             "setup-keyboard"

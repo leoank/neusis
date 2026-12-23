@@ -15,7 +15,7 @@
 #   neusis.secrets = { enable = true; hostPubkey = …; masterIdentities = …; };
 #
 # Both current hosts are builder AND consumer, so this enables both; each
-# host drops itself from its own builder list (build-client.excludeLocalhost).
+# host drops itself from its own builder list (builds.client.excludeLocalhost).
 { self, ... }:
 {
   flake.neusis.features.agnostic.distributed-builds =
@@ -24,17 +24,14 @@
       ...
     }:
     {
-      imports = [
-        self.systemModules.build-server
-        self.systemModules.build-client
-      ];
+      imports = [ self.systemModules.builds ];
 
-      neusis.services.build-server = {
+      neusis.builds.server = {
         enable = true;
         authorizedKeyFiles = [ ../../secrets/common/remote-build.pub ];
       };
 
-      neusis.services.build-client = {
+      neusis.builds.client = {
         enable = true;
         builders = self.neusis.registry.builders.anklab;
         # private key delivered by agenix (the remoteBuildKey secret,

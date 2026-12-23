@@ -467,7 +467,7 @@ let
                 `systems`, `maxJobs`, `speedFactor`,
                 `supportedFeatures`, `mandatoryFeatures`,
                 `hostPubkey`). Consumed by
-                `features.agnostic.build-client`, which drops the local
+                `neusis.builds.client`, which drops the local
                 host and turns the rest into `nix.buildMachines`.
               '';
             };

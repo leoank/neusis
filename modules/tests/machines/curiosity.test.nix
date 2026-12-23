@@ -248,8 +248,8 @@
 
         test-serves-builds-but-keeps-its-own-local = {
           expr = {
-            server = cfg.neusis.services.build-server.enable;
-            client = cfg.neusis.services.build-client.enable;
+            server = cfg.neusis.builds.server.enable;
+            client = cfg.neusis.builds.client.enable;
             distributed = cfg.nix.distributedBuilds;
             buildMachines = cfg.nix.buildMachines;
           };

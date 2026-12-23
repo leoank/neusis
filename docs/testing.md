@@ -335,7 +335,7 @@ the same agnostic modules on their NixOS side here.
   (`modules/secrets/common/remote-build.pub`) must be in `ank`'s
   `authorized_keys` on each builder.
 - **Locally from a Mac without them**: there is no local Linux builder
-  any more (`features.darwin.linux-builder` exists but rogue stopped
+  any more (`neusis.builds.linux-builder` exists but rogue stopped
   importing it on 2026-10-17 — the VM reserved 24 GB). `nix.linux-builder`
   can be re-enabled per host for offline work; inside that VM QEMU falls
   back to software emulation (minutes per test).

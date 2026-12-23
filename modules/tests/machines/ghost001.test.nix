@@ -173,7 +173,7 @@
               "runxiTsClientId"
               "leoankTsClientId"
             ];
-            buildServer = cfg.neusis.services.build-server.enable;
+            buildServer = cfg.neusis.builds.server.enable;
             # offloads to the lab builders, never to itself
             buildsOffloadTo = map (b: b.hostName) (t.seededBuilders cfg);
             sshd = cfg.services.openssh.enable;

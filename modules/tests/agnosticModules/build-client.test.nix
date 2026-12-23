@@ -1,4 +1,4 @@
-# Tests for flake.systemModules.build-client: builder specs become
+# Tests for flake.systemModules.builds: builder specs become
 # nix.buildMachines entries (minus the local host) with pinned host keys.
 { self, ... }:
 {
@@ -9,7 +9,7 @@
       f = t.fixtures;
 
       client = extra: {
-        neusis.services.build-client = {
+        neusis.builds.client = {
           enable = true;
           builders = f.builders;
         }
@@ -21,7 +21,7 @@
         extra:
         t.evalDarwin {
           modules = [
-            self.darwinModules.build-client
+            self.darwinModules.builds
             { networking.hostName = "fixture"; }
             (client extra)
           ];
@@ -30,7 +30,7 @@
         extra:
         t.evalNixos {
           modules = [
-            self.nixosModules.build-client
+            self.nixosModules.builds
             { networking.hostName = "fixture"; }
             (client extra)
           ];
@@ -214,7 +214,7 @@
         test-disabled-adds-no-builders = {
           expr =
             let
-              cfg = t.evalDarwin { modules = [ self.darwinModules.build-client ]; };
+              cfg = t.evalDarwin { modules = [ self.darwinModules.builds ]; };
             in
             {
               machines = cfg.nix.buildMachines;

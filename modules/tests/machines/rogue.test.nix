@@ -92,7 +92,7 @@
           expr = {
             linuxBuilder = cfg.nix.linux-builder.enable;
             kanata = cfg.neusis.kanata.enable;
-            buildServer = cfg.neusis.services.build-server.enable;
+            buildServer = cfg.neusis.builds.server.enable;
             buildsOffloadTo = map (b: b.hostName) (t.seededBuilders cfg);
             # anklab_mesh: nix-darwin's tailscaled with the runxi (default), leoank
             # and shntnu profiles, in place of the Tailscale app

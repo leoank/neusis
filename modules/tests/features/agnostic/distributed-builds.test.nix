@@ -39,11 +39,11 @@
       tests.feature-distributed-builds = {
         test-rogue-serves-and-offloads-to-the-linux-builders = {
           expr = {
-            server = rogue.neusis.services.build-server.enable;
-            serverKeyFiles = map baseNameOf rogue.neusis.services.build-server.authorizedKeyFiles;
+            server = rogue.neusis.builds.server.enable;
+            serverKeyFiles = map baseNameOf rogue.neusis.builds.server.authorizedKeyFiles;
             buildUser = builtins.elem "nixremote" rogue.users.knownUsers;
             trusted = builtins.elem "nixremote" rogue.nix.settings.trusted-users;
-            client = rogue.neusis.services.build-client.enable;
+            client = rogue.neusis.builds.client.enable;
             # in the runtime file (`neusis builders`), seeded from the registry
             machines = map (m: m.hostName) (t.seededBuilders rogue);
             sshKey = lib.unique (map (m: m.sshKey) (t.seededBuilders rogue));

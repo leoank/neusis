@@ -6,17 +6,17 @@
 # truth; the builder-specific parameters (maxJobs, speedFactor, feature
 # sets) live here because they're per-builder policy, not machine facts.
 #
-# Consumed by `features/agnostic/build-client.nix`, which turns this list
+# Consumed by `neusis.builds.client`, which turns this list
 # into `nix.buildMachines` on each host (excluding the host itself).
 #
 # `sshUser` must match the build user created by
-# `features/agnostic/build-server.nix` on the builder.
+# `neusis.builds.server` on the builder.
 { self, ... }:
 let
   m = self.neusis.machines;
 in
 {
-  # Builders every anklab host offers to its peers (build-client drops the
+  # Builders every anklab host offers to its peers (neusis.builds.client drops the
   # entry matching its own hostname).
   flake.neusis.registry.builders.anklab = [
     {

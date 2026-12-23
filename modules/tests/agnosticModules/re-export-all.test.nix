@@ -13,8 +13,7 @@
           expr = system;
           expected = [
             "auto-update"
-            "build-client"
-            "build-server"
+            "builds"
             "cache"
             "hm-system-init"
             "kanata"

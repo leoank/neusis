@@ -43,8 +43,8 @@
           name = "vm-build-cluster";
 
           nodes.server = {
-            imports = [ self.nixosModules.build-server ];
-            neusis.services.build-server = {
+            imports = [ self.nixosModules.builds ];
+            neusis.builds.server = {
               enable = true;
               authorizedKeyFiles = [ (vm + "/build_key.pub") ];
             };
@@ -63,8 +63,8 @@
           };
 
           nodes.client = {
-            imports = [ self.nixosModules.build-client ];
-            neusis.services.build-client = {
+            imports = [ self.nixosModules.builds ];
+            neusis.builds.client = {
               enable = true;
               builders = [ serverBuilder ];
             };
@@ -73,8 +73,8 @@
           };
 
           nodes.runtime = {
-            imports = [ self.nixosModules.build-client ];
-            neusis.services.build-client = {
+            imports = [ self.nixosModules.builds ];
+            neusis.builds.client = {
               enable = true;
               builders = [ serverBuilder ];
               runtimeFile = "/etc/nix/builders";

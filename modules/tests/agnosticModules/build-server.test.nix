@@ -1,4 +1,4 @@
-# Tests for flake.systemModules.build-server: a dedicated, nix-trusted
+# Tests for flake.systemModules.builds: a dedicated, nix-trusted
 # build user with the shared build public key, on NixOS and nix-darwin.
 { self, ... }:
 {
@@ -9,7 +9,7 @@
       f = t.fixtures;
 
       server = extra: {
-        neusis.services.build-server = {
+        neusis.builds.server = {
           enable = true;
           authorizedKeys = [ f.hostPubkey ];
           authorizedKeyFiles = [ ../_fixtures/placeholder.age ];
@@ -17,12 +17,12 @@
         // extra;
       };
 
-      darwinWith = extra: t.evalDarwin { modules = [ self.darwinModules.build-server (server extra) ]; };
+      darwinWith = extra: t.evalDarwin { modules = [ self.darwinModules.builds (server extra) ]; };
       nixosWith =
         extra:
         t.evalNixos {
           modules = [
-            self.nixosModules.build-server
+            self.nixosModules.builds
             f.nixosBase
             (server extra)
           ];
@@ -99,8 +99,8 @@
         test-disabled-creates-no-user = {
           expr =
             let
-              darwinOff = t.evalDarwin { modules = [ self.darwinModules.build-server ]; };
-              nixosOff = t.evalNixos { modules = [ self.nixosModules.build-server ]; };
+              darwinOff = t.evalDarwin { modules = [ self.darwinModules.builds ]; };
+              nixosOff = t.evalNixos { modules = [ self.nixosModules.builds ]; };
             in
             {
               darwinUser = darwinOff.users.users ? nixremote;

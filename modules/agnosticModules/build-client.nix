@@ -1,11 +1,10 @@
 # Distributed builds — CONSUMER side (agnostic module).
 #
-# Re-exported to `self.nixosModules.build-client` and
-# `self.darwinModules.build-client`. Import it on any machine that should
-# offload builds, then configure via `neusis.services.build-client`:
+# Part of `nixosModules.builds` and `darwinModules.builds`. Import it on any machine that should
+# offload builds, then configure via `neusis.builds.client`:
 #
-#   imports = [ self.darwinModules.build-client ];
-#   neusis.services.build-client = {
+#   imports = [ self.darwinModules.builds ];
+#   neusis.builds.client = {
 #     enable   = true;
 #     builders = self.neusis.registry.builders.anklab;   # or any list
 #     sshKey   = config.age.secrets.remoteBuildKey.path;
@@ -31,7 +30,7 @@
 # `/etc/nix/builders.default` for `neusis builders reset`; later switches leave it alone.
 { ... }:
 {
-  flake.systemModules.build-client =
+  flake.systemModules.builds =
     {
       config,
       lib,
@@ -39,7 +38,7 @@
       ...
     }:
     let
-      cfg = config.neusis.services.build-client;
+      cfg = config.neusis.builds.client;
       host = config.networking.hostName;
       keep =
         b:
@@ -84,7 +83,7 @@
       '';
     in
     {
-      options.neusis.services.build-client = {
+      options.neusis.builds.client = {
         enable = lib.mkEnableOption "nix distributed-builds consumer side";
 
         builders = lib.mkOption {

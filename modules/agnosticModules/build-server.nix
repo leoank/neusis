@@ -1,11 +1,10 @@
 # Distributed builds — SERVING side (agnostic module).
 #
-# Re-exported to `self.nixosModules.build-server` and
-# `self.darwinModules.build-server`. Import it on any machine that should
-# act as a remote builder, then configure via `neusis.services.build-server`:
+# Part of `nixosModules.builds` and `darwinModules.builds`. Import it on any machine that should
+# act as a remote builder, then configure via `neusis.builds.server`:
 #
-#   imports = [ self.darwinModules.build-server ];
-#   neusis.services.build-server = {
+#   imports = [ self.darwinModules.builds ];
+#   neusis.builds.server = {
 #     enable = true;
 #     authorizedKeyFiles = [ ../secrets/common/remote-build.pub ];
 #   };
@@ -15,7 +14,7 @@
 # flake-level data required, so it's reusable on its own.
 { ... }:
 {
-  flake.systemModules.build-server =
+  flake.systemModules.builds =
     {
       config,
       _class,
@@ -23,7 +22,7 @@
       ...
     }:
     let
-      cfg = config.neusis.services.build-server;
+      cfg = config.neusis.builds.server;
 
       # `users.knownUsers` exists only on nix-darwin, `isSystemUser` only on
       # NixOS, and `optionalAttrs` must omit the foreign keys entirely.
@@ -31,7 +30,7 @@
       isLinux = _class == "nixos";
     in
     {
-      options.neusis.services.build-server = {
+      options.neusis.builds.server = {
         enable = lib.mkEnableOption "nix distributed-builds serving side (dedicated build user)";
 
         user = lib.mkOption {
