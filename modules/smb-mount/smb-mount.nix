@@ -89,8 +89,8 @@
               type = lib.types.bool;
               default = false;
               description = ''
-                Darwin: no agent keeping the share mounted; `smb-<name> mount|umount|status` on
-                PATH mounts and unmounts it by hand.
+                Darwin: no agent keeping the share mounted; `neusis smb <name> mount|umount|status`
+                mounts and unmounts it by hand.
               '';
             };
             url = lib.mkOption {
