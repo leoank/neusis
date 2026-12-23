@@ -2,6 +2,34 @@
 # capability and brings the core.
 { self, ... }:
 {
+  # T2: `neusis` lists every extension that is a package, with the first line of its help, and none
+  # of them fails to answer. (`neusis smb` is made from a machine's shares.)
+  perSystem =
+    { pkgs, config, ... }:
+    {
+      checks.run-neusis-extensions =
+        pkgs.runCommand "run-neusis-extensions"
+          {
+            nativeBuildInputs = [
+              config.packages.neusis
+              config.packages.neusis-builders
+              config.packages.neusis-machine
+              config.packages.neusis-notify
+              config.packages.neusis-ts
+              config.packages.neusis-update
+            ];
+          }
+          ''
+            export HOME=$TMPDIR
+            neusis | tee listing
+            for name in builders machine notify ts update; do
+              grep -E "^  neusis $name +[A-Z]" listing
+            done
+            if grep "does not answer" listing; then exit 1; fi
+            touch $out
+          '';
+    };
+
   tests =
     { t, ... }:
     {

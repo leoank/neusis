@@ -168,7 +168,7 @@ jobs:
           diagnostic-endpoint: ""
           extra-conf: |
             access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
-      - run: nix build --no-link .#checks.x86_64-linux.pkg-neusis .#checks.x86_64-linux.pkg-neusis-builders .#checks.x86_64-linux.pkg-neusis-machine .#checks.x86_64-linux.pkg-gclb .#checks.x86_64-linux.run-access-cedar .#checks.x86_64-linux.run-fleet-diff .#checks.x86_64-linux.run-neusis-update-promote .#checks.x86_64-linux.run-neusis-update-check .#checks.x86_64-linux.run-neusis-update-follow
+      - run: nix build --no-link .#checks.x86_64-linux.pkg-neusis .#checks.x86_64-linux.pkg-neusis-builders .#checks.x86_64-linux.pkg-neusis-machine .#checks.x86_64-linux.pkg-gclb .#checks.x86_64-linux.run-access-cedar .#checks.x86_64-linux.run-fleet-diff .#checks.x86_64-linux.run-neusis-extensions .#checks.x86_64-linux.run-neusis-update-promote .#checks.x86_64-linux.run-neusis-update-check .#checks.x86_64-linux.run-neusis-update-follow
       - name: kalam-zero on Neovim 0.8, 0.9, 0.10, 0.11 and 0.12
         run: >-
           nix build --no-link -L

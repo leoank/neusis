@@ -347,7 +347,10 @@
 
         (lib.mkIf cfg.enable {
           neusis.cli.enable = true;
-          environment.systemPackages = [ self.packages.${system}.neusis-update ];
+          environment.systemPackages = [
+            self.packages.${system}.neusis-update
+          ]
+          ++ lib.optional (cfg.notify.environmentFile != null) self.packages.${system}.neusis-notify;
         })
 
         # comin's root daemon lacks macOS's App Management, so home-manager's check for it
