@@ -112,9 +112,8 @@ let
       role: map (mkUser role) (lib.concatMap (r: r.${pluralOf role} or [ ]) userRegistries)
     ) roleOrder;
 
-  # The home-manager wiring modules for one system. Returns the
-  # platform-correct home-manager flake module, the agnostic
-  # `hm-system-init` re-export, and its enable+config. Empty list when
+  # The home-manager wiring modules for one system: the `hm-system-init`
+  # module, which brings home-manager's own, and its enable+config. Empty list when
   # there are no user registries (nothing to wire).
   mkHmInitModules =
     {
@@ -125,15 +124,9 @@ let
       isDarwin = platform == "darwin";
     in
     lib.optionals (userRegistries != [ ]) [
-      (
-        if isDarwin then
-          inputs.home-manager.darwinModules.home-manager
-        else
-          inputs.home-manager.nixosModules.home-manager
-      )
       (if isDarwin then self.darwinModules.hm-system-init else self.nixosModules.hm-system-init)
       {
-        neusis.services.hm-system-init = {
+        neusis.hm-system-init = {
           enable = true;
           inherit userRegistries;
         };

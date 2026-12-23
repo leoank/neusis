@@ -12,7 +12,7 @@
 # consumers import — and they have no `flake-file` option. neusis's own
 # `home-manager` input is declared in `homeModules/home-manager.nix`;
 # downstream consumers declare their own `home-manager` input directly.
-{ ... }:
+{ inputs, ... }:
 {
   flake.systemModules.hm-system-init =
     {
@@ -25,15 +25,7 @@
     }:
     with lib;
     let
-      cfg = config.neusis.services.hm-system-init;
-
-      # NOTE: this module deliberately does NOT import home-manager's
-      # nixos/darwin flake module — that's platform-specific and reading
-      # `pkgs.stdenv.hostPlatform.isDarwin` here (or any config-derived value) inside
-      # `imports` produces an infinite recursion. The platform-correct
-      # home-manager module is added by `mkNeusisOS`/`mkNeusisDarwinOS`
-      # before this one, so `home-manager.users.<name>` is already a
-      # known option by the time `config` below is evaluated.
+      cfg = config.neusis.hm-system-init;
 
       # Flatten admin/regular/locked/guest lists into a single user list.
       allUsersFromRegistry =
@@ -55,7 +47,9 @@
       hmUsers = listToAttrs (filter (e: e != null) (map mkHmEntry allUsers));
     in
     {
-      options.neusis.services.hm-system-init = {
+      imports = [ inputs.home-manager."${_class}Modules".home-manager ];
+
+      options.neusis.hm-system-init = {
         enable = mkEnableOption "neusis-managed home manager system integration";
         userRegistries = mkOption {
           type = types.listOf types.attrs;

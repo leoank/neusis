@@ -1,7 +1,7 @@
 # Tests for flake.systemModules.hm-system-init: it turns user registries
 # into `home-manager.users.<name>` entries from each user's
 # machineToBundlesMap.<hostname>, on NixOS and nix-darwin alike.
-{ self, inputs, ... }:
+{ self, ... }:
 {
   perSystem =
     { lib, ... }:
@@ -10,7 +10,7 @@
       f = t.fixtures;
 
       init = extra: {
-        neusis.services.hm-system-init = {
+        neusis.hm-system-init = {
           enable = true;
           userRegistries = [ f.lab ];
         }
@@ -18,7 +18,6 @@
       };
 
       darwinModules = extra: [
-        inputs.home-manager.darwinModules.home-manager
         self.darwinModules.hm-system-init
         { users.users = lib.genAttrs [ "alice" "bob" ] (u: { home = "/Users/${u}"; }); }
         { networking.hostName = "fixture-darwin"; }
@@ -26,7 +25,6 @@
       ];
 
       nixosModules = extra: [
-        inputs.home-manager.nixosModules.home-manager
         self.nixosModules.hm-system-init
         f.nixosBase
         { users.users = lib.genAttrs [ "alice" "bob" ] (_: { isNormalUser = true; }); }
