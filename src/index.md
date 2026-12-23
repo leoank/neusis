@@ -24,8 +24,8 @@ It ships:
   nothing until you enable it.
 - **A test harness**, the one neusis uses for itself.
 - **The `neusis` CLI**, a wizard that scaffolds a fleet repo and adds
-  machines, users, labs and secrets to it. Its current release still writes
-  an [older schema](guide/quickstart.md).
+  machines, users, labs, modules and secrets to it, and the commands a
+  machine's own capabilities bring.
 
 neusis is also its author's own fleet config. The same flake that exports
 the library builds those machines.

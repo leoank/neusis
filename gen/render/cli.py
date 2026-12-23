@@ -29,6 +29,8 @@ def _render(ctx: Context, cmd: dict) -> Entry:
     lines = [f"# {cmd['path']}", "", cmd["short"], ""]
     if cmd["long"]:
         lines += [md.prose(cmd["long"]), ""]
+    if cmd.get("help"):  # not a Go program: its own words
+        lines += [md.code(cmd["help"].strip("\n"), "text"), ""]
     if cmd["runnable"]:
         lines += ["## Usage", "", md.code(cmd["use"], "sh"), ""]
     if cmd["aliases"]:

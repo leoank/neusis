@@ -55,7 +55,7 @@ def resolve(term: str, symbols: dict[str, str]) -> str | None:
             found = _wildcard(alias, symbols)
             if found:
                 return found
-    # `neusis init my-fleet --darwin` → the `neusis init` page.
+    # `neusis repo init my-fleet --darwin` → the `neusis repo init` page.
     words = term.split()
     if len(words) > 1 and words[0] == "neusis":
         for n in range(len(words) - 1, 1, -1):

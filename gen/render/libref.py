@@ -34,7 +34,7 @@ def _positions(ctx: Context) -> dict[str, dict[str, tuple[str, int]]]:
             for no, inner in enumerate(lines[start:], start=start + 1):
                 if inner == f"{indent}}};":
                     break
-                if d := re.match(rf"{indent}  (\w+) =", inner):
+                if d := re.match(rf"{indent}  (\w+)(?:\.\w+)* =", inner):
                     found[group][d[1]] = (rel, no)
                 elif d := re.match(rf"{indent}  inherit ([\w ]+);", inner):
                     found[group].update({n: (rel, at.get(n, no)) for n in d[1].split()})

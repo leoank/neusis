@@ -12,8 +12,10 @@
 
 ## Install the CLI
 
-The `neusis` CLI writes files and never needs Nix to run. It does call
-`nix` and `git` when they're available.
+The `neusis` CLI scaffolds a fleet's repository without needing Nix. It calls
+`nix` and `git` when they're available. Its other commands are extensions that
+come with the machines and the repository themselves: `neusis` alone lists the
+ones you have.
 
 Prebuilt binary (Linux and macOS, all architectures):
 
@@ -27,7 +29,7 @@ The script reads `NEUSIS_VERSION` (pin a release) and `NEUSIS_INSTALL_DIR`
 With Nix, run the CLI without installing it:
 
 ```sh
-nix run github:leoank/neusis#neusis -- init my-fleet
+nix run github:leoank/neusis#neusis -- repo init my-fleet
 ```
 
 Or install it into your profile:

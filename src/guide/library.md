@@ -54,7 +54,7 @@ darwin = {
 | Import | You get |
 |---|---|
 | `neusis.flakeModules.default` | the schema, the lib, and the configurations and checks built from your labs |
-| `neusis.flakeModules.testing` | the test harness: `tests` and `nix run .#neusis-test` |
+| `neusis.flakeModules.testing` | the test harness: `tests` and `neusis test` (`nix run .#neusis-test`) |
 | `neusis.flakeModules.agenix` | `agenix edit` and `agenix rekey` for your machines, see [Secrets](secrets.md) |
 | `neusis.flakeModules.terranix` | [terranix](https://terranix.org) stacks with neusis's defaults |
 
@@ -154,7 +154,7 @@ own have:
 }
 ```
 
-With `flakeModules.testing`, `nix run .#neusis-test` checks that every module
+With `flakeModules.testing`, `neusis test` (`nix run .#neusis-test`) checks that every module
 you list changes nothing until it is enabled. Cases of your own go in a
 flake-parts module that sets `tests`; the example has
 [one](https://github.com/leoank/neusis/blob/main/examples/minimal/modules/nightly-reboot/nightly-reboot.test.nix),
