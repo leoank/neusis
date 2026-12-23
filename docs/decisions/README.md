@@ -43,6 +43,21 @@ and never renumbered. ADR-0002 to ADR-0014 were backfilled on 2026-11-03 from
 | [ADR-0035](ADR-0035-attic-client-module-pushes-with-watch-store-on-nixos-and-post-build-hook-on-darwin.md) | An attic client module uses the lab's attic on spirit; pushes with watch-store on NixOS and a post-build-hook on darwin; supersedes part of ADR-0014 | accepted |
 | [ADR-0036](ADR-0036-lab-machines-share-builds-through-harmonia-and-attic-on-spirit-takes-pushes-from-outside.md) | The lab machines share builds through harmonia; attic on spirit takes pushes from outside; every cache secret made beforehand by a script, per-user tokens; supersedes part of ADR-0014 | accepted |
 | [ADR-0037](ADR-0037-stay-on-stable-releases-and-let-the-bot-move-the-pinned-refs.md) | The fleet stays on stable releases; the bot moves the inputs pinned to a release or a tag, on a branch of their own | proposed |
+| [ADR-0038](ADR-0038-neusis-is-a-library-the-fleet-lives-in-rebelfleet.md) | neusis is a library; the fleet moves to a repository of its own, rebelfleet | accepted |
+| [ADR-0039](ADR-0039-a-lab-owns-its-resources.md) | A lab owns its machines, access, deploy groups, signers, builders, tailnets and secrets, under `flake.neusis.labs` | accepted |
+| [ADR-0040](ADR-0040-laid-out-by-capability-with-tests-beside-the-code.md) | The library is laid out by capability, with tests beside the code | accepted |
+| [ADR-0041](ADR-0041-builders-import-every-module.md) | The builders import every neusis module; a module is inert until enabled, and a test holds that | accepted |
+| [ADR-0042](ADR-0042-access-is-a-model-in-cedars-terms.md) | Access is a model of users, permissions and machines with permits and forbids, in Cedar's terms, resolved in Nix and checked against cedar | accepted; the permission catalogue and the invariants are proposed |
+| [ADR-0043](ADR-0043-the-lib-is-three-layers.md) | The lib is three layers: queries, module lists, evaluators | accepted; the function names are proposed |
+| [ADR-0044](ADR-0044-a-module-picks-its-platform-parts-from-class.md) | A module picks its platform parts from `_class` and imports the upstream module it sits on | accepted |
+| [ADR-0045](ADR-0045-a-labs-wiring-is-option-defaults.md) | A lab's wiring is option defaults read from `neusis.lab` and `neusis.host`; features go | accepted |
+| [ADR-0046](ADR-0046-a-refactor-is-proven-by-equal-derivations.md) | A refactor step is proven by equal derivations, not argued | accepted |
+| [ADR-0047](ADR-0047-one-option-namespace-per-capability.md) | One option namespace per capability, `neusis.<capability>` | accepted |
+| [ADR-0048](ADR-0048-library-code-closes-over-its-own-flake.md) | Library code closes over its own flake, flakeModules take the neusis flake as an argument, and a consumer owns three pins | accepted |
+| [ADR-0049](ADR-0049-the-cli-is-a-core-with-extensions-on-path.md) | The CLI is a core that dispatches to `neusis-<name>` on `PATH`; a capability owns its extension, and doctor evaluates | accepted |
+| [ADR-0050](ADR-0050-v1-server-capabilities-are-ported-then-old-modules-goes.md) | v1's server capabilities are ported from the lab's repository, then `old_modules/` is removed | accepted |
+| [ADR-0051](ADR-0051-the-test-harness-a-file-is-its-cases.md) | The test harness: a file is its cases, groups are named by path, and `neusis test` selects what a change reaches | accepted |
+| [ADR-0052](ADR-0052-a-capability-can-be-grown-in-a-fleet.md) | A capability can be grown in a fleet and moved into the library, proven by equal derivations | accepted; the namespace rule is proposed |
 
 Each record:
 
