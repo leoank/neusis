@@ -53,7 +53,6 @@
         };
       };
       labs = two.neusis.lib.labs;
-      problemsOf = data: (t.eval.fleet data).neusis.lib.labs.problems;
     in
     {
       test-machines-carry-their-name-and-lab = {
@@ -189,30 +188,35 @@
       };
 
       test-problems-name-what-does-not-exist = {
-        expr = problemsOf {
-          labs.one = lab // {
-            access.bindings = [
-              {
-                users = [ "nobody" ];
-                role = "admin";
-              }
-            ];
-            builds.from = [ "three" ];
-            deployGroups.stable.after = "canary";
-            machines.a = machine { deployGroup = "nightly"; };
-          };
-        };
+        expr =
+          (t.eval.fleet {
+            labs.one = lab // {
+              access.bindings = [
+                {
+                  users = [ "nobody" ];
+                  role = "admin";
+                }
+              ];
+              builds.from = [ "three" ];
+              deployGroups.stable.after = "canary";
+              machines.a = machine { deployGroup = "nightly"; };
+            };
+          }).neusis.lib.labs.problemsIn
+            "one";
         expected = [
-          "lab `one`: deploy group `stable`: `after` names unknown group `canary`"
-          "lab `one`: `builds.from` names `three`, which is no lab"
-          "lab `one`: a binding names the user `nobody`, who is not in flake.neusis.users"
-          "lab `one`: a binding names the role `admin`, which the lab does not have"
-          "lab `one`: machine `a` follows the deploy group `nightly`, which the lab does not have"
+          "deploy group `stable`: `after` names unknown group `canary`"
+          "`builds.from` names `three`, which is no lab"
+          "a binding names the user `nobody`, who is not in flake.neusis.users"
+          "a binding names the role `admin`, which the lab does not have"
+          "machine `a` follows the deploy group `nightly`, which the lab does not have"
         ];
       };
 
       test-valid-labs-have-no-problems = {
-        expr = labs.problems;
+        expr = lib.concatMap labs.problemsIn [
+          "one"
+          "two"
+        ];
         expected = [ ];
       };
     };

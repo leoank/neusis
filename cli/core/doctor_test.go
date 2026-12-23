@@ -2,153 +2,58 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/leoank/neusis/cli/internal/doctor"
 )
 
-func TestDoctorCmdHelp(t *testing.T) {
-	root := newRootCmd()
-	var buf bytes.Buffer
-	root.SetOut(&buf)
-	root.SetErr(&buf)
-	root.SetArgs([]string{"repo", "doctor", "--help"})
-
-	if err := root.Execute(); err != nil {
-		t.Fatalf("doctor --help failed: %v", err)
-	}
-
-	out := buf.String()
-	if !strings.Contains(out, "health, convention drift") {
-		t.Errorf("expected doctor help to mention health, convention drift, got: %s", out)
-	}
-	if !strings.Contains(out, "--strict") || !strings.Contains(out, "--json") {
-		t.Errorf("expected doctor help to mention --strict and --json flags, got: %s", out)
-	}
-}
-
-func TestDoctorCmdHealthy(t *testing.T) {
-	dir := t.TempDir()
-
-	// Setup minimal healthy repo
-	mustWriteFile(t, filepath.Join(dir, "flake.nix"), `
-{
-  inputs.darwin.url = "github:lnl7/nix-darwin";
-  outputs = inputs: {};
-}
-`)
-	mustWriteFile(t, filepath.Join(dir, "flake.lock"), `{}`)
-	mustWriteFile(t, filepath.Join(dir, "modules", "systems.nix"), `{}`)
-	mustWriteFile(t, filepath.Join(dir, "modules", "registry", "home.nix"), `
-{
-  flake.neusis.registry.machines.home.nixos = [ ];
-  flake.neusis.registry.users.home.admins = [ ];
-  flake.neusis.registry.builders.home = [ ];
-}
-`)
+// runDoctor runs `neusis repo doctor` on dir, with the fleet's findings given.
+func runDoctor(t *testing.T, dir, findings string, args ...string) (string, error) {
+	t.Helper()
+	was := doctor.Evaluate
+	t.Cleanup(func() { doctor.Evaluate = was })
+	doctor.Evaluate = func(context.Context, string) ([]byte, error) { return []byte(findings), nil }
 
 	root := newRootCmd()
-	var buf bytes.Buffer
-	root.SetOut(&buf)
-	root.SetErr(&buf)
-	root.SetArgs([]string{"repo", "doctor", dir})
-
-	if err := root.Execute(); err != nil {
-		t.Fatalf("expected doctor on healthy repo to pass, got: %v\nOutput: %s", err, buf.String())
-	}
-
-	out := buf.String()
-	if !strings.Contains(out, "Result: Repository is healthy.") {
-		t.Errorf("expected output to report healthy, got: %s", out)
-	}
-}
-
-func TestDoctorCmdJSON(t *testing.T) {
-	dir := t.TempDir()
-
-	mustWriteFile(t, filepath.Join(dir, "flake.nix"), `{}`)
-	mustWriteFile(t, filepath.Join(dir, "modules", "systems.nix"), `{}`)
-	mustWriteFile(t, filepath.Join(dir, "modules", "registry", "home.nix"), `
-{
-  flake.neusis.registry.machines.home.nixos = [ ];
-  flake.neusis.registry.users.home.admins = [ ];
-  flake.neusis.registry.builders.home = [ ];
-}
-`)
-
-	root := newRootCmd()
-	var buf bytes.Buffer
-	root.SetOut(&buf)
-	root.SetErr(&buf)
-	root.SetArgs([]string{"repo", "doctor", dir, "--json"})
-
-	_ = root.Execute()
-
-	var data map[string]any
-	if err := json.Unmarshal(buf.Bytes(), &data); err != nil {
-		t.Fatalf("expected valid JSON output, got error %v; output: %s", err, buf.String())
-	}
-	if _, ok := data["repoRoot"]; !ok {
-		t.Errorf("expected 'repoRoot' in JSON output, got: %v", data)
-	}
-}
-
-func TestDoctorCmdFailsOnIssues(t *testing.T) {
-	dir := t.TempDir() // empty dir: missing flake.nix and modules/
-
-	root := newRootCmd()
-	var buf bytes.Buffer
-	root.SetOut(&buf)
-	root.SetErr(&buf)
-	root.SetArgs([]string{"repo", "doctor", dir})
-
+	var out bytes.Buffer
+	root.SetOut(&out)
+	root.SetErr(&out)
+	root.SetArgs(append([]string{"repo", "doctor", dir}, args...))
 	err := root.Execute()
-	if err == nil {
-		t.Fatal("expected doctor to fail on empty directory without flake.nix")
-	}
-
-	out := buf.String()
-	if !strings.Contains(out, "Missing flake.nix") {
-		t.Errorf("expected output to mention Missing flake.nix, got: %s", out)
-	}
+	return out.String(), err
 }
 
-func TestDoctorCmdStrict(t *testing.T) {
+func TestDoctorExitsByWhatItFinds(t *testing.T) {
 	dir := t.TempDir()
+	mustWriteFile(t, filepath.Join(dir, "flake.nix"), `{ }`)
+	warning := `[{"severity":"warning","where":"users.al","message":"has no home"}]`
 
-	mustWriteFile(t, filepath.Join(dir, "flake.nix"), `{}`)
-	mustWriteFile(t, filepath.Join(dir, "modules", "systems.nix"), `{}`)
-	// Notice: missing flake.lock triggers a warning
-	mustWriteFile(t, filepath.Join(dir, "modules", "registry", "home.nix"), `
-{
-  flake.neusis.registry.machines.home.nixos = [ ];
-  flake.neusis.registry.users.home.admins = [ ];
-  flake.neusis.registry.builders.home = [ ];
-}
-`)
-
-	// Non-strict: passes because there are no failures (only warnings)
-	rootNonStrict := newRootCmd()
-	var bufNonStrict bytes.Buffer
-	rootNonStrict.SetOut(&bufNonStrict)
-	rootNonStrict.SetErr(&bufNonStrict)
-	rootNonStrict.SetArgs([]string{"repo", "doctor", dir})
-
-	if err := rootNonStrict.Execute(); err != nil {
-		t.Fatalf("expected non-strict doctor to pass with only warnings, got: %v", err)
+	if out, err := runDoctor(t, dir, warning); err != nil || !strings.Contains(out, "has no home") {
+		t.Errorf("a warning fails: %v\n%s", err, out)
 	}
+	if out, err := runDoctor(t, dir, warning, "--strict"); err == nil {
+		t.Errorf("a warning passes --strict:\n%s", out)
+	}
+	if out, err := runDoctor(t, dir, strings.Replace(warning, "warning", "error", 1)); err == nil {
+		t.Errorf("an error passes:\n%s", out)
+	}
+	if out, err := runDoctor(t, t.TempDir(), "[]"); err == nil || !strings.Contains(out, "Missing flake.nix") {
+		t.Errorf("no flake: %v\n%s", err, out)
+	}
+}
 
-	// Strict: fails because of warning (missing flake.lock)
-	rootStrict := newRootCmd()
-	var bufStrict bytes.Buffer
-	rootStrict.SetOut(&bufStrict)
-	rootStrict.SetErr(&bufStrict)
-	rootStrict.SetArgs([]string{"repo", "doctor", dir, "--strict"})
-
-	if err := rootStrict.Execute(); err == nil {
-		t.Fatal("expected strict doctor to fail when warnings exist")
+func TestDoctorJSON(t *testing.T) {
+	dir := t.TempDir()
+	mustWriteFile(t, filepath.Join(dir, "flake.nix"), `{ }`)
+	out, err := runDoctor(t, dir, "[]", "--json")
+	var data map[string]any
+	if err != nil || json.Unmarshal([]byte(out), &data) != nil || data["repoRoot"] == nil {
+		t.Errorf("%v\n%s", err, out)
 	}
 }
 

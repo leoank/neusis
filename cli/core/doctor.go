@@ -17,18 +17,12 @@ func newDoctorCmd() *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:   "doctor [dir]",
-		Short: "Check the health and conventions of a neusis fleet repository",
-		Long: `Inspect a neusis fleet repository for health, convention drift, and common
-misconfigurations.
+		Short: "Say what is wrong with a fleet repository",
+		Long: `Say what is wrong with a fleet repository.
 
-Doctor checks:
-- Flake & Git hygiene (flake.nix, modules/, flake.lock, untracked .nix files).
-- Machines and registry enrollment (catches machines not in nixos/darwin configurations).
-- Darwin flake inputs for Darwin machines.
-- Users and registry enrollment, plus presence of declared SSH key files.
-- Registry completeness (machines, users, and builders seeding).
-- Platform guards in agnosticModules (systemd/launchd cross-platform safety).
-- Secrets infrastructure and agenix-rekey master identity setup.`,
+The labs, machines and users are checked by evaluating them (the flake's neusis.doctor):
+an error also stops the configurations from being built. Beside that: the tools on this
+machine, .nix files git does not know, and the age of the lock. Without Nix only those.`,
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			start := "."
@@ -50,7 +44,7 @@ Doctor checks:
 				root = start
 			}
 
-			report, err := doctor.Diagnose(root)
+			report, err := doctor.Diagnose(cmd.Context(), root)
 			if err != nil {
 				return fmt.Errorf("failed to diagnose repository: %w", err)
 			}

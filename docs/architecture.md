@@ -62,6 +62,8 @@ flowchart LR
 - `modules/core/`: the lib in three layers (ADR-0043). `_labs.nix` and `_access.nix` answer
   questions about the declared data, `_modules.nix` gives the module list of a machine or a
   home, `_build.nix` evaluates them and makes the flake's configurations and checks.
+  `_doctor.nix` is what is wrong with the data, `flake.neusis.doctor`: its errors stop the
+  configurations from being built, and `neusis repo doctor` shows the warnings too.
 - `modules/testing/`: the test harness (ADR-0051) and `fleet-diff`, which proves by
   derivation that a refactor changed nothing (ADR-0046). Tests sit beside what they test.
 - `flakeModules.{default,testing,agenix,terranix}`: what a consumer imports. Each takes the

@@ -124,29 +124,28 @@ in
           )
         }";
 
-    # What is wrong with the labs, as messages: checked before anything is built from them.
-    problems = lib.concatLists (
-      lib.mapAttrsToList (
-        name: l:
-        map (p: "lab `${name}`: ${p}") (
-          self.neusis.lib.autoUpdate.checkGroups (labs.deployGroups name)
-          ++ map (o: "`builds.from` names `${o}`, which is no lab") (
-            lib.filter (o: !(cfg.labs ? ${o})) l.builds.from
-          )
-          ++ self.neusis.lib.access.problems name
-          ++ lib.concatLists (
-            lib.mapAttrsToList (
-              host: m:
-              lib.optional (
-                m.deployGroup != null && !(l.deployGroups ? ${m.deployGroup})
-              ) "machine `${host}` follows the deploy group `${m.deployGroup}`, which the lab does not have"
-            ) l.machines
-          )
-          ++ lib.optional (
-            lib.count (t: t.default) (lib.attrValues l.tailnets) > 1
-          ) "more than one tailnet is the default"
-        )
-      ) cfg.labs
-    );
+    # What contradicts itself in a lab, as messages. With the rest that is wrong with the flake
+    # they are `flake.neusis.doctor` (_doctor.nix), checked before anything is built.
+    problemsIn =
+      name:
+      let
+        l = cfg.labs.${name};
+      in
+      self.neusis.lib.autoUpdate.checkGroups (labs.deployGroups name)
+      ++ map (o: "`builds.from` names `${o}`, which is no lab") (
+        lib.filter (o: !(cfg.labs ? ${o})) l.builds.from
+      )
+      ++ self.neusis.lib.access.problems name
+      ++ lib.concatLists (
+        lib.mapAttrsToList (
+          host: m:
+          lib.optional (
+            m.deployGroup != null && !(l.deployGroups ? ${m.deployGroup})
+          ) "machine `${host}` follows the deploy group `${m.deployGroup}`, which the lab does not have"
+        ) l.machines
+      )
+      ++ lib.optional (
+        lib.count (t: t.default) (lib.attrValues l.tailnets) > 1
+      ) "more than one tailnet is the default";
   };
 }

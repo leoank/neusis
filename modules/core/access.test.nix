@@ -17,7 +17,7 @@
           inherit (f) users;
           labs.lab = lib.recursiveUpdate f.lab change;
         };
-      problems = change: (labWith { access = change; }).neusis.lib.labs.problems;
+      problems = change: (labWith { access = change; }).neusis.lib.labs.problemsIn "lab";
       failures = change: t.failedAssertions (labWith change).nixosConfigurations.fixture.config;
     in
     {
@@ -160,10 +160,10 @@
           ];
         };
         expected = [
-          "lab `lab`: a binding names the user `dave`, who is not in flake.neusis.users"
-          "lab `lab`: a binding names the machine `nowhere`, which the lab does not have"
-          "lab `lab`: a binding names the role `root`, which the lab does not have"
-          "lab `lab`: a forbid names the permission `fly`, which no role of the lab has"
+          "a binding names the user `dave`, who is not in flake.neusis.users"
+          "a binding names the machine `nowhere`, which the lab does not have"
+          "a binding names the role `root`, which the lab does not have"
+          "a forbid names the permission `fly`, which no role of the lab has"
         ];
       };
 
@@ -268,10 +268,11 @@
                 }
               ];
             };
-          }).neusis.lib.labs.problems;
+          }).neusis.lib.labs.problemsIn
+            "lab";
         expected = [
-          "lab `lab`: the users `alice` and `guest` are one account, `alice`, on `fixture`"
-          "lab `lab`: the users `alice` and `guest` are one account, `alice`, on `fixture-darwin`"
+          "the users `alice` and `guest` are one account, `alice`, on `fixture`"
+          "the users `alice` and `guest` are one account, `alice`, on `fixture-darwin`"
         ];
       };
     };
