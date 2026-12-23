@@ -233,11 +233,10 @@
             };
             withKeys =
               change:
-              t.failedAssertions
-                (t.eval.fleet {
-                  users = lib.mapAttrs (_: u: u // { sshKeys = [ f.placeholder ]; }) f.users;
-                  labs.lab = lib.recursiveUpdate f.lab change;
-                }).nixosConfigurations.fixture.config;
+              (t.eval.fleet {
+                users = lib.mapAttrs (_: u: u // { sshKeys = [ f.placeholder ]; }) f.users;
+                labs.lab = lib.recursiveUpdate f.lab change;
+              }).nixosConfigurations.fixture.config.warnings;
           in
           {
             asks = withKeys (keysOnly true);
@@ -245,7 +244,7 @@
           };
         expected = {
           asks = [
-            "neusis: `sudo` on `fixture` asks for a password, and no administrator has one: alice. Give the lab `lab` a `secrets.initialHashedPassword`, or set `security.sudo.wheelNeedsPassword = false` there"
+            "neusis: `sudo` on `fixture` asks for a password, and neusis gives no administrator one: alice. On a new machine nobody reaches root, unless by another way. The lab `lab` can set `secrets.initialHashedPassword`"
           ];
           askingNobody = [ ];
         };

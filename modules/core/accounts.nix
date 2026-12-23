@@ -120,17 +120,21 @@
               assertion = _class == "darwin" || noWayIn == [ ];
               message = "neusis: `login` on `${host.name}` without a way in: ${names noWayIn}. Give them `sshKeys`, or the lab `${lab.name}` a `secrets.initialHashedPassword`";
             }
-          ]
-          ++ lib.optional (_class == "nixos") {
-            assertion =
-              administrators == [ ]
-              || noWayIn != [ ]
-              || !config.security.sudo.wheelNeedsPassword
-              || lib.any passwordFor administrators;
-            message = "neusis: `sudo` on `${host.name}` asks for a password, and no administrator has one: ${names administrators}. Give the lab `${lab.name}` a `secrets.initialHashedPassword`, or set `security.sudo.wheelNeedsPassword = false` there";
-          };
+          ];
+          # a warning, since there are other ways to root than sudo's password: doas, a rule for
+          # one user, a key for root
           warnings =
-            lib.optional (
+            lib.optional
+              (
+                _class == "nixos"
+                && administrators != [ ]
+                && noWayIn == [ ]
+                && config.security.sudo.enable
+                && config.security.sudo.wheelNeedsPassword
+                && !(lib.any passwordFor administrators)
+              )
+              "neusis: `sudo` on `${host.name}` asks for a password, and neusis gives no administrator one: ${names administrators}. On a new machine nobody reaches root, unless by another way. The lab `${lab.name}` can set `secrets.initialHashedPassword`"
+            ++ lib.optional (
               lockedOut != [ ]
             ) "neusis: on `${host.name}` a forbid keeps an administrator from logging in: ${names lockedOut}"
             ++
