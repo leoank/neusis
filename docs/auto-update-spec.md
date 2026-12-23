@@ -165,15 +165,19 @@ hold:
 
 1. **Shared gates** passed on `C`: T0, T1, T2 packages, T3 VM tests, and
    `check-flake-file`.
-2. **Group gate** passed on `C`: every member's system check, plus its
-   home checks if any, built in CI (§7).
+2. **Group gate** passed on `C`: the system check of every member in CI,
+   plus its home checks if any, was built (§7), and so were those of the
+   groups that trail this one: they move later to a commit because this
+   one ran it. A lab whose groups have `ci = false` waits for the shared
+   gates alone.
 3. **The head is signed by an allowed signer.** CI runs `git
    verify-commit` with the same file comin uses (§5).
 4. `deploy/<group>` **fast-forwards** to `C` (`main` is linear).
 5. If `after` is set: `C` (or a descendant) has been the head of the
    `after` group for at least `soakHours`. A scheduled `promote.yml`
    (hourly) re-checks soak-gated groups.
-6. The group isn't listed in the repo variable `DEPLOY_HOLD`.
+6. The group isn't listed, as `<lab>/<group>`, in the repo variable
+   `DEPLOY_HOLD`.
 
 A group that fails a gate stays at its last good commit and alerts
 (§6.4). Rollback is a **revert on `main`** that flows through the gates.
@@ -185,7 +189,7 @@ these rules for every group, `after` chains first, so a group with no
 soak follows its `after` group in the same run. It verifies with the
 signers of the group's *current* head (what its hosts will check), or
 of the candidate when the branch doesn't exist yet. Each promotion is
-recorded as a git note on `refs/notes/neusis-deploy` (`<group>
+recorded as a git note on `refs/notes/neusis-deploy` (`<lab>/<group>
 <epoch>`), which is where soak times come from: a group with `after`
 moves to the newest commit its `after` group reached at least
 `soakHours` ago. Keeping the clock in git makes the rules testable
@@ -273,8 +277,9 @@ re-runs quickly, because the Linux closures substitute from attic.
 
 The system matrix comes from the registry (`nix eval --json` over the
 deploy groups), so enrolling a machine needs no YAML change. Promotion
-reads the overall result: one red gate holds every group that follows
-`main`. The Mac job gates too (since 2026-10-30, §7.2).
+reads two outputs: `tests`, which holds every group that follows `main`
+when it is red, and `built`, the hosts that were built, which holds only
+the groups that wait for a host missing from it. The Mac job gates too (since 2026-10-30, §7.2).
 
 ### 6.4 Alerts: email and a GitHub issue; ntfy in phase 2
 

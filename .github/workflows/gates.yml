@@ -23,6 +23,14 @@ on:
         description: Commit to gate (default the triggering one).
         type: string
         default: ""
+    # For `neusis update promote`, which decides group by group (lib.labs.promotionPlan)
+    outputs:
+      tests:
+        description: Whether the test ladder passed, `true` or `false`.
+        value: ${{ jobs.verdict.outputs.tests }}
+      built:
+        description: The hosts whose system and homes were built, space-separated.
+        value: ${{ jobs.verdict.outputs.built }}
   workflow_dispatch:
     inputs:
       ref:
@@ -149,3 +157,32 @@ jobs:
               done < outs.txt
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Mark as built
+        run: touch "$RUNNER_TEMP/${{ matrix.host }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: built-${{ matrix.host }}
+          path: ${{ runner.temp }}/${{ matrix.host }}
+          retention-days: 1
+          overwrite: true
+
+  # A matrix has one result for all its jobs, so each system that was built leaves an artifact
+  # and this gathers them.
+  verdict:
+    needs: [tests, plan, system]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    outputs:
+      tests: ${{ needs.tests.result == 'success' && needs.plan.result == 'success' }}
+      built: ${{ steps.built.outputs.built }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: built-*
+          path: built
+          merge-multiple: true
+      - id: built
+        run: |
+          mkdir -p built
+          echo "built=$(find built -type f -exec basename {} \; | sort | paste -sd' ' -)" | tee -a "$GITHUB_OUTPUT"

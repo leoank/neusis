@@ -1,6 +1,7 @@
 # T2: neusis-update promote (promote.sh) against a local bare
-# "origin", in the build sandbox. Groups: canary (from main), fast (after
-# canary, no soak) and stable (after canary, 24 h). Time is driven through
+# "origin", in the build sandbox. Groups of the lab one: canary (from main), fast (after
+# canary, no soak) and stable (after canary, 24 h), which waits for box1's build, so canary
+# does; and two/canary, of a lab whose machines CI does not build. Time is driven through
 # NOW; the trusted key is the TEST-ONLY fixture key, and a second key made
 # here plays an untrusted signer. Each commit lists the hosts it enrolls
 # in a file `enrolled`, which a stub ENROLLED_CMD reads instead of
@@ -17,6 +18,8 @@
 #   c6 with canary in DEPLOY_HOLD → paused
 #   c7 drops mac1's enrollment → held, would unenroll mac1
 #   c8 enrolls mac1 again    → canary promoted
+#   c9 without box1's build  → one/canary held, two/canary promoted
+#   c10, no signer in two     → one/canary promoted, two/canary held
 #   d branched off c1         → held, not a fast-forward
 { ... }:
 {
@@ -46,7 +49,8 @@
             install -m 600 $fixtures/signing_key $TMPDIR/trusted
             ssh-keygen -q -t ed25519 -N "" -f $TMPDIR/untrusted
             echo "ci@example.com namespaces=\"git\" $(cut -d' ' -f1,2 $fixtures/signing_key.pub)" > $TMPDIR/allowed
-            printf '#!/bin/sh\ncat %s\n' $TMPDIR/allowed > $TMPDIR/signers
+            mkdir $TMPDIR/labs; cp $TMPDIR/allowed $TMPDIR/labs/one; cp $TMPDIR/allowed $TMPDIR/labs/two
+            printf '#!/bin/sh\ncat %s/$2\n' $TMPDIR/labs > $TMPDIR/signers
             chmod +x $TMPDIR/signers
             export SIGNERS_CMD=$TMPDIR/signers
             cat > $TMPDIR/enrolled <<'EOF'
@@ -58,10 +62,14 @@
 
             cat > $TMPDIR/groups.json <<'EOF'
             {
-              "canary": { "branch": "deploy/canary", "after": null, "soakHours": 0,
-                          "members": [ { "host": "mac1", "kind": "darwin" } ] },
-              "fast": { "branch": "deploy/fast", "after": "canary", "soakHours": 0 },
-              "stable": { "branch": "deploy/stable", "after": "canary", "soakHours": 24 }
+              "one/canary": { "lab": "one", "branch": "deploy/canary", "after": null, "soakHours": 0,
+                              "members": [ { "host": "mac1", "kind": "darwin" } ],
+                              "waitsFor": [ "mac1", "box1" ] },
+              "one/fast": { "lab": "one", "branch": "deploy/fast", "after": "one/canary", "soakHours": 0 },
+              "one/stable": { "lab": "one", "branch": "deploy/stable", "after": "one/canary", "soakHours": 24,
+                              "waitsFor": [ "box1" ] },
+              "two/canary": { "lab": "two", "branch": "deploy/two/canary", "after": null, "soakHours": 0,
+                              "waitsFor": [ ] }
             }
             EOF
 
@@ -101,73 +109,97 @@
             }
 
             c1=$(commit c1 $TMPDIR/trusted)
-            promote $T0 --candidate $c1 --gated true
-            expect "c1 canary" "$(action canary)" promoted
-            expect "c1 fast" "$(action fast)" promoted
-            expect "c1 stable" "$(action stable)" waiting
+            promote $T0 --candidate $c1 --gated true --built "mac1 box1"
+            expect "c1 canary" "$(action one/canary)" promoted
+            expect "c1 fast" "$(action one/fast)" promoted
+            expect "c1 stable" "$(action one/stable)" waiting
             expect "c1 canary ref" "$(at canary)" $c1
             expect "c1 fast ref" "$(at fast)" $c1
             expect "c1 stable ref" "$(at stable)" ""
 
             c2=$(commit c2 $TMPDIR/trusted)
             promote $((T0 + 600)) --candidate $c2 --gated false
-            expect "c2 canary" "$(action canary)" held
-            expect "c2 reason" "$(reason canary)" "the gates failed on $c2"
+            expect "c2 canary" "$(action one/canary)" held
+            expect "c2 reason" "$(reason one/canary)" "the tests failed on $c2"
             expect "c2 canary ref" "$(at canary)" $c1
 
             c3=$(commit c3 -)
-            promote $((T0 + 1200)) --candidate $c3 --gated true
-            expect "c3 canary" "$(action canary)" held
-            expect "c3 reason" "$(reason canary)" "$c3 is not signed by an allowed signer"
+            promote $((T0 + 1200)) --candidate $c3 --gated true --built "mac1 box1"
+            expect "c3 canary" "$(action one/canary)" held
+            expect "c3 reason" "$(reason one/canary)" "$c3 is not signed by an allowed signer"
 
             c4=$(commit c4 $TMPDIR/untrusted)
-            promote $((T0 + 1800)) --candidate $c4 --gated true
-            expect "c4 canary" "$(action canary)" held
+            promote $((T0 + 1800)) --candidate $c4 --gated true --built "mac1 box1"
+            expect "c4 canary" "$(action one/canary)" held
             expect "c4 canary ref" "$(at canary)" $c1
 
             c5=$(commit c5 $TMPDIR/trusted)
-            promote $((T0 + 3600)) --candidate $c5 --gated true
-            expect "c5 canary" "$(action canary)" promoted
-            expect "c5 fast" "$(action fast)" promoted
+            promote $((T0 + 3600)) --candidate $c5 --gated true --built "mac1 box1"
+            expect "c5 canary" "$(action one/canary)" promoted
+            expect "c5 fast" "$(action one/fast)" promoted
             expect "c5 canary ref" "$(at canary)" $c5
             expect "c5 fast ref" "$(at fast)" $c5
 
             promote $((T0 + 7200))
-            expect "hourly canary untouched" "$(action canary)" ""
-            expect "hourly fast" "$(action fast)" unchanged
-            expect "hourly stable" "$(action stable)" waiting
+            expect "hourly canary untouched" "$(action one/canary)" ""
+            expect "hourly fast" "$(action one/fast)" unchanged
+            expect "hourly stable" "$(action one/stable)" waiting
 
             promote $((T0 + 24 * 3600 + 1800))
-            expect "+24.5h stable" "$(action stable)" promoted
+            expect "+24.5h stable" "$(action one/stable)" promoted
             expect "+24.5h stable ref" "$(at stable)" $c1
 
             promote $((T0 + 25 * 3600))
-            expect "+25h stable" "$(action stable)" promoted
+            expect "+25h stable" "$(action one/stable)" promoted
             expect "+25h stable ref" "$(at stable)" $c5
 
             c6=$(commit c6 $TMPDIR/trusted)
-            DEPLOY_HOLD="other, canary" promote $((T0 + 26 * 3600)) --candidate $c6 --gated true
-            expect "hold canary" "$(action canary)" paused
+            DEPLOY_HOLD="other, one/canary" promote $((T0 + 26 * 3600)) --candidate $c6 --gated true --built "mac1 box1"
+            expect "hold canary" "$(action one/canary)" paused
             expect "hold canary ref" "$(at canary)" $c5
 
             hosts=""
             c7=$(commit c7 $TMPDIR/trusted)
-            promote $((T0 + 26 * 3600 + 600)) --candidate $c7 --gated true
-            expect "unenroll canary" "$(action canary)" held
-            expect "unenroll reason" "$(reason canary)" "$c7 would unenroll mac1 (comin off or not on deploy/canary there); take a host out of the group before dropping comin"
+            promote $((T0 + 26 * 3600 + 600)) --candidate $c7 --gated true --built "mac1 box1"
+            expect "unenroll canary" "$(action one/canary)" held
+            expect "unenroll reason" "$(reason one/canary)" "$c7 would unenroll mac1 (comin off or not on deploy/canary there); take a host out of the group before dropping comin"
             expect "unenroll canary ref" "$(at canary)" $c5
 
             hosts=mac1
             c8=$(commit c8 $TMPDIR/trusted)
-            promote $((T0 + 26 * 3600 + 1200)) --candidate $c8 --gated true
-            expect "re-enroll canary" "$(action canary)" promoted
+            promote $((T0 + 26 * 3600 + 1200)) --candidate $c8 --gated true --built "mac1 box1"
+            expect "re-enroll canary" "$(action one/canary)" promoted
             expect "re-enroll canary ref" "$(at canary)" $c8
+
+            # The lab two has a group of the same name, no builds to wait for, and signers of its own.
+            expect "two/canary moved with the tests" "$(at two/canary)" $c8
+            expect "the notes tell the labs apart" \
+              "$(git notes --ref=refs/notes/neusis-deploy show $c8 | grep canary | cut -d' ' -f1 | sort | paste -sd, -)" one/canary,two/canary
+
+            c9=$(commit c9 $TMPDIR/trusted)
+            promote $((T0 + 26 * 3600 + 1800)) --candidate $c9 --gated true --built mac1
+            expect "box1 not built holds canary, which stable trails" "$(action one/canary)" held
+            expect "box1 reason" "$(reason one/canary)" "CI did not build box1 at $c9"
+            expect "and not the other lab" "$(action two/canary)" promoted
+            expect "two/canary ref" "$(at two/canary)" $c9
+            expect "one/canary ref" "$(at canary)" $c8
+
+            promote $((T0 + 26 * 3600 + 2400)) --candidate $c9 --gated true --built "mac1x box1"
+            expect "a host is matched whole" "$(reason one/canary)" "CI did not build mac1 at $c9"
+
+            : > $TMPDIR/labs/two
+            c10=$(commit c10 $TMPDIR/trusted)
+            promote $((T0 + 26 * 3600 + 3000)) --candidate $c10 --gated false --built "mac1 box1"
+            expect "failed tests hold the ungated lab too" "$(reason two/canary)" "the tests failed on $c10"
+            promote $((T0 + 26 * 3600 + 3000)) --candidate $c10 --gated true --built "mac1 box1"
+            expect "one trusts the signer" "$(action one/canary)" promoted
+            expect "two does not" "$(reason two/canary)" "$c10 is not signed by an allowed signer"
 
             git checkout -q -b side $c1
             d=$(echo d > state && git add state && git -c user.signingkey=$TMPDIR/trusted commit -q -S -m d && git rev-parse HEAD)
-            promote $((T0 + 27 * 3600)) --candidate $d --gated true
-            expect "side canary" "$(action canary)" held
-            expect "side reason" "$(reason canary)" "deploy/canary does not fast-forward from $c8 to $d"
+            promote $((T0 + 27 * 3600)) --candidate $d --gated true --built "mac1 box1"
+            expect "side canary" "$(action one/canary)" held
+            expect "side reason" "$(reason one/canary)" "deploy/canary does not fast-forward from $c10 to $d"
 
             touch $out
           '';

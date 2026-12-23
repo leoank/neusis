@@ -1,6 +1,7 @@
 # Every push to main (docs/auto-update-spec.md §6.2): the gates on the new
-# head, then promotion. Red gates are passed on as `gated: false`, so the
-# groups that follow main hold at their last good commit and alert. A
+# head, then promotion. What passed is handed on: red tests hold every
+# group that follows main at its last good commit, and a system that did
+# not build holds the groups of its lab that wait for it; each alerts. A
 # newer push cancels an older run; promotion then happens for the newer
 # head.
 name: pipeline
@@ -32,5 +33,6 @@ jobs:
       issues: write
     with:
       candidate: ${{ github.sha }}
-      gated: ${{ needs.gates.result == 'success' }}
+      gated: ${{ needs.gates.outputs.tests == 'true' }}
+      built: ${{ needs.gates.outputs.built }}
     secrets: inherit

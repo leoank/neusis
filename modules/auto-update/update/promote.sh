@@ -1,29 +1,30 @@
 # neusis update promote — move the deploy/<group> branches to the commits their
 # hosts may run (docs/auto-update-spec.md §4.3).
 #
-#   neusis update promote --groups FILE [--candidate SHA --gated true|false]
+#   neusis update promote --groups FILE [--candidate SHA --gated true|false --built "HOST…"]
 #                         [--report FILE] [--remote NAME] [--push]
 #
-# FILE is `{ <group>: { branch, after, soakHours, members } }`, the lab's
-# deploy groups with `members` a list of `{ host, kind }` (kind
-# nixos or darwin). A group without `after` moves to the candidate
-# (a commit on main whose gates ran; `--gated` says whether they passed)
+# FILE is `{ "<lab>/<group>": { lab, branch, after, soakHours, members, waitsFor } }`, the
+# labs' deploy groups (`lib.labs.promotionPlan`), with `members` a list of `{ host, kind }`
+# (kind nixos or darwin) and `waitsFor` the hosts CI builds for the group. A group without
+# `after` moves to the candidate, a commit on main that passed the shared tests (`--gated`)
+# and whose systems for `waitsFor` were built (`--built`, the hosts that were),
 # and is left alone when there is none. A group with `after` moves to the
 # newest commit its `after` group reached at least `soakHours` ago. A
 # move must fast-forward, the commit must be signed by a key in the
-# allowed signers of the group's current head (what its hosts check), and
+# allowed signers of the group's lab at its current head (what its hosts check), and
 # no member that runs comin on the group's branch at the head may stop
 # doing so at the commit: comin would deploy that and remove itself. To
 # unenroll a host, take it out of the group first.
 #
 # Promotions are recorded as git notes on refs/notes/neusis-deploy, one
-# "<group> <epoch>" line each; soak times are read from them.
+# "<lab>/<group> <epoch>" line each; soak times are read from them.
 #
 # Environment:
-#   DEPLOY_HOLD  groups to leave alone (space or comma separated)
+#   DEPLOY_HOLD  groups to leave alone, as <lab>/<group> (space or comma separated)
 #   NOW          current time in epoch seconds (default: now)
-#   SIGNERS_CMD  executable printing the allowed_signers of revision $1
-#                (default: render labs.anklab.signers with nix eval)
+#   SIGNERS_CMD  executable printing the allowed_signers of lab $2 at revision $1
+#                (default: render labs.<lab>.signers with nix eval)
 #   ENROLLED_CMD executable printing true or false: does host $3 (kind $2)
 #                run comin on branch $4 at revision $1 (default: nix eval)
 #
@@ -33,7 +34,7 @@
 
 usage() {
   cat >&2 <<'EOF'
-usage: neusis update promote --groups FILE [--candidate SHA --gated true|false]
+usage: neusis update promote --groups FILE [--candidate SHA --gated true|false --built "HOST…"]
                              [--report FILE] [--remote NAME] [--push]
 EOF
   exit 2
@@ -42,6 +43,7 @@ EOF
 groups=""
 candidate=""
 gated=false
+built=" "
 report=/dev/stdout
 remote=origin
 push=0
@@ -50,6 +52,7 @@ while [ $# -gt 0 ]; do
     --groups) groups="$2"; shift 2 ;;
     --candidate) candidate="$2"; shift 2 ;;
     --gated) gated="$2"; shift 2 ;;
+    --built) built=" $2 "; shift 2 ;;
     --report) report="$2"; shift 2 ;;
     --remote) remote="$2"; shift 2 ;;
     --push) push=1; shift ;;
@@ -72,14 +75,14 @@ git fetch -q "$remote" "+$notes:$notes" 2>/dev/null || true
 
 signers() {
   if [ -n "${SIGNERS_CMD:-}" ]; then
-    "$SIGNERS_CMD" "$1"
+    "$SIGNERS_CMD" "$1" "$2"
   else
     # $1 is the group's current head, which was built before labs existed until each branch
     # has moved once: such a revision keeps its signers in the registry.
     nix eval --raw --impure --expr "
       let f = builtins.getFlake \"git+file://$top?rev=$1\";
       in f.neusis.lib.autoUpdate.allowedSigners
-        (f.neusis.labs.anklab.signers or f.neusis.registry.signers.anklab)"
+        (f.neusis.labs.\"$2\".signers or f.neusis.registry.signers.\"$2\")"
   fi
 }
 
@@ -149,7 +152,14 @@ for g in $order; do
     [ -n "$candidate" ] || continue
     cand=$(git rev-parse --verify "$candidate^{commit}")
     if [ "$gated" != true ]; then
-      record "$g" held "$head" "$cand" "the gates failed on $cand"
+      record "$g" held "$head" "$cand" "the tests failed on $cand"
+      continue
+    fi
+    missing=$(jq -r --arg g "$g" '.[$g].waitsFor[]?' "$groups" | while read -r h; do
+      case "$built" in *" $h "*) ;; *) echo "$h" ;; esac
+    done | paste -sd, -)
+    if [ -n "$missing" ]; then
+      record "$g" held "$head" "$cand" "CI did not build $missing at $cand"
       continue
     fi
   else
@@ -174,7 +184,7 @@ for g in $order; do
     record "$g" held "$head" "$cand" "$branch does not fast-forward from $head to $cand"
     continue
   fi
-  signers "${head:-$cand}" >"$tmp/allowed_signers"
+  signers "${head:-$cand}" "$(field "$g" lab)" >"$tmp/allowed_signers"
   if ! git -c gpg.ssh.allowedSignersFile="$tmp/allowed_signers" verify-commit "$cand" 2>/dev/null; then
     record "$g" held "$head" "$cand" "$cand is not signed by an allowed signer"
     continue

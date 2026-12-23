@@ -137,7 +137,8 @@
       test-promotion-plan-has-every-group = {
         expr = labs.promotionPlan;
         expected = {
-          canary = {
+          "one/canary" = {
+            lab = "one";
             branch = "deploy/one/canary";
             after = null;
             soakHours = 0;
@@ -151,10 +152,16 @@
                 kind = "nixos";
               }
             ];
+            # its own machine in CI, and the one of the group that trails it
+            waitsFor = [
+              "a"
+              "b"
+            ];
           };
-          stable = {
+          "one/stable" = {
+            lab = "one";
             branch = "deploy/one/stable";
-            after = "canary";
+            after = "one/canary";
             soakHours = 24;
             members = [
               {
@@ -162,8 +169,23 @@
                 kind = "nixos";
               }
             ];
+            waitsFor = [ "b" ];
           };
         };
+      };
+
+      # one group's promotion would move the other's machines
+      test-groups-may-not-share-a-branch = {
+        expr =
+          (t.eval.fleet {
+            labs.one = lab // {
+              deployGroups.canary.branch = "deploy/canary";
+            };
+            labs.two = lab // {
+              deployGroups.canary.branch = "deploy/canary";
+            };
+          }).neusis.lib.labs.promotionPlan;
+        expectedError.msg = "deploy/canary: one/canary, two/canary";
       };
 
       test-problems-name-what-does-not-exist = {
