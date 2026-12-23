@@ -1,4 +1,4 @@
-# T2: fleet-diff (modules/packages/fleet-diff/) on a made-up fleet of bare derivations, in a
+# T2: fleet-diff (modules/testing/fleet-diff/) on a made-up fleet of bare derivations, in a
 # store of its own inside the build sandbox. The first three cases are those of
 # RUN-20261222-qn161j (a docs-only change, a moved module file, a real change); the rest are
 # the promoted tool's own: a root in one tree only, --expect, WORKTREE.
@@ -36,7 +36,7 @@
                   env = derivation {
                     __structuredAttrs = true;
                     name = "env"; system = "${system}"; builder = "/bin/sh"; args = [ "-c" "exit 1" ];
-                    pathsToLink = [ "/bin" ];
+                    pathsToLink = [ "/" ];
                     chosenOutputs = map (p: { paths = [ p ]; priority = 5; }) (import ./modules/env.nix);
                   };
                 in {
@@ -60,9 +60,10 @@
             git config --global init.defaultBranch main
 
             # run <expected exit status> <args…>: its output is in $TMPDIR/log
+            # (one evaluation at a time: two would race to set up the store of their own)
             run() {
               local want=$1 got=0; shift
-              fleet-diff --cache "$TMPDIR/cache" "$@" > "$TMPDIR/log" 2>&1 || got=$?
+              fleet-diff --cache "$TMPDIR/cache" --jobs 1 "$@" > "$TMPDIR/log" 2>&1 || got=$?
               echo "== fleet-diff $* -> $got"; cat "$TMPDIR/log"
               test "$got" = "$want"
             }
@@ -74,8 +75,10 @@
             cp "$fleetPath" "$TMPDIR/base/flake.nix"
             echo '"one"' > "$TMPDIR/base/modules/value.nix"
             echo data > "$TMPDIR/base/modules/data"
+            # each with a nix-support/, which a buildEnv leaves out
             for p in one/one two/two clash/two; do
-              mkdir -p "$TMPDIR/base/pkgs/''${p%/*}/bin"; echo "$p" > "$TMPDIR/base/pkgs/''${p%/*}/bin/''${p#*/}"
+              d=$TMPDIR/base/pkgs/''${p%/*}; mkdir -p "$d/bin" "$d/nix-support"
+              echo "$p" > "$d/bin/''${p#*/}"; echo "$p" > "$d/nix-support/propagated-build-inputs"
             done
             echo '[ "''${../pkgs/one}" "''${../pkgs/two}" "''${../pkgs/one}" "''${../pkgs/clash}" ]' > "$TMPDIR/base/modules/env.nix"
             cd "$TMPDIR"

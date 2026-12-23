@@ -252,12 +252,18 @@ def without_order(d):
     return d
 
 
+# what a buildEnv leaves out whatever it links (nixpkgs pkgs/build-support/buildenv/builder.pl)
+LEFT_OUT = re.compile(r"/propagated-build-inputs(/|$)|/nix-support(/|$)|.*info/dir$|/share/mime/(?!packages)|(.*/)?(perllocal\.pod|log)(/|$)")
+
+
 def files_of(path, links):
     """The files of a store path that a buildEnv linking `links` would take."""
     res = set()
     for top, dirs, files in os.walk(path):
         for f in files + [x for x in dirs if os.path.islink(os.path.join(top, x))]:
             rel = os.path.join(top, f)[len(path):]
+            if LEFT_OUT.match(rel):
+                continue
             if "/" in links or any(rel == link or rel.startswith(link + "/") for link in links):
                 res.add(rel)
     return res
@@ -297,12 +303,31 @@ def reorder_problem(old, new, raw):
         if r.returncode != 0:
             return f"could not build what changed places: {r.stderr[-400:]}"
     links = attrs["pathsToLink"]
+    for i in need:
+        for p in packages[i]["paths"]:
+            if os.path.exists(root + p + "/nix-support/propagated-user-env-packages"):
+                return f"{p} changed places and brings other packages with it"
     files = {i: set().union(*(files_of(root + p, links) for p in packages[i]["paths"])) for i in need}
     for i, j in swapped:
         both = files[i] & files[j]
         if both and packages[i]["priority"] == packages[j]["priority"]:
             return f"{packages[i]['paths'][0]} and {packages[j]['paths'][0]} changed places and both have {sorted(both)[0]}"
     return None
+
+
+def excerpts(old, new, around=80):
+    """The lines that differ, a long one cut to what differs in it."""
+    res = []
+    for line in difflib.unified_diff(old.splitlines(), new.splitlines(), "A", "B", lineterm="", n=1):
+        if len(line) > 400 and line[0] == "+" and res and res[-1][0] == "-" and len(res[-1]) > 400:
+            a, b = res.pop()[1:], line[1:]
+            start = len(os.path.commonprefix([a, b]))
+            end = len(os.path.commonprefix([a[start:][::-1], b[start:][::-1]]))
+            for sign, text in (("-", a), ("+", b)):
+                res.append(f"{sign} …{text[max(0, start - around):len(text) - end + around][:600]}…")
+        else:
+            res.append(line)
+    return [line[:700] for line in res]
 
 
 def read_expected(path):
@@ -329,7 +354,7 @@ def main():
     t0 = time.time()
     try:
         ta, tb = export(a.a, os.path.join(work, "a")), export(a.b, os.path.join(work, "b"))
-        with cf.ThreadPoolExecutor(a.jobs) as pool, cf.ThreadPoolExecutor(2) as trees:
+        with cf.ThreadPoolExecutor(a.jobs) as pool, cf.ThreadPoolExecutor(min(2, a.jobs)) as trees:
             (ra, sa), (rb, sb) = trees.map(lambda t: roots_of(t, a.only, a.checks, pool, a.cache), (ta, tb))
             both = sorted(set(ra) & set(rb))
             differ = [r for r in both if ra[r] != rb[r]]
@@ -369,9 +394,8 @@ def main():
         for name, old, new, _ in unexpected[: a.show] + [c for c in changed if verdicts[c] == "expected"]:
             if old is not None and new is not None:
                 print(f"\n--- {name}")
-                diff = difflib.unified_diff(old.splitlines(), new.splitlines(), "A", "B", lineterm="", n=1)
-                for line in list(diff)[:60]:
-                    print(line[:400])
+                for line in excerpts(old, new)[:60]:
+                    print(line)
     names = {c[0] for c in changed}
     for p in expected:
         if not fnmatch.filter(names, p):
