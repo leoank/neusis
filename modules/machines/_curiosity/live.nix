@@ -51,8 +51,8 @@ in
 
   # A live disk joins tailscale as a new device on every boot: the previous one, now
   # offline, is deleted rather than kept as curiosity-old-<timestamp>.
-  neusis.services.tailscale.profiles.runxi.deleteOfflineConflicts = true;
-  neusis.services.tailscale.profiles.shntnu.deleteOfflineConflicts = true;
+  neusis.tailscale.profiles.runxi.deleteOfflineConflicts = true;
+  neusis.tailscale.profiles.shntnu.deleteOfflineConflicts = true;
 
   # The kernel's -dev output (headers and build tree) on the image: an out-of-tree
   # module (nvidia-open, spi-hid, n1x-lps0) needs it to build, and no cache holds

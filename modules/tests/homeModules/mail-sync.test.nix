@@ -14,7 +14,7 @@
             self.homeModules.mail-sync
             {
               programs.mbsync.enable = true;
-              neusis.services.mail-sync.enable = true;
+              neusis.mail-sync.enable = true;
             }
             extra
           ];
@@ -78,7 +78,7 @@
         test-without-notmuch-only-syncs = {
           expr =
             let
-              home = job { neusis.services.mail-sync.interval = 900; };
+              home = job { neusis.mail-sync.interval = 900; };
             in
             {
               cmd = commandOf home;
@@ -96,13 +96,13 @@
               pkgs = testPkgs;
               modules = [
                 self.homeModules.mail-sync
-                { neusis.services.mail-sync.enable = true; }
+                { neusis.mail-sync.enable = true; }
               ];
             }
           );
           expectedError = {
             type = "ThrownError";
-            msg = "neusis.services.mail-sync needs programs.mbsync.enable";
+            msg = "neusis.mail-sync needs programs.mbsync.enable";
           };
         };
 

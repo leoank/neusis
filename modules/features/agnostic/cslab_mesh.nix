@@ -8,7 +8,7 @@
 # `defaultProfile` is set via `mkDefault "cslab"` so that:
 #   * imported alone      → cslab is the boot default;
 #   * imported with ank_mesh → ank_mesh's normal-priority "leoank" wins.
-# A machine can override with `neusis.services.tailscale.defaultProfile = …`.
+# A machine can override with `neusis.tailscale.defaultProfile = …`.
 #
 # `--hostname` is the machine's own hostname. See ank_mesh.nix for the full
 # import recipe.
@@ -27,7 +27,7 @@
         tsClientSecretCslab.rekeyFile = ../../secrets/common/tssecret.age;
       };
 
-      neusis.services.tailscale = {
+      neusis.tailscale = {
         enable = true;
         defaultProfile = lib.mkDefault "cslab";
         profiles.cslab = {

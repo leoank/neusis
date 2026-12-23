@@ -157,8 +157,8 @@
 
         test-services = {
           expr = {
-            tailscale = cfg.neusis.services.tailscale.enable;
-            defaultMesh = cfg.neusis.services.tailscale.defaultProfile;
+            tailscale = cfg.neusis.tailscale.enable;
+            defaultMesh = cfg.neusis.tailscale.defaultProfile;
             # anklab_mesh: the runxi key from secrets/anklab
             meshKey = baseNameOf cfg.age.secrets.runxiTsAuthKey.rekeyFile;
             # the saarthi hub's own identity on leoank, readable by the service

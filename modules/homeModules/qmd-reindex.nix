@@ -5,7 +5,7 @@
 # explicit `bash -c "…"` since neither launchd's `ProgramArguments`
 # nor systemd's `ExecStart` runs a shell on its own.
 #
-# Configure via `neusis.services.qmd-reindex.*`.
+# Configure via `neusis.qmd-reindex.*`.
 { ... }:
 {
   flake-file.inputs = {
@@ -24,14 +24,14 @@
       ...
     }:
     let
-      cfg = config.neusis.services.qmd-reindex;
+      cfg = config.neusis.qmd-reindex;
       # Build the `cmd1 && cmd2 && …` chain from the subcommand list.
       chainedCmd = lib.concatMapStringsSep " && " (
         sub: "${lib.getExe cfg.package} ${sub}"
       ) cfg.subcommands;
     in
     {
-      options.neusis.services.qmd-reindex = {
+      options.neusis.qmd-reindex = {
         enable = lib.mkEnableOption "scheduled qmd reindex job";
 
         package = lib.mkOption {

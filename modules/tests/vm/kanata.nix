@@ -15,7 +15,7 @@
 
           nodes.machine = {
             imports = [ self.nixosModules.kanata ];
-            neusis.services.kanata = {
+            neusis.kanata = {
               enable = true;
               # replace the shipped custom.kbd (a complete file) with a
               # synthesized config so nixpkgs adds the no-devices flag

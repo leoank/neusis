@@ -1,4 +1,4 @@
-# Tests for flake.systemModules.attic: the cache as a substituter, and pushing with
+# Tests for flake.systemModules.cache: the cache as a substituter, and pushing with
 # watch-store on NixOS and the post-build-hook on darwin (EXP-20261218-gj3pqx).
 { self, ... }:
 {
@@ -8,7 +8,7 @@
       t = self.neusis.lib.tests;
       key = "neusis:GYg4amFnhei6QLAPrxwyiD3JDPehvSL8ankoWzoJiPw=";
       attic = push: {
-        neusis.services.attic = {
+        neusis.cache = {
           enable = true;
           endpoint = "http://spirit:8080";
           publicKey = key;
@@ -22,7 +22,7 @@
         push:
         t.evalDarwin {
           modules = [
-            self.darwinModules.attic
+            self.darwinModules.cache
             (attic push)
           ];
         };
@@ -30,7 +30,7 @@
         push:
         t.evalNixos {
           modules = [
-            self.nixosModules.attic
+            self.nixosModules.cache
             (attic push)
           ];
         };
@@ -110,7 +110,7 @@
         test-disabled-sets-nothing = {
           expr =
             builtins.elem "http://spirit:8080/neusis"
-              (t.evalDarwin { modules = [ self.darwinModules.attic ]; }).nix.settings.substituters;
+              (t.evalDarwin { modules = [ self.darwinModules.cache ]; }).nix.settings.substituters;
           expected = false;
         };
       };

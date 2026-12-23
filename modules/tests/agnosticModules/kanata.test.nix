@@ -13,7 +13,7 @@
         t.evalDarwin {
           modules = [
             self.darwinModules.kanata
-            { neusis.services.kanata = { enable = true; } // extra; }
+            { neusis.kanata = { enable = true; } // extra; }
           ];
         };
 
@@ -34,7 +34,7 @@
       nixos = t.evalNixos {
         modules = [
           self.nixosModules.kanata
-          { neusis.services.kanata.enable = true; }
+          { neusis.kanata.enable = true; }
         ];
       };
 
@@ -194,8 +194,8 @@
           expr =
             let
               cfgPath = lib.last (daemonArgs twoBoards "kanata-laptop");
-              text = twoBoards.neusis.services.kanata.keyboards.laptop.config;
-              defcfg = twoBoards.neusis.services.kanata.keyboards.laptop.extraDefCfg;
+              text = twoBoards.neusis.kanata.keyboards.laptop.config;
+              defcfg = twoBoards.neusis.kanata.keyboards.laptop.extraDefCfg;
             in
             {
               name = lib.hasSuffix "kanata-laptop-config.kdb" cfgPath;
@@ -240,7 +240,7 @@
                 modules = [
                   self.nixosModules.kanata
                   {
-                    neusis.services.kanata = {
+                    neusis.kanata = {
                       enable = true;
                       keyboards.laptop = {
                         config = "(defsrc caps) (deflayer base esc)";
@@ -306,7 +306,7 @@
                 modules = [
                   self.darwinModules.kanata
                   {
-                    neusis.services.kanata = {
+                    neusis.kanata = {
                       enable = true;
                       darwin.signing.enable = true;
                     };
@@ -324,7 +324,7 @@
               unsigned = builtins.head (daemonArgs darwin "kanata-default");
               daemons = ourDaemons signed;
               inherit (program) identifier restart;
-              signsPackage = program.program == lib.getExe signed.neusis.services.kanata.package;
+              signsPackage = program.program == lib.getExe signed.neusis.kanata.package;
               signJob = signed.launchd.daemons ? neusis-sign;
               unsignedRegisters = darwin.neusis.signing.programs;
               failed = t.failedAssertions signed;

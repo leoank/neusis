@@ -34,7 +34,7 @@ in
     generator.script = "alnum";
   };
 
-  neusis.services.smb-mount.mounts.lmb-teraraid = {
+  neusis.smb-mount.mounts.lmb-teraraid = {
     inherit server mountPoint;
     share = "teraraid3";
     path = "kumar";

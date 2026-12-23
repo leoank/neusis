@@ -262,7 +262,7 @@
           '';
           home.packages = [ oama ];
 
-          neusis.services.mail-sync = {
+          neusis.mail-sync = {
             enable = true;
             # Not /tmp: mbsync's errors can quote the sign-in exchange.
             logDir = "${config.home.homeDirectory}/Library/Logs";

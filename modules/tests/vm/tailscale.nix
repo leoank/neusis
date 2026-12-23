@@ -16,7 +16,7 @@
 
           nodes.machine = {
             imports = [ self.nixosModules.tailscale ];
-            neusis.services.tailscale = {
+            neusis.tailscale = {
               enable = true;
               defaultProfile = "lab";
               profiles.lab = {

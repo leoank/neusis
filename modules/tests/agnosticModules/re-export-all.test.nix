@@ -12,10 +12,10 @@
         test-system-module-set = {
           expr = system;
           expected = [
-            "attic"
             "auto-update"
             "build-client"
             "build-server"
+            "cache"
             "hm-system-init"
             "kanata"
             "secrets"

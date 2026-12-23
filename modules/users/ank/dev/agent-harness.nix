@@ -14,7 +14,7 @@
         self.homeModules.agent-harness
       ];
 
-      neusis.services.qmd-reindex.enable = true;
+      neusis.qmd-reindex.enable = true;
       neusis.agent-harness = {
         enable = true;
 

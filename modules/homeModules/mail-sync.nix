@@ -6,7 +6,7 @@
 # runs even when one account fails to sync, so a server that is down does
 # not hold back the others' mail.
 #
-# Configure via `neusis.services.mail-sync.*`; the accounts themselves are
+# Configure via `neusis.mail-sync.*`; the accounts themselves are
 # `accounts.email.accounts.<name>` with `mbsync.enable = true`.
 { ... }:
 {
@@ -18,14 +18,14 @@
       ...
     }:
     let
-      cfg = config.neusis.services.mail-sync;
+      cfg = config.neusis.mail-sync;
       command = lib.concatStringsSep "; " (
         [ "${config.programs.mbsync.package}/bin/mbsync -a" ]
         ++ lib.optional config.programs.notmuch.enable "${config.programs.notmuch.package}/bin/notmuch new"
       );
     in
     {
-      options.neusis.services.mail-sync = {
+      options.neusis.mail-sync = {
         enable = lib.mkEnableOption "scheduled mbsync + notmuch mail sync";
 
         interval = lib.mkOption {
@@ -57,7 +57,7 @@
             assertions = [
               {
                 assertion = config.programs.mbsync.enable;
-                message = "neusis.services.mail-sync needs programs.mbsync.enable";
+                message = "neusis.mail-sync needs programs.mbsync.enable";
               }
             ];
           }

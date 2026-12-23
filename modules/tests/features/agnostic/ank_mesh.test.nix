@@ -35,7 +35,7 @@
         self.neusis.features.agnostic.cslab_mesh
       ];
       anklab = mesh [ self.neusis.features.agnostic.anklab_mesh ];
-      ts = cfg: cfg.neusis.services.tailscale;
+      ts = cfg: cfg.neusis.tailscale;
     in
     {
       tests.feature-mesh = {

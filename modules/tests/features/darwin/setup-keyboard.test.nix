@@ -14,8 +14,8 @@
           expr = {
             keyMapping = cfg.system.keyboard.enableKeyMapping;
             capsToEsc = cfg.system.keyboard.remapCapsLockToEscape;
-            kanata = cfg.neusis.services.kanata.enable;
-            keyboards = builtins.attrNames cfg.neusis.services.kanata.keyboards;
+            kanata = cfg.neusis.kanata.enable;
+            keyboards = builtins.attrNames cfg.neusis.kanata.keyboards;
             daemon = cfg.launchd.daemons ? kanata-default;
             failed = t.failedAssertions cfg;
           };

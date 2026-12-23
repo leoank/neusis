@@ -22,7 +22,7 @@ and [ADR-0027](decisions/ADR-0027-lmb-nix-file-cache-moves-to-flash.md) and not 
 | `scripts/cache-secrets.sh` and the recipients | lab PR #15 | written; exercised in EXP-20261217-06e0c1 and EXP-20261218-g6qqgr |
 | The secrets themselves (`.age`) and `*-signing-key.pub` | lab PR #15 | **not generated.** Until they are committed, the lab machines don't evaluate (`cache.nix` reads the `.pub` files) |
 | PR #15 | carpenter-shen-lab/neusis | draft, 4 commits, up to date with the lab's main, no reviews, no CI checks |
-| `neusis.services.attic` (read, push) | neusis `agnosticModules/attic.nix` | merged (add7a3b), unit-tested in T0; **turned on on no machine** |
+| `neusis.cache` (read, push) | neusis `agnosticModules/attic.nix` | merged (add7a3b), unit-tested in T0; **turned on on no machine** |
 | darwin push via post-build-hook | neusis | worked on rogue against a test atticd (EXP-20261218-gj3pqx); nothing configured now |
 | NixOS push via watch-store | neusis | worked on the lab machines in a test (EXP-20261217-06e0c1); not used anywhere |
 | CI pushing to attic | neusis CI | not started (auto-updates M7); CI reads only cache.nixos.org and numtide's cache today |
@@ -164,13 +164,13 @@ No machine has a push token: the lab machines share through harmonia, so nothing
 to attic on its own. A lab user who wants a path in attic (to reach ank's machines, say) runs
 `attic push neusis <path>` with their own token, after `attic login` once.
 
-## neusis side: `neusis.services.attic`
+## neusis side: `neusis.cache`
 
-`modules/agnosticModules/attic.nix`, exported as `nixosModules.attic` and
-`darwinModules.attic`:
+`modules/agnosticModules/attic.nix`, exported as `nixosModules.cache` and
+`darwinModules.cache`:
 
 ```nix
-neusis.services.attic = {
+neusis.cache = {
   enable = true;
   endpoint = "http://spirit:8080";
   # cache = "neusis";                      # the default
@@ -283,7 +283,7 @@ Rejected along the way:
 - [ ] Mark the PR ready; the lab's admins review, merge and switch oppy, spirit and karkinos.
       Then check: `curl http://spirit:8080/neusis/nix-cache-info` and
       `curl http://oppy:5000/nix-cache-info` from the tailnet.
-- [ ] Turn on `neusis.services.attic` for rogue, then the other machines.
+- [ ] Turn on `neusis.cache` for rogue, then the other machines.
 - [ ] CI pushes its builds (auto-updates M7, `auto-update-spec.md` §8): an ephemeral tailnet
       node and a push token as a repo secret.
 - [ ] Then build curiosity in CI (ank, 2026-12-22): drop it from `notInCi`

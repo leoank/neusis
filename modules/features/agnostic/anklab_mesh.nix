@@ -22,7 +22,7 @@
 # CSLab's previous tailnet, kept while machines move off it). The leoank and
 # shntnu secrets are encrypted copies of ank_mesh's and cslab_mesh's.
 # `defaultProfile` is `mkDefault "runxi"`; a machine picks another with
-# `neusis.services.tailscale.defaultProfile`. Don't import it with `ank_mesh`
+# `neusis.tailscale.defaultProfile`. Don't import it with `ank_mesh`
 # or `cslab_mesh`.
 #
 # A client secret that is a Tailscale API access token (`tskey-api-…`) is used
@@ -60,7 +60,7 @@
         ) (builtins.attrNames profiles)
       );
 
-      neusis.services.tailscale = {
+      neusis.tailscale = {
         enable = true;
         defaultProfile = lib.mkDefault "runxi";
         profiles = lib.mapAttrs (

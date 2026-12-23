@@ -20,7 +20,7 @@
       };
 
       enabled = {
-        neusis.services.tailscale = {
+        neusis.tailscale = {
           enable = true;
           defaultProfile = "leoank";
           inherit profiles;
@@ -31,7 +31,7 @@
         modules = [
           self.darwinModules.tailscale
           enabled
-          { neusis.services.tailscale.overrideLocalDns = true; }
+          { neusis.tailscale.overrideLocalDns = true; }
         ];
       };
 
@@ -40,8 +40,8 @@
           self.nixosModules.tailscale
           enabled
           {
-            neusis.services.tailscale.openFirewall = false;
-            neusis.services.tailscale.useRoutingFeatures = "both";
+            neusis.tailscale.openFirewall = false;
+            neusis.tailscale.useRoutingFeatures = "both";
           }
         ];
       };
@@ -50,7 +50,7 @@
         modules = [
           self.darwinModules.tailscale
           enabled
-          { neusis.services.tailscale.autoConnect = false; }
+          { neusis.tailscale.autoConnect = false; }
         ];
       };
 
@@ -58,14 +58,14 @@
         modules = [
           self.nixosModules.tailscale
           enabled
-          { neusis.services.tailscale.autoConnect = false; }
+          { neusis.tailscale.autoConnect = false; }
         ];
       };
 
       disabled = t.evalDarwin {
         modules = [
           self.darwinModules.tailscale
-          { neusis.services.tailscale.defaultProfile = "leoank"; }
+          { neusis.tailscale.defaultProfile = "leoank"; }
         ];
       };
 
@@ -73,7 +73,7 @@
         modules = [
           self.nixosModules.tailscale
           {
-            neusis.services.tailscale = {
+            neusis.tailscale = {
               enable = true;
               defaultProfile = "missing";
               inherit profiles;
@@ -196,7 +196,7 @@
         test-default-profile-must-exist = {
           expr = t.failedAssertions badDefault;
           expected = [
-            "neusis.services.tailscale.defaultProfile 'missing' is not defined in profiles."
+            "neusis.tailscale.defaultProfile 'missing' is not defined in profiles."
           ];
         };
 
@@ -213,7 +213,7 @@
                       self.nixosModules.tailscale
                       enabled
                       {
-                        neusis.services.tailscale.profiles.leoank = {
+                        neusis.tailscale.profiles.leoank = {
                           forceHostName = true;
                           tailnetOrg = "-";
                           clientIdFile = "/run/agenix/id";
@@ -256,7 +256,7 @@
                     modules = [
                       self.nixosModules.tailscale
                       enabled
-                      { neusis.services.tailscale.profiles.leoank = extra; }
+                      { neusis.tailscale.profiles.leoank = extra; }
                     ];
                   };
                   script = builtins.head (
@@ -282,7 +282,7 @@
 
         test-profile-option-defaults = {
           expr = {
-            inherit (darwin.neusis.services.tailscale.profiles.cslab)
+            inherit (darwin.neusis.tailscale.profiles.cslab)
               hostName
               acceptRoutes
               acceptDns

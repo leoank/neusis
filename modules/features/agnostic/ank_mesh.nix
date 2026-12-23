@@ -32,7 +32,7 @@
         tsClientSecret.rekeyFile = ../../secrets/ank/tsClientSecret.age;
       };
 
-      neusis.services.tailscale = {
+      neusis.tailscale = {
         enable = true;
         defaultProfile = "leoank";
         profiles.leoank = {

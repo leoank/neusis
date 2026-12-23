@@ -1,8 +1,8 @@
 # Attic binary cache, client side (agnostic module): use an attic cache as a substituter
 # and, optionally, push this machine's builds to it.
 #
-#   imports = [ self.darwinModules.attic ];   # or nixosModules.attic
-#   neusis.services.attic = {
+#   imports = [ self.darwinModules.cache ];   # or nixosModules.cache
+#   neusis.cache = {
 #     enable = true;
 #     endpoint = "http://spirit:8080";
 #     publicKey = "neusis:…";                  # the cache's signing key
@@ -21,7 +21,7 @@
 # substituted from a cache.
 { ... }:
 {
-  flake.systemModules.attic =
+  flake.systemModules.cache =
     {
       config,
       lib,
@@ -30,7 +30,7 @@
       ...
     }:
     let
-      cfg = config.neusis.services.attic;
+      cfg = config.neusis.cache;
       attic = lib.getExe' pkgs.attic-client "attic";
       # read-only client config naming the token file, so nothing has to `attic login`
       configHome = pkgs.writeTextDir "attic/config.toml" ''
@@ -47,7 +47,7 @@
       '';
     in
     {
-      options.neusis.services.attic = {
+      options.neusis.cache = {
         enable = lib.mkEnableOption "an attic binary cache as a substituter";
 
         endpoint = lib.mkOption {

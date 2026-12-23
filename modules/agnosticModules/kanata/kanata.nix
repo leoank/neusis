@@ -1,9 +1,9 @@
 # Neusis kanata system module.
 #
 # Mirrors nixpkgs's `services.kanata` option surface:
-#   - `neusis.services.kanata.enable`
-#   - `neusis.services.kanata.package`
-#   - `neusis.services.kanata.keyboards.<name>.{devices,config,extraDefCfg,
+#   - `neusis.kanata.enable`
+#   - `neusis.kanata.package`
+#   - `neusis.kanata.keyboards.<name>.{devices,config,extraDefCfg,
 #                                                configFile,extraArgs,port}`
 #
 # On Linux the keyboards are forwarded verbatim to nixpkgs's
@@ -32,7 +32,7 @@
       ...
     }:
     let
-      cfg = config.neusis.services.kanata;
+      cfg = config.neusis.kanata;
 
       # From the module class, known before `config` and `pkgs`: safe to gate
       # option keys that exist on one platform only (`launchd`, `services.kanata`).
@@ -166,7 +166,7 @@
     {
       imports = [ self.systemModules.signing ];
 
-      options.neusis.services.kanata = {
+      options.neusis.kanata = {
         enable = lib.mkEnableOption "neusis-managed kanata keyboard remapper";
 
         package = lib.mkOption {

@@ -181,16 +181,16 @@
         # deleted, not kept as curiosity-old-<timestamp>. The installed system keeps its state.
         test-tailscale-deletes-its-previous-boot = {
           expr = {
-            inherit (cfg.neusis.services.tailscale.profiles.runxi) forceHostName;
-            deleteOfflineConflicts = live.neusis.services.tailscale.profiles.runxi.deleteOfflineConflicts;
-            shntnuDeletes = live.neusis.services.tailscale.profiles.shntnu.deleteOfflineConflicts;
-            installedDeletes = cfg.neusis.services.tailscale.profiles.runxi.deleteOfflineConflicts;
-            default = cfg.neusis.services.tailscale.defaultProfile;
+            inherit (cfg.neusis.tailscale.profiles.runxi) forceHostName;
+            deleteOfflineConflicts = live.neusis.tailscale.profiles.runxi.deleteOfflineConflicts;
+            shntnuDeletes = live.neusis.tailscale.profiles.shntnu.deleteOfflineConflicts;
+            installedDeletes = cfg.neusis.tailscale.profiles.runxi.deleteOfflineConflicts;
+            default = cfg.neusis.tailscale.defaultProfile;
             # anklab_mesh's runxi key; the saarthi node joins leoank with anklab's leoank key
             meshKey = baseNameOf cfg.age.secrets.runxiTsAuthKey.rekeyFile;
             saarthiKey = baseNameOf home.age.secrets.saarthiNodeTailnetKey.rekeyFile;
             # the scripts use runxi's devices:core client; the all-permission one stays on rogue
-            scriptClient = baseNameOf cfg.neusis.services.tailscale.profiles.runxi.clientSecretFile;
+            scriptClient = baseNameOf cfg.neusis.tailscale.profiles.runxi.clientSecretFile;
             adminClients = builtins.filter (n: builtins.hasAttr n (cfg.age.secrets // home.age.secrets)) [
               "runxiTsClientId"
               "leoankTsClientId"

@@ -12,12 +12,12 @@
           pkgs = testPkgs;
           modules = [
             self.homeModules.qmd-reindex
-            { neusis.services.qmd-reindex = { enable = true; } // extra; }
+            { neusis.qmd-reindex = { enable = true; } // extra; }
           ];
         };
       home = job { };
       isDarwin = testPkgs.stdenv.hostPlatform.isDarwin;
-      qmd = lib.getExe home.neusis.services.qmd-reindex.package;
+      qmd = lib.getExe home.neusis.qmd-reindex.package;
       chain = "${qmd} update && ${qmd} embed";
     in
     {
@@ -67,7 +67,7 @@
                 systemdOnCalendar = "daily";
                 logDir = "/var/log/qmd";
               };
-              q = lib.getExe cfg.neusis.services.qmd-reindex.package;
+              q = lib.getExe cfg.neusis.qmd-reindex.package;
             in
             if isDarwin then
               {
@@ -88,7 +88,7 @@
                 out = "/var/log/qmd/qmd-reindex.out.log";
               };
           expected = {
-            cmd = "${lib.getExe home.neusis.services.qmd-reindex.package} vacuum";
+            cmd = "${lib.getExe home.neusis.qmd-reindex.package} vacuum";
             schedule = if isDarwin then "3" else "daily";
             out = "/var/log/qmd/qmd-reindex.out.log";
           };

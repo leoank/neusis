@@ -8,10 +8,10 @@
 # multiple daemons. For genuinely concurrent tailnets, see the future tsnet
 # application-proxy path (docs/history/tailmux-proxy-spec.md).
 #
-# Configure via `neusis.services.tailscale`:
+# Configure via `neusis.tailscale`:
 #
 #   imports = [ self.darwinModules.tailscale ];
-#   neusis.services.tailscale = {
+#   neusis.tailscale = {
 #     enable = true;
 #     defaultProfile = "leoank";
 #     profiles.leoank = {
@@ -241,7 +241,7 @@ in
       ...
     }:
     let
-      cfg = config.neusis.services.tailscale;
+      cfg = config.neusis.tailscale;
 
       isDarwin = _class == "darwin";
       isLinux = _class == "nixos";
@@ -250,7 +250,7 @@ in
       defaultScript = mkProfileScript pkgs lib cfg.package cfg.defaultProfile cfg.profiles.${cfg.defaultProfile};
     in
     {
-      options.neusis.services.tailscale = {
+      options.neusis.tailscale = {
         enable = lib.mkEnableOption "neusis-managed system tailscale (single active tailnet, switchable profiles)";
 
         package = lib.mkOption {
@@ -324,7 +324,7 @@ in
           assertions = [
             {
               assertion = (!cfg.autoConnect) || (cfg.profiles ? ${cfg.defaultProfile});
-              message = "neusis.services.tailscale.defaultProfile '${cfg.defaultProfile}' is not defined in profiles.";
+              message = "neusis.tailscale.defaultProfile '${cfg.defaultProfile}' is not defined in profiles.";
             }
           ];
           environment.systemPackages = [ cfg.package ] ++ lib.mapAttrsToList scriptFor cfg.profiles;

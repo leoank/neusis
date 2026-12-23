@@ -9,7 +9,7 @@
         keyboard.enableKeyMapping = true;
         keyboard.remapCapsLockToEscape = true;
       };
-      neusis.services.kanata = {
+      neusis.kanata = {
         enable = true;
       };
 

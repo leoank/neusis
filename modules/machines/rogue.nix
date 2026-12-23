@@ -67,7 +67,7 @@
           certFile = ../secrets/common/neusisCodesignSystem.crt;
         };
         # kanata, for Input Monitoring.
-        neusis.services.kanata.darwin.signing.enable = true;
+        neusis.kanata.darwin.signing.enable = true;
         # comin: home-manager's app copies need App Management, which its root daemon lacks,
         # so a deploy that updated an app macOS had locked failed (2026-12-08). Granted once
         # to the signed copy, it survives comin rebuilds (EXP-20261209-0daxns).
@@ -76,7 +76,7 @@
         # is the LMB account's, the mail bundle's home secret (no copy in the keychain). Mounted
         # on demand (`smb-lmb-cephfs mount` / `umount`): kept mounted, every network change that
         # dropped it raised a macOS "connection interrupted" notification.
-        neusis.services.smb-mount.mounts.lmb-cephfs = {
+        neusis.smb-mount.mounts.lmb-cephfs = {
           server = "cephfs.lmb.internal";
           share = "cephfs";
           path = "kumar";
@@ -89,7 +89,7 @@
         # the second Ceph filesystem, where new data goes (/cephfs is "very full"); its own
         # gateway, same login. macOS mounts it at /Volumes/kumar-1 beside cephfs's /Volumes/kumar
         # and the link follows (EXP-20261221-dh6e6d).
-        neusis.services.smb-mount.mounts.lmb-cephfs2 = {
+        neusis.smb-mount.mounts.lmb-cephfs2 = {
           server = "cephfs2.lmb.internal";
           share = "cephfs2";
           path = "kumar";
@@ -102,7 +102,7 @@
         # teraraid, the nearline store for pre-publication data, through its NFS server's SMB;
         # teraraid3 by Ank's choice (teraraid4 was 97% full). Routed through bbaum-pc-5
         # (EXP-20261221-dh6e6d).
-        neusis.services.smb-mount.mounts.lmb-teraraid = {
+        neusis.smb-mount.mounts.lmb-teraraid = {
           server = "nfs1.lmb.internal";
           share = "teraraid3";
           path = "kumar";
@@ -115,7 +115,7 @@
         # Istore's science area, IT's cluster: `science-data-home` opens one's own folder
         # (/istore/kumar on hex). Its name rotates over three nodes, each routed through
         # bbaum-pc-5 (EXP-20261221-dh6e6d).
-        neusis.services.smb-mount.mounts.lmb-istore = {
+        neusis.smb-mount.mounts.lmb-istore = {
           server = "istore.lmb.internal";
           share = "science-data-home";
           user = "kumar";

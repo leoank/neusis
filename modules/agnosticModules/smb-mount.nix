@@ -1,7 +1,7 @@
 # SMB shares mounted with the password from a file (an agenix secret), on NixOS and nix-darwin.
 #
 #   imports = [ self.nixosModules.smb-mount ];   # or self.darwinModules.smb-mount
-#   neusis.services.smb-mount.mounts.lmb-cephfs = {
+#   neusis.smb-mount.mounts.lmb-cephfs = {
 #     server = "<gateway>";  share = "cephfs";  path = "kumar";  user = "kumar";
 #     owner = "ank";  passwordFile = config.age.secrets.lmbPassword.path;
 #     mountPoint = "/mnt/lmb/cephfs";
@@ -32,7 +32,7 @@
       ...
     }:
     let
-      cfg = config.neusis.services.smb-mount;
+      cfg = config.neusis.smb-mount;
       isLinux = _class == "nixos";
       isDarwin = _class == "darwin";
 
@@ -188,7 +188,7 @@
         };
     in
     {
-      options.neusis.services.smb-mount.mounts = lib.mkOption {
+      options.neusis.smb-mount.mounts = lib.mkOption {
         type = lib.types.attrsOf mountType;
         default = { };
         description = "SMB shares to mount, by name.";
@@ -198,7 +198,7 @@
         {
           assertions = lib.mapAttrsToList (n: m: {
             assertion = isLinux || isDarwin;
-            message = "neusis.services.smb-mount.mounts.${n}: needs systemd (NixOS) or launchd (nix-darwin).";
+            message = "neusis.smb-mount.mounts.${n}: needs systemd (NixOS) or launchd (nix-darwin).";
           }) cfg.mounts;
         }
         // lib.optionalAttrs isLinux {

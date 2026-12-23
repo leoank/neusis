@@ -25,7 +25,7 @@
               isNormalUser = true;
               group = "users";
             };
-            neusis.services.smb-mount.mounts.lab = share // {
+            neusis.smb-mount.mounts.lab = share // {
               mountPoint = "/mnt/lmb/cephfs";
             };
           }
@@ -36,7 +36,7 @@
         modules = [
           self.darwinModules.smb-mount
           {
-            neusis.services.smb-mount.mounts.lab = share // {
+            neusis.smb-mount.mounts.lab = share // {
               mountPoint = "/Volumes/lmb/cephfs";
             };
           }
@@ -118,7 +118,7 @@
                 modules = [
                   self.darwinModules.smb-mount
                   {
-                    neusis.services.smb-mount.mounts.lab = share // {
+                    neusis.smb-mount.mounts.lab = share // {
                       mountPoint = "/Volumes/lmb/cephfs";
                       onDemand = true;
                     };
@@ -172,7 +172,7 @@
                   self.nixosModules.smb-mount
                 ];
               };
-              docs = lib.optionAttrSetToDocList sys.options.neusis.services.smb-mount;
+              docs = lib.optionAttrSetToDocList sys.options.neusis.smb-mount;
               url = lib.findFirst (o: lib.hasSuffix ".url" o.name) null docs;
             in
             {
@@ -180,11 +180,11 @@
               urlName = url.name;
               urlDefault = url.default.text;
               # and a real mount still derives it
-              derived = nixos.neusis.services.smb-mount.mounts.lab.url;
+              derived = nixos.neusis.smb-mount.mounts.lab.url;
             };
           expected = {
             rendered = true;
-            urlName = "neusis.services.smb-mount.mounts.<name>.url";
+            urlName = "neusis.smb-mount.mounts.<name>.url";
             urlDefault = ''"//''${server}/''${share}[/''${path}]"'';
             derived = "//smb.example.org/cephfs/kumar";
           };

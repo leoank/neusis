@@ -32,7 +32,7 @@ Programs signed on rogue:
 
 | Program | Runs as | Grant | Registered by | Key |
 |---|---|---|---|---|
-| kanata | root daemon | Input Monitoring | `neusis.services.kanata.darwin.signing` | system |
+| kanata | root daemon | Input Monitoring | `neusis.kanata.darwin.signing` | system |
 | comin | root daemon | App Management | `neusis.auto-update.darwin.signing` | system |
 | saarthi's node | ank's agent | Local Network | the `saarthi-node-secrets` bundle (`users/ank/services/saarthi.nix`) | ank's |
 | sandhi | ank's agent | Local Network | the `sandhi` bundle (`users/ank/services/sandhi.nix`) | ank's |
@@ -91,7 +91,7 @@ neusis.signing = {
   keyFile = config.age.secrets.neusisCodesignSystem.path;
   certFile = ../secrets/common/neusisCodesignSystem.crt;
 };
-neusis.services.kanata.darwin.signing.enable = true;
+neusis.kanata.darwin.signing.enable = true;
 ```
 
 Then `agenix rekey -a`, commit, and switch.

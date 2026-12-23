@@ -91,14 +91,14 @@
         test-services = {
           expr = {
             linuxBuilder = cfg.nix.linux-builder.enable;
-            kanata = cfg.neusis.services.kanata.enable;
+            kanata = cfg.neusis.kanata.enable;
             buildServer = cfg.neusis.services.build-server.enable;
             buildsOffloadTo = map (b: b.hostName) (t.seededBuilders cfg);
             # anklab_mesh: nix-darwin's tailscaled with the runxi (default), leoank
             # and shntnu profiles, in place of the Tailscale app
             tailscale = {
-              inherit (cfg.neusis.services.tailscale) enable defaultProfile;
-              profiles = builtins.attrNames cfg.neusis.services.tailscale.profiles;
+              inherit (cfg.neusis.tailscale) enable defaultProfile;
+              profiles = builtins.attrNames cfg.neusis.tailscale.profiles;
               # the all-permission clients, ank's home secrets here only (ghost001's and
               # curiosity's tests check their absence), with the auth-key tool
               authkeyTool = t.hasPkg "neusis-ts-authkey" home.home.packages;
@@ -439,7 +439,7 @@
               # accounts must not offer their password as a bearer token.
               authMechs = lib.mapAttrs (_: a: a.mbsync.extraConfig.account.AuthMechs or null) accounts;
               # mbsync's errors can quote the sign-in exchange: never /tmp.
-              logDir = home.neusis.services.mail-sync.logDir;
+              logDir = home.neusis.mail-sync.logDir;
               # aerc shows no body without filters (HM's aerc.conf replaces aerc's own).
               bodyFilter = home.programs.aerc.extraConfig.filters."text/plain";
               # Code attachments by file name, ahead of text/plain (first match
@@ -627,7 +627,7 @@
         # Input Monitoring survives kanata rebuilds.
         test-kanata-runs-signed-copy = {
           expr = {
-            inherit (cfg.neusis.services.kanata.darwin.signing) enable identifier;
+            inherit (cfg.neusis.kanata.darwin.signing) enable identifier;
             inherit (cfg.neusis.signing) keyFile;
             cert = baseNameOf (toString cfg.neusis.signing.certFile);
             keyOwner = cfg.age.secrets.neusisCodesignSystem.owner;
@@ -829,7 +829,7 @@
         # mounted by an agent: a kept mount raised a notification on every network change.
         test-lmb-cephfs-on-demand = {
           expr = {
-            inherit (cfg.neusis.services.smb-mount.mounts.lmb-cephfs) onDemand mountPoint;
+            inherit (cfg.neusis.smb-mount.mounts.lmb-cephfs) onDemand mountPoint;
             agent = cfg.launchd.user.agents ? neusis-smb-mount-lmb-cephfs;
             onPath = t.hasPkg "smb-lmb-cephfs" cfg.environment.systemPackages;
           };
@@ -844,7 +844,7 @@
         # cephfs2 likewise, its own share on its own gateway (EXP-20261221-dh6e6d)
         test-lmb-cephfs2-on-demand = {
           expr = {
-            inherit (cfg.neusis.services.smb-mount.mounts.lmb-cephfs2) onDemand mountPoint url;
+            inherit (cfg.neusis.smb-mount.mounts.lmb-cephfs2) onDemand mountPoint url;
             agent = cfg.launchd.user.agents ? neusis-smb-mount-lmb-cephfs2;
             onPath = t.hasPkg "smb-lmb-cephfs2" cfg.environment.systemPackages;
           };
@@ -860,7 +860,7 @@
         # teraraid3 likewise, through the NFS server's SMB (EXP-20261221-dh6e6d)
         test-lmb-teraraid-on-demand = {
           expr = {
-            inherit (cfg.neusis.services.smb-mount.mounts.lmb-teraraid) onDemand mountPoint url;
+            inherit (cfg.neusis.smb-mount.mounts.lmb-teraraid) onDemand mountPoint url;
             agent = cfg.launchd.user.agents ? neusis-smb-mount-lmb-teraraid;
             onPath = t.hasPkg "smb-lmb-teraraid" cfg.environment.systemPackages;
           };
@@ -876,7 +876,7 @@
         # Istore's science area likewise (EXP-20261221-dh6e6d)
         test-lmb-istore-on-demand = {
           expr = {
-            inherit (cfg.neusis.services.smb-mount.mounts.lmb-istore) onDemand mountPoint url;
+            inherit (cfg.neusis.smb-mount.mounts.lmb-istore) onDemand mountPoint url;
             agent = cfg.launchd.user.agents ? neusis-smb-mount-lmb-istore;
             onPath = t.hasPkg "smb-lmb-istore" cfg.environment.systemPackages;
           };

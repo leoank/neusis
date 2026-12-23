@@ -218,7 +218,7 @@ in
         # kanata with rogue's custom.kbd (home-row mods, the space nav layer) on every keyboard.
         # Its F row stays as the board sends it: media keys, F1-F12 with Fn, swapped by the
         # firmware's Fn lock on Fn+Esc (EXP-20261203-hsfh03).
-        neusis.services.kanata.enable = true;
+        neusis.kanata.enable = true;
         services.desktopManager.gnome.enable = true;
         # No auto-login on the installed system: the TPM unlocks the disk without a passphrase,
         # so the login screen is what stands between the laptop and ank's session.
@@ -296,7 +296,7 @@ in
         # (the same file rogue's mail uses), as a system secret here: root reads it to write the
         # cifs credentials file.
         age.secrets.lmbPassword.rekeyFile = ../secrets/ank/mailMrclmb.age;
-        neusis.services.smb-mount.mounts.lmb-cephfs = {
+        neusis.smb-mount.mounts.lmb-cephfs = {
           server = "cephfs.lmb.internal";
           share = "cephfs";
           path = "kumar";
