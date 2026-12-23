@@ -60,6 +60,15 @@
             call=(who srv)
             expect "who of another machine" 0 "srv bob login"
             if grep -q "only the homes" out; then exit 1; fi
+
+            # and had it been a Mac
+            sed 's/"lone":{"lab":"two","manage":"system","system":"x86_64-linux"/"lone":{"lab":"two","manage":"system","system":"aarch64-darwin"/' $reportPath > mac
+            export REPORT=mac
+            mac="neusis gives keys and nix trust there, and macOS decides who is an administrator or may log in"
+            call=(list)
+            expect "list, with a Mac" 0 "lone + bob login, sudo" "+ $mac" "box bob containers, login"
+            call=(why bob sudo lone)
+            expect "why, on a Mac" 0 " but $mac"
             touch $out
           '';
     };

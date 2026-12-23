@@ -54,12 +54,17 @@ machine() {
 # without `login` an account is closed, whatever else its roles permit
 accounts='def perms: [to_entries[] | select(.value.allowed) | .key]
     | join(", ") + (if index("login") then "" else " (closed)" end) | ltrimstr(" ");
-  def rows($m): .machines[$m] | (if .manage == "system" then "" else " *" end) as $by | .users | to_entries[] | select(.value.account) | "\($m)\($by)\t\(.key)\t\(.value.permissions | perms)";'
+  def rows($m): .machines[$m] | (if .manage != "system" then " *" elif (.system | endswith("darwin")) then " +" else "" end) as $by | .users | to_entries[] | select(.value.account) | "\($m)\($by)\t\(.key)\t\(.value.permissions | perms)";'
+
+mac="neusis gives keys and nix trust there, and macOS decides who is an administrator or may log in"
 
 # neusis sets up no accounts where it manages only homes
 note() {
   if ask -e "[.machines[$1] | select(.manage != \"system\")] != []" >/dev/null; then
     echo "* neusis manages only the homes there: the machine's own accounts decide"
+  fi
+  if ask -e "[.machines[$1] | select(.manage == \"system\" and (.system | endswith(\"darwin\")))] != []" >/dev/null; then
+    echo "+ $mac"
   fi
 }
 
@@ -78,14 +83,15 @@ case "$1" in
     ask -e --arg u "$2" --arg m "$4" '.machines[$m].users | has($u)' >/dev/null || die "no user $2 in this fleet"
     ask -e --arg u "$2" --arg p "$3" --arg m "$4" '.machines[$m].users[$u].permissions | has($p)' >/dev/null ||
       die "no role of $4's lab has the permission $3; they have: $(ask --arg u "$2" --arg m "$4" '.machines[$m].users[$u].permissions | keys | join(", ")')"
-    ask --arg u "$2" --arg p "$3" --arg m "$4" '
+    ask --arg u "$2" --arg p "$3" --arg m "$4" --arg mac "$mac" '
       def on: if .machines == "*" then "the whole lab" else (.machines | join(", ")) end;
       .machines[$m] as $on | $on.users[$u].permissions[$p]
       | "\(if .allowed then "yes" else "no" end): \($u) \(if .allowed then "may" else "may not" end) \($p) on \($m) (lab \($on.lab))",
         (.permits[] | "  permitted as \(.role) on \(on)"),
         (.forbids[] | "  forbidden on \(on), which wins"),
         (if .permits == [] then "  no binding gives \($u) a role with \($p) there" else empty end),
-        (if $on.manage == "system" then empty else "  but neusis manages only the homes there: the machine\u0027s own accounts decide" end)'
+        (if $on.manage != "system" then "  but neusis manages only the homes there: the machine\u0027s own accounts decide"
+         elif ($on.system | endswith("darwin")) and $p != "nix-trusted" then "  but \($mac)" else empty end)'
     ask -e --arg u "$2" --arg p "$3" --arg m "$4" '.machines[$m].users[$u].permissions[$p].allowed' >/dev/null || exit 1
     ;;
 esac

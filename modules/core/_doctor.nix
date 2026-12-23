@@ -19,8 +19,12 @@ let
   # An ssh public key, and not the run of A's a scaffold leaves for one.
   isKey = key: builtins.match "(ssh|ecdsa|sk)-[a-z0-9@.-]+ [A-Za-z0-9+/]{40,}=*( .*)?" key != null;
   isPlaceholder = key: builtins.match ".*A{30}.*" key != null;
+  # as text or read from a file, which ends in a newline
   keyProblem =
-    key:
+    text:
+    let
+      key = lib.trim text;
+    in
     if !isKey key then
       "is not an SSH public key"
     else if isPlaceholder key then

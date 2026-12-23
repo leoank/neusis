@@ -40,6 +40,15 @@
         expected = [ ];
       };
 
+      # `builtins.readFile ./host.pub`: a newline at its end, a comment or none
+      test-a-key-read-from-a-file-is-a-key = {
+        expr = doctor {
+          labs.lab.machines.fixture.hostPubkey = key + "\n";
+          labs.lab.machines.fixture-darwin.hostPubkey = key + " root@mac\n";
+        };
+        expected = [ ];
+      };
+
       test-errors = {
         expr = doctor {
           users.alice = {

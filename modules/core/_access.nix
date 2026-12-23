@@ -65,9 +65,10 @@ in
 
     # Everything `neusis access` shows, as data: every user of the fleet on every machine, whether
     # there is an account, and `explain` for each permission of the lab. On a machine of which only
-    # the homes are managed (`manage`), the system decides for itself.
+    # the homes are managed (`manage`), the system decides for itself, and on nix-darwin only keys and
+    # `nix-trusted` have an effect (accounts.nix).
     report.machines = lib.mapAttrs (machine: m: {
-      inherit (m) lab manage;
+      inherit (m) lab manage system;
       users = lib.mapAttrs (user: _: {
         account = lib.any (a: a.name == user) (access.accountsOn machine);
         permissions = lib.genAttrs (access.permissionsOf m.lab) (
