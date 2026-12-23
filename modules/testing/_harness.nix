@@ -291,8 +291,11 @@ in
           name = "neusis-test";
           runtimeInputs = [
             pkgs.nix-unit
+            pkgs.coreutils
             pkgs.git
             pkgs.gawk
+            pkgs.gnugrep
+            pkgs.gnused
             neusis.packages.${system}.fleet-diff
             (pkgs.writers.writePython3Bin "neusis-test-select" { } (lib.readFile ./neusis-test/select.py))
           ];

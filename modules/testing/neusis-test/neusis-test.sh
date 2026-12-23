@@ -73,25 +73,32 @@ quiet() {
                           -e "warning: unknown setting 'trusted-users'" || true
 }
 
-# A PATH as the start of a group's name. It may be a file or a directory of the tree: a test file is
-# its group, and modules/tailscale/ or modules/tailscale/admin.nix every group of tailscale/.
-prefix() {
-  local path group top
+# The group of a test file, given without its root: the harness's rule (_harness.nix, groupOf).
+group_of() {
+  case "$1" in test*) echo "./${1%.test.nix}" ;; *) echo "${1%.test.nix}" ;; esac
+}
+
+# A PATH as what groups' names start with, one per line. It may be a file or a directory of the
+# tree: a test file is its group, modules/tailscale/ or modules/tailscale/admin.nix every group of
+# tailscale/, and a whole root, modules/ or fleet/, the groups of its test files.
+prefixes() {
+  local path group top f
   if [ "$checks" = 0 ] && [ -e "$1" ] && top=$(git rev-parse --show-toplevel 2>/dev/null); then
-    path=$(realpath --relative-to="$(realpath "$top")" "$1")
+    top=$(realpath "$top")
+    path=$(realpath --relative-to="$top" "$1")
     case "$path" in
+      .) echo; return ;;
+      modules | fleet)
+        while IFS= read -r f; do group_of "${f#*/}"; done \
+          < <(git -C "$top" ls-files --cached --others --exclude-standard -- "$path/*.test.nix")
+        return
+        ;;
       modules/* | fleet/*)
         group=${path#*/}
-        if [ "$group" != "${group%.test.nix}" ]; then
-          group=${group%.test.nix}
-        elif [ -d "$1" ]; then
-          group+=/
-        elif [ "$group" != "${group%/*}" ]; then
-          group=${group%/*}/
+        if [ "$group" = "${group%.test.nix}" ]; then
+          if [ -d "$1" ]; then group+=/; elif [ "$group" != "${group%/*}" ]; then group=${group%/*}/; fi
         fi
-        # the harness's own rule, for nix-unit takes a name in `test…` for a case
-        case "$group" in test*) group=./$group ;; esac
-        echo "$group"
+        group_of "$group"
         return
         ;;
     esac
@@ -113,15 +120,18 @@ named() {
 # Each PATH has to name something in the file given, before a change narrows it: else a mistyped
 # one, or a BASE that is no commit, would read as "nothing changed".
 known() {
-  local w line hit
-  for w in "${!wanted[@]}"; do
-    wanted[w]=$(prefix "${wanted[w]}")
+  local given w line hit starts=()
+  for given in "${wanted[@]}"; do
     hit=0
-    while IFS= read -r line; do
-      case "$line" in "${wanted[w]}"*) hit=1; break ;; esac
-    done <"$1"
-    [ "$hit" = 1 ] || die "${wanted[w]}: no $2 starts so, and it is no commit; --list shows them"
+    while IFS= read -r w; do
+      starts+=("$w")
+      while IFS= read -r line; do
+        case "$line" in "$w"*) hit=1; break ;; esac
+      done <"$1"
+    done < <(prefixes "$given")
+    [ "$hit" = 1 ] || die "$given: no $2 starts so, and it is no commit; --list shows them"
   done
+  wanted=("${starts[@]}")
 }
 
 names() { # tests | checks
