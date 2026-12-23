@@ -27,5 +27,6 @@ done ones. The project page's *Progress* lists this phase on one line.
 - [ ] doctor evaluates
 - [ ] Scaffolds on the new schema, evaluated in CI
 - [ ] The fleet's names out of the CLI; the release builds the core
+- [ ] Left from phase 1: the `flake` kind of `neusis add feature` and its template, `schema.json` and `extract.nix` on the schema as it is, the comment in `internal/cloud/cloud.go` that names `docs/cloud-terranix-spec.md` (now `docs/history/`)
 
 ## Notes

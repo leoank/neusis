@@ -8,7 +8,7 @@ harness: claude-code
 session_id: e14b3376-8f32-4dd9-9b95-762b19305847
 host: rogue
 started: 2026-12-23T00:27+00:00
-active: null              # last activity; `yajna log` moves it (ADR-0057)
+active: 2026-12-23T00:42+00:00
 finished: null
 created_entities: []
 edited_entities: []
