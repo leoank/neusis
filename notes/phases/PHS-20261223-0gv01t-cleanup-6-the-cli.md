@@ -4,8 +4,8 @@ type: phase
 schema_version: 1
 title: "Cleanup 6: the CLI"
 project: PRJ-0001
-status: planned           # planned | active | done | abandoned
-since: null               # the commit it started at: yajna phase start
+status: active
+since: 51f7157aeada87740bb2f0bbd7b018997b074612
 until: null               # the commit it finished at: yajna phase done
 commits: []               # its work besides commits that change this page: yajna phase claim
 created: 2026-12-23
@@ -44,3 +44,19 @@ Left by phases 1 to 5, which may not change an installed program:
   `hammerspoon.nix`. For the last, put the config in a directory of its own, with
   `hammerspoon.test.nix` beside the module.
 - Old paths in comments inside installed scripts: `_follow/follow.sh`, `proot-home/_files/`.
+
+Expected to differ from `main`, written before the first change (the `--expect` list is made
+from it, and anything else that differs is a fault):
+- The programs themselves: `neusis` (the core alone), new `neusis-builders` and
+  `neusis-machine`; `neusis-ts-{authkey,routes,devices}` and `neusis-ts-<profile>` become
+  `neusis-ts`; `neusis-switch-check`, `comin-watch`, `neusis-promote` and `neusis-follow`
+  become `neusis-update`; `neusis-notify` keeps its name; `smb-<mount>` becomes `neusis-smb`;
+  `fleet-diff` becomes `neusis machine diff`; new `neusis-access`; `neusis-test`.
+- What holds or names them: the package sets of systems and homes; the auto-update hook and
+  comin's configuration, the pre-switch check, the disk alert, curiosity's backup alert, the
+  SMB mount jobs, the followers' timers and the proot launchers, and what contains those
+  (units, launchd plists, `etc`, activation scripts, the generation).
+- No option value besides package lists and those paths, and no secret.
+
+Not renamed: the marker comments `// neusis-ts-routes <router> begin|end`. They are in the
+tailnets' live policies, and a program that looks for others finds no block.

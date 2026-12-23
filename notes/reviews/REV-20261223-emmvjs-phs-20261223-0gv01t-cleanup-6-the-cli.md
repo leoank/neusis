@@ -1,0 +1,21 @@
+---
+id: REV-20261223-emmvjs
+type: review
+schema_version: 1
+title: "PHS-20261223-0gv01t Cleanup 6: the CLI"
+project: PRJ-0001
+target:
+  kind: phase               # branch | range | page | run | experiment | phase
+  ref: PHS-20261223-0gv01t
+base: 51f7157aeada87740bb2f0bbd7b018997b074612
+head: 51f7157aeada87740bb2f0bbd7b018997b074612
+paths: []
+about: []             # the pages it is about: experiments, runs, a project
+status: open              # open | changes_requested | approved | merged | closed
+created: 2026-12-23
+author: agent:claude-neusis-cleanup-cli
+---
+
+## Summary
+
+## Threads
