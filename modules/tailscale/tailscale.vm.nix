@@ -55,8 +55,9 @@
                 assert "neusis ts switch <lab|other>" in machine.succeed("neusis ts --help")
                 for wrong in ["", "nowhere", "../ts/lab", "lab --help"]:
                     machine.fail(f"neusis ts switch {wrong}")
-                out = machine.execute("timeout 20 neusis ts switch other 2>&1")[1]
-                assert "profile: other" in out, out
+                for name in ["lab", "other"]:
+                    out = machine.execute(f"timeout 20 neusis ts switch {name} 2>&1")[1]
+                    assert f"profile: {name}" in out, out
                 assert "not installed here" in machine.fail("neusis ts routes lab router 2>&1")
           '';
         };

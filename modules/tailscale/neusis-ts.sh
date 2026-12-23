@@ -37,8 +37,10 @@ case "${1:-}" in
   "" | -h | --help | help) usage ;;
   switch)
     p=${2:-}
-    # a name from the listing, never a path; and no more, since switching acts at once
-    if [ $# -ne 2 ] || ! profiles | grep -qxF -- "$p"; then
+    # a name from the listing, never a path; and no more, since switching acts at once. (Not
+    # `profiles | grep -q`: grep leaves at the match, and under pipefail that is a failure.)
+    known=$(profiles)
+    if [ $# -ne 2 ] || [ -z "$p" ] || ! grep -qxF -- "$p" <<<"$known"; then
       echo "usage: neusis ts switch <$(profiles | paste -sd'|' -)>" >&2
       exit 2
     fi
