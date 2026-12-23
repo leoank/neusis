@@ -47,6 +47,10 @@
           ];
         };
 
+      # as most cases need them: whole systems, so evaluated once
+      nixosBase = nixos { };
+      darwinBase = darwin { };
+
       summary = cfg: {
         inherit (cfg.services.comin) enable;
         remotes = map (r: {
@@ -93,10 +97,10 @@
     in
     {
       test-nixos-comin-follows-the-branch = {
-        expr = summary (nixos { }) // {
-          unit = (nixos { }).systemd.services ? comin;
+        expr = summary nixosBase // {
+          unit = nixosBase.systemd.services ? comin;
           # the testing branch is deployed without a boot entry
-          testing = (builtins.head (nixos { }).services.comin.remotes).branches.testing.operation;
+          testing = (builtins.head nixosBase.services.comin.remotes).branches.testing.operation;
         };
         expected = expected // {
           unit = true;
@@ -113,8 +117,8 @@
               c.services.comin.grpc.unix_socket_group
             ])
             [
-              (nixos { })
-              (darwin { })
+              nixosBase
+              darwinBase
             ];
         expected = [
           [
@@ -134,10 +138,10 @@
       };
 
       test-darwin-comin-follows-the-branch = {
-        expr = summary (darwin { }) // {
-          daemon = (darwin { }).launchd.daemons ? comin;
+        expr = summary darwinBase // {
+          daemon = darwinBase.launchd.daemons ? comin;
           # darwin has no `test`: activate-system re-applied the profile's system
-          testing = (builtins.head (darwin { }).services.comin.remotes).branches.testing.operation;
+          testing = (builtins.head darwinBase.services.comin.remotes).branches.testing.operation;
         };
         expected = expected // {
           daemon = true;
@@ -151,7 +155,7 @@
       test-darwin-comin-survives-its-own-reload = {
         expr =
           let
-            sc = (darwin { }).launchd.daemons.comin.serviceConfig;
+            sc = darwinBase.launchd.daemons.comin.serviceConfig;
             path = lib.splitString ":" sc.EnvironmentVariables.PATH;
           in
           {
@@ -223,11 +227,11 @@
 
       test-darwin-unsigned-comin-by-default = {
         expr = {
-          version = lib.getVersion (darwin { }).services.comin.package;
-          sign = (darwin { }).launchd.daemons ? neusis-sign;
+          version = lib.getVersion darwinBase.services.comin.package;
+          sign = darwinBase.launchd.daemons ? neusis-sign;
           # comin's module's own command, through /bin/sh
           command = lib.hasSuffix "/bin/comin" (
-            lib.head (lib.splitString " " (darwin { }).launchd.daemons.comin.command)
+            lib.head (lib.splitString " " darwinBase.launchd.daemons.comin.command)
           );
         };
         expected = {
@@ -245,8 +249,8 @@
       test-darwin-activation-keeps-the-boot-profile = {
         expr =
           let
-            pre = (darwin { }).system.activationScripts.preActivation.text;
-            post = (darwin { }).system.activationScripts.postActivation.text;
+            pre = darwinBase.system.activationScripts.preActivation.text;
+            post = darwinBase.system.activationScripts.postActivation.text;
             withCheck =
               (darwin { neusis.auto-update.url = lib.mkForce "https://github.com/o/r.git"; })
               .system.activationScripts.preActivation.text;
@@ -265,9 +269,9 @@
               in
               lib.length parts > 1 && lib.hasInfix "nix-env -p /nix/var/nix/profiles/system" (lib.last parts);
             nixos =
-              (nixos { }).system ? activationScripts
+              nixosBase.system ? activationScripts
               && lib.hasInfix "nix-env -p /nix/var/nix/profiles/system --set" (
-                lib.concatMapStrings (a: a.text or "") (lib.attrValues (nixos { }).system.activationScripts)
+                lib.concatMapStrings (a: a.text or "") (lib.attrValues nixosBase.system.activationScripts)
               );
           };
         expected = {
@@ -333,8 +337,8 @@
             darwin =
               lib.hasPrefix "/nix/store/" d.system.activationScripts.preActivation.text
               && check (lib.head (lib.splitString "\n" d.system.activationScripts.preActivation.text));
-            nixosOtherRemote = (nixos { }).system.preSwitchChecks ? neusis-auto-update;
-            darwinOtherRemote = check (darwin { }).system.activationScripts.preActivation.text;
+            nixosOtherRemote = nixosBase.system.preSwitchChecks ? neusis-auto-update;
+            darwinOtherRemote = check darwinBase.system.activationScripts.preActivation.text;
           };
         expected = {
           nixos = true;

@@ -18,11 +18,13 @@
           inherit modules;
         }).home.activationPackage.drvPath;
       darwin = modules: (t.eval.darwin { inherit modules; }).system.build.toplevel.drvPath;
+      # whole systems, so evaluated once
+      bareNixos = nixos [ ];
     in
     {
       test-nixos-modules-change-nothing-until-enabled = {
         expr = nixos [ self.nixosModules.default ];
-        expected = nixos [ ];
+        expected = bareNixos;
       };
 
       test-darwin-modules-change-nothing-until-enabled = {
@@ -37,7 +39,7 @@
 
       # The comparison sees a module that acts on import.
       test-a-module-that-acts-is-caught = {
-        expr = nixos [ { environment.etc.acted.text = ""; } ] == nixos [ ];
+        expr = nixos [ { environment.etc.acted.text = ""; } ] == bareNixos;
         expected = false;
       };
     };
