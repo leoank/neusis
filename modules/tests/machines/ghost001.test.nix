@@ -22,7 +22,7 @@
           expr = {
             host = cfg.networking.hostName;
             platform = cfg.nixpkgs.hostPlatform.system;
-            hostPubkey = cfg.neusis.services.secrets.hostPubkey == m.hostPubkey;
+            hostPubkey = cfg.neusis.secrets.hostPubkey == m.hostPubkey;
             # the key pushed at bootstrap is the one agenix rekeys for
             bootstrapKeyMatches = bootstrapPub == m.hostPubkey;
             rekeyDir = lib.hasSuffix "/modules/secrets/rekeyed/ghost001" (toString cfg.age.rekey.localStorageDir);

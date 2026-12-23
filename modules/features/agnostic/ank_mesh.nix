@@ -10,14 +10,12 @@
 # priority, cslab_mesh sets it via `mkDefault`). A consuming machine needs:
 #
 #   imports = [
-#     inputs.agenix.<nixos|darwin>Modules.default
-#     inputs.agenix-rekey.<nixos|darwin>Modules.default
 #     self.<nixos|darwin>Modules.secrets
 #     self.<nixos|darwin>Modules.tailscale            # the tailscale module
 #     self.neusis.features.agnostic.ank_mesh          # this
 #     self.neusis.features.agnostic.cslab_mesh        # optional, additional
 #   ];
-#   neusis.services.secrets = { enable = true; hostPubkey = …; masterIdentities = …; };
+#   neusis.secrets = { enable = true; hostPubkey = …; masterIdentities = …; };
 #
 # `--hostname` is the machine's own hostname.
 { ... }:

@@ -34,8 +34,6 @@
           self.neusis.features.agnostic.nix-pkgs
           # agenix + neusis secrets (remoteBuildKey for distributed
           # builds, the tailscale credentials via anklab_mesh).
-          inputs.agenix.nixosModules.default
-          inputs.agenix-rekey.nixosModules.default
           self.nixosModules.secrets
           self.neusis.features.agnostic.distributed-builds
           # anklab's tailnets (cslab default, leoank switchable): the one ank's machines
@@ -245,7 +243,7 @@
         };
         users.groups.victoriametrics.gid = 990;
 
-        neusis.services.secrets = {
+        neusis.secrets = {
           enable = true;
           hostPubkey = self.neusis.machines.ghost001.hostPubkey;
           storageBaseDir = ../secrets/rekeyed;

@@ -60,7 +60,7 @@ let
       home.homeDirectory = "/lmb/home/kumar";
       targets.genericLinux.enable = true;
 
-      neusis.service.secrets.userPubkey = lib.fileContents ../../../secrets/ank/${name}UserKey.pub;
+      neusis.secrets.userPubkey = lib.fileContents ../../../secrets/ank/${name}UserKey.pub;
       age.rekey.localStorageDir = ../../../secrets/rekeyed + "/hm/ank-${name}";
       age.identityPaths = [ "/ssd/kumar/.neusis/id_ed25519" ];
       age.secretsDir = "/ssd/kumar/.neusis/agenix";

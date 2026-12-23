@@ -16,7 +16,7 @@
 
       # A consumer's minimal setup: its own key, master identity and storage dir.
       enabled = extra: {
-        neusis.services.secrets = {
+        neusis.secrets = {
           enable = true;
           hostPubkey = f.hostPubkey;
           masterIdentities = [ master ];
@@ -29,8 +29,6 @@
         extra:
         t.evalDarwin {
           modules = [
-            inputs.agenix.darwinModules.default
-            inputs.agenix-rekey.darwinModules.default
             self.darwinModules.secrets
             { networking.hostName = "fixture-darwin"; }
             (enabled extra)
@@ -42,7 +40,6 @@
         t.evalNixos {
           modules = [
             f.nixosLogin
-            inputs.agenix-rekey.nixosModules.default
             self.nixosModules.secrets
             { networking.hostName = "fixture"; }
             (enabled extra)
@@ -131,12 +128,10 @@
           expr = toString
             (t.evalDarwin {
               modules = [
-                inputs.agenix.darwinModules.default
-                inputs.agenix-rekey.darwinModules.default
                 self.darwinModules.secrets
                 { networking.hostName = "fixture-darwin"; }
                 {
-                  neusis.services.secrets = {
+                  neusis.secrets = {
                     enable = true;
                     hostPubkey = f.hostPubkey;
                     masterIdentities = [ master ];
@@ -155,15 +150,13 @@
             let
               cfg = t.evalDarwin {
                 modules = [
-                  inputs.agenix.darwinModules.default
-                  inputs.agenix-rekey.darwinModules.default
                   self.darwinModules.secrets
                 ];
               };
             in
             {
               secrets = builtins.attrNames cfg.age.secrets;
-              enable = cfg.neusis.services.secrets.enable;
+              enable = cfg.neusis.secrets.enable;
             };
           expected = {
             secrets = [ ];

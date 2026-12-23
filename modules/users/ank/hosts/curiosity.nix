@@ -33,7 +33,7 @@
       # in the registry's sshKeys). Rekeyed to that key under rekeyed/hm/ank-curiosity, apart
       # from rogue's. Decrypted into ~/.config/agenix so the paths are fixed (the default
       # lives under $XDG_RUNTIME_DIR).
-      neusis.service.secrets.userPubkey = lib.fileContents ../../../secrets/ank/curiosityUserKey.pub;
+      neusis.secrets.userPubkey = lib.fileContents ../../../secrets/ank/curiosityUserKey.pub;
       age.rekey.localStorageDir = ../../../secrets/rekeyed + "/hm/ank-curiosity";
       age.secretsDir = "${config.home.homeDirectory}/.config/agenix";
 

@@ -3,17 +3,15 @@
 # Registered at `flake.systemModules.secrets` and re-exported to
 # `flake.nixosModules.secrets` / `flake.darwinModules.secrets`.
 #
-# NOTE: the platform-correct agenix + agenix-rekey modules are imported
-# by the machine (they can't be branched here — importing
-# `nixosModules` into a darwin config breaks), so a consumer imports:
-#   inputs.agenix.darwinModules.default
-#   inputs.agenix-rekey.darwinModules.default
-#   self.darwinModules.secrets           (or the nixos equivalents)
-# and sets `neusis.services.secrets.{enable,hostPubkey,masterIdentities,storageBaseDir}`.
-{ ... }:
+# It imports agenix and agenix-rekey for the platform itself, and agenix-rekey asserts a
+# master identity as soon as it is loaded: so the module is imported by name, where there are
+# secrets, and is not in the default sets. A machine sets
+# `neusis.secrets.{enable,hostPubkey,masterIdentities,storageBaseDir}`.
+{ inputs, ... }:
 {
   flake.systemModules.secrets =
     {
+      _class,
       config,
       lib,
       pkgs,
@@ -21,10 +19,15 @@
     }:
     with lib;
     let
-      cfg = config.neusis.services.secrets;
+      cfg = config.neusis.secrets;
     in
     {
-      options.neusis.services.secrets = {
+      imports = [
+        inputs.agenix."${_class}Modules".default
+        inputs.agenix-rekey."${_class}Modules".default
+      ];
+
+      options.neusis.secrets = {
         enable = mkEnableOption "neusis-managed secrets service";
 
         hostPubkey = mkOption {
@@ -33,42 +36,11 @@
           description = "This host's SSH public key — agenix-rekey encrypts this host's secrets to it.";
         };
 
-        masterIdentities = lib.mkOption {
-          type = types.listOf types.raw;
-          # No default on purpose — the consumer must state its own
-          # master identity (whose private half decrypts every secret).
-          example = lib.literalExpression ''
-            [ { identity = "/Users/you/.ssh/id_ed25519"; pubkey = "ssh-ed25519 AAAA... you@host"; } ]
-          '';
-          description = ''
-            agenix-rekey master identities — the key(s) used to decrypt
-            rekeyFiles and re-encrypt them per host on `agenix rekey`.
-            Set explicitly by the consumer. Prefer the
-            `{ identity; pubkey; }` form with `identity` as a STRING path
-            to the private key, so it is read at rekey time on the
-            operator's machine and never copied into the nix store.
-          '';
-        };
-
         rootUserPassPath = mkOption {
           type = types.nullOr types.path;
           default = null;
           example = "../secrets/common/hashedInitialPassword.age";
           description = "rekeyFile holding the root password hash. NixOS only; ignored on darwin.";
-        };
-
-        storageBaseDir = mkOption {
-          type = types.path;
-          example = literalExpression "../secrets/rekeyed";
-          description = ''
-            Base directory under which agenix-rekey stores each host's
-            rekeyed secrets (`storageMode = "local"`). The effective
-            `age.rekey.localStorageDir` is `storageBaseDir/<hostname>`.
-
-            No default: a path inside the consumer's own repo, so rekeyed
-            outputs land in their tree (a default would point into
-            neusis's source).
-          '';
         };
 
         remoteBuildKeyFile = mkOption {
@@ -83,7 +55,8 @@
             neusis's distributed-builds feature sets neusis's.
           '';
         };
-      };
+      }
+      // import ../lib/_secrets-options.nix { inherit lib; };
 
       config = mkIf cfg.enable (mkMerge [
         {

@@ -67,8 +67,6 @@ in
           self.neusis.features.agnostic.anvesana-monitor
           self.neusis.features.agnostic.nix-settings
           self.neusis.features.agnostic.nix-pkgs
-          inputs.agenix.nixosModules.default
-          inputs.agenix-rekey.nixosModules.default
           self.nixosModules.secrets
           self.neusis.features.agnostic.distributed-builds
           self.nixosModules.tailscale
@@ -320,7 +318,7 @@ in
             );
           }
         ];
-        neusis.services.secrets = {
+        neusis.secrets = {
           enable = true;
           hostPubkey = self.neusis.machines.curiosity.hostPubkey;
           storageBaseDir = ../secrets/rekeyed;

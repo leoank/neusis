@@ -20,7 +20,7 @@
             primaryUser = cfg.system.primaryUser;
             platform = self.darwinConfigurations.rogue.pkgs.stdenv.hostPlatform.system;
             homebrewUser = cfg.nix-homebrew.user;
-            hostPubkey = cfg.neusis.services.secrets.hostPubkey == m.hostPubkey;
+            hostPubkey = cfg.neusis.secrets.hostPubkey == m.hostPubkey;
           };
           expected = {
             host = "rogue";

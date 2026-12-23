@@ -33,7 +33,9 @@ let
       # anklab-iroh, the iroh backend (services/sandhi.nix)
       ank.host.sandhiIroh = true;
 
-      neusis.service.secrets = {
+      neusis.secrets = {
+        enable = true;
+        storageBaseDir = ../../../secrets/rekeyed;
         userPubkey = lib.fileContents ../../../secrets/ank/${name}UserKey.pub;
         masterIdentities = [
           {

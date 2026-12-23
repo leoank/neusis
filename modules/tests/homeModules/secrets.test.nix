@@ -14,8 +14,9 @@
           modules = [
             self.homeModules.secrets
             {
-              neusis.service.secrets = {
+              neusis.secrets = {
                 enable = true;
+                storageBaseDir = /tmp/consumer/secrets/rekeyed;
                 userPubkey = f.hostPubkey;
                 masterIdentities = [
                   {
@@ -58,10 +59,15 @@
                 modules = [
                   self.homeModules.secrets
                   {
-                    neusis.service.secrets = {
+                    neusis.secrets = {
                       enable = true;
                       userPubkey = f.hostPubkey;
-                      masterIdentities = [ { identity = "/Users/alice/.ssh/id_ed25519"; pubkey = f.hostPubkey; } ];
+                      masterIdentities = [
+                        {
+                          identity = "/Users/alice/.ssh/id_ed25519";
+                          pubkey = f.hostPubkey;
+                        }
+                      ];
                     };
                     age.secrets.token.rekeyFile = ../_fixtures/placeholder.age;
                   }
@@ -71,7 +77,7 @@
             {
               names = builtins.attrNames withSecret.age.secrets;
               path = lib.hasSuffix "/token" withSecret.age.secrets.token.path;
-              unused = cfg.neusis.service.secrets.enable;
+              unused = cfg.neusis.secrets.enable;
             };
           expected = {
             names = [ "token" ];
@@ -91,7 +97,9 @@
                 modules = [
                   self.homeModules.secrets
                   {
-                    neusis.service.secrets = {
+                    neusis.secrets = {
+                      enable = true;
+                      storageBaseDir = /tmp/consumer/secrets/rekeyed;
                       userPubkey = f.hostPubkey;
                       masterIdentities = [
                         {
@@ -162,46 +170,49 @@
               };
         };
 
-        # Importing the module means enabling it (it loads agenix-rekey,
-        # which must be configured), so `enable` defaults to true …
-        test-import-enables-by-default = {
+        # agenix-rekey asserts a master identity once loaded, whatever `enable` says; given one
+        # directly, the module itself sets nothing until it is enabled.
+        test-disabled-sets-nothing = {
           expr =
             let
               cfg = t.evalHm {
                 pkgs = testPkgs;
                 modules = [
                   self.homeModules.secrets
-                  {
-                    neusis.service.secrets.userPubkey = f.hostPubkey;
-                    neusis.service.secrets.masterIdentities = [
-                      {
-                        identity = "/Users/alice/.ssh/id_ed25519";
-                        pubkey = f.hostPubkey;
-                      }
-                    ];
-                  }
+                  { age.rekey.masterIdentities = [ "/Users/alice/.ssh/id_ed25519" ]; }
                 ];
               };
             in
             {
-              enable = cfg.neusis.service.secrets.enable;
-              wired = cfg.age.rekey.hostPubkey == f.hostPubkey;
-              failed = t.failedAssertions cfg;
+              enable = cfg.neusis.secrets.enable;
+              secrets = builtins.attrNames cfg.age.secrets;
             };
           expected = {
-            enable = true;
-            wired = true;
-            failed = [ ];
+            enable = false;
+            secrets = [ ];
           };
         };
 
-        # … and switching it off is rejected with our own message rather
-        # than agenix-rekey's.
-        test-disabling-after-import-is-rejected = {
-          expr = (secrets { enable = false; }).age.rekey.storageMode;
+        # No default storage dir: one would point into neusis's own source.
+        test-storage-base-dir-has-no-default = {
+          expr =
+            toString
+              (t.evalHm {
+                pkgs = testPkgs;
+                modules = [
+                  self.homeModules.secrets
+                  {
+                    neusis.secrets = {
+                      enable = true;
+                      userPubkey = f.hostPubkey;
+                      masterIdentities = [ "/Users/alice/.ssh/id_ed25519" ];
+                    };
+                  }
+                ];
+              }).age.rekey.localStorageDir;
           expectedError = {
             type = "ThrownError";
-            msg = "cannot be disabled once imported";
+            msg = "storageBaseDir";
           };
         };
       };

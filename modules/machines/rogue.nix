@@ -25,8 +25,6 @@
           self.neusis.features.darwin.setup-keyboard
           # agenix + neusis secrets (provides the remoteBuildKey the
           # distributed-builds feature consumes).
-          inputs.agenix.darwinModules.default
-          inputs.agenix-rekey.darwinModules.default
           self.darwinModules.secrets
           self.neusis.features.agnostic.distributed-builds
           # tailscale mesh: the agnostic tailscale module (nix-darwin's
@@ -127,7 +125,7 @@
           onDemand = true;
         };
         programs.zsh.enable = true;
-        neusis.services.secrets = {
+        neusis.secrets = {
           enable = true;
           hostPubkey = self.neusis.machines.rogue.hostPubkey;
           storageBaseDir = ../secrets/rekeyed;

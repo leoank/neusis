@@ -15,12 +15,10 @@
         host:
         t.evalDarwin {
           modules = [
-            inputs.agenix.darwinModules.default
-            inputs.agenix-rekey.darwinModules.default
             self.darwinModules.secrets
             {
               networking.hostName = host;
-              neusis.services.secrets = {
+              neusis.secrets = {
                 enable = true;
                 hostPubkey = f.hostPubkey;
                 masterIdentities = [

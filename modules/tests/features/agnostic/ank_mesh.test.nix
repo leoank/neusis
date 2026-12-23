@@ -10,13 +10,11 @@
       f = t.fixtures;
 
       base = [
-        inputs.agenix.darwinModules.default
-        inputs.agenix-rekey.darwinModules.default
         self.darwinModules.secrets
         self.darwinModules.tailscale
         {
           networking.hostName = "fixture-darwin";
-          neusis.services.secrets = {
+          neusis.secrets = {
             enable = true;
             hostPubkey = f.hostPubkey;
             masterIdentities = [
