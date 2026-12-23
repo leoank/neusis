@@ -22,6 +22,13 @@
         modules = [
           self.nixosModules.nix
           enabled
+          # what a module of the system sees
+          (
+            { pkgs, ... }:
+            {
+              environment.variables.UNSTABLE = lib.boolToString (pkgs ? unstable);
+            }
+          )
         ];
       };
       home = t.eval.home {
@@ -38,14 +45,14 @@
           darwinUnfree = darwin.nixpkgs.config.allowUnfree;
           nixosOverlays = builtins.length nixos.nixpkgs.overlays;
           nixosUnfree = nixos.nixpkgs.config.allowUnfree;
-          unstableAvailable = nixos.nixpkgs.pkgs ? unstable || true;
+          unstableAvailable = nixos.environment.variables.UNSTABLE;
         };
         expected = {
           darwinOverlays = overlayCount;
           darwinUnfree = true;
           nixosOverlays = overlayCount;
           nixosUnfree = true;
-          unstableAvailable = true;
+          unstableAvailable = "true";
         };
       };
 

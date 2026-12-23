@@ -94,7 +94,17 @@ let
     # nix-unit takes any name that starts with `test` for a case, a group's too
     lib.optionalString (lib.hasPrefix "test" group) "./" + group;
 
-  cases = config.tests;
+  # A group from two files would lose the cases of one of them.
+  cases =
+    let
+      twice = lib.attrNames (
+        lib.filterAttrs (_: l: lib.length l > 1) (lib.groupBy (d: d.group) config.tests)
+      );
+    in
+    if twice == [ ] then
+      config.tests
+    else
+      throw "tests: the group `${lib.head twice}` is written twice: two files of one path under different roots, or two `tests` in one file";
 
   # The flake's own modules by class, and the library's beside them.
   listed = lib.filterAttrs (_: modules: modules != { }) (config.flake.neusis.modules or { });

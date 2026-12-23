@@ -20,6 +20,14 @@ let
     "lab"
   ];
 
+  # Exports with no options of their own name: what each is instead.
+  without = [
+    "accounts" # the schema's `neusis.access`
+    "context" # the schema's `neusis.host` and `neusis.lab`
+    "mac-app-util" # an upstream module, imported by name
+    "oci-guest" # a hardware profile, imported by name
+  ];
+
   # The `neusis` options of every module of a class, without a system.
   options =
     class: modules:
@@ -32,12 +40,18 @@ in
 {
   tests = {
     # M1: a capability has one name, its directory's, its export's and its options'. So an option
-    # `neusis.<name>` is declared by a file in modules/<name>/ and `<name>` is exported.
+    # `neusis.<name>` is declared by a file in modules/<name>/, `<name>` is exported, and an export
+    # has such options.
     test-a-capability-has-one-name = {
       expr = lib.concatLists (
         lib.mapAttrsToList (
           class: modules:
-          lib.concatLists (
+          map (name: "${class}: ${name} has no options `neusis.${name}`") (
+            lib.subtractLists (lib.attrNames (options class modules) ++ without ++ [ "default" ]) (
+              lib.attrNames modules
+            )
+          )
+          ++ lib.concatLists (
             lib.mapAttrsToList (
               name: declared:
               lib.optional (!(modules ? ${name})) "${class}: neusis.${name} has no export"
@@ -54,7 +68,8 @@ in
     };
 
     # M6: no lab, host, person or repository of a fleet's. The names are those of the fleet this
-    # library grew in. An input's own URL (`github:leoank/…`) is where its code is, not a default.
+    # library grew in. An input's own URL (`url = "github:leoank/…"`) is where its code is, and
+    # core/cli.nix has the CLI's Go module path.
     test-the-library-names-no-fleet =
       let
         names = [
@@ -78,10 +93,15 @@ in
           "shntnu"
           "spirit"
         ];
-        upstream = [
-          "github:leoank/"
-          "github.com/leoank/"
-        ];
+        upstream =
+          f:
+          [
+            "url = \"github:leoank/"
+          ]
+          ++ lib.optionals (f == "core/cli.nix") [
+            "`nix run github:leoank/neusis#neusis`"
+            "github.com/leoank/neusis/cli/cmd.version"
+          ];
         # Files installed as they are, whose text is part of the machines: phase 6 of the cleanup,
         # which changes the programs, empties this list.
         later = [
@@ -106,13 +126,13 @@ in
           map (f: lib.removePrefix root (toString f)) (lib.filesystem.listFilesRecursive "${self}/modules")
         );
         # replaceStrings, not a regex: some of the files are too long for one
-        without = strings: lib.replaceStrings strings (map (_: "") strings);
+        cut = strings: lib.replaceStrings strings (map (_: "") strings);
         found =
           f:
           let
-            text = without upstream (builtins.readFile (root + f));
+            text = cut (upstream f) (builtins.readFile (root + f));
           in
-          map (n: "${f}: ${n}") (lib.filter (n: without [ n ] text != text) names);
+          map (n: "${f}: ${n}") (lib.filter (n: cut [ n ] text != text) names);
       in
       {
         expr = lib.concatMap found files;
