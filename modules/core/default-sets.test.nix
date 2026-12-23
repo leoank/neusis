@@ -1,5 +1,6 @@
 # The inert test (ADR-0041): the bare fixture with every module of its class imported is the
-# bare fixture, the same derivation. A module that acts on import breaks this, not a machine.
+# bare fixture, the same derivation. A module that acts on import breaks this, not a machine. The
+# harness does the same for a flake's own modules (`flake.neusis.modules`).
 { self, ... }:
 {
   tests =
@@ -32,20 +33,6 @@
       test-home-modules-change-nothing-until-enabled = {
         expr = home [ self.homeModules.default ];
         expected = home [ ];
-      };
-
-      # and so do the flake's own, which the builders import beside them (flake.neusis.modules)
-      test-this-flakes-modules-change-nothing-until-enabled = {
-        expr = {
-          nixos = nixos (lib.attrValues self.neusis.modules.nixos) == nixos [ ];
-          darwin = darwin (lib.attrValues self.neusis.modules.darwin) == darwin [ ];
-          home = home (lib.attrValues self.neusis.modules.home) == home [ ];
-        };
-        expected = {
-          nixos = true;
-          darwin = true;
-          home = true;
-        };
       };
 
       # The comparison sees a module that acts on import.

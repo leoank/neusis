@@ -1,10 +1,6 @@
-# terranix: infrastructure as code in Nix (cloud machines).
-#
-# Declares the `terranix` input, imports its flake-parts module
-# (`perSystem.terranix.terranixConfigurations.<stack>` → `packages.<sys>.
-# <stack>` with `.init/.plan/.apply/.destroy/.terraform` passthrus and a
-# devShell per stack) and applies the neusis defaults from
-# `_terranix-defaults.nix` to every stack. Design: docs/history/cloud-terranix-spec.md.
+# terranix: infrastructure as code in Nix (cloud machines): its input, and the flake-parts module
+# consumers import as `flakeModules.terranix` (_terranix.nix) for this flake's own stacks.
+# Design: docs/history/cloud-terranix-spec.md.
 { inputs, ... }:
 {
   flake-file.inputs.terranix = {
@@ -12,8 +8,6 @@
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  imports = [
-    inputs.terranix.flakeModule
-    ./_terranix-defaults.nix
-  ];
+  # not `self`, which cannot be read to say what is imported
+  imports = [ (import ./_terranix.nix { neusis = { inherit inputs; }; }) ];
 }

@@ -42,6 +42,8 @@ fi
 # read by each shard through getFlake.
 if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   flake="git+file://$(git rev-parse --show-toplevel)"
+  [ ! -e flake.nix ] || dir=$(git rev-parse --show-prefix)
+  [ -z "${dir:-}" ] || flake+="?dir=${dir%/}"
 else
   flake="path:$PWD"
 fi

@@ -17,10 +17,15 @@
       (import ./_build.nix { neusis = self; })
     ];
 
-    agenix.imports = [ ../flake/agenix-rekey.nix ];
+    # `agenix edit` and `agenix rekey` for the flake's machines.
+    agenix.imports = [ (import ../flake/_agenix.nix { neusis = self; }) ];
 
-    # terranix input + flake-parts module + the neusis stack defaults
-    # (OpenTofu, pinned providers, repo-root guard, secrets env file).
-    terranix.imports = [ ../cloud/terranix.nix ];
+    # terranix stacks with the neusis defaults (OpenTofu, pinned providers, repo-root guard,
+    # secrets env file).
+    terranix.imports = [ (import ../cloud/_terranix.nix { neusis = self; }) ];
+
+    # The test harness: the `tests` option, `t`, `packages.neusis-test`, and the inert case for
+    # what the flake lists in `flake.neusis.modules`.
+    testing.imports = [ (import ../testing/_harness.nix { neusis = self; }) ];
   };
 }

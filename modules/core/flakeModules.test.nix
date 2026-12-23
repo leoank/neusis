@@ -1,10 +1,15 @@
 # Consumer smoke test for the public API: a fresh flake that imports only `flakeModules.default`
 # and declares a user and a lab with one NixOS machine gets the machine, the user's home and the
 # lib, from neusis's modules, with no wiring of its own.
-{ self, ... }:
+{ self, inputs, ... }:
 {
   tests =
-    { t, lib, ... }:
+    {
+      t,
+      lib,
+      system,
+      ...
+    }:
     let
       f = t.fixtures;
 
@@ -50,7 +55,45 @@
           "agenix"
           "default"
           "terranix"
+          "testing"
         ];
+      };
+
+      # A plain flake-parts flake with the three pins a consumer owns: what agenix-rekey and
+      # terranix need comes with the modules.
+      test-the-other-modules-ask-a-consumer-for-no-inputs = {
+        expr =
+          let
+            flake =
+              (inputs.flake-parts.lib.evalFlakeModule
+                {
+                  self = {
+                    inherit (consumer) nixosConfigurations;
+                    outPath = "/consumer";
+                  };
+                  inputs = { inherit (inputs) nixpkgs home-manager flake-parts; };
+                }
+                {
+                  imports = with self.flakeModules; [
+                    agenix
+                    terranix
+                  ];
+                  systems = [ system ];
+                  perSystem.terranix.terranixConfigurations.demo.modules = [ { output.hello.value = "world"; } ];
+                }
+              ).config;
+            here = flake.allSystems.${system};
+          in
+          {
+            stack = here.packages ? demo;
+            workdir = here.terranix.terranixConfigurations.demo.workdir;
+            rekeys = builtins.attrNames here.agenix-rekey.nixosConfigurations;
+          };
+        expected = {
+          stack = true;
+          workdir = "infra/demo";
+          rekeys = [ "box" ];
+        };
       };
 
       test-default-module-gives-a-consumer-the-lib-and-no-modules-of-its-own = {

@@ -1,7 +1,7 @@
 # neusis defaults for every terranix stack. A second declaration of
 # `terranix.terranixConfigurations` whose submodule merges with terranix's
 # own (no default/description here, or the module system refuses to merge
-# the two declarations). Imported by ./terranix.nix; kept separate so the
+# the two declarations). Imported by ./_terranix.nix; kept separate so the
 # tests can evaluate it against `inputs.terranix.flakeModule` alone.
 #
 # Findings behind each line are in docs/history/cloud-terranix-plan.md (S3):

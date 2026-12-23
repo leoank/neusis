@@ -1,4 +1,4 @@
-{ self, inputs, ... }:
+{ inputs, ... }:
 {
   # Inputs related to secrets
   flake-file.inputs = {
@@ -17,21 +17,7 @@
     };
   };
 
-  # Import the agenix flake module
-  imports = [
-    inputs.agenix-rekey.flakeModule
-  ];
-
-  # Plumbing agenix and adding devSell for it
-  perSystem =
-    {
-      config,
-      pkgs,
-      ...
-    }:
-    {
-      # Tell agenix-rekey which hosts to consider
-      agenix-rekey.nixosConfigurations = self.nixosConfigurations;
-      agenix-rekey.darwinConfigurations = self.darwinConfigurations;
-    };
+  # What consumers import as `flakeModules.agenix`. Not `self`, which cannot be read to say what
+  # is imported.
+  imports = [ (import ./_agenix.nix { neusis = { inherit inputs; }; }) ];
 }

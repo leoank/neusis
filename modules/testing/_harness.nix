@@ -16,6 +16,8 @@
 #
 #     The group is the file's path under its import root, without `.test.nix`: the option keeps
 #     each definition with its file. Published as `flake.tests.<system>`, which nix-unit reads.
+#   * the group `neusis-modules`, with no case written: what the flake lists in
+#     `flake.neusis.modules` changes nothing until it is enabled.
 #   * the context: `t` (the helpers below), one `pkgs` with the flake's overlays, `lib`,
 #     `system`, and the perSystem `config`.
 #   * `packages.neusis-test`: `nix run .#neusis-test` runs nix-unit over the groups in parallel
@@ -93,6 +95,14 @@ let
     lib.optionalString (lib.hasPrefix "test" group) "./" + group;
 
   cases = config.tests;
+
+  # The flake's own modules by class, and the library's beside them.
+  listed = lib.filterAttrs (_: modules: modules != { }) (config.flake.neusis.modules or { });
+  libraryOf = {
+    nixos = neusis.nixosModules.default;
+    darwin = neusis.darwinModules.default;
+    home = neusis.homeModules.default;
+  };
 
   # nix-unit runs only attributes whose name starts with `test` and ignores the rest silently.
   checkNames =
@@ -243,11 +253,24 @@ in
         };
       in
       {
-        tests = lib.listToAttrs (
-          map (
-            d: lib.nameValuePair d.group (if lib.isFunction d.value then d.value context else d.value)
-          ) cases
-        );
+        tests =
+          lib.listToAttrs (
+            map (
+              d: lib.nameValuePair d.group (if lib.isFunction d.value then d.value context else d.value)
+            ) cases
+          )
+          // lib.optionalAttrs (listed != { }) {
+            neusis-modules = lib.mapAttrs' (
+              class: modules:
+              lib.nameValuePair "test-${class}-modules-change-nothing-until-enabled" (
+                context.t.inert {
+                  inherit class;
+                  # with the library's, as the builders import them
+                  modules = [ libraryOf.${class} ] ++ lib.attrValues modules;
+                }
+              )
+            ) listed;
+          };
 
         _module.args = {
           # a NixOS VM test in a check (T3, Linux only): everything goes to `runNixOSTest`
