@@ -56,10 +56,10 @@ Conventions that matter:
 - **Files and directories prefixed `_` are skipped by import-tree.** Use this
   for shared snippets (`machines/_homebrew.nix`) and data. Nothing is parked in
   the tree; git history has what was removed.
-- **Platform-agnostic system modules** must not reference `systemd.*` or
-  `launchd.*` directly under `mkIf`; dispatch on `options ? systemd` /
-  `options ? launchd` (see `agnosticModules/tailscale/tailscale.nix` and the
-  2026-08-16 porting entry for why).
+- **A system module for both platforms** goes in `flake.systemModules.<name>` and
+  picks its platform's option keys and upstream module from the `_class` module
+  argument (`nixos`, `darwin`), never with `mkIf` over a platform (ADR-0044). A
+  module for one platform goes in `flake.nixosModules` or `flake.darwinModules`.
 - **Reusable modules go in `agnosticModules/`**; opinionated wiring goes in
   `features/`; machines import modules + features, users pick bundles.
 - **Secrets**: agenix-rekey. Edit with `agenix edit modules/secrets/<x>.age`,

@@ -18,14 +18,14 @@
   flake.systemModules.signing =
     {
       config,
-      options,
+      _class,
       lib,
       pkgs,
       ...
     }:
     let
       cfg = config.neusis.signing;
-      isDarwin = options ? launchd;
+      isDarwin = _class == "darwin";
     in
     {
       options.neusis.signing = {

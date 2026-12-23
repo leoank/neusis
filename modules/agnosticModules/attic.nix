@@ -25,7 +25,7 @@
     {
       config,
       lib,
-      options,
+      _class,
       pkgs,
       ...
     }:
@@ -94,7 +94,7 @@
             };
           }
           (lib.mkIf cfg.push.enable (
-            lib.optionalAttrs (options ? systemd) {
+            lib.optionalAttrs (_class == "nixos") {
               systemd.services.attic-watch-store = {
                 description = "push new store paths to ${target}";
                 wantedBy = [ "multi-user.target" ];
@@ -108,7 +108,7 @@
                 };
               };
             }
-            // lib.optionalAttrs (options ? launchd) {
+            // lib.optionalAttrs (_class == "darwin") {
               nix.settings.post-build-hook = "${hook}";
             }
           ))

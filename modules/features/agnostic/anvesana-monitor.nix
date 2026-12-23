@@ -8,11 +8,11 @@
 { ... }:
 {
   flake.neusis.features.agnostic.anvesana-monitor =
-    { lib, options, ... }:
+    { _class, lib, ... }:
     {
       config = lib.mkMerge [
         { services.anvesana-monitor.enable = true; }
-        (lib.optionalAttrs (options ? systemd) {
+        (lib.optionalAttrs (_class == "nixos") {
           networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 9478 9479 ];
         })
       ];

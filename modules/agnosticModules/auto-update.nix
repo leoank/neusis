@@ -58,6 +58,7 @@
   flake.systemModules.auto-update =
     {
       config,
+      _class,
       options,
       lib,
       pkgs,
@@ -308,7 +309,7 @@
             {
               assertion = options ? services.comin;
               message = "neusis.services.auto-update needs comin's module: import inputs.comin.${
-                if options ? launchd then "darwinModules" else "nixosModules"
+                if _class == "darwin" then "darwinModules" else "nixosModules"
               }.comin next to it.";
             }
           ];
@@ -338,7 +339,7 @@
                   # re-applies the system profile, so a test deployment put the old
                   # /etc and user profile back (rogue, 2026-11-19). The testing branch
                   # deploys with `switch` there.
-                  // lib.optionalAttrs (options ? launchd) {
+                  // lib.optionalAttrs (_class == "darwin") {
                     testing.operation = "switch";
                   };
                   poller.period = cfg.pollPeriod;
@@ -351,13 +352,13 @@
               buildAttemptsLimit = 1;
               # comin's default group, `users`, is not on Darwin, where its socket, and so
               # `comin status` and `suspend`, then silently never come up.
-              grpc = lib.optionalAttrs (options ? launchd) { unix_socket_group = "admin"; };
+              grpc = lib.optionalAttrs (_class == "darwin") { unix_socket_group = "admin"; };
             };
           }
           // lib.optionalAttrs (options ? system.preSwitchChecks) {
             system.preSwitchChecks.neusis-auto-update = lib.mkIf (githubRepo != null) "${switchCheck}";
           }
-          // lib.optionalAttrs (options ? launchd) {
+          // lib.optionalAttrs (_class == "darwin") {
             system.activationScripts.preActivation.text = lib.mkMerge [
               (lib.mkIf (githubRepo != null) (lib.mkBefore "${switchCheck}\n"))
               # The boot profile follows what is activated (see the header): before the

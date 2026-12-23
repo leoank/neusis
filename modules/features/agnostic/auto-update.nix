@@ -28,6 +28,7 @@
     {
       config,
       lib,
+      _class,
       options,
       ...
     }:
@@ -70,7 +71,7 @@
           pollPeriod = lib.mkDefault groups.${group}.pollPeriod;
         };
       }
-      // lib.optionalAttrs (options ? launchd && options ? home-manager) {
+      // lib.optionalAttrs (_class == "darwin" && options ? home-manager) {
         home-manager.sharedModules = [
           { targets.darwin.copyApps.enableChecks = lib.mkDefault false; }
         ];

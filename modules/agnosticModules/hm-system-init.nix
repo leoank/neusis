@@ -18,7 +18,7 @@
     {
       config,
       lib,
-      options,
+      _class,
       inputs,
       outputs ? inputs.self,
       ...
@@ -100,7 +100,7 @@
         # ran nix) activation stops at "Could not find suitable profile directory", and gh's
         # extension link at a missing ~/.local/share (ghost001, 2026-12-11). The unit runs
         # as the user, so this does too, inside their own home.
-        // optionalAttrs (options ? systemd) {
+        // optionalAttrs (_class == "nixos") {
           systemd.services = mapAttrs' (
             name: _:
             nameValuePair "home-manager-${name}" {

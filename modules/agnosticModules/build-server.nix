@@ -18,18 +18,17 @@
   flake.systemModules.build-server =
     {
       config,
-      options,
+      _class,
       lib,
       ...
     }:
     let
       cfg = config.neusis.services.build-server;
 
-      # Platform discriminators from the OPTIONS set (see tailscale.nix):
       # `users.knownUsers` exists only on nix-darwin, `isSystemUser` only on
       # NixOS, and `optionalAttrs` must omit the foreign keys entirely.
-      isDarwin = options ? launchd;
-      isLinux = options ? systemd;
+      isDarwin = _class == "darwin";
+      isLinux = _class == "nixos";
     in
     {
       options.neusis.services.build-server = {

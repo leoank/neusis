@@ -35,7 +35,7 @@
     {
       config,
       lib,
-      options,
+      _class,
       ...
     }:
     let
@@ -187,7 +187,7 @@
               nix.settings.builders = "@${cfg.runtimeFile}";
             }
             # ssh options for builders added at runtime too, which the Host block above can't name
-            // lib.optionalAttrs (options ? systemd) {
+            // lib.optionalAttrs (_class == "nixos") {
               system.activationScripts.neusis-builders = {
                 deps = [ "etc" ];
                 text = seed;
@@ -196,7 +196,7 @@
                 NIX_SSHOPTS = sshOpts;
               };
             }
-            // lib.optionalAttrs (options ? launchd) {
+            // lib.optionalAttrs (_class == "darwin") {
               system.activationScripts.postActivation.text = lib.mkAfter seed;
               launchd.daemons.nix-daemon.serviceConfig.EnvironmentVariables =
                 lib.mkIf (cfg.connectTimeout != null)

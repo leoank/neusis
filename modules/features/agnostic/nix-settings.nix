@@ -5,7 +5,7 @@
       pkgs,
       lib,
       config,
-      options,
+      _class,
       inputs,
       ...
     }:
@@ -90,7 +90,7 @@
         }
         # nix-darwin's gc daemon keeps no output, so a failed run left only `last exit code = 1`
         # in launchctl (rogue, 2026-11-22). systemd's journal already keeps it on NixOS.
-        (lib.optionalAttrs (options ? launchd) {
+        (lib.optionalAttrs (_class == "darwin") {
           launchd.daemons.nix-gc.serviceConfig = {
             StandardOutPath = "/var/log/nix-gc.log";
             StandardErrorPath = "/var/log/nix-gc.log";

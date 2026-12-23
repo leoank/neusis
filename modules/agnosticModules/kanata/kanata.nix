@@ -26,7 +26,7 @@
   flake.systemModules.kanata =
     {
       config,
-      options,
+      _class,
       lib,
       pkgs,
       ...
@@ -34,12 +34,10 @@
     let
       cfg = config.neusis.services.kanata;
 
-      # Platform discriminators read from the OPTIONS set (not `pkgs`), so
-      # they can gate top-level option keys that only exist on one platform
-      # (`launchd`, `services.kanata`) without forcing nixpkgs or
-      # registering a non-existent option path. See tailscale.nix.
-      isDarwin = options ? launchd;
-      isLinux = options ? systemd;
+      # From the module class, known before `config` and `pkgs`: safe to gate
+      # option keys that exist on one platform only (`launchd`, `services.kanata`).
+      isDarwin = _class == "darwin";
+      isLinux = _class == "nixos";
       parentAppDir = "/Applications/.Nix-Karabiner";
 
       # The driver daemon runs from a copy outside the store. macOS's App Management

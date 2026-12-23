@@ -32,16 +32,12 @@
 # (declared, never wired) and is intentionally dropped — a single system daemon
 # uses the kernel tun; userspace networking belongs to the tsnet path.
 #
-# HOW ONE MODULE STAYS AGNOSTIC despite platform-only options: the autoconnect
-# daemon needs `launchd.daemons` on Darwin and `systemd.services` on NixOS —
-# top-level option keys that don't exist on the other platform. `lib.mkIf
-# <plat>` still registers the option PATH (errors "option does not exist" on
-# the other platform), and `lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux` gates
-# presence eagerly and dead-locks on `pkgs` (infinite recursion, since deciding
-# a top-level key forces the nixpkgs instantiation). The escape: dispatch on
-# `options ? launchd` / `options ? systemd` — a predicate read from the OPTIONS
-# set, which is available without forcing `pkgs`. `optionalAttrs` on that
-# predicate omits the foreign key entirely. nix-darwin `services.tailscale`
+# ONE MODULE FOR TWO PLATFORMS: the autoconnect daemon needs `launchd.daemons` on
+# Darwin and `systemd.services` on NixOS, option keys that don't exist on the other
+# platform. `lib.mkIf` still registers the option PATH (an error there), and a condition
+# on `pkgs.stdenv` recurses, since deciding a top-level key forces nixpkgs. The `_class`
+# module argument (`nixos`, `darwin`) is known before either, so `lib.optionalAttrs` on
+# it leaves the foreign key out (ADR-0044). nix-darwin `services.tailscale`
 # only runs `tailscaled` (no auth), so the Darwin branch adds a launchd
 # bring-up; NixOS `services.tailscale` supplies the daemon + firewall and gets
 # a systemd oneshot (kept uniform with Darwin rather than using nixpkgs'
@@ -239,7 +235,7 @@ in
   flake.systemModules.tailscale =
     {
       config,
-      options,
+      _class,
       lib,
       pkgs,
       ...
@@ -247,11 +243,8 @@ in
     let
       cfg = config.neusis.services.tailscale;
 
-      # Platform discriminators read from the OPTIONS set (NOT `pkgs`), so they
-      # don't force nixpkgs instantiation and are safe to gate top-level option
-      # keys with. nix-darwin declares `launchd`; NixOS declares `systemd`.
-      isDarwin = options ? launchd;
-      isLinux = options ? systemd;
+      isDarwin = _class == "darwin";
+      isLinux = _class == "nixos";
 
       scriptFor = name: profile: mkProfileScript pkgs lib cfg.package name profile;
       defaultScript = mkProfileScript pkgs lib cfg.package cfg.defaultProfile cfg.profiles.${cfg.defaultProfile};

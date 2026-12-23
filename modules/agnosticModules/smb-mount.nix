@@ -26,15 +26,15 @@
   flake.systemModules.smb-mount =
     {
       config,
-      options,
+      _class,
       lib,
       pkgs,
       ...
     }:
     let
       cfg = config.neusis.services.smb-mount;
-      isLinux = options ? systemd;
-      isDarwin = options ? launchd;
+      isLinux = _class == "nixos";
+      isDarwin = _class == "darwin";
 
       mountType = lib.types.submodule (
         { config, ... }:
