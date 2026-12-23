@@ -1,4 +1,4 @@
-# Tests for flake.agnosticModules.attic: the cache as a substituter, and pushing with
+# Tests for flake.systemModules.attic: the cache as a substituter, and pushing with
 # watch-store on NixOS and the post-build-hook on darwin (EXP-20261218-gj3pqx).
 { self, ... }:
 {

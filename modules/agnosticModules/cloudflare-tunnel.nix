@@ -9,7 +9,7 @@
 # assertion rather than silently doing nothing.
 { ... }:
 {
-  flake.agnosticModules.cloudflare-tunnel =
+  flake.systemModules.cloudflare-tunnel =
     {
       config,
       options,

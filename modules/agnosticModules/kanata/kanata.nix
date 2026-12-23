@@ -23,7 +23,7 @@
 # made by the machine's signing job, with the machine's key (`neusis.signing`, ADR-0033).
 { self, ... }:
 {
-  flake.agnosticModules.kanata =
+  flake.systemModules.kanata =
     {
       config,
       options,
@@ -166,7 +166,7 @@
       };
     in
     {
-      imports = [ self.agnosticModules.signing ];
+      imports = [ self.systemModules.signing ];
 
       options.neusis.services.kanata = {
         enable = lib.mkEnableOption "neusis-managed kanata keyboard remapper";

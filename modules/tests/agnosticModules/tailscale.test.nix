@@ -1,4 +1,4 @@
-# Tests for flake.agnosticModules.tailscale on both platforms. Guards the
+# Tests for flake.systemModules.tailscale on both platforms. Guards the
 # `options ? launchd` / `options ? systemd` dispatch: each platform gets
 # its own autoconnect unit and never sees the other's option tree.
 { self, ... }:

@@ -1,4 +1,4 @@
-# Tests for flake.agnosticModules.build-server: a dedicated, nix-trusted
+# Tests for flake.systemModules.build-server: a dedicated, nix-trusted
 # build user with the shared build public key, on NixOS and nix-darwin.
 { self, ... }:
 {

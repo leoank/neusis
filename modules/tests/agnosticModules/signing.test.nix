@@ -1,4 +1,4 @@
-# Tests for flake.agnosticModules.signing (ADR-0022, ADR-0033): programs registered in
+# Tests for flake.systemModules.signing (ADR-0022, ADR-0033): programs registered in
 # `neusis.signing.programs` are signed by one launchd daemon with the machine's key, each into
 # `<dir>/<identifier>/<name>`, and their `restart` daemons reloaded; NixOS has the options
 # and no job.

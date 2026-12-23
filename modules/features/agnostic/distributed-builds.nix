@@ -27,8 +27,8 @@
     }:
     {
       imports = [
-        self.agnosticModules.build-server
-        self.agnosticModules.build-client
+        self.systemModules.build-server
+        self.systemModules.build-client
       ];
 
       neusis.services.build-server = {

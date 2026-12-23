@@ -1,6 +1,6 @@
 # Neusis secrets service (agenix-rekey).
 #
-# Registered at `flake.agnosticModules.secrets` and re-exported to
+# Registered at `flake.systemModules.secrets` and re-exported to
 # `flake.nixosModules.secrets` / `flake.darwinModules.secrets`.
 #
 # NOTE: the platform-correct agenix + agenix-rekey modules are imported
@@ -12,7 +12,7 @@
 # and sets `neusis.services.secrets.{enable,hostPubkey,masterIdentities,storageBaseDir}`.
 { ... }:
 {
-  flake.agnosticModules.secrets =
+  flake.systemModules.secrets =
     {
       config,
       lib,

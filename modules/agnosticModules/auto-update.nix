@@ -1,6 +1,6 @@
 # Pull-based auto-updates with comin (docs/auto-update-spec.md §9).
 #
-# Registers `flake.agnosticModules.auto-update`, re-exported as
+# Registers `flake.systemModules.auto-update`, re-exported as
 # `nixosModules.auto-update` and `darwinModules.auto-update`. It
 # configures comin but does not import it: comin's module is
 # platform-specific and an import cannot depend on the platform, so the
@@ -55,7 +55,7 @@
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  flake.agnosticModules.auto-update =
+  flake.systemModules.auto-update =
     {
       config,
       options,
@@ -194,7 +194,7 @@
       };
     in
     {
-      imports = [ self.agnosticModules.signing ];
+      imports = [ self.systemModules.signing ];
 
       options.neusis.services.auto-update = {
         enable = lib.mkEnableOption "pull-based auto-updates from a git branch (comin)";

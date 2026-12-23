@@ -236,7 +236,7 @@ let
     };
 in
 {
-  flake.agnosticModules.tailscale =
+  flake.systemModules.tailscale =
     {
       config,
       options,

@@ -193,11 +193,6 @@
           };
         };
 
-        test-agnostic-modules-option-exists = {
-          expr = builtins.attrNames (evalOptions [ { flake.agnosticModules.foo = { }; } ]).agnosticModules;
-          expected = [ "foo" ];
-        };
-
         test-registry-builders-are-lists-of-attrs = {
           expr = map (b: b.hostName) (
             (evalOptions [ { flake.neusis.registry.builders.lab = f.builders; } ]).neusis.registry.builders.lab

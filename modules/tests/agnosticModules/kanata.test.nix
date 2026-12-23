@@ -1,4 +1,4 @@
-# Tests for flake.agnosticModules.kanata on both platforms. Darwin gets
+# Tests for flake.systemModules.kanata on both platforms. Darwin gets
 # the Karabiner driver daemon plus one launchd daemon per keyboard; Linux
 # forwards to nixpkgs's `services.kanata`.
 { self, ... }:

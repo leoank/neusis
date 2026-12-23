@@ -548,17 +548,6 @@ in
       '';
     };
 
-    agnosticModules = mkOption {
-      type = types.lazyAttrsOf types.deferredModule;
-      default = { };
-      description = ''
-        System-agnostic neusis modules. Mirrors `flake.nixosModules`
-        in shape, but the modules inside are expected to be portable
-        across NixOS, nix-darwin, and home-manager — i.e. they only
-        touch options that exist (or are shimmed) in every target.
-      '';
-    };
-
     terranixModules = mkOption {
       type = types.lazyAttrsOf types.deferredModule;
       default = { };
@@ -571,11 +560,10 @@ in
     };
 
     # NOTE: `flake.homeModules` and `flake.darwinModules` are NOT
-    # declared here. home-manager's and nix-darwin's own flake-parts
-    # modules declare them when those inputs are loaded — declaring
-    # them locally too triggers a duplicate-option error during
-    # darwin/nixos eval. nixd completion picks them up transitively
-    # because `.nvim.lua` targets `darwinConfigurations.rogue.options`
-    # which pulls both flake-modules in.
+    # declared here: home-manager's and nix-darwin's own flake-parts
+    # modules declare them. `flake.systemModules` is declared in
+    # agnosticModules/re-export-all.nix, which needs the flake's `self`;
+    # this file is also imported alone, by the CLI's schema extraction and
+    # the docs site.
   };
 }

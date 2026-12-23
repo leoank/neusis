@@ -64,7 +64,7 @@
               "mkNeusisFlake"
               "mergeUserConfigs"
             ];
-            agnostic = builtins.attrNames consumer.agnosticModules;
+            agnostic = builtins.attrNames consumer.systemModules;
             nixosModules = lib.all (n: consumer.nixosModules ? ${n}) [
               "hm-system-init"
               "secrets"

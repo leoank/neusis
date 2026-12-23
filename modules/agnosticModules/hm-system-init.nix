@@ -1,6 +1,6 @@
 # Neusis home-manager system integration.
 # Flake-parts module that registers an agnostic module at
-# `flake.agnosticModules.hm-system-init`. `re-export-all.nix` mirrors it
+# `flake.systemModules.hm-system-init`. `re-export-all.nix` mirrors it
 # into `flake.nixosModules.hm-system-init` and
 # `flake.darwinModules.hm-system-init`, so the same wiring works on
 # both NixOS and nix-darwin. The module auto-populates
@@ -14,7 +14,7 @@
 # downstream consumers declare their own `home-manager` input directly.
 { ... }:
 {
-  flake.agnosticModules.hm-system-init =
+  flake.systemModules.hm-system-init =
     {
       config,
       lib,

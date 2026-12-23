@@ -31,7 +31,7 @@
 # `/etc/nix/builders.default` for `neusis builders reset`; later switches leave it alone.
 { ... }:
 {
-  flake.agnosticModules.build-client =
+  flake.systemModules.build-client =
     {
       config,
       lib,

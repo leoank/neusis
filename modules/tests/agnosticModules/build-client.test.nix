@@ -1,4 +1,4 @@
-# Tests for flake.agnosticModules.build-client: builder specs become
+# Tests for flake.systemModules.build-client: builder specs become
 # nix.buildMachines entries (minus the local host) with pinned host keys.
 { self, ... }:
 {

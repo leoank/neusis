@@ -23,7 +23,7 @@
 # mounted only while needed (macOS notifies on every network change that drops a mount).
 { ... }:
 {
-  flake.agnosticModules.smb-mount =
+  flake.systemModules.smb-mount =
     {
       config,
       options,

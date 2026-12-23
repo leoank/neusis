@@ -21,7 +21,7 @@
 # substituted from a cache.
 { ... }:
 {
-  flake.agnosticModules.attic =
+  flake.systemModules.attic =
     {
       config,
       lib,

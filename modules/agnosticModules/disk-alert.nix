@@ -8,7 +8,7 @@
 # than silently doing nothing.
 { self, ... }:
 {
-  flake.agnosticModules.disk-alert =
+  flake.systemModules.disk-alert =
     {
       config,
       options,

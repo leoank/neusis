@@ -15,7 +15,7 @@
 # flake-level data required, so it's reusable on its own.
 { ... }:
 {
-  flake.agnosticModules.build-server =
+  flake.systemModules.build-server =
     {
       config,
       options,
