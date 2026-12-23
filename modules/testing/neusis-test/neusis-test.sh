@@ -73,18 +73,54 @@ quiet() {
                           -e "warning: unknown setting 'trusted-users'" || true
 }
 
-# The lines of stdin that start with one of the PATHs given, or all of them. A PATH may also be a
-# file or a directory of the tree: modules/tailscale/ is the groups tailscale/….
+# A PATH as the start of a group's name. It may be a file or a directory of the tree: a test file is
+# its group, and modules/tailscale/ or modules/tailscale/admin.nix every group of tailscale/.
+prefix() {
+  local path group top
+  if [ "$checks" = 0 ] && [ -e "$1" ] && top=$(git rev-parse --show-toplevel 2>/dev/null); then
+    path=$(realpath --relative-to="$(realpath "$top")" "$1")
+    case "$path" in
+      modules/* | fleet/*)
+        group=${path#*/}
+        if [ "$group" != "${group%.test.nix}" ]; then
+          group=${group%.test.nix}
+        elif [ -d "$1" ]; then
+          group+=/
+        elif [ "$group" != "${group%/*}" ]; then
+          group=${group%/*}/
+        fi
+        # the harness's own rule, for nix-unit takes a name in `test…` for a case
+        case "$group" in test*) group=./$group ;; esac
+        echo "$group"
+        return
+        ;;
+    esac
+  fi
+  echo "$1"
+}
+
+# The lines of stdin that start with one of the PATHs given, or all of them.
 named() {
   local line w
   while IFS= read -r line; do
     if [ "${#wanted[@]}" = 0 ]; then echo "$line"; fi
     for w in "${wanted[@]}"; do
-      if [ "$checks" = 0 ] && [ -e "$w" ] && [ "${w#*/}" != "$w" ]; then
-        w=${w#./} w=${w#*/} w=${w%.test.nix}
-      fi
       case "$line" in "$w"*) echo "$line"; break ;; esac
     done
+  done
+}
+
+# Each PATH has to name something in the file given, before a change narrows it: else a mistyped
+# one, or a BASE that is no commit, would read as "nothing changed".
+known() {
+  local w line hit
+  for w in "${!wanted[@]}"; do
+    wanted[w]=$(prefix "${wanted[w]}")
+    hit=0
+    while IFS= read -r line; do
+      case "$line" in "${wanted[w]}"*) hit=1; break ;; esac
+    done <"$1"
+    [ "$hit" = 1 ] || die "${wanted[w]}: no $2 starts so, and it is no commit; --list shows them"
   done
 }
 
@@ -94,18 +130,18 @@ names() { # tests | checks
 }
 
 if [ "$checks" = 1 ]; then
+  [ "${#wanted[@]}" = 0 ] && [ "$changed" = 1 ] || names checks >"$work/names"
+  [ "${#wanted[@]}" = 0 ] || known "$work/names" "check of $sys"
   if [ "$changed" = 1 ]; then
     # exact: a check whose derivation is the base's has the base's result
     status=0
     fleet-diff "$base" WORKTREE --checks --only "^check-$sys-" --show 0 >"$work/diff" || status=$?
     [ "$status" -le 1 ] || die "could not compare with $base"
     sed -nE "s/^(DIFFERENT|ONLY IN B) +check-$sys-([^ ]+).*/\2/p" "$work/diff" >"$work/names"
-  else
-    names checks >"$work/names"
   fi
   mapfile -t picked < <(named <"$work/names" | { if [ -n "$kind" ]; then grep "^$kind-" || true; else cat; fi; })
   if [ "${#picked[@]}" = 0 ]; then
-    [ "$changed" = 1 ] || die "no check of $sys has that name"
+    [ "$changed" = 1 ] || die "no check of $sys is of that kind"
     echo "no check of $sys differs from $base"
     exit 0
   fi
@@ -123,6 +159,7 @@ if [ "$checks" = 1 ]; then
 fi
 
 names tests >"$work/groups"
+known "$work/groups" group
 if [ "$changed" = 1 ]; then
   git rev-parse -q --verify "$base^{commit}" >/dev/null || die "no commit $base here; name one: --changed BASE"
   neusis-test-select "$base" >"$work/reasons"
@@ -131,7 +168,7 @@ if [ "$changed" = 1 ]; then
 fi
 mapfile -t groups < <(named <"$work/groups")
 if [ "${#groups[@]}" = 0 ]; then
-  [ "$changed" = 1 ] || die "no group starts with ${wanted[*]}; --list shows them"
+  [ "$changed" = 1 ] || die "this flake has no tests"
   echo "nothing that a test reads changed since $base"
   exit 0
 fi

@@ -12,7 +12,8 @@ CI runs everything.
   modules/<capability>/   the capability's groups, and those of every directory
                           with a file that mentions it:
                           `<class>Modules.<capability>`, or an option under
-                          `neusis.<capability>`
+                          `neusis.<capability>`; where that is a lab's or a
+                          user's without tests, those of all labs and users
   labs, users, fleet/     every group of a lab or a user, whose tests evaluate
                           whole machines and homes
   core/, testing/, flake/, the lock, or a file no rule knows
@@ -104,7 +105,12 @@ def select(changed, files, read):
             if directory.split("/")[0] == name or not directory:
                 continue
             if mention.search(read(f)):
-                add(under(directory), f"{f} mentions {name}")
+                groups = under(directory)
+                # a user's bundle has no test beside it: machines' tests do
+                if not groups and (root == "fleet"
+                                   or directory.split("/")[0] in FLEET):
+                    groups = fleet()
+                add(groups, f"{f} mentions {name}")
 
     if chosen:
         known = set(tests.values()) | {"neusis-modules"}

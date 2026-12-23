@@ -30,6 +30,7 @@
             put fleet/labs/one/box.nix "neusis.mesh.enable = true;"; put fleet/labs/one/box.test.nix
             put fleet/labs/two/far.nix; put fleet/labs/two/far.test.nix
             put fleet/users/al/al.nix; put fleet/users/al/al.test.nix
+            put modules/desk/desk.nix; put modules/desk/desk.test.nix; put fleet/users/al/desk/desktop.nix "neusis.desk.enable = true;"
             git add . && git commit -q -m base
 
             expect() { # what, the groups in order
@@ -39,7 +40,7 @@
               echo "ok: $1"
               git reset -q --hard main; git clean -qfd
             }
-            all="./testy/testy cli/cli core/other core/rules labs/one/box labs/two/far mesh-extra/mesh-extra mesh/admin mesh/mesh near/near neusis-modules users/al/al uses/uses"
+            all="./testy/testy cli/cli core/other core/rules desk/desk labs/one/box labs/two/far mesh-extra/mesh-extra mesh/admin mesh/mesh near/near neusis-modules users/al/al uses/uses"
 
             expect "no change" ""
             put README.md y; put docs/a.nix y; expect "prose" ""
@@ -48,6 +49,8 @@
             expect "a capability: its groups and those that mention it" "core/rules labs/one/box mesh/admin mesh/mesh neusis-modules uses/uses"
             put modules/mesh-extra/mesh-extra.nix y
             expect "a longer name is another capability" "core/rules mesh-extra/mesh-extra near/near neusis-modules"
+            put modules/desk/desk.nix y
+            expect "a user's file without tests mentions it" "core/rules desk/desk labs/one/box labs/two/far neusis-modules users/al/al"
             put modules/mesh/README.md y
             expect "a capability's prose may be installed" "core/rules labs/one/box mesh/admin mesh/mesh neusis-modules uses/uses"
             put modules/mesh/_new.nix y; expect "an untracked file counts" "core/rules labs/one/box mesh/admin mesh/mesh neusis-modules uses/uses"
