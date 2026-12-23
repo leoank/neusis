@@ -171,6 +171,9 @@ lists the notebooks this machine knows.
   as `.yajna/author` names you in a `yajna worktree`. Open a session
   page (`yajna new agent "<task>"`) for each task I hand you, before the
   work, and log its start, surprises and finish with `yajna log`.
+  A session started as a lesson's teacher is not a task: it opens no
+  session page and logs nothing, and does what `yajna learn brief`
+  prints.
 - **Experiment before deciding.** When an important design decision
   or code change rests on an assumption nobody has checked against the
   real thing (an OS or tool behaviour, an API, an export format, a size
