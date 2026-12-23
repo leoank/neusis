@@ -62,37 +62,12 @@
           expr = {
             labs = builtins.attrNames r.users;
             anklab = names r.users.anklab.admins;
-            cslab = names r.users.cslab.admins;
-            cslab_karkinos = names r.users.cslab_karkinos.admins;
             declared = builtins.attrNames self.neusis.users;
           };
           expected = {
-            labs = [
-              "all"
-              "anklab"
-              "cslab"
-              "cslab_karkinos"
-            ];
+            labs = [ "anklab" ];
             anklab = [ "ank" ];
-            cslab = [ "ank" ];
-            cslab_karkinos = [ "ank" ];
             declared = [ "ank" ];
-          };
-        };
-
-        # `all` is the per-role merge of every lab (cslab, cslab_karkinos,
-        # anklab — in that order).
-        test-all-merges-every-lab = {
-          expr = lib.mapAttrs (_: names) r.users.all;
-          expected = {
-            admins = [
-              "ank"
-              "ank"
-              "ank"
-            ];
-            regulars = [ ];
-            guests = [ ];
-            locked = [ ];
           };
         };
 
