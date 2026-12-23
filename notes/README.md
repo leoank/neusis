@@ -37,7 +37,7 @@ items with the rest.
 - [x] [[PHS-20261202-s78bb9]] curiosity
 - [ ] [[PHS-20261202-s78cs6]] Fleet metrics
 - [ ] [[PHS-20261203-hq5325]] curiosity desktop
-- [ ] [[PHS-20261223-0gtxa8]] Cleanup 1: dead weight
+- [x] [[PHS-20261223-0gtxa8]] Cleanup 1: dead weight
 - [ ] [[PHS-20261223-0gtyse]] Cleanup 2: modules made uniform
 - [ ] [[PHS-20261223-0gtzw8]] Cleanup 3: labs, and the lib in layers
 - [ ] [[PHS-20261223-0gtzy8]] Cleanup 4: access

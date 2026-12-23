@@ -4,9 +4,9 @@ type: phase
 schema_version: 1
 title: "Cleanup 1: dead weight"
 project: PRJ-0001
-status: active
+status: done
 since: 894cc99ccc573d7f3cf7535fe8e9765191325168
-until: null               # the commit it finished at: yajna phase done
+until: 2eeed13dd5ff7ae64ca0d52e8043d5a2af91510b
 commits: [c09f8f5f0acbf2c94e932c86ce4868ddbe708017, 104201fd9a6931de3bca0f5fd519c4ac012b5975, d0295b949baa03c19063fcc4268739c73cc0b52f, 5a2b06aad0bafad70294491b4c2532b7fbf5000f, 3aa8db523d6d11d013668fdb25efd7f64dfa223e, dabfa012eea4c13901e58b3121faf3aca89f41f1]
 created: 2026-12-23
 author: agent:claude-neusis-cleanup
