@@ -17,6 +17,10 @@ change is caught and located, in about a minute.
 - A step that claims to change nothing shows every root equal. A step that changes something
   on purpose lists the derivations allowed to differ (`--expect`), and nothing else may.
 - A step that cannot be made equal stops until the difference is explained.
+- One difference is accepted without a list (`--allow-reorder`; ank, 2026-12-23): the module
+  system merges lists in import order, so moving an import reorders a system's packages. A
+  derivation counts as reordered only when it holds the same elements and no two packages that
+  changed places supply the same file.
 - Extends ADR-0007; it does not replace a rung of the ladder.
 
 ## Consequences

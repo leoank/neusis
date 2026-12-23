@@ -22,8 +22,14 @@ depend on one that did. --expect names the derivations allowed to be among them 
 pattern per line, `#` comments); their differences are printed too. --allow-missing names a
 root that may be in one tree only (a shell pattern, repeatable).
 
+A derivation is REORDERED when nothing in it changed but the order of a list whose order can be
+shown not to matter: the packages of a `buildEnv` when no two that changed places supply the
+same file (they are built or fetched to look), and the settings of a `nix.conf` that are sets.
+The module system merges lists in import order, so moving an import reorders them.
+--allow-reorder accepts these; each is printed.
+
 Exit status: 0 when every root is in both trees and EQUAL, or differs only by derivations
---expect names; 1 otherwise; 2 when the comparison could not be made.
+--expect names or --allow-reorder accepts; 1 otherwise; 2 when the comparison could not be made.
 """
 import argparse
 import collections
@@ -193,7 +199,7 @@ def own_text(d, drvs, other):
 
 
 def changed_in_themselves(pairs, da, db):
-    """[(name, text in A or None, text in B or None)] over the (A, B) root derivations `pairs`."""
+    """[(name, text in A or None, text in B or None, derivation in B or None)] over the (A, B) root derivations `pairs`."""
     res, seen, todo = [], set(), list(pairs)
     while todo:
         ka, kb = pair = todo.pop()
@@ -202,12 +208,83 @@ def changed_in_themselves(pairs, da, db):
         seen.add(pair)
         (ta, ia), (tb, ib) = own_text(da[ka], da, db), own_text(db[kb], db, da)
         if ta != tb:
-            res.append((db[kb]["name"], ta, tb))
+            res.append((db[kb]["name"], ta, tb, kb))
         todo += [(ia[t], ib[t]) for t in ia.keys() & ib.keys()]
-        res += [(da[ia[t]]["name"], own_text(da[ia[t]], da, db)[0], None) for t in ia.keys() - ib.keys()]
-        res += [(db[ib[t]]["name"], None, own_text(db[ib[t]], db, da)[0]) for t in ib.keys() - ia.keys()]
+        res += [(da[ia[t]]["name"], own_text(da[ia[t]], da, db)[0], None, None) for t in ia.keys() - ib.keys()]
+        res += [(db[ib[t]]["name"], None, own_text(db[ib[t]], db, da)[0], ib[t]) for t in ib.keys() - ia.keys()]
     # what has a counterpart first
-    return sorted(set(res), key=lambda c: (c[1] is None or c[2] is None, c[0], c[1] or "", c[2] or ""))
+    return sorted(set(res), key=lambda c: (c[1] is None or c[2] is None, c[0], c[1] or "", c[2] or "", c[3] or ""))
+
+
+NIX_CONF_SETS = {"allowed-users", "experimental-features", "system-features", "trusted-public-keys", "trusted-users"}
+
+
+def without_order(d):
+    """A derivation with the lists whose order may not matter sorted: a buildEnv's packages and links, nix.conf's sets."""
+    d = json.loads(json.dumps(d))
+    attrs = d.get("structuredAttrs") or {}
+    if "chosenOutputs" in attrs and "pathsToLink" in attrs:
+        attrs["chosenOutputs"].sort(key=json.dumps)
+        attrs["pathsToLink"].sort()
+    if d["name"] == "nix.conf":
+        for holder in (attrs, d["env"]):
+            if "text" in holder:
+                lines = [line.partition(" = ") for line in holder["text"].split("\n")]
+                holder["text"] = "\n".join(k + eq + (" ".join(sorted(v.split())) if k in NIX_CONF_SETS else v) for k, eq, v in lines)
+    return d
+
+
+def files_of(path, links):
+    """The files of a store path that a buildEnv linking `links` would take."""
+    res = set()
+    for top, dirs, files in os.walk(path):
+        for f in files + [x for x in dirs if os.path.islink(os.path.join(top, x))]:
+            rel = os.path.join(top, f)[len(path):]
+            if "/" in links or any(rel == link or rel.startswith(link + "/") for link in links):
+                res.add(rel)
+    return res
+
+
+def reorder_problem(old, new, raw):
+    """None when the derivations (as text) differ only by an order that does not matter, else why not.
+
+    `raw` is the new derivation as it is, with its real paths."""
+    old, new = json.loads(old), json.loads(new)
+    if without_order(old) != without_order(new):
+        return "not only order changed"
+    attrs = new.get("structuredAttrs") or {}
+    if "chosenOutputs" not in attrs:
+        return None
+
+    def first_places(chosen):  # a package listed twice counts where it is first
+        res = {}
+        for i, c in enumerate(chosen):
+            res.setdefault(json.dumps(c), i)
+        return res
+
+    before, after = first_places(old["structuredAttrs"]["chosenOutputs"]), first_places(attrs["chosenOutputs"])
+    order = sorted(after, key=after.get)
+    swapped = [(after[x], after[y]) for i, x in enumerate(order) for y in order[i + 1:] if before[x] > before[y]]
+    packages = raw["structuredAttrs"]["chosenOutputs"]
+    need = {i for pair in swapped for i in pair}
+    paths = sorted({p for i in need for p in packages[i]["paths"]})
+    missing = [p for p in paths if subprocess.run(NIX + ["build", "--no-link", p], capture_output=True).returncode != 0]
+    if missing:
+        outs = json.loads(sh(NIX + ["derivation", "show"] + ["/nix/store/" + d for d in input_drvs(raw)]))
+        outs = outs.get("derivations", outs)
+        by_out = {h: k for k, v in outs.items() for h in out_hashes(v).values()}
+        wanted = sorted({"/nix/store/" + os.path.basename(by_out[HASH.search(p).group(0)]) + "^*" for p in missing})
+        r = subprocess.run(NIX + ["build", "--no-link"] + wanted, capture_output=True, text=True)
+        if r.returncode != 0:
+            return f"could not build what changed places: {r.stderr[-400:]}"
+    root = os.environ.get("FLEET_DIFF_STORE_ROOT", "")
+    links = attrs["pathsToLink"]
+    files = {i: set().union(*(files_of(root + p, links) for p in packages[i]["paths"])) for i in need}
+    for i, j in swapped:
+        both = files[i] & files[j]
+        if both and packages[i]["priority"] == packages[j]["priority"]:
+            return f"{packages[i]['paths'][0]} and {packages[j]['paths'][0]} changed places and both have {sorted(both)[0]}"
+    return None
 
 
 def read_expected(path):
@@ -222,6 +299,7 @@ def main():
     ap.add_argument("--checks", action="store_true", help="compare checks.<system>.* as well")
     ap.add_argument("--only", default=".", help="regex over root names")
     ap.add_argument("--expect", metavar="FILE", help="derivation names allowed to differ")
+    ap.add_argument("--allow-reorder", action="store_true", help="accept a changed order that is shown not to matter")
     ap.add_argument("--allow-missing", metavar="NAME", action="append", default=[], help="a root allowed to be in one tree only")
     ap.add_argument("--jobs", type=int, default=6, help="evaluations at once, about 2.5 GB each")
     ap.add_argument("--cache", default=os.path.join(tempfile.gettempdir(), "fleet-diff"))
@@ -247,7 +325,15 @@ def main():
     missing = sorted(set(ra) ^ set(rb))
     not_allowed = [r for r in missing if not any(fnmatch.fnmatchcase(r, p) for p in a.allow_missing)]
     changed = changed_in_themselves([(os.path.basename(ra[r]), os.path.basename(rb[r])) for r in differ], da, db)
-    unexpected = [c for c in changed if not any(fnmatch.fnmatchcase(c[0], p) for p in expected)]
+    verdicts = {}
+    for c in changed:
+        verdicts[c] = "expected" if any(fnmatch.fnmatchcase(c[0], p) for p in expected) else ""
+        if a.allow_reorder and not verdicts[c] and c[1] and c[2]:
+            why = reorder_problem(c[1], c[2], db[c[3]])
+            verdicts[c] = "REORDERED" if why is None else ""
+            if why and why != "not only order changed":
+                print(f"{c[0]}: only the order changed, but {why}")
+    unexpected = [c for c in changed if not verdicts[c]]
 
     print(f"A {a.a}  source {sa}\nB {a.b}  source {sb}")
     print(f"roots {len(both)}  DIFFERENT {len(differ)}")
@@ -260,9 +346,8 @@ def main():
     if differ:
         print(f"\nchanged in themselves: {len(changed)} derivation(s), {len(unexpected)} not expected")
         for c in changed:
-            mark = " " if c in unexpected else "expected"
-            print(f"  {mark:8} {c[0]}{'  (only in B)' if c[1] is None else '  (only in A)' if c[2] is None else ''}")
-        for name, old, new in unexpected[: a.show] + [c for c in changed if c not in unexpected]:
+            print(f"  {verdicts[c]:9} {c[0]}{'  (only in B)' if c[1] is None else '  (only in A)' if c[2] is None else ''}")
+        for name, old, new, _ in unexpected[: a.show] + [c for c in changed if verdicts[c] == "expected"]:
             if old is not None and new is not None:
                 print(f"\n--- {name}")
                 diff = difflib.unified_diff(old.splitlines(), new.splitlines(), "A", "B", lineterm="", n=1)
@@ -275,7 +360,8 @@ def main():
 
     ok = not not_allowed and (not differ or (changed and not unexpected))
     print(f"\n{'OK' if ok else 'NOT EQUAL'}: {len(both) - len(differ)} of {len(both)} roots equal"
-          + (f", {len(not_allowed)} missing" if not_allowed else ""))
+          + (f", {len(not_allowed)} missing" if not_allowed else "")
+          + (f", {n} derivation(s) reordered" if (n := list(verdicts.values()).count("REORDERED")) else ""))
     sys.exit(0 if ok else 1)
 
 

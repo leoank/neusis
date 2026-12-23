@@ -32,7 +32,15 @@
                   packages = drv "system-path" "echo ''${tool} > $out";
                   cfg = text: drv "cfg" "echo ''${tool} ''${text} > $out";
                   host = drv "host" "echo ''${packages} ''${cfg "a"} > $out";
+                  # what a buildEnv's derivation looks like, down to the lists that have an order
+                  env = derivation {
+                    __structuredAttrs = true;
+                    name = "env"; system = "${system}"; builder = "/bin/sh"; args = [ "-c" "exit 1" ];
+                    pathsToLink = [ "/bin" ];
+                    chosenOutputs = map (p: { paths = [ p ]; priority = 5; }) (import ./modules/env.nix);
+                  };
                 in {
+                  packages.${system}.env = env;
                   nixosConfigurations.a.config.system.build.toplevel = host;
                   nixosConfigurations.b.config.system.build.toplevel = drv "other" "echo b ''${cfg "b"} > $out";
                   homeConfigurations."u@a".activationPackage = drv "home" "echo ''${tool} > $out";
@@ -45,7 +53,7 @@
           }
           ''
             set -euo pipefail
-            export HOME=$TMPDIR/home NIX_REMOTE="local?root=$TMPDIR/nix" NIX_CONFIG="substituters ="
+            export HOME=$TMPDIR/home NIX_REMOTE="local?root=$TMPDIR/nix" FLEET_DIFF_STORE_ROOT=$TMPDIR/nix NIX_CONFIG="substituters ="
             mkdir -p "$HOME"
             git config --global user.name "Test User"
             git config --global user.email "test@example.com"
@@ -66,18 +74,22 @@
             cp "$fleetPath" "$TMPDIR/base/flake.nix"
             echo '"one"' > "$TMPDIR/base/modules/value.nix"
             echo data > "$TMPDIR/base/modules/data"
+            for p in one/one two/two clash/two; do
+              mkdir -p "$TMPDIR/base/pkgs/''${p%/*}/bin"; echo "$p" > "$TMPDIR/base/pkgs/''${p%/*}/bin/''${p#*/}"
+            done
+            echo '[ "''${../pkgs/one}" "''${../pkgs/two}" "''${../pkgs/one}" "''${../pkgs/clash}" ]' > "$TMPDIR/base/modules/env.nix"
             cd "$TMPDIR"
 
             # 1. A docs-only change: every root equal.
             variant docs; echo "A line that changes nothing." > docs/docs/overview.md
             run 0 base docs
-            has "OK: 4 of 4 roots equal"
+            has "OK: 5 of 5 roots equal"
 
             # 2. A moved module file: every root equal.
             variant move; mkdir move/modules/sub; mv move/modules/value.nix move/modules/sub/
             sed -i 's,modules/value.nix,modules/sub/value.nix,' move/flake.nix
             run 0 base move
-            has "OK: 4 of 4 roots equal"
+            has "OK: 5 of 5 roots equal"
 
             # 3. A real change is caught, and named where it is, not in what depends on it.
             variant real; echo '"two"' > real/modules/value.nix
@@ -124,6 +136,19 @@
             echo tool > expected
             run 1 base swap --expect expected
             has "--- cfg"
+
+            # 5c. --allow-reorder: packages that share no file may change places, two that both have
+            #     bin/two may not, and a changed list is no reorder.
+            variant order
+            echo '[ "''${../pkgs/two}" "''${../pkgs/one}" "''${../pkgs/one}" "''${../pkgs/clash}" ]' > order/modules/env.nix
+            run 1 base order
+            run 0 base order --allow-reorder
+            has "REORDERED env"
+            echo '[ "''${../pkgs/one}" "''${../pkgs/clash}" "''${../pkgs/two}" "''${../pkgs/one}" ]' > order/modules/env.nix
+            run 1 base order --allow-reorder
+            has "changed places and both have /bin/two"
+            echo '[ "''${../pkgs/two}" "''${../pkgs/one}" ]' > order/modules/env.nix
+            run 1 base order --allow-reorder
 
             # 6. --checks adds the checks.
             run 1 base real --checks --only check
