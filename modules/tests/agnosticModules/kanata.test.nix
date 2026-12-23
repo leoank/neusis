@@ -24,7 +24,7 @@
           laptop.config = "(defsrc caps) (deflayer base esc)";
           laptop.extraDefCfg = "danger-enable-cmd yes";
           external = {
-            configFile = ../_fixtures/placeholder.age;
+            configFile = ../../testing/_fixtures/placeholder.age;
             extraArgs = [ "--debug" ];
             port = 6666;
           };
@@ -120,7 +120,7 @@
               "--port"
               "6666"
             ];
-            externalCfg = "${../_fixtures/placeholder.age}";
+            externalCfg = "${../../testing/_fixtures/placeholder.age}";
           };
         };
 
@@ -312,7 +312,7 @@
                     };
                     neusis.signing = {
                       keyFile = "/run/agenix/neusisCodesignSystem";
-                      certFile = ../_fixtures/placeholder.age;
+                      certFile = ../../testing/_fixtures/placeholder.age;
                     };
                   }
                 ];

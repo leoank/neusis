@@ -12,7 +12,7 @@
         neusis.builds.server = {
           enable = true;
           authorizedKeys = [ f.hostPubkey ];
-          authorizedKeyFiles = [ ../_fixtures/placeholder.age ];
+          authorizedKeyFiles = [ ../../testing/_fixtures/placeholder.age ];
         }
         // extra;
       };

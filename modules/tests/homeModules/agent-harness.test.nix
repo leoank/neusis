@@ -383,8 +383,8 @@
               cfg = harness {
                 tools.claude.enable = true;
                 tools.pi.enable = true;
-                agentsMd = ../_fixtures/placeholder.age;
-                skillsDir = ../_fixtures;
+                agentsMd = ../../testing/_fixtures/placeholder.age;
+                skillsDir = ../../testing/_fixtures;
               };
             in
             {

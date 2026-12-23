@@ -95,7 +95,7 @@
         test-mk-plugin-builds-vim-plugin = {
           expr =
             let
-              p = k.mkPlugin testPkgs "fixture-plugin" ../_fixtures;
+              p = k.mkPlugin testPkgs "fixture-plugin" ../../testing/_fixtures;
             in
             {
               name = p.name;

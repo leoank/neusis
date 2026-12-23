@@ -69,7 +69,7 @@
                         }
                       ];
                     };
-                    age.secrets.token.rekeyFile = ../_fixtures/placeholder.age;
+                    age.secrets.token.rekeyFile = ../../testing/_fixtures/placeholder.age;
                   }
                 ];
               };
@@ -109,7 +109,7 @@
                       ];
                     };
                     # A plain agenix file: a rekeyFile would need a rekeyed copy for alice.
-                    age.secrets.token.file = ../_fixtures/placeholder.age;
+                    age.secrets.token.file = ../../testing/_fixtures/placeholder.age;
                   }
                 ];
               };

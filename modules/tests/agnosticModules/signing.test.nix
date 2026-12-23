@@ -25,7 +25,7 @@
       key = {
         neusis.signing = {
           keyFile = "/run/agenix/codesign";
-          certFile = ../_fixtures/placeholder.age;
+          certFile = ../../testing/_fixtures/placeholder.age;
         };
       };
       darwin =

@@ -1,9 +1,8 @@
-# Shared test fixtures. Imported by path from ../harness.nix (import-tree
+# Shared test fixtures. Imported by path from ../_harness.nix (import-tree
 # skips `_`-prefixed directories, so nothing here is a flake-parts module).
 {
-  self,
   lib,
-  inputs,
+  neusis,
   evalFleet,
 }:
 rec {
@@ -38,7 +37,7 @@ rec {
   # initial-password secret), openssh (agenix's identity paths) and the
   # zsh program (users with a zsh login shell).
   loginServices = {
-    imports = [ inputs.agenix.nixosModules.default ];
+    imports = [ neusis.inputs.agenix.nixosModules.default ];
     services.openssh.enable = true;
     programs.zsh.enable = true;
   };

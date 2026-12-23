@@ -181,7 +181,7 @@
               neusis.auto-update.darwin.signing.enable = true;
               neusis.signing = {
                 keyFile = "/run/agenix/neusisCodesignSystem";
-                certFile = ../_fixtures/placeholder.age;
+                certFile = ../../testing/_fixtures/placeholder.age;
               };
             };
             binary = builtins.unsafeDiscardStringContext "${inputs.comin.packages.aarch64-darwin.comin}/bin/.comin-wrapped";

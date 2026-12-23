@@ -15,7 +15,7 @@
     }:
     let
       t = self.neusis.lib.tests;
-      vm = ../_fixtures/vm;
+      vm = ../../testing/_fixtures/vm;
       system = pkgs.stdenv.hostPlatform.system;
       serverHostPubkey = lib.removeSuffix "\n" (builtins.readFile (vm + "/server_host_key.pub"));
       nix = "nix --extra-experimental-features nix-command";

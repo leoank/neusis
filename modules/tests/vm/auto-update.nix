@@ -15,7 +15,7 @@
     { pkgs, lib, ... }:
     let
       t = self.neusis.lib.tests;
-      vm = ../_fixtures/vm;
+      vm = ../../testing/_fixtures/vm;
       system = pkgs.stdenv.hostPlatform.system;
 
       repoFlake = pkgs.replaceVars ./_auto-update-repo/flake.nix {

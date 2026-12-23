@@ -32,7 +32,7 @@
               pkgs.jq
               pkgs.openssh
             ];
-            fixtures = ../../_fixtures/vm;
+            fixtures = ../../../testing/_fixtures/vm;
           }
           ''
             set -euo pipefail

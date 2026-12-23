@@ -47,7 +47,7 @@
 
         test-config-dir-is-overridable = {
           expr =
-            if isDarwin then baseNameOf (toString (file (hs { configDir = ../_fixtures; })).source) else "_fixtures";
+            if isDarwin then baseNameOf (toString (file (hs { configDir = ../../testing/_fixtures; })).source) else "_fixtures";
           expected = "_fixtures";
         };
 

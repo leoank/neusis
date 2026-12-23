@@ -196,7 +196,7 @@
                   {
                     neusis.signing = {
                       keyFile = "/Users/alice/.config/neusis/codesign.pem";
-                      certFile = ../_fixtures/placeholder.age;
+                      certFile = ../../testing/_fixtures/placeholder.age;
                     };
                   }
                 ]
