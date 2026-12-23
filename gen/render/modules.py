@@ -1,55 +1,71 @@
 """Reference pages for everything neusis exports as a module:
-home-manager modules, system (agnostic/NixOS/darwin) modules,
-features, flakeModules, and the `flake.neusis.*` schema."""
+home-manager modules, system (NixOS/nix-darwin) modules, flakeModules,
+and the `flake.neusis.*` schema."""
 
 from __future__ import annotations
 
+import posixpath
 import re
 from collections import defaultdict
-from pathlib import Path
+from pathlib import PurePosixPath
 
 from . import md, nixsrc
 from .context import Context, Entry
 
+# Module outputs, the one for both platforms first: it holds a module's
+# general part, and the others what one platform adds.
+_SYSTEM_KINDS = ["systemModules", "nixosModules", "darwinModules"]
+
 _DEF = re.compile(
-    r"^\s*flake\.(?P<kind>homeModules|agnosticModules|nixosModules|darwinModules)\.(?P<name>[\w-]+)\s*="
-    r"|^\s*flake\.neusis\.features\.(?P<fcat>\w+)\.(?P<fname>[\w-]+)\s*=",
+    r"^\s*flake\.(?P<kind>homeModules|systemModules|nixosModules|darwinModules)"
+    r"\.(?P<name>[\w-]+)(\.imports)?\s*=",
     re.M,
 )
+FLAKE_MODULES = "modules/core/flakeModules.nix"
+_NOT_IN_DEFAULT = re.compile(r"^\s*flake\.(\w+)\.default = allBut \[([^\]]*)\]", re.M)
 
 
-def discover(ctx: Context) -> dict[str, dict[str, dict]]:
-    """Find every module definition in the source tree.
+def discover(ctx: Context, kinds: list[str]) -> dict[str, list[dict]]:
+    """Find the module definitions of the given outputs in the source tree.
 
-    Returns {kind: {name: {file, line, header}}}, where kind is
-    `homeModules`, `agnosticModules`, … or `features.<category>`.
-    Files and directories prefixed `_` are skipped, as import-tree does.
+    Returns {name: [{kind, file, line, header}]}, a module's main file
+    first: the one named after it, else one for both platforms, else one
+    with a header comment. Files and directories prefixed `_` are skipped,
+    as import-tree does, and so are tests and the `default` sets.
     """
-    found: dict[str, dict[str, dict]] = defaultdict(dict)
-    root = ctx.neusis / "modules"
-    for path in sorted(root.rglob("*.nix")):
+    found: dict[str, list[dict]] = defaultdict(list)
+    for path in sorted((ctx.neusis / "modules").rglob("*.nix")):
         rel = path.relative_to(ctx.neusis)
-        if any(part.startswith("_") for part in rel.parts):
+        if any(part.startswith("_") for part in rel.parts) or path.name.endswith((".test.nix", ".vm.nix")):
             continue
         text = path.read_text()
-        header = nixsrc.header_comment(text.splitlines())
         for m in _DEF.finditer(text):
-            kind = m["kind"] or f"features.{m['fcat']}"
-            name = m["name"] or m["fname"]
-            found[kind][name] = {
-                "file": str(rel),
-                "line": text.count("\n", 0, m.start()) + 1,
-                "header": header,
-            }
+            if m["kind"] in kinds and m["name"] != "default":
+                found[m["name"]].append(
+                    {
+                        "kind": m["kind"],
+                        "file": rel.as_posix(),
+                        "line": text.count("\n", 0, m.start("kind")) + 1,
+                        "header": nixsrc.header_comment(text.splitlines()),
+                    }
+                )
+    for name, files in found.items():
+        files.sort(key=lambda f: (PurePosixPath(f["file"]).stem != name, kinds.index(f["kind"]), not f["header"]))
     return found
 
 
-def _options_by_module(ctx: Context, scope: str, kind: str) -> dict[str, dict]:
+def _imported_by_name(ctx: Context) -> set[str]:
+    """Modules the `default` sets leave out, so a user imports them."""
+    text = "\n".join(ctx.read_source("modules/core/default-sets.nix"))
+    return {name for _, names in _NOT_IN_DEFAULT.findall(text) for name in re.findall(r'"([\w-]+)"', names)}
+
+
+def _options_by_module(options: dict, kinds: list[str]) -> dict[str, dict]:
     grouped: dict[str, dict] = defaultdict(dict)
-    for name, opt in ctx.options(scope).items():
-        via = opt.get("neusisModule") or ""
-        if via.startswith(f"flake.{kind}."):
-            grouped[via.removeprefix(f"flake.{kind}.")][name] = opt
+    for name, opt in options.items():
+        _, kind, module = (opt.get("neusisModule") or "..").split(".", 2)
+        if kind in kinds:
+            grouped[module][name] = opt
     return grouped
 
 
@@ -76,94 +92,105 @@ def _module_symbols(ctx: Context, kinds: list[str], name: str, page: str) -> Non
         ctx.symbol(name, page)
 
 
+def _usage(name: str, opts: dict, by_name: bool, where: str, outputs: list[str]) -> list[str]:
+    """How to turn a module on: its own `enable`, or those of its parts."""
+    enables = sorted(o for o in opts if o.endswith(".enable"))
+    own = f"neusis.{name}.enable"
+    if own in enables:
+        enables = [own]
+    else:
+        depth = min((o.count(".") for o in enables), default=0)
+        enables = [o for o in enables if o.count(".") == depth]
+
+    snippet = [f"# {where}"]
+    if by_name:
+        output, *other = [o for o in outputs if o != "systemModules"]
+        note = f" # {other[0]} on nix-darwin" if other else ""
+        snippet.append(f"imports = [ inputs.neusis.{output}.{name} ];{note}")
+    elif not enables:
+        return ["The builders import it; it has no `enable`."]
+    elif len(enables) > 1:
+        snippet.append("# any of")
+    return [md.code("\n".join(snippet + [f"{o} = true;" for o in enables]))]
+
+
 def _module_pages(
     ctx: Context,
     *,
     out_dir: str,
     title: str,
-    kind: str,
-    export_kinds: list[str],
-    scope: str,
-    consumer_attr: str,
+    kinds: list[str],
+    options: dict,
     intro: str,
-    usage: str,
+    where: str,
+    platforms: dict[str, str] = {},
 ) -> list[Entry]:
-    modules = discover(ctx).get(kind, {})
-    options = _options_by_module(ctx, scope, kind)
+    """`platforms`: per option name, the only platform that has it."""
+    modules = discover(ctx, kinds)
+    options_of = _options_by_module(options, kinds)
+    by_name = _imported_by_name(ctx)
 
-    # `supercharged-git-delta` nests under the umbrella `supercharged-git`
-    # (the shortest matching prefix, so `…-gh-dash` doesn't land under `…-gh`).
-    parent_of = {
-        n: min((p for p in modules if n.startswith(p + "-")), key=len, default=None) for n in modules
-    }
+    def platform(name: str) -> str:
+        own = {f["kind"] for f in modules[name]}
+        if own == {"nixosModules"}:
+            return "NixOS"
+        return "nix-darwin" if own == {"darwinModules"} else "NixOS and nix-darwin"
 
-    def page_for(name: str) -> str:
-        return f"{out_dir}/{name}.md"
-
-    for name, mod in modules.items():
-        page = page_for(name)
-        opts = options.get(name, {})
-        children = sorted(c for c, p in parent_of.items() if p == name)
-        enable = min((o for o in opts if o.endswith(".enable")), key=len, default=None)
+    for name, (main, *parts) in modules.items():
+        page = f"{out_dir}/{name}.md"
+        opts = options_of.get(name, {})
+        outputs = {
+            "NixOS": ["nixosModules"],
+            "nix-darwin": ["darwinModules"],
+            "NixOS and nix-darwin": _SYSTEM_KINDS,
+        }[platform(name)] if kinds == _SYSTEM_KINDS else kinds
 
         lines = [f"# {name}", ""]
-        if parent_of[name]:
-            parent = parent_of[name]
-            lines += [f"*Part of [{parent}]({parent}.md) — imported automatically by it.*", ""]
-        if mod["header"]:
-            lines += [md.prose(mod["header"]), ""]
-
-        snippet = usage.format(attr=f"inputs.neusis.{consumer_attr}.{name}")
-        if enable:
-            snippet += f"\n{enable} = true;"
-        lines += ["## Usage", "", md.code(snippet), ""]
-        lines += [f"Defined in {ctx.source_link(mod['file'], mod['line'])}."]
+        if main["header"]:
+            lines += [md.prose(main["header"]), ""]
+        if kinds == _SYSTEM_KINDS:
+            lines += [f"**Platform:** {platform(name)}.", ""]
+        lines += ["## Usage", ""]
+        lines += _usage(name, opts, name in by_name, where, outputs)
+        lines += ["", f"Defined in {ctx.source_link(main['file'], main['line'])}."]
         tutorial = _tutorial_link(ctx, name, page)
         if tutorial:
             lines += ["", f"See the [{name} tutorial]({tutorial}) for a guided walkthrough."]
 
-        if children:
-            lines += ["", "## Sub-modules", ""]
-            lines += [
-                md.table(
-                    ["Module", "Summary"],
-                    [
-                        [f"[{c}]({c}.md)", md.first_sentence(modules[c]["header"]) or ""]
-                        for c in children
-                    ],
-                )
-            ]
+        if parts:
+            lines += ["", "## Parts", "", "Other files that add to this module."]
+        for part in parts:
+            lines += ["", f"### {PurePosixPath(part['file']).name}", ""]
+            lines += [md.prose(part["header"]), ""] if part["header"] else []
+            lines += [f"Defined in {ctx.source_link(part['file'], part['line'])}."]
 
-        _module_symbols(ctx, export_kinds, name, page)
-        for k in export_kinds:
-            for prefix in _OUTPUT_PREFIXES:
-                for generic in (f"{prefix}{k}", f"{prefix}{k}.<name>"):
-                    ctx.symbol(generic, f"{out_dir}/index.md")
+        _module_symbols(ctx, outputs, name, page)
         for o in opts:
             ctx.symbol(o, f"{page}#{md.anchor(o)}")
 
         lines += ["", "## Options", ""]
         if opts:
-            lines += [md.option(ctx, o, opts[o]) + "\n" for o in sorted(opts)]
+            lines += [md.option(ctx, o, opts[o], platforms.get(o)) + "\n" for o in sorted(opts)]
         else:
             lines += ["This module declares no options of its own."]
         ctx.write(page, "\n".join(lines))
 
+    for kind in kinds:
+        for prefix in _OUTPUT_PREFIXES:
+            for generic in (f"{prefix}{kind}", f"{prefix}{kind}.<name>"):
+                ctx.symbol(generic, f"{out_dir}/index.md")
+
+    header = ["Module", "Summary", "Options"]
     rows = [
-        [f"[{n}]({n}.md)", md.first_sentence(modules[n]["header"]), str(len(options.get(n, {})))]
+        [f"[{n}]({n}.md)", md.first_sentence(modules[n][0]["header"]), str(len(options_of.get(n, {})))]
         for n in sorted(modules)
     ]
-    ctx.write(
-        f"{out_dir}/index.md",
-        "\n".join([f"# {title}", "", intro, "", md.table(["Module", "Summary", "Options"], rows)]),
-    )
-
-    def entry(name: str) -> Entry:
-        kids = sorted(c for c, p in parent_of.items() if p == name)
-        label = name.removeprefix(parent_of[name] + "-") if parent_of[name] else name
-        return Entry(label, page_for(name), [entry(k) for k in kids])
-
-    return [entry(n) for n in sorted(modules) if parent_of[n] is None]
+    if kinds == _SYSTEM_KINDS:
+        header.insert(1, "Platform")
+        for row, n in zip(rows, sorted(modules)):
+            row.insert(1, platform(n))
+    ctx.write(f"{out_dir}/index.md", "\n".join([f"# {title}", "", intro, "", md.table(header, rows)]))
+    return [Entry(n, f"{out_dir}/{n}.md") for n in sorted(modules)]
 
 
 def home_modules(ctx: Context) -> list[Entry]:
@@ -171,131 +198,88 @@ def home_modules(ctx: Context) -> list[Entry]:
         ctx,
         out_dir="reference/home-modules",
         title="Home Manager modules",
-        kind="homeModules",
-        export_kinds=["homeModules"],
-        scope="home",
-        consumer_attr="homeModules",
+        kinds=["homeModules"],
+        options=ctx.options("home"),
         intro=(
-            "Exported as `neusis.homeModules.<name>`. Import them from a user's "
-            "home-manager bundle; every module is inert until its `enable` option is set."
+            "Exported as `neusis.homeModules.<name>`. The builders import "
+            "`homeModules.default`, which holds all of them but `secrets` and "
+            "`mac-app-util`, into every home. A module changes nothing until it "
+            "is enabled."
         ),
-        usage="# inside a home-manager module, e.g. a user's hmBundle\nimports = [ {attr} ];",
+        where="in one of a user's `bundles` or `homes`",
     )
 
 
 def system_modules(ctx: Context) -> list[Entry]:
+    nixos, darwin = ctx.options("nixos"), ctx.options("darwin")
     return _module_pages(
         ctx,
         out_dir="reference/system-modules",
         title="System modules",
-        kind="agnosticModules",
-        export_kinds=["agnosticModules", "nixosModules", "darwinModules"],
-        scope="system",
-        consumer_attr="darwinModules",
+        kinds=_SYSTEM_KINDS,
+        options={**nixos, **darwin},
+        platforms={o: "NixOS" for o in nixos.keys() - darwin} | {o: "nix-darwin" for o in darwin.keys() - nixos},
         intro=(
-            "Platform-agnostic system modules, exported identically as "
-            "`neusis.nixosModules.<name>` and `neusis.darwinModules.<name>` "
-            "(and `neusis.agnosticModules.<name>`)."
+            "Exported as `neusis.nixosModules.<name>` and `neusis.darwinModules.<name>`; "
+            "a module for both platforms is the same under either name. The builders "
+            "import `default`, which holds all of them but `secrets` and `oci-guest`, "
+            "into every machine, and `secrets` where the lab has secrets. A module "
+            "changes nothing until it is enabled."
         ),
-        usage="# inside a machine's `module` (use nixosModules on NixOS)\nimports = [ {attr} ];",
+        where="in a machine's `module`",
     )
 
 
-def features(ctx: Context) -> list[Entry]:
-    found = discover(ctx)
-    cats = sorted(k.removeprefix("features.") for k in found if k.startswith("features."))
-    lines = [
-        "# Features",
-        "",
-        "Features are opt-in, config-only modules with no options of their own: "
-        "importing one *is* the switch. They are exported as "
-        "`neusis.neusis.features.<category>.<name>` (`self.neusis.features…` inside neusis).",
-        "",
-        md.table(
-            ["Category", "Import into"],
-            [
-                ["`agnostic`", "a NixOS or nix-darwin machine `module`"],
-                ["`darwin`", "a nix-darwin machine `module`"],
-                ["`nixos`", "a NixOS machine `module`"],
-                ["`hm`", "a home-manager bundle"],
-                ["`flake`", "your flake-parts `imports`"],
+def flake_module_files(ctx: Context) -> dict[str, dict]:
+    """{flakeModule: {line, doc, files}} from modules/core/flakeModules.nix."""
+    src = ctx.read_source(FLAKE_MODULES)
+    found = {}
+    for i, line in enumerate(src, start=1):
+        m = re.match(r"^\s+([\w-]+)\.imports = \[", line)
+        if not m:
+            continue
+        body = "\n".join(src[i - 1 :]).split("];")[0]
+        found[m[1]] = {
+            "line": i,
+            "doc": nixsrc.comment_above(src, i),
+            "files": [
+                posixpath.normpath(posixpath.join(posixpath.dirname(FLAKE_MODULES), f))
+                for f in re.findall(r"\.{1,2}/[\w./-]+\.nix", body)
             ],
-        ),
-    ]
-    for prefix in _OUTPUT_PREFIXES:
-        for generic in ("neusis.features", "neusis.features.<category>.<name>"):
-            ctx.symbol(prefix + generic, "reference/features.md")
-    for cat in cats:
-        lines += ["", f"## {cat}"]
-        for name, mod in sorted(found[f"features.{cat}"].items()):
-            target = f"reference/features.md#{cat}-{name}"
-            ctx.symbol(f"features.{cat}.{name}", target)
-            for prefix in _OUTPUT_PREFIXES:
-                ctx.symbol(f"{prefix}neusis.features.{cat}.{name}", target)
-            src = "\n".join(ctx.read_source(mod["file"]))
-            lines += [
-                "",
-                f"### `{cat}.{name}` {{#{cat}-{name}}}",
-                "",
-                md.prose(mod["header"]) or "*No description in source.*",
-                "",
-                md.code(f"imports = [ inputs.neusis.neusis.features.{cat}.{name} ];"),
-                "",
-                f"Defined in {ctx.source_link(mod['file'], mod['line'])}.",
-                "",
-                "<details><summary>Source</summary>",
-                "",
-                md.code(src),
-                "",
-                "</details>",
-            ]
-    ctx.write("reference/features.md", "\n".join(lines))
-    return []
+        }
+    return found
 
 
 def flake_modules(ctx: Context) -> list[Entry]:
-    rel = "modules/flakeModules.nix"
-    src = ctx.read_source(rel)
-    rows = []
-    for i, line in enumerate(src, start=1):
-        m = re.match(r"^    ([\w-]+) = \{", line)
-        if not m:
-            continue
-        imports = []
-        for nxt in src[i:]:
-            if nxt.startswith("    }"):
-                break
-            imp = re.match(r"^\s+\./(\S+)", nxt)
-            if imp:
-                imports.append(f"`{imp.group(1)}`")
-        rows.append((m.group(1), i, nixsrc.comment_above(src, i), imports))
-
     lines = [
         "# flakeModules",
         "",
         "flake-parts modules for consumer repos, exported as `neusis.flakeModules.<name>`. "
-        "Most consumers import `default`; `neusis init` does this for you.",
+        "Most fleets import `default` and `testing`, as "
+        f"[examples/minimal]({ctx.source_url('examples/minimal')}) does.",
         "",
         md.code(
             "# a flake-parts module in your repo\n{ inputs, ... }: {\n"
-            "  imports = [ inputs.neusis.flakeModules.default ];\n}"
+            "  imports = [\n    inputs.neusis.flakeModules.default\n"
+            "    inputs.neusis.flakeModules.testing\n  ];\n}"
         ),
     ]
     for prefix in _OUTPUT_PREFIXES:
         for generic in ("flakeModules", "flakeModules.<name>"):
             ctx.symbol(prefix + generic, "reference/flake-modules.md")
-    for name, line, doc, imports in rows:
+    for name, mod in flake_module_files(ctx).items():
         for prefix in _OUTPUT_PREFIXES:
             ctx.symbol(f"{prefix}flakeModules.{name}", f"reference/flake-modules.md#flakemodule-{name}")
         lines += [
             "",
             f"## `{name}` {{#flakemodule-{name}}}",
             "",
-            md.prose(doc) or "*No description in source.*",
+            md.prose(mod["doc"]) or "*No description in source.*",
             "",
+            f"Made of {', '.join(ctx.source_link(f) for f in mod['files'])}.",
+            "",
+            f"Defined in {ctx.source_link(FLAKE_MODULES, mod['line'])}.",
         ]
-        lines += [f"Imports: {', '.join(imports)} (relative to `modules/`)."] if imports else []
-        lines += ["", f"Defined in {ctx.source_link(rel, line)}."]
     ctx.write("reference/flake-modules.md", "\n".join(lines))
     return []
 
@@ -313,9 +297,8 @@ def flake_schema(ctx: Context) -> list[Entry]:
     lines = [
         "# flake.neusis schema",
         "",
-        "The typed flake-parts options your repo writes to — machines, users, "
-        "registries, features and the lib namespace. Declared by "
-        "`flakeModules.options` (and therefore by `flakeModules.default`).",
+        "The typed flake-parts options your repo writes to: users, labs with "
+        "their machines, and modules of its own. Declared by `flakeModules.default`.",
         "",
         "`<name>` stands for an attribute name you choose; `*` for a list element.",
     ]

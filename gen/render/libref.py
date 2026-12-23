@@ -3,21 +3,66 @@
 from __future__ import annotations
 
 import re
+from collections import defaultdict
 
-from . import md, nixsrc
+from . import md, modules, nixsrc
 from .context import Context, Entry
+
+
+_DEF = re.compile(r"^(\s*)flake\.neusis\.lib\.(\w+)(?:\.(\w+)[\w.]*)? =")
+
+
+def _positions(ctx: Context) -> dict[str, dict[str, tuple[str, int]]]:
+    """{group: {function: (file, line)}}, from every file that writes to
+    `flake.neusis.lib`: a whole group, or one function of it."""
+    found: dict[str, dict[str, tuple[str, int]]] = defaultdict(dict)
+    for path in sorted((ctx.neusis / "modules").rglob("*.nix")):
+        rel = path.relative_to(ctx.neusis).as_posix()
+        lines = path.read_text().splitlines()
+        at = {}  # first `name =` line in the file, for `inherit name;`
+        for no, line in enumerate(lines, start=1):
+            if m := re.match(r"\s+(\w+) =", line):
+                at.setdefault(m[1], no)
+        for start, line in enumerate(lines, start=1):
+            m = _DEF.match(line)
+            if not m:
+                continue
+            indent, group, name = m.groups()
+            if name:
+                found[group][name] = (rel, start)
+                continue
+            for no, inner in enumerate(lines[start:], start=start + 1):
+                if inner == f"{indent}}};":
+                    break
+                if d := re.match(rf"{indent}  (\w+) =", inner):
+                    found[group][d[1]] = (rel, no)
+                elif d := re.match(rf"{indent}  inherit ([\w ]+);", inner):
+                    found[group].update({n: (rel, at.get(n, no)) for n in d[1].split()})
+    return found
+
+
+def _available_as(ctx: Context, group: str, files: set[str]) -> str:
+    """Where a consumer finds a group: its own flake has the ones a
+    flakeModule defines there, neusis's has them all."""
+    for name, mod in modules.flake_module_files(ctx).items():
+        if files & set(mod["files"]):
+            return (
+                f"Available as `self.neusis.lib.{group}` in a flake that imports "
+                f"`neusis.flakeModules.{name}`."
+            )
+    return f"Available as `inputs.neusis.neusis.lib.{group}`."
 
 
 def lib(ctx: Context) -> list[Entry]:
     groups = ctx.meta["lib"]
+    positions = _positions(ctx)
     entries = []
     for group in sorted(groups):
         fns = groups[group]
         lines = [
             f"# lib.{group}",
             "",
-            f"Available as `self.neusis.lib.{group}` inside a flake that imports "
-            f"`neusis.flakeModules.default`, or directly as `inputs.neusis.neusis.lib.{group}`.",
+            _available_as(ctx, group, {file for file, _ in positions[group].values()}),
         ]
         page = f"reference/lib/{group}.md"
         for prefix in ("", "neusis.", "self.neusis.", "inputs.neusis.neusis.", "flake.neusis."):
@@ -39,29 +84,29 @@ def lib(ctx: Context) -> list[Entry]:
             ):
                 ctx.symbol(f"{prefix}{group}.{name}", target)
             lines += ["", f"## `{name}` {{#{name}}}", ""]
-            src = ctx.read_source(fn["file"]) if fn["file"] else []
-            doc = nixsrc.comment_above(src, fn["line"]) if src else ""
+            file, line_no = positions[group][name]
+            src = ctx.read_source(file)
+            doc = nixsrc.comment_above(src, line_no)
             lines += [md.prose(doc) or "*No description in source.*", ""]
 
-            if fn["type"] == "lambda" and src:
-                named, positional = nixsrc.function_args(src, fn["line"])
-                if named:
-                    rows = [
-                        [
-                            md.inline(a["name"]),
-                            md.inline(a["default"]) if a["default"] else "*required*",
-                            a["doc"],
-                        ]
-                        for a in named
-                    ]
+            if fn["type"] == "lambda":
+                named, positional = nixsrc.function_args(src, line_no)
+                if fn["args"]:
+                    # The names and what is optional come from evaluation; the
+                    # source adds the order, defaults and comments.
+                    parsed = {a["name"]: a for a in named if a["name"] in fn["args"]}
+                    rows = []
+                    for arg in [*parsed, *(n for n in fn["args"] if n not in parsed)]:
+                        a = parsed.get(arg, {"default": None, "doc": ""})
+                        default = md.inline(a["default"]) if a["default"] else "*optional*"
+                        rows.append([md.inline(arg), default if fn["args"][arg] else "*required*", a["doc"]])
                     lines += [md.table(["Argument", "Default", "Notes"], rows), ""]
                 elif positional:
                     lines += [md.code(f"{name} " + " ".join(positional)), ""]
-            elif fn["type"] != "lambda":
+            else:
                 lines += [f"*Value of type `{fn['type']}`.*", ""]
 
-            if fn["file"]:
-                lines += [f"Defined in {ctx.source_link(fn['file'], fn['line'])}."]
+            lines += [f"Defined in {ctx.source_link(file, line_no)}."]
         ctx.write(page, "\n".join(lines))
         entries.append(Entry(group, page))
 
@@ -73,7 +118,9 @@ def lib(ctx: Context) -> list[Entry]:
                 "# Library functions",
                 "",
                 "Plain Nix functions under the `neusis.lib` namespace. "
-                "`neusisOS` holds the system builders most repos need.",
+                "`labs` and `access` answer questions about the declared data, "
+                "`modules` lists what a machine or a home is made of, and `build` "
+                "evaluates it.",
                 "",
                 md.table(["Group", "Functions"], rows),
             ]

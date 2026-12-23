@@ -1,5 +1,13 @@
 # Quickstart
 
+> **The CLI is behind the library.** Until its next release, `neusis init`
+> and `neusis add` write the schema neusis had before labs
+> (`flake.neusis.machines`, registries, `mkNeusisFlake`). What they write
+> doesn't evaluate against the current library. For a new fleet, start from
+> [examples/minimal](https://github.com/leoank/neusis/tree/main/examples/minimal)
+> instead, which [Using neusis without the CLI](library.md) walks through.
+> The steps below describe what the CLI does today.
+
 This walk-through creates a fleet repo with one macOS laptop and one admin
 user, then switches the laptop to it. Each command runs as a wizard when
 you leave out the flags. The flags are shown here so you can copy them.
@@ -104,6 +112,6 @@ machines where you don't manage the system.
 
 ## Next
 
-- [Concepts](concepts.md): what machines, users, labs and bundles are.
-- [Using modules and features](using-modules.md): what else you can import.
+- [Concepts](concepts.md): what labs, machines, users and access are.
+- [Using modules](using-modules.md): what else you can enable.
 - The [CLI reference](../reference/cli/index.md) covers every flag.

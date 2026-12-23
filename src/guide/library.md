@@ -1,87 +1,185 @@
 # Using neusis without the CLI
 
-The CLI only writes files. Everything it generates is plain flake-parts
-code you could write yourself. This page covers the pieces.
+A neusis fleet is an ordinary flake-parts flake. This page follows
+[examples/minimal](https://github.com/leoank/neusis/tree/main/examples/minimal),
+a small fleet that neusis's CI evaluates and tests. Copy that directory to
+start one.
 
-## Pick a flakeModule
-
-| Import | You get |
-|---|---|
-| `neusis.flakeModules.default` | schema, `neusisOS` builders and the integration modules the builders reach for through `self.{nixos,darwin}Modules` (`hm-system-init`, `secrets`). Use this one. |
-| `neusis.flakeModules.lib` | schema and builders only. A machine with users then fails with `attribute 'hm-system-init' missing` unless you define that module yourself. |
-| `neusis.flakeModules.options` | the typed `flake.neusis.*` schema alone, for writing your own builders. |
-
-Details: [flakeModules](../reference/flake-modules.md).
-
-## Minimal flake
+## The flake
 
 ```nix
 {
+  # The pins a fleet owns. Everything else neusis's modules need, it brings with it.
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
-    flake-parts.url = "github:hercules-ci/flake-parts";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    agenix.url = "github:ryantm/agenix";
-    agenix-rekey.url = "github:oddlama/agenix-rekey";
-    neusis.url = "github:leoank/neusis";
+    flake-parts = {
+      url = "github:hercules-ci/flake-parts";
+      inputs.nixpkgs-lib.follows = "nixpkgs";
+    };
+    neusis = {
+      url = "github:leoank/neusis";
+      # so that a module tested there is tested on the packages it runs with here
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
   };
 
-  outputs = inputs@{ flake-parts, ... }:
-    flake-parts.lib.mkFlake { inherit inputs; } ({ self, ... }: {
-      systems = [ "x86_64-linux" ];
-      imports = [ inputs.neusis.flakeModules.default ];
-
-      flake.neusis.users.alice.neusisOS = {
-        fullName = "Alice Example";
-        machineToBundlesMap.box = [ ./homes/alice.nix ];
-      };
-      flake.neusis.registry.users.lab.admins = [ self.neusis.users.alice.neusisOS ];
-
-      flake.neusis.machines.box = {
-        system = "x86_64-linux";
-        hostPubkey = "ssh-ed25519 AAAA…";
-        userRegistries = [ self.neusis.registry.users.lab ];
-        initialHashedPassword = ./secrets/hashedInitialPassword.age;
-        # Must import inputs.agenix.nixosModules.default and
-        # inputs.agenix-rekey.nixosModules.default: the initial password
-        # is an agenix secret.
-        module = ./hosts/box.nix;
-      };
-      flake.neusis.registry.machines.lab.nixos = [ self.neusis.machines.box ];
-
-      flake = {
-        inherit (self.neusis.lib.neusisOS.mkNeusisFlake {
-          machineRegistries = self.neusis.registry.machines;
-        }) nixosConfigurations darwinConfigurations homeConfigurations;
-      };
-    });
+  outputs =
+    inputs:
+    inputs.flake-parts.lib.mkFlake { inherit inputs; } {
+      systems = [ "x86_64-linux" "aarch64-darwin" ];
+      imports = [
+        inputs.neusis.flakeModules.default
+        inputs.neusis.flakeModules.testing
+        ./modules/lab.nix
+      ];
+    };
 }
 ```
 
-## Calling the builders directly
-
-`mkNeusisFlake` is a loop over
-[`mkNeusisOS`](../reference/lib/neusisOS.md#mkNeusisOS) and
-[`mkNeusisDarwinOS`](../reference/lib/neusisOS.md#mkNeusisDarwinOS). You
-can call them yourself for one-off hosts:
+`nixpkgs` and `home-manager` are read by those names. A fleet with Macs also
+needs nix-darwin, as an input named `darwin`:
 
 ```nix
-flake.nixosConfigurations.box = self.neusis.lib.neusisOS.mkNeusisOS {
-  machineName = "box";
-  userModule = ./hosts/box.nix;
-  userRegistries = [ self.neusis.registry.users.lab ];
-  initialHashedPassword = ./secrets/hashedInitialPassword.age;
+darwin = {
+  url = "github:LnL7/nix-darwin/nix-darwin-26.11";
+  inputs.nixpkgs.follows = "nixpkgs";
 };
 ```
 
-All arguments are listed in [lib.neusisOS](../reference/lib/neusisOS.md).
+| Import | You get |
+|---|---|
+| `neusis.flakeModules.default` | the schema, the lib, and the configurations and checks built from your labs |
+| `neusis.flakeModules.testing` | the test harness: `tests` and `nix run .#neusis-test` |
+| `neusis.flakeModules.agenix` | `agenix edit` and `agenix rekey` for your machines, see [Secrets](secrets.md) |
+| `neusis.flakeModules.terranix` | [terranix](https://terranix.org) stacks with neusis's defaults |
 
-## Modules à la carte
+Details: [flakeModules](../reference/flake-modules.md).
 
-You don't need the schema to use neusis's modules. Any home-manager,
-NixOS or nix-darwin configuration can import
-`inputs.neusis.homeModules.<name>` or `inputs.neusis.nixosModules.<name>`
-directly.
+## A lab, a machine, a user
+
+```nix
+# modules/lab.nix
+{
+  flake.neusis.users.alice = {
+    fullName = "Alice Example";
+    sshKeys = [ ./alice.pub ];
+    homes.box = [
+      (
+        { pkgs, ... }:
+        {
+          home.packages = [ pkgs.ripgrep ];
+          neusis.supercharged-git = {
+            enable = true;
+            userName = "Alice Example";
+            userEmail = "alice@example.org";
+          };
+        }
+      )
+    ];
+  };
+
+  flake.neusis.labs.example = {
+    homeStateVersion = "26.11";
+
+    access = {
+      roles.admin = [ "login" "sudo" ];
+      bindings = [
+        {
+          users = [ "alice" ];
+          role = "admin";
+        }
+      ];
+    };
+
+    machines.box = {
+      # the machine's ssh host key: `ssh-keyscan -t ed25519 box`
+      hostPubkey = "ssh-ed25519 AAAA…";
+      module = {
+        neusis.nix.enable = true;
+        neusis.remote-access.enable = true;
+
+        fileSystems."/" = {
+          device = "/dev/disk/by-label/nixos";
+          fsType = "ext4";
+        };
+        boot.loader.systemd-boot.enable = true;
+        system.stateVersion = "26.11";
+      };
+    };
+  };
+}
+```
+
+That gives you `nixosConfigurations.box`, `homeConfigurations."alice@box"`
+and a check for each. A machine is `x86_64-linux` unless it sets `system`.
+[Concepts](concepts.md) explains the parts.
+
+```sh
+nix flake lock
+nix flake check --no-build
+sudo nixos-rebuild switch --flake .#box
+```
+
+## Capabilities of your own
+
+A module listed in `flake.neusis.modules.{nixos,darwin,home}` is imported
+into every machine or home of that class. Give it an `enable`, as neusis's
+own have:
+
+```nix
+{
+  flake.neusis.modules.nixos.nightly-reboot =
+    { config, lib, ... }:
+    let
+      cfg = config.neusis.nightly-reboot;
+    in
+    {
+      options.neusis.nightly-reboot.enable = lib.mkEnableOption "a reboot every night";
+
+      config = lib.mkIf cfg.enable {
+        systemd.services.nightly-reboot = {
+          startAt = "04:00";
+          serviceConfig.Type = "oneshot";
+          script = "systemctl --no-block reboot";
+        };
+      };
+    };
+}
+```
+
+With `flakeModules.testing`, `nix run .#neusis-test` checks that every module
+you list changes nothing until it is enabled. Cases of your own go in a
+flake-parts module that sets `tests`; the example has
+[one](https://github.com/leoank/neusis/blob/main/examples/minimal/modules/nightly-reboot/nightly-reboot.test.nix),
+and [Testing](../upstream/testing.md) describes the harness.
+
+## Calling the builders directly
+
+[`neusis.lib.build`](../reference/lib/build.md) also takes a machine that is
+in no lab, such as an image. It needs at least a `name` and a `system`, and
+has no accounts, homes or secrets:
+
+```nix
+{ self, inputs, ... }:
+{
+  flake.packages.x86_64-linux.installer =
+    (self.neusis.lib.build.nixos {
+      name = "installer";
+      system = "x86_64-linux";
+      module = "${inputs.nixpkgs}/nixos/modules/installer/cd-dvd/installation-cd-minimal.nix";
+    }).config.system.build.isoImage;
+}
+```
+
+## Modules without the schema
+
+Any home-manager, NixOS or nix-darwin configuration can import
+`inputs.neusis.homeModules.<name>`, `inputs.neusis.nixosModules.<name>` or
+`inputs.neusis.darwinModules.<name>`, or `default` for nearly all of them.
+There is then no lab to take defaults from, so you set what a lab would have
+given.

@@ -51,12 +51,13 @@ def anchor(name: str) -> str:
     return "opt-" + "".join(c if c.isalnum() or c in "-_" else "-" for c in name)
 
 
-def option(ctx: Context, name: str, opt: dict, level: int = 3) -> str:
+def option(ctx: Context, name: str, opt: dict, platform: str | None = None) -> str:
     """One option as a heading, its description, and a fact list."""
-    parts = [f"{'#' * level} `{name}` {{#{anchor(name)}}}", ""]
+    parts = [f"### `{name}` {{#{anchor(name)}}}", ""]
     if opt.get("description"):
         parts += [prose(opt["description"].strip()), ""]
-    facts = [f"- **Type:** {inline(opt['type'])}"]
+    facts = [f"- **Platform:** {platform} only"] if platform else []
+    facts.append(f"- **Type:** {inline(opt['type'])}")
     for key in ("default", "example"):
         rendered = value(opt.get(key))
         if rendered is not None:
@@ -80,7 +81,7 @@ def table(header: list[str], rows: list[list[str]]) -> str:
 def first_sentence(text: str) -> str:
     lines = text.strip().splitlines()
     # Skip a title line like "supercharged-git: delta module." when prose follows.
-    if len(lines) > 1 and re.search(r"module\.?$", lines[0], re.I) and lines[1].strip():
+    if len(lines) > 1 and re.search(r"module\.$", lines[0], re.I) and lines[1].strip():
         lines = lines[1:]
     para = "\n".join(lines).split("\n\n")[0].replace("\n", " ")
     end = para.find(". ")

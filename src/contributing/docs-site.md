@@ -49,17 +49,24 @@ nix build .#site && open result/index.html
 ## How generation works
 
 ```text
-gen/options.nix   evaluate homeModules / darwinModules / the flake schema,
-                  keep the options neusis declares        → <scope>.json
-gen/meta.nix      lib function positions + args, packages → meta.json
+gen/options.nix   evaluate homeModules / darwinModules / nixosModules / the
+                  flake schema, keep the options neusis declares → <scope>.json
+gen/meta.nix      lib function types + args, packages    → meta.json
 gen/cli/          compile a docgen helper against the CLI's cobra tree → cli.json
 gen/render/       Python: JSON + source comments → src/reference/*.md,
                   docs/ → src/upstream/, nav.md → src/SUMMARY.md
 gen/site.nix      ties it together and runs `mdbook build`
 ```
 
+A module can be defined in several files (`flake.homeModules.supercharged-git`
+is written by one file per tool). Its page opens with the header comment of
+the file named after the module, or else of one that defines it for both
+platforms; the other files are listed under *Parts*. NixOS and nix-darwin are
+evaluated separately and merged into one page, where an option only one of
+them has says so.
+
 Inline code that names something the reference documents (an option,
-module, feature, flakeModule, lib function or CLI command) is linked to
+module, flakeModule, lib function or CLI command) is linked to
 its reference page by an mdBook preprocessor, `gen/autolink.py`, on every
 page, including hand-written and upstream ones. The term index,
 `symbols.json`, is written by the generators. Each one registers what it

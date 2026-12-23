@@ -1,77 +1,88 @@
-# Using modules and features
+# Using modules
 
-Everything below assumes your repo has `neusis` as a flake input (the
-scaffold does this). Module and feature names link to their reference
-pages.
+The builders import every neusis module into every machine and home, so you
+don't import anything: you enable what you want. A module that isn't enabled
+changes nothing.
 
 ## Home-manager modules
 
-Import a home module inside a user's bundle, then set its `enable` option:
+Enable them in a user's `homes.<machine>`, or in a bundle used there:
 
 ```nix
-{ self, inputs, ... }:
+{ self, ... }:
 {
-  flake.neusis.users.alice.hmBundles.terminal = {
-    imports = [
-      inputs.neusis.homeModules.supercharged-shell
-      inputs.neusis.homeModules.terminal-velocity
-    ];
-
-    neusis.supercharged-shell.enable = true;
-    neusis.terminal-velocity.tools = {
-      tmux.enable = true;
-      zellij.enable = true;
+  flake.neusis.users.alice = {
+    bundles.terminal = {
+      neusis.supercharged-shell.enable = true;
+      neusis.terminal-velocity = {
+        enable = true;
+        tools.tmux.enable = true;
+        tools.zellij.enable = true;
+      };
     };
-  };
 
-  flake.neusis.users.alice.neusisOS.machineToBundlesMap.laptop = [
-    self.neusis.users.alice.hmBundles.terminal
-  ];
+    homes.laptop = [ self.neusis.users.alice.bundles.terminal ];
+  };
 }
 ```
 
-*Umbrella* modules (`supercharged-git`, `supercharged-shell`,
-`terminal-velocity`) import all of their tool sub-modules for you. Each tool
-then has its own `tools.<name>.enable` switch, off by default. You can also
-import a single sub-module, such as `homeModules.supercharged-git-delta`, on
-its own.
+`supercharged-git`, `supercharged-shell` and `terminal-velocity` are
+*umbrellas*: each has a set of tools with a `tools.<name>.enable` of their
+own, off by default. The tools of `terminal-velocity` also need the
+umbrella's `enable`; those of the other two work without it.
 
 All modules: [Home Manager modules](../reference/home-modules/index.md).
 
 ## System modules
 
-System modules go in a machine's `module`. Use `darwinModules` on macOS
-and `nixosModules` on NixOS. The modules are the same under both names.
+Enable them in a machine's `module`:
 
 ```nix
-{ inputs, ... }:
 {
-  flake.neusis.machines.laptop.module = {
-    imports = [
-      inputs.neusis.darwinModules.tailscale
-      inputs.neusis.darwinModules.kanata
-    ];
-    neusis.services.tailscale.enable = true;
+  flake.neusis.labs.home.machines.laptop.module = {
+    neusis.nix.enable = true;
+    neusis.tailscale.enable = true;
+    neusis.kanata.enable = true;
   };
 }
 ```
 
+Most work on both NixOS and nix-darwin. Those for one platform only, such as
+`cloudflare-tunnel` (NixOS) or `darwin-defaults`, say so on their page, and
+so do single options.
+
+Some take their defaults from the machine's lab. `neusis.tailscale` above
+gets its profiles from the lab's
+[`tailnets`](../reference/flake-schema.md#opt-flake-neusis-labs--name--tailnets);
+in a lab without any, you set `neusis.tailscale.profiles` and
+`defaultProfile` yourself.
+
 All modules: [System modules](../reference/system-modules/index.md).
 
-## Features
+## Modules you import by name
 
-A feature has no options, so importing it is all you do:
+A few act as soon as they are imported, so the builders leave them out:
+
+| Module | What it is |
+|---|---|
+| `homeModules.secrets` | [secrets of a home](secrets.md#home-manager-secrets) |
+| `homeModules.mac-app-util` | Spotlight and Launchpad entries for apps nix installs on a Mac |
+| `nixosModules.oci-guest` | hardware profile for a NixOS guest on Oracle Cloud |
 
 ```nix
-flake.neusis.machines.laptop.module = {
-  imports = [
-    inputs.neusis.neusis.features.darwin.system-defaults
-    inputs.neusis.neusis.features.agnostic.nix-settings
+{ inputs, ... }:
+{
+  flake.neusis.users.alice.bundles.mac.imports = [
+    inputs.neusis.homeModules.mac-app-util
   ];
-};
+}
 ```
 
-The first `neusis` is the flake input and the second is the flake's
-`neusis` output. Every feature's source is shown on the
-[Features](../reference/features.md) page. If one is close to what you
-want but not quite, copy it into your own repo.
+The system `secrets` module is also separate, but the builders import and
+enable it on every machine of a lab that has `secrets`.
+
+## Your own modules
+
+A module in `flake.neusis.modules.{nixos,darwin,home}` is imported beside
+neusis's. See
+[Capabilities of your own](library.md#capabilities-of-your-own).

@@ -1,8 +1,9 @@
 # Everything render.py needs that isn't a module option, as one JSON
 # file:
-#   lib        neusis.neusis.lib.<group>.<fn>: source position, named
-#              arguments (true = has a default). render.py reads the
-#              comment block above each position for the prose.
+#   lib        neusis.neusis.lib.<group>.<fn>: type and named arguments
+#              (true = has a default). gen/render finds the source: the
+#              option type of `lib` rebuilds the attrsets, which loses
+#              their positions.
 #   packages   neusis.packages.<system>.<name>.meta.description
 {
   pkgs,
@@ -10,24 +11,16 @@
 }:
 let
   inherit (pkgs) lib;
-  root = toString neusis.outPath;
   system = pkgs.stdenv.hostPlatform.system;
 
-  describeFn =
-    group: name: value:
-    let
-      pos = builtins.unsafeGetAttrPos name group;
-    in
-    {
-      type = builtins.typeOf value;
-      args = if lib.isFunction value then lib.functionArgs value else null;
-      file = if pos == null then null else lib.removePrefix "${root}/" pos.file;
-      line = if pos == null then null else pos.line;
-    };
+  describeFn = value: {
+    type = builtins.typeOf value;
+    args = if lib.isFunction value then lib.functionArgs value else null;
+  };
 in
 pkgs.writeText "neusis-meta.json" (
   builtins.toJSON {
-    lib = lib.mapAttrs (_: group: lib.mapAttrs (describeFn group) group) neusis.neusis.lib;
+    lib = lib.mapAttrs (_: lib.mapAttrs (_: describeFn)) neusis.neusis.lib;
     packages = lib.mapAttrs (_: p: p.meta.description or "") (neusis.packages.${system} or { });
   }
 )

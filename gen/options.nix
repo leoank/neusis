@@ -1,9 +1,10 @@
 # Evaluates every module neusis exports and returns the options that
 # neusis itself declares, as nixosOptionsDoc JSON files — one per scope.
 #
-# Each scope is a full module-system evaluation (home-manager,
+# Each scope is a full module-system evaluation (home-manager, NixOS,
 # nix-darwin, flake-parts) with *all* of that scope's neusis modules
-# imported. Options are then filtered down to those whose declaration
+# imported. Some modules and options exist on one platform only, so NixOS
+# and nix-darwin are separate scopes; gen/render merges them. Options are then filtered down to those whose declaration
 # lives inside the neusis source tree *and* whose name sits under the
 # scope's namespace (`neusis.*`, `flake.*`), so upstream options —
 # including those of modules neusis imports, like agenix — never leak
@@ -30,21 +31,9 @@ let
     config.allowUnfree = true;
   };
 
-  # Umbrella modules (supercharged-git, terminal-velocity, …) import
-  # their `<umbrella>-<tool>` sub-modules themselves; importing those a
-  # second time would declare every option twice.
-  topLevel =
-    modules:
-    lib.attrValues (
-      lib.filterAttrs (
-        name: _: !lib.any (other: lib.hasPrefix "${other}-" name) (lib.attrNames modules)
-      ) modules
-    );
-
-  specialArgs = {
-    inherit inputs;
-    outputs = neusis;
-  };
+  # `default` imports almost all of the others; beside them it would
+  # declare their options twice.
+  allBut = names: modules: lib.attrValues (removeAttrs modules names);
 
   scopes = {
     # neusis.homeModules.* — evaluated as one home-manager config. This
@@ -57,17 +46,14 @@ let
       in
       (hmLib.evalModules {
         class = "homeManager";
-        specialArgs = {
-          modulesPath = "${inputs.home-manager}/modules";
-        }
-        // specialArgs;
+        specialArgs.modulesPath = "${inputs.home-manager}/modules";
         modules =
           import "${inputs.home-manager}/modules/modules.nix" {
             pkgs = darwinPkgs;
             lib = hmLib;
             check = false;
           }
-          ++ topLevel neusis.homeModules
+          ++ allBut [ "default" ] neusis.homeModules
           ++ [
             {
               home.username = "docs";
@@ -77,31 +63,36 @@ let
           ];
       }).options;
 
-    # neusis.agnosticModules.* (== darwinModules / nixosModules).
-    system.namespace = "neusis";
-    system.options =
+    # neusis.darwinModules.* and neusis.nixosModules.*, systemModules in
+    # both. They import the upstream modules they sit on themselves.
+    darwin.namespace = "neusis";
+    darwin.options =
       (inputs.darwin.lib.darwinSystem {
         system = darwinSystem;
-        inherit specialArgs;
-        modules = topLevel neusis.darwinModules ++ [
-          # Upstream modules a neusis machine imports alongside these.
-          inputs.home-manager.darwinModules.home-manager
-          inputs.agenix.darwinModules.default
-          inputs.agenix-rekey.darwinModules.default
-          { system.stateVersion = 6; }
+        modules = allBut [ "default" ] neusis.darwinModules ++ [ { system.stateVersion = 6; } ];
+      }).options;
+
+    nixos.namespace = "neusis";
+    nixos.options =
+      (inputs.nixpkgs.lib.nixosSystem {
+        modules = allBut [ "default" ] neusis.nixosModules ++ [
+          {
+            nixpkgs.hostPlatform = "x86_64-linux";
+            system.stateVersion = "25.05";
+          }
         ];
       }).options;
 
-    # flakeModules.* — the `flake.neusis.*` schema consumers write to.
+    # flakeModules.default — the `flake.neusis.*` schema consumers write to.
     flake.namespace = "flake";
     flake.options =
       (lib.evalModules {
         modules = [
           {
             # Keep declaration positions pointing at the source file.
-            _file = root + "/modules/lib/neusis-options.nix";
+            _file = root + "/modules/core/schema.nix";
             imports = [
-              (import (root + "/modules/lib/neusis-options.nix") {
+              (import (root + "/modules/core/schema.nix") {
                 inherit lib;
                 flake-parts-lib = inputs.flake-parts.lib;
               })
@@ -111,7 +102,7 @@ let
       }).options;
   };
 
-  # Declarations look like "<root>/modules/x.nix, via option flake.homeModules.x".
+  # Declarations look like "<root>/modules/x/x.nix, via option flake.homeModules.x".
   isOurs = decl: lib.hasPrefix "${root}/" (toString decl);
   splitDecl = decl: lib.splitString ", via option " (lib.removePrefix "${root}/" (toString decl));
   relPath = decl: lib.head (splitDecl decl);

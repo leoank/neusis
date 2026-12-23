@@ -28,7 +28,6 @@ GENERATORS = {
     "upstream": upstream.upstream_docs,
     "home-modules": modules.home_modules,
     "system-modules": modules.system_modules,
-    "features": modules.features,
     "flake-modules": modules.flake_modules,
     "flake-schema": modules.flake_schema,
     "lib": libref.lib,

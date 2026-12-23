@@ -10,12 +10,11 @@ source; it shows up on the next site build.
 | Section | What it covers |
 |---|---|
 | [CLI](cli/index.md) | every `neusis` command and flag |
-| [flake.neusis schema](flake-schema.md) | the options your repo sets: machines, users, registries |
+| [flake.neusis schema](flake-schema.md) | the options your repo sets: users, labs and their machines, its own modules |
 | [flakeModules](flake-modules.md) | the flake-parts modules a consumer imports |
-| [Library functions](lib/index.md) | `mkNeusisFlake`, `mkNeusisOS`, the kalam helpers, … |
+| [Library functions](lib/index.md) | queries over the labs, the builders, the test and kalam helpers, … |
 | [Home Manager modules](home-modules/index.md) | `neusis.homeModules.*` and all their options |
 | [System modules](system-modules/index.md) | `neusis.{nixos,darwin}Modules.*` and all their options |
-| [Features](features.md) | config-only `neusis.features.*` bundles, with source |
 | [Packages](outputs.md) | `nix run` targets |
 
 Each option shows a **Declared in** link to the line in neusis that

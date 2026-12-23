@@ -14,15 +14,18 @@ turns that into `nixosConfigurations`, `darwinConfigurations` and
 
 It ships:
 
-- **A schema and builders.** `flake.neusis.{machines,users,registry}` options
-  plus `mkNeusisFlake`, which assembles every system and home configuration
-  from them.
-- **A module library.** Opt-in home-manager modules (`supercharged-git`,
-  `supercharged-shell`, `terminal-velocity`, `agent-harness`, …), system
-  modules that work on both NixOS and nix-darwin (`tailscale`, `kanata`,
-  `secrets`, distributed builds, …) and config-only *features*.
+- **A schema and builders.** You declare `flake.neusis.users` and
+  `flake.neusis.labs`; every system and home configuration, and a check for
+  each, is built from them.
+- **A module library.** Home-manager modules (`supercharged-git`,
+  `supercharged-shell`, `terminal-velocity`, `agent-harness`, …) and system
+  modules, most of them for both NixOS and nix-darwin (`tailscale`, `kanata`,
+  `secrets`, `builds`, …). The builders import them all, and each changes
+  nothing until you enable it.
+- **A test harness**, the one neusis uses for itself.
 - **The `neusis` CLI**, a wizard that scaffolds a fleet repo and adds
-  machines, users, labs and secrets to it.
+  machines, users, labs and secrets to it. Its current release still writes
+  an [older schema](guide/quickstart.md).
 
 neusis is also its author's own fleet config. The same flake that exports
 the library builds those machines.
@@ -31,8 +34,8 @@ the library builds those machines.
 
 | You want to… | Read |
 |---|---|
-| set up a new fleet repo | [Installation](guide/installation.md), then [Quickstart](guide/quickstart.md) |
-| understand machines, users and labs | [Concepts](guide/concepts.md) |
-| turn on a module such as `supercharged-git` | [Using modules and features](guide/using-modules.md) and its tutorial |
+| set up a new fleet repo, or add neusis to a flake | [Using neusis without the CLI](guide/library.md) |
+| use the CLI | [Installation](guide/installation.md), then [Quickstart](guide/quickstart.md) |
+| understand labs, machines, users and access | [Concepts](guide/concepts.md) |
+| turn on a module such as `supercharged-git` | [Using modules](guide/using-modules.md) and its tutorial |
 | look up an option, function or CLI flag | [Reference](reference/index.md) |
-| wire neusis into an existing flake by hand | [Using neusis without the CLI](guide/library.md) |

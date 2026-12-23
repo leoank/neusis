@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """mdBook preprocessor: link inline `code` that names something the
-reference documents (an option, module, feature, lib function, CLI
+reference documents (an option, module, lib function, CLI
 command, …) to its reference page.
 
 The term → page index is symbols.json at the book root, written by
