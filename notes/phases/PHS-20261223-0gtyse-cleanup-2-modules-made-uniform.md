@@ -4,8 +4,8 @@ type: phase
 schema_version: 1
 title: "Cleanup 2: modules made uniform"
 project: PRJ-0001
-status: planned           # planned | active | done | abandoned
-since: null               # the commit it started at: yajna phase start
+status: active
+since: ae3f3ec25c94e8820d472376e3d4d28ba9418a23
 until: null               # the commit it finished at: yajna phase done
 commits: []               # its work besides commits that change this page: yajna phase claim
 created: 2026-12-23

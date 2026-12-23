@@ -1,0 +1,8 @@
+darwin: 17 modules together: INERT
+  agenix, anvesana-monitor, comin, home-manager, neusis attic, neusis auto-update, neusis build-client, neusis build-server, neusis cloudflare-tunnel, neusis disk-alert, neusis hm-system-init, neusis kanata, neusis signing, neusis smb-mount, neusis tailscale, nix-homebrew, sandhi
+home aarch64-darwin: 22 modules together: INERT
+  agenix, neusis agent-harness, neusis brave, neusis brew-cask, neusis deskflow, neusis hammerspoon, neusis home-update, neusis mail-sync, neusis mpd, neusis proot-home, neusis qmd-reindex, neusis rmpc, neusis signing, neusis supercharged-git, neusis supercharged-shell, neusis terminal-velocity, nitya-node, saarthi-node, sandhi, stylix, yajna-hub, yajna-node
+home x86_64-linux: 22 modules together: INERT
+  agenix, neusis agent-harness, neusis brave, neusis brew-cask, neusis deskflow, neusis hammerspoon, neusis home-update, neusis mail-sync, neusis mpd, neusis proot-home, neusis qmd-reindex, neusis rmpc, neusis signing, neusis supercharged-git, neusis supercharged-shell, neusis terminal-velocity, nitya-node, saarthi-node, sandhi, stylix, yajna-hub, yajna-node
+nixos: 22 modules together: INERT
+  agenix, anvesana-monitor, bootvine, comin, disko, home-manager, neusis attic, neusis auto-update, neusis build-client, neusis build-server, neusis cloudflare-tunnel, neusis disk-alert, neusis hm-system-init, neusis kanata, neusis signing, neusis smb-mount, neusis tailscale, nitya-server, nitya-token-probe, saarthi-hub, sandhi, sandhi-relay
