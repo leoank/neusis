@@ -1,0 +1,7 @@
+the fleet's nixpkgs is the locked nixpkgs-unstable, the library's the locked nixpkgs (26.11)
+fleet            machine (toplevel)                                         the capability's package
+in-fleet         w1g1dm6g4hx8b7rnnqbg9qzd7kili5bg-nixos-system-nixos-27.05.19700101.dirty.drv kb3j90wqfhbnwqfdba86pkp59bxfdnqi-tool.drv
+moved-follows    w1g1dm6g4hx8b7rnnqbg9qzd7kili5bg-nixos-system-nixos-27.05.19700101.dirty.drv kb3j90wqfhbnwqfdba86pkp59bxfdnqi-tool.drv
+moved-own-pin    24cbfmzdg3b34gd5pvjk2bsj5sz5ldbw-nixos-system-nixos-27.05.19700101.dirty.drv g14s14qrnrp5brii760mf9yp9i7dr07l-tool.drv
+in-fleet vs moved-follows:  machine EQUAL, package EQUAL
+in-fleet vs moved-own-pin:  machine DIFFERENT, package DIFFERENT
