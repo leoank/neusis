@@ -12,7 +12,7 @@ head: f37e51f9dc0a5a8d879a31ace5b7a37e6f4d2cf1
 rounds: [89c237687c370a2039d2ba4bc3f908f6384f4856]
 paths: []
 about: []             # the pages it is about: experiments, runs, a project
-status: open              # open | changes_requested | approved | merged | closed
+status: approved          # open | changes_requested | approved | merged | closed
 created: 2026-12-23
 author: agent:claude-neusis-cleanup
 ---
@@ -20,6 +20,7 @@ author: agent:claude-neusis-cleanup
 ## Summary
 - 2026-12-23 03:53 agent:claude-reviewer pre-reviewed at 89c2376: 5 thread(s) raised, 0 settled, left for the human: T1, T2, T3, T4, T5; Read the twelve commits against plan 4.7 to 4.15 and ADR-0040, 0048 and 0051, the scripts and workflows that no derivation comparison sees, and the docs; tried mutations against the rule tests and the harness on a copy, and ran yajna validate (295 pages valid). T0, T1 and T3 were not rerun: their results are the author's. The layout, the renamed checks in the workflows, the links for the two run-time paths, move-pins and example.sh hold up on reading. Look at T1 first: a fleet test file with the same path as a library one silently replaces its cases. Then T2: the M6 test lets this fleet's own repository through as a default. The library-alone and example jobs have not run in CI yet, as the notes say.
 - 2026-12-23 04:16 agent:claude-reviewer pre-reviewed at f37e51f: 5 thread(s) raised, 5 settled, nothing left for the human; Second pass, over the fixes in 3565075, f37e51f and the notes: repeated on a copy each mutation that had passed (a group written twice, this fleet's repository as a default, an export without options), and all three are caught now. T1 to T5 are resolved and nothing is left open. T0 (498 cases) was the author's run. The library-alone and example jobs still have to run in CI for the first time.
+- 2026-12-23 12:49 ank approved
 
 ## Threads
 

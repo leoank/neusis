@@ -12,7 +12,7 @@ head: d1cb8d0a917841e8cb06a310efcae7b4fd041163
 rounds: [894cc99ccc573d7f3cf7535fe8e9765191325168, dabfa012eea4c13901e58b3121faf3aca89f41f1, 2eeed13dd5ff7ae64ca0d52e8043d5a2af91510b]
 paths: []
 about: []             # the pages it is about: experiments, runs, a project
-status: open              # open | changes_requested | approved | merged | closed
+status: approved          # open | changes_requested | approved | merged | closed
 created: 2026-12-23
 author: agent:claude-neusis-cleanup
 ---
@@ -20,6 +20,7 @@ author: agent:claude-neusis-cleanup
 ## Summary
 - 2026-12-23 00:58 agent:claude-reviewer pre-reviewed at 2eeed13: 3 thread(s) raised, 0 settled, left for the human: T1, T2, T3; Read the phase page, its commits (8285eb5 too, which the review does not show), the gh-pages commit, and the recorded comparison (180 roots, 0 drvPaths differing); searched the tree for references to what was moved or removed; did not rerun the suites. The removals are sound, the tailscale fix is right and tested, and the IAM policy and image recipe are in the tutorial. Look first at T1, a commit in no review, and T3, `neusis add feature` of type flake, which writes a file the library now rejects until phase 6.
 - 2026-12-23 04:25 agent:claude-reviewer pre-reviewed at d1cb8d0: 3 thread(s) raised, 3 settled, nothing left for the human; Last pass, over the answers to the first: read the phase's commit list, AGENTS.md at d1cb8d0, and the Notes of phases 1 and 6. T1 and T2 are fixed. T3 is resolved as answered: until phase 6 neusis add feature --type flake writes what the schema refuses, which the Notes say; look at that if you mean to use the command before then.
+- 2026-12-23 12:46 ank approved
 
 ## Threads
 

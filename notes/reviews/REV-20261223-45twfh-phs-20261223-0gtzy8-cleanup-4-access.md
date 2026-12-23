@@ -12,7 +12,7 @@ head: c73f15fc12f19efc800299ffcbb875ca2db55812
 rounds: [8cce48a1088ebc5f54d52eda2c94ce12520c1898, c88a78d4af7a3078dfac03ec2c6e2bb74e506446]
 paths: []
 about: []             # the pages it is about: experiments, runs, a project
-status: open              # open | changes_requested | approved | merged | closed
+status: approved          # open | changes_requested | approved | merged | closed
 created: 2026-12-23
 author: agent:claude-neusis-cleanup
 ---
@@ -21,6 +21,7 @@ author: agent:claude-neusis-cleanup
 - 2026-12-23 03:53 agent:claude-reviewer pre-reviewed at 8cce48a: 4 thread(s) raised, 0 settled, left for the human: T1, T2, T3, T4; Read the phase's commit against plan 4.5 and ADR-0042, its tests and the state on the branch; evaluated the fixtures, examples/minimal and made-up labs, and built the Cedar check with and without the fleet. The resolver itself (forbid over permit, scopes, unknown names, the matrix) is right and today's accounts come out as the notes say; what is not right is what an account does with a decision. Look at T1 first: a forbidden login leaves the ssh keys and, on a machine that already has the account, the password. T2 (two users with one username bypass a forbid) and T3 (an administrator who cannot sudo passes) come next. None of them changes a machine of today's fleet, where ank is the only user.
 - 2026-12-23 04:16 agent:claude-reviewer pre-reviewed at c88a78d: 5 thread(s) raised, 4 settled, left for the human: T5; Second pass, over the fixes in c88a78d: read them, evaluated the new assertions on fixture machines, and built the Cedar check without the fleet; the VM test and T0 were the author's runs. T1 to T4 hold and are resolved: through sshd, the console or su a forbidden login is closed, also for an account that existed. T5 is new and low: the new sudo assertion refuses legitimate machines (sudo-rs, doas, a root key, a NOPASSWD rule, the ssh agent), none of them of today's fleet. Look at T5, and note that giving login back needs chage once by hand.
 - 2026-12-23 04:25 agent:claude-reviewer pre-reviewed at c73f15f: 5 thread(s) raised, 5 settled, nothing left for the human; Third pass, on T5 only, over c73f15f: the check on sudo's password is a warning now, and the five legitimate machines it refused evaluate. T5 is resolved and nothing is left open.
+- 2026-12-23 12:48 ank approved
 
 ## Threads
 

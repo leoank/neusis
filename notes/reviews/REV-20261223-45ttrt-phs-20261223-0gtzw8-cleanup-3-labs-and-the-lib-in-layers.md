@@ -12,7 +12,7 @@ head: 0252e92bd9e6c13097aa1927f9a9d5aa866e06e9
 rounds: [43416be0795641aab464bc09b050d859f437d93f, 0a62414206f1b961ac2f8f9701747b5d42a2a43c]
 paths: []
 about: []             # the pages it is about: experiments, runs, a project
-status: open              # open | changes_requested | approved | merged | closed
+status: approved          # open | changes_requested | approved | merged | closed
 created: 2026-12-23
 author: agent:claude-neusis-cleanup
 ---
@@ -21,6 +21,7 @@ author: agent:claude-neusis-cleanup
 - 2026-12-23 03:55 agent:claude-reviewer pre-reviewed at 43416be: 8 thread(s) raised, 0 settled, left for the human: T1, T2, T3, T4, T5, T6, T7, T8; Read the four commits, the schema, the three lib layers, the lab defaults, their tests, the workflows and `neusis-promote`, and evaluated what the equal comparison cannot show. The design follows the ADRs, and the CI matrix is the same JSON before and after (checked). Four threads are wrong behaviour still at HEAD, none of which changes a machine today: the OCI base image gets a new hash at every commit (T1), two tailnets whose secret files share a name silently share one secret (T2), every machine of a lab gets the build key and the alert credentials whether or not it enables what uses them (T3), and the default deploy branch lacks the lab, against D5 and ADR-0039 (T4). The rest is a ticked item not done, an unrecorded departure and two stale instructions. Look first at T4 and T3: one is Ank's own decision, the other is who holds a key.
 - 2026-12-23 04:16 agent:claude-reviewer pre-reviewed at 0a62414: 9 thread(s) raised, 8 settled, left for the human: T9; Second pass: read 0a62414, f37e51f and 6ed582e and evaluated the fixtures, the OCI image and the live disk; no suites run. All eight threads hold and are resolved. One new thread: the fix that ties the alert credentials to `neusis.auto-update.enable` stops `curiosity-live` from evaluating, which no check covers (T9). Look at T9 first, then decide whether curiosity keeps the build key (the line in its machine file).
 - 2026-12-23 04:25 agent:claude-reviewer pre-reviewed at 0252e92: 9 thread(s) raised, 9 settled, nothing left for the human; Last pass, on T9 only, over 0252e92: evaluated curiosity-live before 0a62414 and at HEAD, and its derivation is the same. T9 is resolved. The other threads were settled in the pass before.
+- 2026-12-23 12:48 ank approved
 
 ## Threads
 

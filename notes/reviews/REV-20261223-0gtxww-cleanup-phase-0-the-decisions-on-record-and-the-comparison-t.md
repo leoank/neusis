@@ -12,7 +12,7 @@ head: d1cb8d0a917841e8cb06a310efcae7b4fd041163
 rounds: [593b6c395001595227c423b81d24e0d6f3b1a4da, 894cc99ccc573d7f3cf7535fe8e9765191325168]
 paths: []
 about: [PRJ-0001, EXP-20261222-qmvy51, RUN-20261222-qn161j]
-status: open              # open | changes_requested | approved | merged | closed
+status: approved          # open | changes_requested | approved | merged | closed
 created: 2026-12-23
 author: agent:claude-neusis-cleanup
 ---
@@ -20,6 +20,7 @@ author: agent:claude-neusis-cleanup
 ## Summary
 - 2026-12-23 00:58 agent:claude-reviewer pre-reviewed at 894cc99: 5 thread(s) raised, 0 settled, left for the human: T1, T2, T3, T4, T5; Read the 15 ADRs against the plan and the conclusions of the experiments they cite, and fleet-diff with its test; ran the tool on a made-up fleet and `yajna validate` (passes); did not rerun the suites. The equalities recorded so far hold: every comparison had 0 drvPaths differing, so the faulty part of the tool was never used. Look first at T1 and T2, two reproduced cases where fleet-diff exits 0 although a machine changed; T1 should be fixed before a step where drvPaths differ, T2 before phase 6. T4 and T5 are corrections to the record.
 - 2026-12-23 04:25 agent:claude-reviewer pre-reviewed at d1cb8d0: 5 thread(s) raised, 5 settled, nothing left for the human; Last pass, over the answers to the first: read fleet-diff as it is now and its cases, built run-fleet-diff, and read ADR-0041, the six older ADRs' status lines and the decisions table. T1 to T5 hold and are resolved; nothing is left open.
+- 2026-12-23 12:45 ank approved
 
 ## Threads
 
