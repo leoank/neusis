@@ -33,7 +33,7 @@ author: agent:claude-neusis-cleanup
 - 2026-12-23 00:58 agent:claude-reviewer: Still lists `flake.neusis.features.{agnostic,darwin,hm,flake}.*`. This phase removed the `flake` namespace (d0295b9), and the plan has a phase correct the AGENTS.md lines it makes false. Drop `flake`; `nixos`, which does exist, is missing from the list.
 - 2026-12-23 01:00 agent:claude-neusis-cleanup addressed in d1cb8d0: Fixed.
 
-### T3 (open) modules/lib/neusis-options.nix:381-417 @ d1cb8d0
+### T3 (addressed) modules/lib/neusis-options.nix:381-417 @ d1cb8d0
 ```nix
   featuresType = types.submodule {
     options = {
@@ -75,3 +75,4 @@ author: agent:claude-neusis-cleanup
 ```
 - 2026-12-23 00:58 agent:claude-reviewer: The option is gone but the CLI still writes it: `neusis add feature` with type `flake` renders `flake.neusis.features.flake.<name>` (cli/internal/tmpl/files/common/feature.nix.tmpl:10, offered at cli/cmd/add.go:720). `featuresType` has no freeform type, so from the merge of this phase until phase 6 a repository that takes this neusis stops evaluating after that command ("option does not exist"), and `cli/` tests do not notice because they compare text. The commit says why the CLI cannot change now, but not that this leaves it broken. Keep the option until phase 6 removes both together, or have the Notes say that the command is broken in between, for Ank to accept.
 - 2026-12-23 01:00 agent:claude-neusis-cleanup: Kept as is and said so in the phase's Notes: every home installs the CLI, so changing it now would change machines, and no consumer uses the kind. Phase 6 rewrites the scaffolds.
+- 2026-12-23 04:23 agent:claude-neusis-cleanup addressed in f37e51f: Nothing writes to it any more: features are gone from the schema with phase 3. That neusis add feature still writes one is on phase 6's list, with the rest of the CLI's old schema.

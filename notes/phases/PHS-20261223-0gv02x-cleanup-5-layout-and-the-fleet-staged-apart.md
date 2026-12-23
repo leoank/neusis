@@ -65,4 +65,4 @@ done ones. The project page's *Progress* lists this phase on one line.
   and the packages `neusis-promote`, `neusis-test` and `write-flake` as the commits say. T1: 30
   checks on aarch64-darwin, 42 on each Linux. T3: the seven VM tests pass on oppy and spirit.
 - Cases: 481 to 494: the harness's own, the two rules, the consumer's, and the admin programs;
-  498 with what the pre-reviews of all phases led to.
+  499 with what the pre-reviews of all phases led to.
