@@ -100,9 +100,9 @@
             profiles = builtins.attrNames cfg.neusis.tailscale.profiles;
             # the all-permission clients, ank's home secrets here only (ghost001's and
             # curiosity's tests check their absence), with the auth-key tool
-            authkeyTool = t.hasPkg "neusis-ts-authkey" home.home.packages;
-            routesTool = t.hasPkg "neusis-ts-routes" home.home.packages;
-            devicesTool = t.hasPkg "neusis-ts-devices" home.home.packages;
+            authkeyTool = home.xdg.configFile ? "neusis/ts/authkey";
+            routesTool = home.xdg.configFile ? "neusis/ts/routes";
+            devicesTool = home.xdg.configFile ? "neusis/ts/devices";
             adminClients = builtins.filter (n: builtins.hasAttr n home.age.secrets) [
               "runxiTsClientId"
               "runxiTsClientSecret"

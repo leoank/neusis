@@ -35,10 +35,17 @@ in
       config.environment.systemPackages = lib.mkIf config.neusis.cli.enable [ (core pkgs) ];
     };
 
-  flake.homeModules.cli =
-    { config, pkgs, ... }:
-    {
-      inherit options;
-      config.home.packages = lib.mkIf config.neusis.cli.enable [ (core pkgs) ];
-    };
+  # keyed: capabilities import it, and homeModules.default does too
+  flake.homeModules.cli = {
+    key = "${self}#homeModules.cli";
+    imports = [
+      (
+        { config, pkgs, ... }:
+        {
+          inherit options;
+          config.home.packages = lib.mkIf config.neusis.cli.enable [ (core pkgs) ];
+        }
+      )
+    ];
+  };
 }

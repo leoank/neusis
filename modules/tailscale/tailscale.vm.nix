@@ -1,7 +1,7 @@
 # T3: the agnostic tailscale module on NixOS. No tailnet is reachable from
 # the VM, so the test checks the daemon runs, the autoconnect oneshot
 # exists with the right shape and really executes our profile script, and
-# the per-profile switch commands are on PATH.
+# `neusis ts` lists and runs the profiles.
 { self, ... }:
 {
   perSystem =
@@ -49,8 +49,15 @@
                     "journalctl -u neusis-tailscale-autoconnect | grep -q 'creating/authenticating profile: lab'"
                 )
 
-            with subtest("switch scripts for every profile are on PATH"):
-                machine.succeed("command -v neusis-ts-lab", "command -v neusis-ts-other", "command -v tailscale")
+            with subtest("neusis ts lists the profiles, and switches to one of them only"):
+                machine.succeed("command -v tailscale")
+                assert "neusis ts " in machine.succeed("neusis")
+                assert "neusis ts switch <lab|other>" in machine.succeed("neusis ts --help")
+                for wrong in ["", "nowhere", "../ts/lab", "lab --help"]:
+                    machine.fail(f"neusis ts switch {wrong}")
+                out = machine.execute("timeout 20 neusis ts switch other 2>&1")[1]
+                assert "profile: other" in out, out
+                assert "not installed here" in machine.fail("neusis ts routes lab router 2>&1")
           '';
         };
       };

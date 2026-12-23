@@ -2,8 +2,8 @@
 # machine's own tailscale scripts use the narrow devices:core clients instead):
 # `neusis.tailscale.admin`. Three programs, each for the tailnets in `profiles`:
 #
-#   neusis-ts-authkey <profile> status
-#   neusis-ts-authkey <profile> rotate [--expiry-days N] [--revoke-old]
+#   neusis ts authkey <profile> status
+#   neusis ts authkey <profile> rotate [--expiry-days N] [--revoke-old]
 #
 # Run it from the checkout that holds the secrets. `status` shows the current auth key's expiry
 # and capabilities. `rotate` creates a key with the same capabilities (reusable, ephemeral,
@@ -12,17 +12,17 @@
 # --revoke-old revokes the previous one. Then `agenix rekey -a` and commit; machines that already
 # joined keep working, the key only matters for a new join or a logged-out identity.
 #
-#   neusis-ts-routes <profile> <router hostname> [--apply]
+#   neusis ts routes <profile> <router hostname> [--apply]
 #
 # grants and enables what a subnet router advertises (the `routes` script below).
 #
-#   neusis-ts-devices <profile> list
-#   neusis-ts-devices <profile> prune [--match REGEX] [--older-than DAYS] [--apply]
-#   neusis-ts-devices <profile> rename <name> <new-name>
+#   neusis ts devices <profile> list
+#   neusis ts devices <profile> prune [--match REGEX] [--older-than DAYS] [--apply]
+#   neusis ts devices <profile> rename <name> <new-name>
 #
 # lists the devices and clears out what test runs and reinstalls leave behind
 # (the `devices` script below says what `prune` deletes).
-{ ... }:
+{ self, ... }:
 {
   flake.homeModules.tailscale =
     {
@@ -48,10 +48,10 @@
         ];
         text = ''
           usage() {
-            echo "usage: neusis-ts-authkey <${names}> status|rotate [--expiry-days N] [--revoke-old]" >&2
+            echo "usage: neusis ts authkey <${names}> status|rotate [--expiry-days N] [--revoke-old]" >&2
             exit 2
           }
-          die() { echo "neusis-ts-authkey: $*" >&2; exit 1; }
+          die() { echo "neusis ts authkey: $*" >&2; exit 1; }
 
           [ $# -ge 2 ] || usage
           profile=$1 action=$2
@@ -128,8 +128,9 @@
         '';
       };
 
-      # neusis-ts-routes: a subnet router's advertised routes, granted and enabled exactly.
-      # The policy names the routes only between marker comments, which this rewrites:
+      # neusis ts routes: a subnet router's advertised routes, granted and enabled exactly.
+      # The policy names the routes only between marker comments, which this rewrites. They are in
+      # live policies, so they keep the name the program had:
       #   // neusis-ts-routes <router> begin
       #   "10.x.y.z/32",
       #   // neusis-ts-routes <router> end
@@ -146,10 +147,10 @@
         ];
         text = ''
           usage() {
-            echo "usage: neusis-ts-routes <${names}> <router hostname> [--apply]" >&2
+            echo "usage: neusis ts routes <${names}> <router hostname> [--apply]" >&2
             exit 2
           }
-          die() { echo "neusis-ts-routes: $*" >&2; exit 1; }
+          die() { echo "neusis ts routes: $*" >&2; exit 1; }
 
           [ $# -ge 2 ] || usage
           profile=$1 router=$2 apply=0
@@ -237,7 +238,7 @@
         '';
       };
 
-      # neusis-ts-devices: list a tailnet's devices, prune the offline leftovers, rename one.
+      # neusis ts devices: list a tailnet's devices, prune the offline leftovers, rename one.
       # `prune` deletes, among offline devices only: older copies of a hostname that has a newer
       # or online device (a reinstall, or an embedded node that rejoined as <name>-1, -2, …),
       # those whose name matches --match (test nodes), and those unseen for --older-than days;
@@ -255,13 +256,13 @@
         text = ''
           usage() {
             cat >&2 <<EOF
-          usage: neusis-ts-devices <${names}> list
-                 neusis-ts-devices <${names}> prune [--match REGEX] [--older-than DAYS] [--apply]
-                 neusis-ts-devices <${names}> rename <name> <new-name>
+          usage: neusis ts devices <${names}> list
+                 neusis ts devices <${names}> prune [--match REGEX] [--older-than DAYS] [--apply]
+                 neusis ts devices <${names}> rename <name> <new-name>
           EOF
             exit 2
           }
-          die() { echo "neusis-ts-devices: $*" >&2; exit 1; }
+          die() { echo "neusis ts devices: $*" >&2; exit 1; }
 
           [ $# -ge 2 ] || usage
           profile=$1 action=$2
@@ -369,14 +370,16 @@
       };
     in
     {
+      imports = [ self.homeModules.cli ];
+
       options.neusis.tailscale.admin = {
-        enable = lib.mkEnableOption "the programs that administer tailnets: neusis-ts-authkey, -routes and -devices";
+        enable = lib.mkEnableOption "the commands that administer tailnets: `neusis ts authkey`, `routes` and `devices`";
 
         profiles = lib.mkOption {
           type = lib.types.listOf lib.types.str;
           default = [ ];
           example = [ "work" ];
-          description = "The tailnets the programs know, by the names their files start with.";
+          description = "The tailnets the commands know, by the names their files start with.";
         };
 
         credentialsDir = lib.mkOption {
@@ -400,11 +403,14 @@
       };
 
       config = lib.mkIf cfg.enable {
-        home.packages = [
-          authkey
-          routes
-          devices
-        ];
+        neusis.cli.enable = true;
+        home.packages = [ self.packages.${pkgs.stdenv.hostPlatform.system}.neusis-ts ];
+        # where neusis-ts finds them (cli.nix)
+        xdg.configFile = {
+          "neusis/ts/authkey".source = authkey;
+          "neusis/ts/routes".source = routes;
+          "neusis/ts/devices".source = devices;
+        };
       };
     };
 }

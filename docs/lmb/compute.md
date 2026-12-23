@@ -46,7 +46,7 @@ Scientific Computing policy forbids a user process that listens on a port.
 - **Adding a host** takes two steps, and nothing else:
   1. on bbaum-pc-5: `powershell -ExecutionPolicy Bypass -File "$HOME\tailscale\ts-routes.ps1" -Add <host>`
      (pings first; only adds or removes; `-DryRun` to preview);
-  2. on rogue: `neusis-ts-routes runxi bbaum-pc-5` (dry run), then `--apply`, which writes exactly
+  2. on rogue: `neusis ts routes runxi bbaum-pc-5` (dry run), then `--apply`, which writes exactly
      the advertised routes into the policy's marked block and enables them. There are no
      autoApprovers: a route is live only after this.
 
