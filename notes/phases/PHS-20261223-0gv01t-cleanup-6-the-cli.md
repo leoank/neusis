@@ -7,7 +7,7 @@ project: PRJ-0001
 status: active
 since: 51f7157aeada87740bb2f0bbd7b018997b074612
 until: null               # the commit it finished at: yajna phase done
-commits: []               # its work besides commits that change this page: yajna phase claim
+commits: [f4d3d437c83ec55ffc7fa302e47ff0e475c96495]
 created: 2026-12-23
 author: agent:claude-neusis-cleanup
 tags: []
@@ -20,7 +20,7 @@ Check: `fleet-diff --expect`, T0, T1, the scaffold test; on rogue, after Ank swi
 ## Progress
 One item per piece of work, ticked when it lands; add items as the plan grows and keep the
 done ones. The project page's *Progress* lists this phase on one line.
-- [ ] The dispatcher and the three Go programs
+- [x] The dispatcher and the three Go programs
 - [ ] The shell programs as extensions; `update promote` with a gate per group and keys qualified by lab
 - [ ] `neusis access`
 - [ ] `neusis test`, with `--changed` and `--checks`; the heavy groups made lighter
@@ -60,3 +60,11 @@ from it, and anything else that differs is a fault):
 
 Not renamed: the marker comments `// neusis-ts-routes <router> begin|end`. They are in the
 tailnets' live policies, and a program that looks for others finds no block.
+
+Step 1, the dispatcher and the Go programs: T0 500/500 on both systems, `vm-packages` and
+`vm-build-cluster` pass. `fleet-diff main` differs in the three programs, `system-path`,
+`home-manager-path` and `system-applications` (macOS's application folder, made from the same
+package list; missing from the list above by name).
+- An extension's name is one word. The listing runs `--help` on every `neusis-<word>` on PATH,
+  and `neusis-ts-<profile>`, on machines not switched yet, acts on any call.
+- `neusis machine decrypt` is kept from `neusis anywhere decrypt`; the plan's table leaves it out.
