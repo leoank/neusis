@@ -112,9 +112,8 @@ let
       role: map (mkUser role) (lib.concatMap (r: r.${pluralOf role} or [ ]) userRegistries)
     ) roleOrder;
 
-  # The home-manager wiring modules for one system: the `hm-system-init`
-  # module, which brings home-manager's own, and its enable+config. Empty list when
-  # there are no user registries (nothing to wire).
+  # The home-manager wiring for one system. Empty list when there are no user
+  # registries (nothing to wire).
   mkHmInitModules =
     {
       platform,
@@ -124,7 +123,6 @@ let
       isDarwin = platform == "darwin";
     in
     lib.optionals (userRegistries != [ ]) [
-      (if isDarwin then self.darwinModules.hm-system-init else self.nixosModules.hm-system-init)
       {
         neusis.hm-system-init = {
           enable = true;
@@ -174,8 +172,8 @@ in
 
     # ---- System builders ----
 
-    # The NixOS module list a neusis machine is made of: the machine's own
-    # module, platform/hostname defaults, the initial-password secret, one
+    # The NixOS module list a neusis machine is made of: every neusis module and
+    # the flake's own (`flake.neusis.modules`), the machine's own module, platform/hostname defaults, the initial-password secret, one
     # account module per registered user and the home-manager wiring
     # (whenever `userRegistries` is non-empty). `mkNeusisOS` feeds this to
     # `nixosSystem`; a NixOS VM test can hand the same list to a test node
@@ -214,6 +212,8 @@ in
         There is no default: neusis will not silently seed accounts from a secret
         you cannot decrypt.'';
       [
+        self.nixosModules.default
+        { imports = lib.attrValues self.neusis.modules.nixos; }
         userModule
         { networking.hostName = lib.mkDefault machineName; }
       ]
@@ -307,6 +307,8 @@ in
         inherit system;
         specialArgs = mkSpecialArgs specialArgs;
         modules = [
+          self.darwinModules.default
+          { imports = lib.attrValues self.neusis.modules.darwin; }
           userModule
           (
             {

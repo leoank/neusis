@@ -69,14 +69,9 @@ in
           self.neusis.features.agnostic.nix-pkgs
           self.nixosModules.secrets
           self.neusis.features.agnostic.distributed-builds
-          self.nixosModules.tailscale
           self.neusis.features.agnostic.anklab_mesh
-          self.nixosModules.auto-update
           self.neusis.features.agnostic.auto-update
-          # the lab's Ceph share through its SMB gateway
-          self.nixosModules.smb-mount
           inputs.bootvine.nixosModules.default
-          self.nixosModules.kanata
           # sandhi0 for ank's sandhi, its route and rule, and leoank's domain routed to its
           # DNS through resolved (users/ank/services/sandhi.nix, sandhi ADR-0010).
           inputs.sandhi.nixosModules.sandhi

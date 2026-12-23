@@ -31,19 +31,15 @@
           # tailscaled + autoconnect) with anklab's profiles (cslab default,
           # leoank switchable). Replaces the Tailscale app, which must not
           # run beside it.
-          self.darwinModules.tailscale
           self.neusis.features.agnostic.anklab_mesh
           ./_homebrew.nix
           # auto-updates: comin follows rogue's deploy group (canary),
           # deploys signed heads only, and emails failures
           # (docs/auto-update-spec.md).
-          self.darwinModules.auto-update
           self.neusis.features.agnostic.auto-update
           # anvesana's monitoring daemon on :9478, scraped by ghost001's metrics hub.
           inputs.anvesana.darwinModules.anvesana-monitor
           self.neusis.features.agnostic.anvesana-monitor
-          # the lab's Ceph share through its SMB gateway (EXP-20261202-mvs0hr)
-          self.darwinModules.smb-mount
           # sandhi's root helper for ank's sandhi: a utun for its TUN and leoank's domain
           # routed to its DNS (users/ank/services/sandhi.nix, sandhi ADR-0010).
           inputs.sandhi.darwinModules.sandhi

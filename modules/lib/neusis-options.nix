@@ -518,6 +518,19 @@ let
         '';
       };
 
+      modules = lib.genAttrs [ "nixos" "darwin" "home" ] (
+        class:
+        mkOption {
+          type = types.lazyAttrsOf types.deferredModule;
+          default = { };
+          description = ''
+            This flake's own ${class} modules, by name, which the builders import into every
+            ${if class == "home" then "home" else "${class} system"} beside neusis's: for a
+            capability kept here, under an `enable`, rather than in a machine file.
+          '';
+        }
+      );
+
       features = mkOption {
         type = featuresType;
         default = { };

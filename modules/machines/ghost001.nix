@@ -38,7 +38,6 @@
           self.neusis.features.agnostic.distributed-builds
           # anklab's tailnets (cslab default, leoank switchable): the one ank's machines
           # and their saarthi nodes use.
-          self.nixosModules.tailscale
           self.neusis.features.agnostic.anklab_mesh
           # saarthi hub (the saarthi flake's module) + self-hosted ntfy,
           # reachable over the tailnet.
@@ -64,14 +63,10 @@
           # a peer relay for leoank, so rogue and the sparks skip the shared DERP
           # (EXP-20261211-kdyfte; UDP 40000 open in oci-anklab)
           self.neusis.features.nixos.leoank-peer-relay
-          # Public hostnames under leoank.me (cloudflare-leoank stack).
-          self.nixosModules.cloudflare-tunnel
           # auto-updates: comin follows ghost001's deploy group (stable,
           # a day behind rogue) and testing-ghost001, deploys signed heads
           # only, and emails failures (docs/auto-update-guide.md).
-          self.nixosModules.auto-update
           self.neusis.features.agnostic.auto-update
-          self.nixosModules.disk-alert
           # The fleet's metrics hub (ADR-0026): anvesana's monitor on this host too, vmagent
           # scraping every node into VictoriaMetrics, Grafana on the tailnet, and a keep-list
           # forwarded to Grafana Cloud. Its secrets: grafanaAdminPassword and grafanaSecretKey

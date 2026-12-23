@@ -236,9 +236,8 @@
             (os.mkNeusisOS {
               machineName = "bare";
               userModule = f.nixosBase;
-            }).config
-            ? home-manager;
-          expected = false;
+            }).config.home-manager.users;
+          expected = { };
         };
 
         test-mk-neusis-os-sets-platform-and-hostname = {

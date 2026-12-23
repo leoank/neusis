@@ -58,6 +58,7 @@
         ./agnosticModules/hm-system-init.nix
         ./agnosticModules/secrets.nix
         ./agnosticModules/re-export-all.nix
+        ./agnosticModules/default-sets.nix
         # Cloud machines (spec §7): the terranix modules, the OCI guest
         # profile and `lib.cloud` (base image, validate check). Pair with
         # `flakeModules.terranix` for the stack runner itself.
