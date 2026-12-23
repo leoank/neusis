@@ -18,5 +18,120 @@ author: agent:claude-neusis-cleanup-cli
 ---
 
 ## Summary
+- 2026-12-23 16:01 agent:claude-reviewer pre-reviewed at 549f12a: 11 thread(s) raised, 0 settled, left for the human: T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11; I read the whole range against the plan (4.5 to 4.14, phase 6), ADR-0049 and ADR-0051, and ran the built neusis, neusis-ts and neusis-test on made-up inputs, the selection rule on this tree, neusis access on this fleet, and yajna validate; not the test suites, the VM tests or the workflows. The core, promotion per group and doctor are sound and the departures from the plan are explained, but neusis ts switch must be fixed before the merge: it refuses every tailnet but the last by name, so on rogue runxi and leoank cannot be reached. Look first at T1, then T5 and T6, which decide when machines move; and note that nobody has yet seen GitHub hand the outputs of the gates on when one of their jobs failed (without them every group holds).
 
 ## Threads
+
+### T1 (open) modules/tailscale/neusis-ts.sh:39-45 @ 549f12a
+```sh
+    p=${2:-}
+    # a name from the listing, never a path; and no more, since switching acts at once
+    if [ $# -ne 2 ] || ! profiles | grep -qxF -- "$p"; then
+      echo "usage: neusis ts switch <$(profiles | paste -sd'|' -)>" >&2
+      exit 2
+    fi
+    exec "$system/$p/bin/neusis-ts-$p"
+```
+- 2026-12-23 16:01 agent:claude-reviewer: High. `neusis ts switch` refuses every tailnet but the last by name. `profiles | grep -qxF` runs under pipefail: grep -q leaves at the match, the next `basename` in `profiles` dies of SIGPIPE, the pipeline is not 0, and the usage is printed with exit 2. The built program with three made-up profiles aaa, bbb, ccc under NEUSIS_TS_SYSTEM, 40 calls each: aaa refused 40 times, bbb 40, ccc never. On rogue (leoank, runxi, shntnu) that leaves only shntnu, so one can switch away from the default runxi and not back. vm-tailscale passes because it switches to `other`, the last of `lab|other`. Take the list into a variable first, or test that the directory is there, and have a test switch to the first of several.
+
+### T2 (open) modules/testing/neusis-test/neusis-test.sh:133-137 @ 549f12a
+```sh
+if [ "${#groups[@]}" = 0 ]; then
+  [ "$changed" = 1 ] || die "no group starts with ${wanted[*]}; --list shows them"
+  echo "nothing that a test reads changed since $base"
+  exit 0
+fi
+```
+- 2026-12-23 16:01 agent:claude-reviewer: Medium. A mistyped base passes as a green run. `neusis test --changed orign/main` finds no such commit, takes the word for a PATH, compares with `main`, finds no group of that name, and says "nothing that a test reads changed since main" with exit 0 (run on this branch, where nearly everything changed). `--changed main <mistyped path>` does the same, and so does the branch for checks at lines 107-110. When paths were given and none matches a group, that is an error, whatever changed.
+
+### T3 (open) modules/testing/neusis-test/neusis-test.sh:82-86 @ 549f12a
+```sh
+    for w in "${wanted[@]}"; do
+      if [ "$checks" = 0 ] && [ -e "$w" ] && [ "${w#*/}" != "$w" ]; then
+        w=${w#./} w=${w#*/} w=${w%.test.nix}
+      fi
+      case "$line" in "$w"*) echo "$line"; break ;; esac
+```
+- 2026-12-23 16:01 agent:claude-reviewer: Low. Turning a file into a group goes wrong in two places. `neusis test modules/testing/harness.test.nix` says no group starts with it, since the group is `./testing/harness` (the harness puts `./` before names that start with `test`). And from inside `modules/`, `neusis test tailscale/` runs all 116 groups in place of 2: `tailscale/` exists there, so its first component is cut and an empty prefix is left, which matches everything.
+
+### T4 (open) modules/testing/neusis-test/select.py:99-107 @ 549f12a
+```py
+        for f in files:
+            root, rest = split(f)
+            if root not in ("modules", "fleet") or not f.endswith(".nix"):
+                continue
+            directory = rest.rpartition("/")[0]
+            if directory.split("/")[0] == name or not directory:
+                continue
+            if mention.search(read(f)):
+                add(under(directory), f"{f} mentions {name}")
+```
+- 2026-12-23 16:01 agent:claude-reviewer: Low to medium. A mention selects only the groups in or below the directory of the file that has it, and in the fleet that directory often has no test. A change to modules/hammerspoon/hammerspoon.nix picks hammerspoon/hammerspoon and the three that always run, although fleet/users/ank/desktop/desktop.nix enables it for the home that labs/anklab/machines/rogue evaluates. On this tree 20 capabilities have such a mention (deskflow, mail-sync, qmd-reindex, tailscale by services/tailnet-admin.nix and _curiosity/live.nix, …). The rule already says that a file of a lab or a user reaches every group of the fleet, because bundles cross directories; a mention from such a file should do the same.
+
+### T5 (open) .github/workflows/gates.yml:166-170 @ 549f12a
+```yml
+          path: ${{ runner.temp }}/${{ matrix.host }}
+          retention-days: 1
+          overwrite: true
+
+  # A matrix has one result for all its jobs, so each system that was built leaves an artifact
+```
+- 2026-12-23 16:01 agent:claude-reviewer: Medium. The markers live one day, and the verdict reads them only when every system is done. The Mac job can wait for a runner for up to a day (the session page says rogue was cancelled twice for want of one), and `Re-run failed jobs` is what one does the day after. By then built-ghost001 is gone, `built` has rogue alone, and canary is held with "CI did not build ghost001", which is false and which re-running the failed jobs cannot mend. It fails on the safe side, but a longer retention (the files are empty) costs nothing.
+
+### T6 (open) modules/auto-update/update/promote.sh:177-181 @ 549f12a
+```sh
+  case "$hold" in
+    *" $g "*)
+      record "$g" paused "$head" "$cand" "in DEPLOY_HOLD"
+      continue
+      ;;
+```
+- 2026-12-23 16:01 agent:claude-reviewer: Medium to low. DEPLOY_HOLD is the emergency stop, its names change in this phase, and a name that matches no group is ignored without a word: DEPLOY_HOLD=canary, right until now, promotes anklab/canary. Whoever sets it in a hurry sees nothing until the machines have moved. Fail, or at least report, when an entry is no key of the groups file.
+
+### T7 (open) .github/scripts/scaffold.sh:47 @ 549f12a
+```sh
+"$neusis" repo doctor --strict
+```
+- 2026-12-23 16:01 agent:claude-reviewer: Medium to low. The verdict of this line depends on the date. `--strict` fails on any warning, and one is a nixpkgs older than 60 days (`lockAge` in cli/internal/doctor), which here is the one in neusis's own lock. If that input stands still for 60 days (UPDATE_INPUTS_PAUSED, a bump that stays red, a release branch at its end of life), the scaffold job turns red on every commit, `tests` is not true, and no deploy group moves, a fix among them. Check the findings about the fleet here and not the age of the lock.
+
+### T8 (open) cli/core/add.go:281-286 @ 549f12a
+```go
+			if err := gen.User(w, u); err != nil {
+				return err
+			}
+			fmt.Fprintf(cmd.OutOrStdout(), "Added user %q, %s in lab %q:\n", u.Name, u.Role, u.Lab)
+			finish(cmd, w, root)
+			return nil
+```
+- 2026-12-23 16:01 agent:claude-reviewer: Low to medium. `neusis repo add user alice --lab work`, for someone who is in the lab `home` already, prints `Added user "alice", admin in lab "work":` and exits 0, with "(exists, skipped)" under it: nothing was written and she has no role in `work` (tried in a scratch fleet). A person in two labs is what the new schema is for, and --force would put a new file over her homes and keys. Say that nothing was added and which binding to write, and exit 1; or write the binding in a file of its own.
+
+### T9 (open) modules/core/neusis-access.sh:54-64 @ 549f12a
+```sh
+# without `login` an account is closed, whatever else its roles permit
+accounts='def perms: [to_entries[] | select(.value.allowed) | .key]
+    | join(", ") + (if index("login") then "" else " (closed)" end) | ltrimstr(" ");
+  def rows($m): .machines[$m] | (if .manage == "system" then "" else " *" end) as $by | .users | to_entries[] | select(.value.account) | "\($m)\($by)\t\(.key)\t\(.value.permissions | perms)";'
+
+# neusis sets up no accounts where it manages only homes
+note() {
+  if ask -e "[.machines[$1] | select(.manage != \"system\")] != []" >/dev/null; then
+    echo "* neusis manages only the homes there: the machine's own accounts decide"
+  fi
+}
+```
+- 2026-12-23 16:01 agent:claude-reviewer: Low to medium. The answer is not what holds on a Mac. `neusis access list` shows ank with input, login, network and sudo on rogue, and `why ank sudo rogue` says yes, but modules/core/accounts.nix sets no groups on darwin; and an account without `login` is printed "(closed)" where it only loses its ssh keys (the warning there says to disable it in System Settings). The report has a note for machines of which only homes are managed, and needs one for Macs: `manage` is in the report, the platform is not.
+
+### T10 (open) modules/core/_doctor.nix:20 @ 549f12a
+```nix
+  isKey = key: builtins.match "(ssh|ecdsa|sk)-[a-z0-9@.-]+ [A-Za-z0-9+/]{40,}=*( .*)?" key != null;
+```
+- 2026-12-23 16:01 agent:claude-reviewer: Low. A sound key read from a file is called "not an SSH public key" when it has no comment: in `hostPubkey = builtins.readFile ./ssh_host_ed25519_key.pub` the final newline matches neither the base64 part nor `( .*)?` (evaluated: false; with a comment before the newline: true). The advice is then to replace a key that is right, and `doctor --strict` fails on it.
+
+### T11 (open) modules/smb-mount/smb-mount.nix:91-94 @ 549f12a
+```nix
+              description = ''
+                Darwin: no agent keeping the share mounted; `smb-<name> mount|umount|status` on
+                PATH mounts and unmounts it by hand.
+              '';
+```
+- 2026-12-23 16:01 agent:claude-reviewer: Low. Two descriptions still say the old thing. This option names `smb-<name> mount|umount|status` on PATH, which this phase removed (it is `neusis smb <name> …`). And docs/architecture.md:84 says the package of the CLI is in `core/`; it is in modules/cli/, with the extensions beside their capabilities.
