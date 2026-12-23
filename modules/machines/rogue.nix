@@ -52,9 +52,6 @@
           # deploys signed heads only, and emails failures
           # (docs/auto-update-spec.md).
           self.neusis.features.agnostic.auto-update
-          # anvesana's monitoring daemon on :9478, scraped by ghost001's metrics hub.
-          inputs.anvesana.darwinModules.anvesana-monitor
-          self.neusis.features.agnostic.anvesana-monitor
           # sandhi's root helper for ank's sandhi: a utun for its TUN and leoank's domain
           # routed to its DNS (users/ank/services/sandhi.nix, sandhi ADR-0010).
           inputs.sandhi.darwinModules.sandhi
@@ -62,6 +59,8 @@
         ];
         neusis.darwin-defaults.enable = true;
         neusis.remote-access.enable = true;
+        # scraped by ghost001's metrics hub
+        neusis.metrics.monitor.enable = true;
         neusis.homebrew.enable = true;
         nix-homebrew.taps = {
           "deskflow/homebrew-tap" = inputs.deskflow-tap;

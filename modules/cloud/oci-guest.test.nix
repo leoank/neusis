@@ -1,4 +1,4 @@
-# Tests for flake.neusis.features.nixos.oci-guest: the disk/bootloader
+# Tests for nixosModules.oci-guest: the disk/bootloader
 # layout nixpkgs's oci-common gives an OCI guest, and the sshd posture.
 { self, ... }:
 {
@@ -8,11 +8,11 @@
       t = self.neusis.lib.tests;
       cfg = t.evalNixos {
         system = "aarch64-linux";
-        modules = [ self.neusis.features.nixos.oci-guest ];
+        modules = [ self.nixosModules.oci-guest ];
       };
     in
     {
-      tests.feature-nixos-oci-guest = {
+      tests.oci-guest = {
         test-disk-layout-is-growable-ext4-root-plus-esp = {
           expr = {
             root = {

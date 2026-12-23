@@ -6,9 +6,12 @@
 # and every OCI host, so a `nixos-rebuild switch` from base to host keeps
 # the same disk layout and bootloader — the invariant the base-image
 # approach relies on (docs/history/cloud-terranix-spec.md §4.4).
+#
+# A hardware profile, imported by name: `oci-common` acts as soon as it is imported, and an
+# import cannot depend on an `enable`, so it is not in `nixosModules.default`.
 { ... }:
 {
-  flake.neusis.features.nixos.oci-guest =
+  flake.nixosModules.oci-guest =
     { modulesPath, ... }:
     {
       imports = [ "${modulesPath}/virtualisation/oci-common.nix" ];

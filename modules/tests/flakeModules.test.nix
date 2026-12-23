@@ -71,7 +71,7 @@
             ];
             # cloud surface (spec §7)
             terranix = lib.sort lib.lessThan (builtins.attrNames consumer.terranixModules);
-            ociGuest = consumer.neusis.features.nixos ? oci-guest;
+            ociGuest = consumer.nixosModules ? oci-guest;
             cloudLib = lib.sort lib.lessThan (builtins.attrNames consumer.neusis.lib.cloud);
           };
           expected = {

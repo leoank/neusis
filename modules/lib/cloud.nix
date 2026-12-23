@@ -22,7 +22,7 @@
             };
             modules = [
               "${inputs.nixpkgs}/nixos/modules/virtualisation/oci-image.nix"
-              self.neusis.features.nixos.oci-guest
+              self.nixosModules.oci-guest
               {
                 nixpkgs.hostPlatform = system;
                 networking.hostName = inputs.nixpkgs.lib.mkDefault "oci-base";

@@ -1,29 +1,29 @@
-# Tests for flake.neusis.features.agnostic.anvesana-monitor: with anvesana's module, the
+# Tests for neusis.metrics.monitor: the
 # daemon runs on both platforms, serving :9478, and on NixOS the port is open on the tailnet
 # interface only.
-{ self, inputs, ... }:
+{ self, ... }:
 {
   perSystem =
     { lib, ... }:
     let
       t = self.neusis.lib.tests;
-      feature = self.neusis.features.agnostic.anvesana-monitor;
+      enabled.neusis.metrics.monitor.enable = true;
       nixos = t.evalNixos {
         system = "aarch64-linux";
         modules = [
-          inputs.anvesana.nixosModules.anvesana-monitor
-          feature
+          self.nixosModules.metrics
+          enabled
         ];
       };
       darwin = t.evalDarwin {
         modules = [
-          inputs.anvesana.darwinModules.anvesana-monitor
-          feature
+          self.darwinModules.metrics
+          enabled
         ];
       };
     in
     {
-      tests.feature-anvesana-monitor = {
+      tests.metrics-monitor = {
         test-nixos = {
           expr = {
             on = nixos.services.anvesana-monitor.enable;
@@ -35,7 +35,10 @@
           expected = {
             on = true;
             listens = true;
-            tailnetPorts = [ 9478 9479 ];
+            tailnetPorts = [
+              9478
+              9479
+            ];
             publicPorts = false;
             failed = [ ];
           };
@@ -48,7 +51,13 @@
           };
           expected = {
             on = true;
-            args = [ "monitor" "--listen" "0.0.0.0:9478" "--interval" "5" ];
+            args = [
+              "monitor"
+              "--listen"
+              "0.0.0.0:9478"
+              "--interval"
+              "5"
+            ];
             user = "nobody";
           };
         };

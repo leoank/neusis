@@ -17,6 +17,7 @@
             "cache"
             "hm-system-init"
             "kanata"
+            "metrics"
             "nix"
             "remote-access"
             "secrets"

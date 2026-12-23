@@ -13,7 +13,7 @@ here was run for real against `ghost001` (2026-10-24).
 | terranix stacks | `modules/infra/<stack>.nix` → `nix run .#<stack>.{plan,apply,destroy,terraform}` | `oci-images` uploads/imports the base image, `oci-anklab` provisions network + instances |
 | reusable terranix modules | `modules/terranixModules/` (`state-encryption`, `oci-provider`, `oci-network`, `oci-image`, `oci-instance`) | the OCI resources, typed by `neusis.oci.*` options |
 | base image | `packages.<linux>.oci-base-image` (`modules/images/oci-base.nix`, `lib.cloud.mkOciBaseImage`) | one qcow2 per architecture, no host-specific content |
-| guest profile | `features.nixos.oci-guest` | imported by the image *and* every host, so a switch keeps disk layout + bootloader |
+| guest profile | `nixosModules.oci-guest` | imported by the image *and* every host, so a switch keeps disk layout + bootloader |
 | CLI | `neusis cloud bootstrap <host>`, `neusis cloud deploy <host>` | first switch (pushes the pre-generated host key) and day-2 switches |
 | state | `infra/<stack>/terraform.tfstate`, encrypted client-side, committed | the only copy; the passphrase is a secret |
 | operator secrets | `~/.oci/config`, `~/.oci/neusis_api_key.pem`, `~/.config/neusis/tf.env` (ank's `secrets` home bundle) | OCI API key + `TF_VAR_region`, `TF_VAR_compartment_ocid`, `TF_VAR_state_passphrase` |
@@ -76,7 +76,7 @@ home bundle delivers them:
    public half, so `agenix rekey` prepares the host's secrets up front.
 2. `modules/machines/<host>.nix`: `system`, `hostPubkey`, `userRegistries`,
    `initialHashedPassword`, and a `module` importing
-   `features.nixos.oci-guest`, nix settings, agenix + `nixosModules.secrets`,
+   `nixosModules.oci-guest`, nix settings, agenix + `nixosModules.secrets`,
    distributed builds and a mesh (`cslab_mesh`). Add it to
    `registry/machines/anklab.nix`; optionally to the builders registry.
 3. `agenix rekey`, then **`git add` the new `modules/secrets/rekeyed/<host>/`
@@ -214,7 +214,7 @@ name, `/run/agenix/` holds its secrets, `systemctl --failed` is empty,
 ## 8. Consumers
 
 `flakeModules.default` now carries the cloud surface: the five
-`terranixModules`, `features.nixos.oci-guest`, `lib.cloud.mkOciBaseImage`
+`terranixModules`, `nixosModules.oci-guest`, `lib.cloud.mkOciBaseImage`
 and `lib.cloud.mkValidateCheck`. Add `flakeModules.terranix` for the
 stack runner (the terranix input, OpenTofu with the pinned OCI provider,
 the repo-root guard and the `tf.env` sourcing), then write

@@ -11,7 +11,7 @@
       cfg = image.nixosConfig;
       guest = t.evalNixos {
         system = "aarch64-linux";
-        modules = [ self.neusis.features.nixos.oci-guest ];
+        modules = [ self.nixosModules.oci-guest ];
       };
     in
     {

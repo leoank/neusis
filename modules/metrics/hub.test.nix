@@ -1,57 +1,44 @@
-# Tests for flake.neusis.features.nixos.metrics-hub (and -grafana-cloud): vmagent scrapes the
+# Tests for neusis.metrics.hub (and .grafanaCloud): vmagent scrapes the
 # nodes with a `machine` label each into VictoriaMetrics; Grafana reads it as the
 # `victoriametrics` datasource with anvesana's dashboards, on the tailnet only; the Grafana
-# Cloud feature makes Cloud the first remote write, with the keep-list, and VictoriaMetrics the
-# second. agenix is stubbed.
-{ self, inputs, ... }:
+# Cloud option makes Cloud the first remote write, with the keep-list, and VictoriaMetrics the
+# second.
+{ self, ... }:
 {
   perSystem =
     { lib, ... }:
     let
       t = self.neusis.lib.tests;
-      stubAgenix =
-        { lib, ... }:
-        {
-          options.age.secrets = lib.mkOption {
-            default = { };
-            type = lib.types.attrsOf (
-              lib.types.submodule (
-                { name, ... }:
-                {
-                  options = {
-                    rekeyFile = lib.mkOption { type = lib.types.path; };
-                    owner = lib.mkOption {
-                      type = lib.types.str;
-                      default = "root";
-                    };
-                    # agenix-rekey's: the hub's random secrets name a generator
-                    generator = lib.mkOption {
-                      type = lib.types.attrsOf lib.types.anything;
-                      default = { };
-                    };
-                    path = lib.mkOption {
-                      type = lib.types.str;
-                      default = "/run/agenix/${name}";
-                    };
-                  };
-                }
-              )
-            );
-          };
+      enabled.neusis.metrics.hub = {
+        enable = true;
+        nodes = {
+          ghost001 = "127.0.0.1:9478";
+          curiosity = "curiosity:9478";
+          rogue = "rogue:9478";
         };
+        adminPasswordFile = "/run/agenix/grafanaAdminPassword";
+        secretKeyFile = "/run/agenix/grafanaSecretKey";
+      };
       hub = t.evalNixos {
         system = "aarch64-linux";
         modules = [
-          stubAgenix
-          self.neusis.features.nixos.metrics-hub
+          self.nixosModules.metrics
+          enabled
         ];
       };
       cloud = t.evalNixos {
         system = "aarch64-linux";
         modules = [
-          stubAgenix
-          self.neusis.features.nixos.metrics-hub
-          self.neusis.features.nixos.metrics-hub-grafana-cloud
+          self.nixosModules.metrics
+          enabled
+          {
+            neusis.metrics.hub.grafanaCloud = {
+              enable = true;
+              url = "https://prometheus.example/api/prom/push";
+              username = "1";
+              tokenFile = "/run/agenix/grafanaCloudPrometheusToken";
+            };
+          }
         ];
       };
       job = builtins.head hub.services.vmagent.prometheusConfig.scrape_configs;
@@ -59,7 +46,7 @@
       ds = builtins.head hub.services.grafana.provision.datasources.settings.datasources;
     in
     {
-      tests.feature-nixos-metrics-hub = {
+      tests.metrics-hub = {
         test-scrapes-nodes-into-victoriametrics = {
           expr = {
             vm = hub.services.victoriametrics.listenAddress;
@@ -69,10 +56,12 @@
             benchJob = bench.job_name;
             benchTargets = map (s: "${s.labels.machine}=${builtins.head s.targets}") bench.static_configs;
             # a down target logged at most hourly, on the hub and with the Cloud forward
-            quietErrors = map (c: lib.elem "-promscrape.suppressScrapeErrorsDelay=1h" c.services.vmagent.extraArgs) [
-              hub
-              cloud
-            ];
+            quietErrors =
+              map (c: lib.elem "-promscrape.suppressScrapeErrorsDelay=1h" c.services.vmagent.extraArgs)
+                [
+                  hub
+                  cloud
+                ];
           };
           expected = {
             vm = "127.0.0.1:8428";
@@ -104,10 +93,6 @@
             tailnet = hub.networking.firewall.interfaces.tailscale0.allowedTCPPorts;
             public = lib.elem 3000 hub.networking.firewall.allowedTCPPorts;
             password = hub.services.grafana.settings.security.admin_password;
-            generated = map (n: hub.age.secrets.${n}.generator.script or null) [
-              "grafanaAdminPassword"
-              "grafanaSecretKey"
-            ];
             secretKey = hub.services.grafana.settings.security.secret_key;
           };
           expected = {
@@ -117,10 +102,6 @@
             tailnet = [ 3000 ];
             public = false;
             password = "$__file{/run/agenix/grafanaAdminPassword}";
-            generated = [
-              "alnum"
-              "alnum"
-            ];
             secretKey = "$__file{/run/agenix/grafanaSecretKey}";
           };
         };
@@ -134,7 +115,7 @@
             ) cloud.services.vmagent.extraArgs;
           };
           expected = {
-            first = "https://prometheus-prod-56-prod-us-east-2.grafana.net/api/prom/push";
+            first = "https://prometheus.example/api/prom/push";
             auth = "/run/agenix/grafanaCloudPrometheusToken";
             second = true;
             relabel = true;
