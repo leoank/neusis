@@ -5,7 +5,7 @@
 # `config.kdl` and `layout.kdl` to `~/.config/zellij/`.
 { ... }:
 {
-  flake.homeModules.terminal-velocity-zellij =
+  flake.homeModules.terminal-velocity =
     {
       config,
       lib,
@@ -54,7 +54,7 @@
         };
       };
 
-      config = lib.mkIf cfg.enable {
+      config = lib.mkIf (config.neusis.terminal-velocity.enable && cfg.enable) {
         programs.zellij = {
           enable = true;
           inherit (cfg) settings;

@@ -3,7 +3,7 @@
 # with pre-commit's commit-msg hook for enforcement.
 { ... }:
 {
-  flake.homeModules.supercharged-git-commitizen =
+  flake.homeModules.supercharged-git =
     {
       config,
       lib,

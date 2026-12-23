@@ -33,6 +33,7 @@ its own.
 ## 1. `wezterm`
 
 ```nix
+neusis.terminal-velocity.enable = true;
 neusis.terminal-velocity.tools.wezterm.enable = true;
 ```
 

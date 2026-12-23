@@ -4,7 +4,7 @@
 # re-evaluate on every shell entry. Zsh integration on by default.
 { ... }:
 {
-  flake.homeModules.supercharged-shell-direnv =
+  flake.homeModules.supercharged-shell =
     {
       config,
       lib,

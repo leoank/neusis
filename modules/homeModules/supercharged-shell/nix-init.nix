@@ -4,7 +4,7 @@
 # generated derivations don't need you to type your handle every time.
 { ... }:
 {
-  flake.homeModules.supercharged-shell-nix-init =
+  flake.homeModules.supercharged-shell =
     {
       config,
       lib,

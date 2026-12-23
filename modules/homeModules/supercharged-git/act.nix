@@ -3,7 +3,7 @@
 # Docker / Podman / OrbStack containers.
 { ... }:
 {
-  flake.homeModules.supercharged-git-act =
+  flake.homeModules.supercharged-git =
     {
       config,
       lib,

@@ -1,4 +1,4 @@
-# Tests for flake.homeModules.supercharged-git-gh
+# Tests for flake.homeModules.supercharged-git
 # (neusis.supercharged-git.tools.gh), through the umbrella.
 { self, ... }:
 {

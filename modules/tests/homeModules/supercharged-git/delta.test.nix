@@ -1,4 +1,4 @@
-# Tests for flake.homeModules.supercharged-git-delta
+# Tests for flake.homeModules.supercharged-git
 # (neusis.supercharged-git.tools.delta), through the umbrella.
 { self, ... }:
 {

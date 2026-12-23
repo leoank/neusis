@@ -1,4 +1,4 @@
-# Tests for flake.homeModules.supercharged-git-pre-commit
+# Tests for flake.homeModules.supercharged-git
 # (neusis.supercharged-git.tools.pre-commit), through the umbrella.
 { self, ... }:
 {

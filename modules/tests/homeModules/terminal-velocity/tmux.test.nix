@@ -1,4 +1,4 @@
-# Tests for flake.homeModules.terminal-velocity-tmux
+# Tests for flake.homeModules.terminal-velocity
 # (neusis.terminal-velocity.tools.tmux), through the umbrella import.
 { self, ... }:
 {
@@ -13,14 +13,23 @@
           pkgs = testPkgs;
           modules = [
             self.homeModules.terminal-velocity
-            { neusis.terminal-velocity.tools.tmux = { enable = true; } // extra; }
+            { neusis.terminal-velocity.enable = true; }
+            {
+              neusis.terminal-velocity.tools.tmux = {
+                enable = true;
+              }
+              // extra;
+            }
           ];
         };
 
       home = withTool { };
       off = t.evalHm {
         pkgs = testPkgs;
-        modules = [ self.homeModules.terminal-velocity ];
+        modules = [
+          self.homeModules.terminal-velocity
+          { neusis.terminal-velocity.enable = true; }
+        ];
       };
     in
     {
@@ -32,9 +41,15 @@
             terminal = home.programs.tmux.terminal;
             mouse = home.programs.tmux.mouse;
             zshShell = lib.hasSuffix "/bin/zsh" home.programs.tmux.shell;
-            plugins = lib.all (
-              n: lib.any (p: lib.hasInfix n (lib.getName (p.plugin or p))) home.programs.tmux.plugins
-            ) [ "vim-tmux-navigator" "resurrect" "continuum" "better-mouse-mode" "toggle-popup" ];
+            plugins =
+              lib.all (n: lib.any (p: lib.hasInfix n (lib.getName (p.plugin or p))) home.programs.tmux.plugins)
+                [
+                  "vim-tmux-navigator"
+                  "resurrect"
+                  "continuum"
+                  "better-mouse-mode"
+                  "toggle-popup"
+                ];
             seshBinding = lib.hasInfix "sesh last" home.programs.tmux.extraConfig;
             fzfTmux = home.programs.fzf.tmux.enableShellIntegration;
             off = off.programs.tmux.enable;

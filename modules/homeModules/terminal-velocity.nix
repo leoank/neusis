@@ -13,21 +13,13 @@
 #   - `mosh`    — UDP-based SSH replacement (roaming-friendly).
 #   - `eternal-terminal` — TCP-based SSH replacement (firewall-friendly).
 #
-# Each tool is opt-in via `neusis.terminal-velocity.tools.<name>.enable`.
-# No umbrella `enable` — there's no shared config across tools.
-{ self, ... }:
+# Each tool is a file in terminal-velocity/ that adds to this module, and is opt-in via
+# `neusis.terminal-velocity.tools.<name>.enable`, under the umbrella's `enable`.
+{ ... }:
 {
   flake.homeModules.terminal-velocity =
-    { ... }:
+    { lib, ... }:
     {
-      imports = [
-        self.homeModules.terminal-velocity-wezterm
-        self.homeModules.terminal-velocity-kitty
-        self.homeModules.terminal-velocity-zellij
-        self.homeModules.terminal-velocity-tmux
-        self.homeModules.terminal-velocity-sesh
-        self.homeModules.terminal-velocity-mosh
-        self.homeModules.terminal-velocity-eternal-terminal
-      ];
+      options.neusis.terminal-velocity.enable = lib.mkEnableOption "the terminal tools chosen in `tools`";
     };
 }

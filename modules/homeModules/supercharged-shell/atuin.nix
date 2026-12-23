@@ -9,7 +9,7 @@
 # `enable` off per host if some Linux box doesn't want it.
 { ... }:
 {
-  flake.homeModules.supercharged-shell-atuin =
+  flake.homeModules.supercharged-shell =
     {
       config,
       lib,

@@ -1,4 +1,4 @@
-# Tests for flake.homeModules.supercharged-git-multi-account
+# Tests for flake.homeModules.supercharged-git
 # (neusis.supercharged-git.tools.multi-account), through the umbrella.
 { self, ... }:
 {

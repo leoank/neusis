@@ -1,4 +1,4 @@
-# Tests for flake.homeModules.supercharged-git-bootstrap-repos
+# Tests for flake.homeModules.supercharged-git
 # (neusis.supercharged-git.tools.bootstrap-repos), through the umbrella.
 { self, ... }:
 {

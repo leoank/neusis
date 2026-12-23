@@ -10,7 +10,7 @@
 # only sets up the client.
 { ... }:
 {
-  flake.homeModules.terminal-velocity-eternal-terminal =
+  flake.homeModules.terminal-velocity =
     {
       config,
       lib,
@@ -25,7 +25,7 @@
         enable = lib.mkEnableOption "Eternal Terminal (`et`) client";
       };
 
-      config = lib.mkIf cfg.enable {
+      config = lib.mkIf (config.neusis.terminal-velocity.enable && cfg.enable) {
         home.packages = [ pkgs.eternal-terminal ];
       };
     };

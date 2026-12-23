@@ -4,7 +4,7 @@
 # and most setups don't need it.
 { ... }:
 {
-  flake.homeModules.terminal-velocity-wezterm =
+  flake.homeModules.terminal-velocity =
     {
       config,
       lib,
@@ -36,7 +36,7 @@
         };
       };
 
-      config = lib.mkIf cfg.enable {
+      config = lib.mkIf (config.neusis.terminal-velocity.enable && cfg.enable) {
         programs.wezterm = {
           enable = true;
           inherit (cfg) package extraConfig;

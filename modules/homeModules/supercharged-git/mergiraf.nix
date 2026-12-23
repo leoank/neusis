@@ -6,7 +6,7 @@
 #   *.md  merge=mergiraf
 { ... }:
 {
-  flake.homeModules.supercharged-git-mergiraf =
+  flake.homeModules.supercharged-git =
     {
       config,
       lib,

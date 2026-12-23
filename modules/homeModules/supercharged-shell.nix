@@ -5,9 +5,9 @@
 # nix-your-shell, nix-init), a smarter cd (zoxide), and syncable
 # shell history (atuin).
 #
-# Importing this module brings in every tool sub-module so the
-# `neusis.supercharged-shell.tools.<name>.enable` options are
-# declared. Each tool defaults to disabled — enable them piecemeal.
+# Each tool is a file in supercharged-shell/ that adds to this module,
+# with its own `neusis.supercharged-shell.tools.<name>.enable`, off by
+# default.
 #
 # Setting `neusis.supercharged-shell.enable = true` adds a curated
 # bundle of CLI utilities and dev tools (eza, bat, ripgrep, htop,
@@ -81,18 +81,6 @@
         ++ lib.optionals (!pkgs.stdenv.hostPlatform.isDarwin) [ pkgs.sioyek ];
     in
     {
-      imports = [
-        self.homeModules.supercharged-shell-yazi
-        self.homeModules.supercharged-shell-direnv
-        self.homeModules.supercharged-shell-fzf
-        self.homeModules.supercharged-shell-television
-        self.homeModules.supercharged-shell-nix-search-tv
-        self.homeModules.supercharged-shell-nix-your-shell
-        self.homeModules.supercharged-shell-nix-init
-        self.homeModules.supercharged-shell-zoxide
-        self.homeModules.supercharged-shell-atuin
-      ];
-
       options.neusis.supercharged-shell = {
         enable = lib.mkEnableOption ''
           neusis-curated bundle of CLI utilities and dev tools (eza,

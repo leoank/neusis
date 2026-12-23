@@ -1,4 +1,4 @@
-# Tests for flake.homeModules.terminal-velocity-kitty
+# Tests for flake.homeModules.terminal-velocity
 # (neusis.terminal-velocity.tools.kitty), through the umbrella import.
 { self, ... }:
 {
@@ -13,14 +13,23 @@
           pkgs = testPkgs;
           modules = [
             self.homeModules.terminal-velocity
-            { neusis.terminal-velocity.tools.kitty = { enable = true; } // extra; }
+            { neusis.terminal-velocity.enable = true; }
+            {
+              neusis.terminal-velocity.tools.kitty = {
+                enable = true;
+              }
+              // extra;
+            }
           ];
         };
 
       home = withTool { };
       off = t.evalHm {
         pkgs = testPkgs;
-        modules = [ self.homeModules.terminal-velocity ];
+        modules = [
+          self.homeModules.terminal-velocity
+          { neusis.terminal-velocity.enable = true; }
+        ];
       };
     in
     {
@@ -45,7 +54,13 @@
         test-extra-settings-merge-over-defaults = {
           expr =
             let
-              s = (withTool { extraSettings = { font_size = 13; draw_minimal_borders = "no"; }; }).programs.kitty.settings;
+              s =
+                (withTool {
+                  extraSettings = {
+                    font_size = 13;
+                    draw_minimal_borders = "no";
+                  };
+                }).programs.kitty.settings;
             in
             {
               font = s.font_size;

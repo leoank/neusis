@@ -2,9 +2,8 @@
 # Umbrella module: opinionated git defaults (SSH-signed commits, LFS,
 # allowed_signers) plus an opt-in toolkit of related CLIs/TUIs.
 #
-# Importing this module brings in *all* the tool sub-modules so their
-# `neusis.supercharged-git.tools.<name>.enable` options are declared.
-# Each tool defaults to disabled — enable them piecemeal.
+# Each tool is a file in supercharged-git/ that adds to this module, with
+# its own `neusis.supercharged-git.tools.<name>.enable`, off by default.
 #
 # Configure via `neusis.supercharged-git.*`. At minimum `userName`
 # and `userEmail` need to be set.
@@ -22,24 +21,6 @@
       cfg = config.neusis.supercharged-git;
     in
     {
-      # Pull in every tool sub-module so the user can flip
-      # `neusis.supercharged-git.tools.<name>.enable` without
-      # individual imports.
-      imports = [
-        self.homeModules.supercharged-git-gh
-        self.homeModules.supercharged-git-lazygit
-        self.homeModules.supercharged-git-delta
-        self.homeModules.supercharged-git-pre-commit
-        self.homeModules.supercharged-git-commitizen
-        self.homeModules.supercharged-git-gh-dash
-        self.homeModules.supercharged-git-jujutsu
-        self.homeModules.supercharged-git-act
-        self.homeModules.supercharged-git-mergiraf
-        self.homeModules.supercharged-git-gitleaks
-        self.homeModules.supercharged-git-multi-account
-        self.homeModules.supercharged-git-bootstrap-repos
-      ];
-
       options.neusis.supercharged-git = {
         enable = lib.mkEnableOption "neusis-managed git setup (SSH-signed commits, LFS)";
 

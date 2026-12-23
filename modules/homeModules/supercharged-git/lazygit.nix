@@ -3,7 +3,7 @@
 # (only takes effect if you also enable the delta tool module).
 { ... }:
 {
-  flake.homeModules.supercharged-git-lazygit =
+  flake.homeModules.supercharged-git =
     {
       config,
       lib,

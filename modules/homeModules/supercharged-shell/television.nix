@@ -5,7 +5,7 @@
 # the latest features.
 { ... }:
 {
-  flake.homeModules.supercharged-shell-television =
+  flake.homeModules.supercharged-shell =
     {
       config,
       lib,

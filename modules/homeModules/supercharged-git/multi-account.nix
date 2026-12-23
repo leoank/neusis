@@ -9,7 +9,7 @@
 # inside its `directories` glob.
 { ... }:
 {
-  flake.homeModules.supercharged-git-multi-account =
+  flake.homeModules.supercharged-git =
     {
       config,
       lib,

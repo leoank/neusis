@@ -5,7 +5,7 @@
 # enabling gh itself.
 { ... }:
 {
-  flake.homeModules.supercharged-git-gh-dash =
+  flake.homeModules.supercharged-git =
     {
       config,
       lib,

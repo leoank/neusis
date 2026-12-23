@@ -1,4 +1,4 @@
-# Tests for flake.homeModules.supercharged-git-gitleaks
+# Tests for flake.homeModules.supercharged-git
 # (neusis.supercharged-git.tools.gitleaks), through the umbrella.
 { self, ... }:
 {

@@ -5,7 +5,7 @@
 # Extra shortcuts go through `keybindings`; none are set by default.
 { ... }:
 {
-  flake.homeModules.terminal-velocity-kitty =
+  flake.homeModules.terminal-velocity =
     {
       config,
       lib,
@@ -47,7 +47,7 @@
         };
       };
 
-      config = lib.mkIf cfg.enable {
+      config = lib.mkIf (config.neusis.terminal-velocity.enable && cfg.enable) {
         programs.kitty = {
           enable = true;
           settings = {

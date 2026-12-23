@@ -4,7 +4,7 @@
 # archived upstream, removed from nixpkgs 26.05.)
 { ... }:
 {
-  flake.homeModules.supercharged-git-gh =
+  flake.homeModules.supercharged-git =
     {
       config,
       lib,

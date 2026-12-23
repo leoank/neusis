@@ -4,7 +4,7 @@
 # Requires the television tool to actually be useful — enable both.
 { ... }:
 {
-  flake.homeModules.supercharged-shell-nix-search-tv =
+  flake.homeModules.supercharged-shell =
     {
       config,
       lib,

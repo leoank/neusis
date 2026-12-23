@@ -1,4 +1,4 @@
-# Tests for flake.homeModules.supercharged-shell-television
+# Tests for flake.homeModules.supercharged-shell
 # (neusis.supercharged-shell.tools.television). Enabled through the umbrella
 # import but without the umbrella's own `enable` — tools are independent.
 { self, ... }:

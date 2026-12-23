@@ -1,4 +1,4 @@
-# Tests for flake.homeModules.supercharged-git-jujutsu
+# Tests for flake.homeModules.supercharged-git
 # (neusis.supercharged-git.tools.jujutsu), through the umbrella.
 { self, ... }:
 {

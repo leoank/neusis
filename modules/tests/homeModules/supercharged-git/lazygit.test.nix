@@ -1,4 +1,4 @@
-# Tests for flake.homeModules.supercharged-git-lazygit
+# Tests for flake.homeModules.supercharged-git
 # (neusis.supercharged-git.tools.lazygit), through the umbrella.
 { self, ... }:
 {

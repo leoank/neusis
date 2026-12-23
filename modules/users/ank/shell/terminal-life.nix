@@ -73,6 +73,7 @@
 
       # enable terminals and multiplexers
       neusis.terminal-velocity = {
+        enable = true;
         tools = {
           wezterm.enable = true;
           kitty = {

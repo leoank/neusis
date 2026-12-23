@@ -4,7 +4,7 @@
 # picker over your frecency-ranked history.
 { ... }:
 {
-  flake.homeModules.supercharged-shell-zoxide =
+  flake.homeModules.supercharged-shell =
     {
       config,
       lib,

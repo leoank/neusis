@@ -11,7 +11,7 @@
 # fzf pane).
 { ... }:
 {
-  flake.homeModules.terminal-velocity-tmux =
+  flake.homeModules.terminal-velocity =
     {
       config,
       lib,
@@ -53,7 +53,7 @@
         };
       };
 
-      config = lib.mkIf cfg.enable {
+      config = lib.mkIf (config.neusis.terminal-velocity.enable && cfg.enable) {
         programs.tmux = {
           enable = true;
           inherit (cfg)

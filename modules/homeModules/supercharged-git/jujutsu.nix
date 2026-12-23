@@ -3,7 +3,7 @@
 # umbrella's `userName`/`userEmail` so jj and git agree on identity.
 { ... }:
 {
-  flake.homeModules.supercharged-git-jujutsu =
+  flake.homeModules.supercharged-git =
     {
       config,
       lib,

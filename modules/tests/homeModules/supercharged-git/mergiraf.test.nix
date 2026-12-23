@@ -1,4 +1,4 @@
-# Tests for flake.homeModules.supercharged-git-mergiraf
+# Tests for flake.homeModules.supercharged-git
 # (neusis.supercharged-git.tools.mergiraf), through the umbrella.
 { self, ... }:
 {

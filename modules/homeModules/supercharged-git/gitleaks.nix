@@ -4,7 +4,7 @@
 # only puts the binary on PATH.
 { ... }:
 {
-  flake.homeModules.supercharged-git-gitleaks =
+  flake.homeModules.supercharged-git =
     {
       config,
       lib,

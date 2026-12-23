@@ -8,7 +8,7 @@
 # in two commands: `home-manager switch` + `gclb-sync`.
 { ... }:
 {
-  flake.homeModules.supercharged-git-bootstrap-repos =
+  flake.homeModules.supercharged-git =
     {
       config,
       lib,

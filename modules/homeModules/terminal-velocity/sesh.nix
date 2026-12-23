@@ -7,7 +7,7 @@
 # under the prefix that opens the picker.
 { ... }:
 {
-  flake.homeModules.terminal-velocity-sesh =
+  flake.homeModules.terminal-velocity =
     {
       config,
       lib,
@@ -44,7 +44,7 @@
         };
       };
 
-      config = lib.mkIf cfg.enable {
+      config = lib.mkIf (config.neusis.terminal-velocity.enable && cfg.enable) {
         programs.sesh = {
           enable = true;
           inherit (cfg) package tmuxKey;

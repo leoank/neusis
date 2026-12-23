@@ -1,4 +1,4 @@
-# Tests for flake.homeModules.terminal-velocity-sesh
+# Tests for flake.homeModules.terminal-velocity
 # (neusis.terminal-velocity.tools.sesh), through the umbrella import.
 { self, ... }:
 {
@@ -13,14 +13,23 @@
           pkgs = testPkgs;
           modules = [
             self.homeModules.terminal-velocity
-            { neusis.terminal-velocity.tools.sesh = { enable = true; } // extra; }
+            { neusis.terminal-velocity.enable = true; }
+            {
+              neusis.terminal-velocity.tools.sesh = {
+                enable = true;
+              }
+              // extra;
+            }
           ];
         };
 
       home = withTool { };
       off = t.evalHm {
         pkgs = testPkgs;
-        modules = [ self.homeModules.terminal-velocity ];
+        modules = [
+          self.homeModules.terminal-velocity
+          { neusis.terminal-velocity.enable = true; }
+        ];
       };
     in
     {
@@ -52,6 +61,7 @@
                 pkgs = testPkgs;
                 modules = [
                   self.homeModules.terminal-velocity
+                  { neusis.terminal-velocity.enable = true; }
                   { neusis.terminal-velocity.tools.tmux.enable = true; }
                   { neusis.terminal-velocity.tools.sesh.enable = true; }
                 ];

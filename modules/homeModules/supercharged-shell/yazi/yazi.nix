@@ -6,7 +6,7 @@
 # API (`ya.app_emit`, deprecated in yazi 25.5).
 { ... }:
 {
-  flake.homeModules.supercharged-shell-yazi =
+  flake.homeModules.supercharged-shell =
     {
       config,
       lib,

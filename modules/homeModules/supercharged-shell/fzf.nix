@@ -5,7 +5,7 @@
 # Ctrl-R (fuzzy history search, unless atuin is on) bindings.
 { ... }:
 {
-  flake.homeModules.supercharged-shell-fzf =
+  flake.homeModules.supercharged-shell =
     {
       config,
       lib,

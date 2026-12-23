@@ -3,7 +3,7 @@
 # directory so `git init` in any new repo gets the hooks scaffold.
 { ... }:
 {
-  flake.homeModules.supercharged-git-pre-commit =
+  flake.homeModules.supercharged-git =
     {
       config,
       lib,

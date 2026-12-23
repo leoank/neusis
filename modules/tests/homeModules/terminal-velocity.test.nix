@@ -8,7 +8,10 @@
       t = self.neusis.lib.tests;
       home = t.evalHm {
         pkgs = testPkgs;
-        modules = [ self.homeModules.terminal-velocity ];
+        modules = [
+          self.homeModules.terminal-velocity
+          { neusis.terminal-velocity.enable = true; }
+        ];
       };
     in
     {

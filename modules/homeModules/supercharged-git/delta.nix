@@ -7,7 +7,7 @@
 # Override `options` to swap the theme or change the layout.
 { ... }:
 {
-  flake.homeModules.supercharged-git-delta =
+  flake.homeModules.supercharged-git =
     {
       config,
       lib,

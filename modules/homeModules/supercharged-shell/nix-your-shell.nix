@@ -4,7 +4,7 @@
 # Stays out of your way until you type `nix-shell …`.
 { ... }:
 {
-  flake.homeModules.supercharged-shell-nix-your-shell =
+  flake.homeModules.supercharged-shell =
     {
       config,
       lib,

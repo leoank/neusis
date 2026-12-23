@@ -1,4 +1,4 @@
-# Tests for flake.homeModules.supercharged-git-commitizen
+# Tests for flake.homeModules.supercharged-git
 # (neusis.supercharged-git.tools.commitizen), through the umbrella.
 { self, ... }:
 {

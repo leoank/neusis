@@ -1,4 +1,4 @@
-# Tests for flake.homeModules.terminal-velocity-wezterm
+# Tests for flake.homeModules.terminal-velocity
 # (neusis.terminal-velocity.tools.wezterm), through the umbrella import.
 { self, ... }:
 {
@@ -13,14 +13,23 @@
           pkgs = testPkgs;
           modules = [
             self.homeModules.terminal-velocity
-            { neusis.terminal-velocity.tools.wezterm = { enable = true; } // extra; }
+            { neusis.terminal-velocity.enable = true; }
+            {
+              neusis.terminal-velocity.tools.wezterm = {
+                enable = true;
+              }
+              // extra;
+            }
           ];
         };
 
       home = withTool { };
       off = t.evalHm {
         pkgs = testPkgs;
-        modules = [ self.homeModules.terminal-velocity ];
+        modules = [
+          self.homeModules.terminal-velocity
+          { neusis.terminal-velocity.enable = true; }
+        ];
       };
     in
     {
