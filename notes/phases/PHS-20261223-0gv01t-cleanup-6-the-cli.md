@@ -7,7 +7,7 @@ project: PRJ-0001
 status: active
 since: 51f7157aeada87740bb2f0bbd7b018997b074612
 until: null               # the commit it finished at: yajna phase done
-commits: [f4d3d437c83ec55ffc7fa302e47ff0e475c96495, f137175fda9534f14aec255db6927ff3b9d6bafe, f3f3a6b5491dda4494fa11493f82ca243f2236e7, a4e6af131da877e2752ef72b81d7d8212f533177, 5f076e4ff21c49a315a340871cb5dd9ea3399708, 9e6402402d44e6b8a74b3da4e16bcc22a294cd29, 458ab8d196006c70dbcdca19728d6d6e12541ce7]
+commits: [f4d3d437c83ec55ffc7fa302e47ff0e475c96495, f137175fda9534f14aec255db6927ff3b9d6bafe, f3f3a6b5491dda4494fa11493f82ca243f2236e7, a4e6af131da877e2752ef72b81d7d8212f533177, 5f076e4ff21c49a315a340871cb5dd9ea3399708, 9e6402402d44e6b8a74b3da4e16bcc22a294cd29, 458ab8d196006c70dbcdca19728d6d6e12541ce7, 23548c80c2fd0528c26871c30f45d4cbf6bf3192, 97b5078ad19539048e4d1d4ab6c1f525edb215aa]
 created: 2026-12-23
 author: agent:claude-neusis-cleanup
 tags: []
@@ -23,7 +23,7 @@ done ones. The project page's *Progress* lists this phase on one line.
 - [x] The dispatcher and the three Go programs
 - [x] The shell programs as extensions; `update promote` with a gate per group and keys qualified by lab
 - [x] `neusis access`
-- [ ] `neusis test`, with `--changed` and `--checks`; the heavy groups made lighter
+- [x] `neusis test`, with `--changed` and `--checks`; the heavy groups made lighter
 - [ ] doctor evaluates
 - [ ] Scaffolds on the new schema, evaluated in CI
 - [ ] The fleet's names out of the CLI; the release builds the core
@@ -102,4 +102,14 @@ For Ank before the merge:
 Step 3, `neusis access`: `run-neusis-access` compares it with the fixtures' labs, T0 500/500, no
 machine or home differs. It is in the dev shell, not on machines: it reads the fleet. Beyond the
 plan, it marks the machines of which only homes are managed, where the model decides nothing.
+
+Step 4, `neusis test`: `run-neusis-test-select` has the selection rule's cases, T0 500/500 on both
+systems, every machine and home equal.
+- Beyond D22: a file of `fleet/`, or of a `labs/` or `users/` directory, selects every group of a
+  lab or a user, since those evaluate whole machines; a file no rule knows selects everything.
+- Seconds per group, four at once on rogue, before and after evaluating each whole system once:
+  `cloud/lib` 19.9 → 1.8 (its look at the qcow2's path was `oci-base-image`'s case, less strict),
+  `cloud/oci-base-image` 19.3 → 15.4 (untouched), `core/default-sets` 12.7 → 10.9,
+  `auto-update/auto-update` 12.4 → 9.4. Left alone: `curiosity` 23.4 (the live disk, evaluated
+  whole on purpose) and `core/access` 8.3 (a fleet per case). The suite: 67 → 61 s.
 
