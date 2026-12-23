@@ -144,7 +144,8 @@ M3 Max; the result is a 2.6 GB qcow2 with an 8 GiB virtual disk.
 ## 5. Bootstrap (first switch)
 
 ```bash
-nix develop -c neusis machine bootstrap <host>          # from the repo root
+nix develop -c neusis machine bootstrap <host> \
+  --stack oci-anklab --host-keys fleet/secrets/bootstrap   # from the repo root
 ```
 
 Reads the IP from the stack output, waits for SSH, pushes the host key

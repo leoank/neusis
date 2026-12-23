@@ -116,8 +116,8 @@ func newBuildersAddCmd(file *string) *cobra.Command {
 Its host key is written into the file, so root needs no known_hosts entry for it:
 --host-key gives it, otherwise ssh-keyscan asks the host (trusting the first answer).
 The SSH key defaults to the one the other builders use.`,
-		Example: `  neusis builders add spirit --user ank -s x86_64-linux --max-jobs 12 --speed 10 --features big-parallel,kvm,nixos-test
-  neusis builders add nixremote@ghost001 -s aarch64-linux`,
+		Example: `  neusis builders add big1 --user al -s x86_64-linux --max-jobs 12 --speed 10 --features big-parallel,kvm,nixos-test
+  neusis builders add nixremote@cloud1 -s aarch64-linux`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			host := args[0]

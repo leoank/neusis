@@ -91,7 +91,7 @@ home-manager switch --flake .#ank@rogue               # standalone HM
 nix build .#darwinConfigurations.rogue.system          # build-only check
 nix run .#write-flake                                 # regenerate flake.nix after input changes
 nix build .#kalam .#kalam-full .#neusis               # packages
-nix run .#fleet-diff -- <base> WORKTREE               # a refactor changed nothing: every system, home and package compared by derivation (ADR-0046)
+nix develop -c neusis machine diff <base> WORKTREE    # a refactor changed nothing: every system, home and package compared by derivation (ADR-0046)
 agenix rekey                                          # after editing secrets or adding hosts
 cd cli && go test ./...                               # neusis CLI
 nix run .#oci-anklab.plan -- -detailed-exitcode        # cloud: drift check (0 clean, 2 changes); .apply/.destroy/.terraform likewise

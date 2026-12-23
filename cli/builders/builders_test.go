@@ -10,8 +10,8 @@ import (
 	"testing"
 )
 
-const testSeed = `ssh-ng://ank@spirit x86_64-linux /run/agenix/remoteBuildKey 12 10 big-parallel,kvm - -
-ssh-ng://nixremote@ghost001 aarch64-linux /run/agenix/remoteBuildKey 2 1 benchmark - -
+const testSeed = `ssh-ng://al@big1 x86_64-linux /run/agenix/remoteBuildKey 12 10 big-parallel,kvm - -
+ssh-ng://nixremote@cloud1 aarch64-linux /run/agenix/remoteBuildKey 2 1 benchmark - -
 `
 
 const ghostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMzyOInpVSdaUDB"
@@ -52,7 +52,7 @@ func TestBuildersList(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"HOST", "spirit", "ank", "x86_64-linux", "big-parallel,kvm", "ghost001", "known_hosts"} {
+	for _, want := range []string{"HOST", "big1", "al", "x86_64-linux", "big-parallel,kvm", "cloud1", "known_hosts"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("list lacks %q:\n%s", want, out)
 		}
@@ -68,17 +68,17 @@ func TestBuildersListWithoutFile(t *testing.T) {
 
 func TestBuildersAddWithHostKey(t *testing.T) {
 	dir := setup(t)
-	out, err := runBuilders(t, dir, "add", "ank@oppy", "-s", "x86_64-linux", "--max-jobs", "12",
+	out, err := runBuilders(t, dir, "add", "al@box1", "-s", "x86_64-linux", "--max-jobs", "12",
 		"--speed", "10", "--features", "kvm,nixos-test", "--host-key", ghostKey)
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := testSeed + "ssh-ng://ank@oppy x86_64-linux /run/agenix/remoteBuildKey 12 10 kvm,nixos-test - " +
+	want := testSeed + "ssh-ng://al@box1 x86_64-linux /run/agenix/remoteBuildKey 12 10 kvm,nixos-test - " +
 		base64.StdEncoding.EncodeToString([]byte(ghostKey)) + "\n"
 	if got := readBuilders(t, dir); got != want {
 		t.Fatalf("file:\n%s\nwant:\n%s", got, want)
 	}
-	if !strings.Contains(out, "oppy") || !strings.Contains(out, "ssh-ed25519 (in file)") {
+	if !strings.Contains(out, "box1") || !strings.Contains(out, "ssh-ed25519 (in file)") {
 		t.Errorf("output:\n%s", out)
 	}
 }
@@ -92,34 +92,34 @@ func TestBuildersAddScansAndReplaces(t *testing.T) {
 		scanned = host
 		return ghostKey, nil
 	}
-	if _, err := runBuilders(t, dir, "add", "ghost001", "-s", "aarch64-linux", "--ssh-key", "/k"); err != nil {
+	if _, err := runBuilders(t, dir, "add", "cloud1", "-s", "aarch64-linux", "--ssh-key", "/k"); err != nil {
 		t.Fatal(err)
 	}
-	if scanned != "ghost001" {
+	if scanned != "cloud1" {
 		t.Errorf("scanned %q", scanned)
 	}
-	want := "ssh-ng://ank@spirit x86_64-linux /run/agenix/remoteBuildKey 12 10 big-parallel,kvm - -\n" +
-		"ssh-ng://nixremote@ghost001 aarch64-linux /k 2 1 - - " + base64.StdEncoding.EncodeToString([]byte(ghostKey)) + "\n"
+	want := "ssh-ng://al@big1 x86_64-linux /run/agenix/remoteBuildKey 12 10 big-parallel,kvm - -\n" +
+		"ssh-ng://nixremote@cloud1 aarch64-linux /k 2 1 - - " + base64.StdEncoding.EncodeToString([]byte(ghostKey)) + "\n"
 	if got := readBuilders(t, dir); got != want {
 		t.Fatalf("file:\n%s\nwant:\n%s", got, want)
 	}
 }
 
 func TestBuildersAddNeedsASystem(t *testing.T) {
-	if _, err := runBuilders(t, setup(t), "add", "oppy", "--no-host-key"); err == nil {
+	if _, err := runBuilders(t, setup(t), "add", "box1", "--no-host-key"); err == nil {
 		t.Fatal("added a builder with no system")
 	}
 }
 
 func TestBuildersRmAndReset(t *testing.T) {
 	dir := setup(t)
-	if _, err := runBuilders(t, dir, "rm", "spirit", "ghost001"); err != nil {
+	if _, err := runBuilders(t, dir, "rm", "big1", "cloud1"); err != nil {
 		t.Fatal(err)
 	}
 	if got := readBuilders(t, dir); got != "" {
 		t.Fatalf("left %q", got)
 	}
-	if _, err := runBuilders(t, dir, "rm", "spirit"); err == nil {
+	if _, err := runBuilders(t, dir, "rm", "big1"); err == nil {
 		t.Error("removed a builder that is not there")
 	}
 	out, err := runBuilders(t, dir, "reset")
@@ -129,7 +129,7 @@ func TestBuildersRmAndReset(t *testing.T) {
 	if got := readBuilders(t, dir); got != testSeed {
 		t.Fatalf("reset to %q", got)
 	}
-	if !strings.Contains(out, "ghost001") {
+	if !strings.Contains(out, "cloud1") {
 		t.Errorf("output:\n%s", out)
 	}
 }

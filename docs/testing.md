@@ -19,7 +19,7 @@ neusis test --checks --changed                        # only the checks whose de
 nix flake check --no-build --all-systems              # T1 (~40 s)
 nix build .#checks.aarch64-darwin.darwin-rogue        # T2, one check
 nix build .#checks.x86_64-linux.vm-neusis-os -L        # T3, one VM test (on a KVM builder)
-nix run .#fleet-diff -- HEAD WORKTREE                  # a refactor: every system, home and package the same derivation (ADR-0046)
+neusis machine diff HEAD WORKTREE                      # a refactor: every system, home and package the same derivation (ADR-0046)
 ```
 
 `--changed` picks eval tests by location, since a case has no derivation to compare: a changed

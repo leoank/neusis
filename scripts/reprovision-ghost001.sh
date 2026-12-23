@@ -106,7 +106,7 @@ fi
 
 if ! done_ bootstrapped; then
   say "3. bootstrap (host key, then switch to ${sys##*/})"
-  nix develop -c neusis machine bootstrap "$HOST" --flake "$SRC" --ip "$(ip_of)"
+  nix develop -c neusis machine bootstrap "$HOST" --host-keys fleet/secrets/bootstrap --flake "$SRC" --ip "$(ip_of)"
   mark bootstrapped
 fi
 

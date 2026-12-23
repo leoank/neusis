@@ -83,7 +83,7 @@ jobs:
           done
 
   # The library is a repository of its own without this fleet (docs/cleanup-plan.md, 4.11): T0
-  # and T1 on the tree less fleet/ and the links into it. When the fleet has left, the jobs
+  # and T1 on the tree less fleet/. When the fleet has left, the jobs
   # above are this one.
   library-alone:
     name: T0, T1 the library alone
@@ -99,7 +99,7 @@ jobs:
           extra-conf: |
             access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
       - name: remove the fleet
-        run: git rm -rq fleet modules/secrets/anklab modules/secrets/bootstrap
+        run: git rm -rq fleet
       - name: T0 nix-unit
         run: nix run .#neusis-test
       - name: T1 instantiate checks for the Linux systems

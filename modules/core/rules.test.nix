@@ -101,13 +101,6 @@ in
           ++ lib.optionals (f == "cli/cli.nix") [
             "`nix run github:leoank/neusis#neusis`"
           ];
-        # Files installed as they are, whose text is part of the machines: phase 6 of the cleanup,
-        # which changes the programs, empties this list.
-        later = [
-          "hammerspoon/hammerspoon.nix"
-          "kanata/custom.kbd"
-          "proot-home/_files/launcher.sh"
-        ];
         isText =
           f:
           lib.any (e: lib.hasSuffix e f) [
@@ -120,7 +113,7 @@ in
             ".json"
           ];
         root = "${self}/modules/";
-        files = lib.filter (f: isText f && f != "core/rules.test.nix" && !(lib.elem f later)) (
+        files = lib.filter (f: isText f && f != "core/rules.test.nix") (
           map (f: lib.removePrefix root (toString f)) (lib.filesystem.listFilesRecursive "${self}/modules")
         );
         # replaceStrings, not a regex: some of the files are too long for one

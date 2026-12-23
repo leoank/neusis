@@ -1,7 +1,7 @@
 # flake8: noqa
 """Compare every system, home and package of two trees of a fleet's flake.
 
-    fleet-diff A B [--checks] [--only REGEX] [--expect FILE] [--allow-missing NAME]
+    neusis machine diff A B [--checks] [--only REGEX] [--expect FILE] [--allow-missing NAME]
 
 A and B are each a git revision, a directory holding an exported tree, or WORKTREE (the
 tracked files of the working tree as they are on disk, uncommitted edits included; with a
@@ -336,7 +336,7 @@ def read_expected(path):
 
 
 def main():
-    ap = argparse.ArgumentParser(prog="fleet-diff", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(prog="neusis machine diff", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("a")
     ap.add_argument("b")
     ap.add_argument("--checks", action="store_true", help="compare checks.<system>.* as well")

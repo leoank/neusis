@@ -16,7 +16,7 @@ let
 in
 {
   perSystem =
-    { pkgs, ... }:
+    { pkgs, config, ... }:
     let
       program = import ./_package.nix { inherit pkgs; };
     in
@@ -30,6 +30,7 @@ in
         program = "machine";
         name = "neusis-machine";
         description = "Install, bootstrap and deploy a neusis fleet's NixOS machines";
+        tools = [ config.packages.fleet-diff ];
       };
     };
 

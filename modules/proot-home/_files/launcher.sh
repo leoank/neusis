@@ -1,6 +1,6 @@
 #!/bin/bash
 # neusis proot home launcher for @host@ (ADR-0028), written here by home-manager's activation
-# (homeModules/proot-home.nix); edit it there, not here. It runs outside proot, so it is a
+# (neusis, modules/proot-home); edit it there, not here. It runs outside proot, so it is a
 # plain file, not a store link.
 #   launcher [zsh args]       a login zsh of this machine's home-manager home, inside proot
 #                             with the store bound to /nix and $HOME swapped for
@@ -97,7 +97,7 @@ extra-trusted-public-keys = $k"
 export NIX_CONFIG
 
 # Inside the home this already is the swap, so run directly: proot under proot stops at the first
-# fork in a ptrace stop (seen on lgspark1, 2026-12-08).
+# fork in a ptrace stop (seen 2026-12-08).
 if [ -n "$inside" ]; then
   swap() { "$@"; }
 else
@@ -152,7 +152,7 @@ services() {
   rm -f "$S/dinit.pid" "$S/dinit.dir" "$S/dinit.bin"
   [ -n "$DD" ] || return 0
   # fd 9 is a tick's lock: a dinit started by a tick would otherwise hold it for good, and every
-  # later tick would give up (lgspark1/4/5, 2026-12-09)
+  # later tick would give up (2026-12-09)
   setsid nohup "$P" "${b[@]}" "$DI/bin/dinit" -u -q -d "$DD" -p "$S/dinit.sock" -l "$S/log/dinit.log" \
     </dev/null >/dev/null 2>&1 9>&- &
   echo $! >"$S/dinit.pid"
@@ -180,7 +180,7 @@ update() {
 case ${1-} in
   daemon)
     # a builder for the fleet (neusis.proot-home.buildServer; EXP-20261209-ge7s2z,
-    # EXP-20261211-htkkp0): kumar's authorized_keys forces the fleet build key to
+    # EXP-20261211-htkkp0): the user's authorized_keys forces the fleet build key to
     # @stateDir@/bin/nix-daemon-build, which runs this. stdout is the protocol, so nothing else
     # may write to it. Trusted: the clients' daemons copy their own unsigned inputs.
     export NIX_CONFIG="$NIX_CONFIG

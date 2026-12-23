@@ -21,11 +21,12 @@ func newRootCmd() *cobra.Command {
   bootstrap  turn a fresh cloud instance into its host: push its pre-generated SSH host
              key, verify it, and switch to its configuration
   deploy     switch a host that is already bootstrapped
+  diff       what two versions of the fleet build differently: nothing, after a refactor
 
 Run from the fleet's repository. bootstrap and deploy need nix, ssh and nixos-rebuild on PATH;
 install and bootstrap also need age and a key that decrypts the files.`,
 	}
-	root.AddCommand(newInstallCmd(), newDecryptCmd(), newBootstrapCmd(), newDeployCmd())
+	root.AddCommand(newInstallCmd(), newDecryptCmd(), newBootstrapCmd(), newDeployCmd(), newDiffCmd())
 	return root
 }
 

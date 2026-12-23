@@ -19,8 +19,7 @@ in
       neusis.tailscale.admin = {
         enable = true;
         inherit profiles;
-        # a symlink to fleet/secrets/anklab until phase 6, so the programs do not change
-        secretsDir = "modules/secrets/anklab";
+        secretsDir = "fleet/secrets/anklab";
       };
 
       age.secrets = lib.listToAttrs (

@@ -23,10 +23,11 @@ func newBootstrapCmd() *cobra.Command {
 			return cloud.Run(cmd.Context(), opts)
 		},
 	}
-	cmd.Flags().StringVar(&opts.Stack, "stack", "oci-anklab", "terranix stack whose outputs hold the instance IP")
+	cmd.Flags().StringVar(&opts.Stack, "stack", "", "terranix stack whose outputs hold the instance IP (or give --ip)")
 	cmd.Flags().StringVar(&opts.IP, "ip", "", "instance IP (skips the stack output lookup)")
 	cmd.Flags().StringVar(&opts.FlakeDir, "flake", ".", "repository root (the flake)")
-	cmd.Flags().StringVarP(&opts.KeyPath, "key", "k", defaultMasterIdentity(), "master identity that decrypts modules/secrets/bootstrap/<host>")
+	cmd.Flags().StringVarP(&opts.KeyPath, "key", "k", defaultMasterIdentity(), "master identity that decrypts the host key")
+	cmd.Flags().StringVar(&opts.KeysDir, "host-keys", "secrets/bootstrap", "directory of the flake with <host>/etc/ssh/ssh_host_ed25519_key.age")
 	cmd.Flags().StringVar(&opts.SSHUser, "ssh-user", "root", "user on the fresh instance")
 	cmd.Flags().BoolVar(&opts.BuildHost, "build-on-target", false, "build the configuration on the instance instead of locally")
 	cmd.Flags().DurationVar(&timeout, "timeout", 10*time.Minute, "how long to wait for SSH")
