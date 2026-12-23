@@ -44,10 +44,8 @@ let
       # so canary is fine here; CI does not build these homes, each server builds its own.
       neusis.auto-update = {
         enable = true;
-        configName = "ank@${name}";
         branch = "deploy/canary";
         testingBranch = "testing-${name}";
-        signers = self.neusis.labs.cslab.signers;
       };
 
       age.secrets."${name}UserKey" = {

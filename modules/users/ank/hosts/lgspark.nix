@@ -147,7 +147,6 @@ let
           branch = "deploy/canary";
           # its own testing branch when that is on top of canary, as comin does (ADR-0031)
           testingBranch = "testing-${name}";
-          signers = self.neusis.labs.lmb.signers;
         };
       };
     };

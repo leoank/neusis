@@ -42,19 +42,7 @@
       {
         imports = [
           ./_common.nix
-          # agenix + neusis secrets (provides the remoteBuildKey the
-          # distributed-builds feature consumes).
-          self.neusis.features.agnostic.distributed-builds
-          # tailscale mesh: the agnostic tailscale module (nix-darwin's
-          # tailscaled + autoconnect) with anklab's profiles (cslab default,
-          # leoank switchable). Replaces the Tailscale app, which must not
-          # run beside it.
-          self.neusis.features.agnostic.anklab_mesh
           ./_homebrew.nix
-          # auto-updates: comin follows rogue's deploy group (canary),
-          # deploys signed heads only, and emails failures
-          # (docs/auto-update-spec.md).
-          self.neusis.features.agnostic.auto-update
         ];
         neusis.darwin-defaults.enable = true;
         neusis.remote-access.enable = true;
@@ -82,8 +70,6 @@
           # and on anklab-iroh, the iroh backend (users/ank/services/sandhi.nix)
           "anklab-iroh.internal"
         ];
-        age.secrets.autoUpdateNotify.rekeyFile = ../secrets/common/auto-update-notify.age;
-        neusis.auto-update.notify.environmentFile = config.age.secrets.autoUpdateNotify.path;
         # The system's programs that hold a grant run copies signed with
         # neusis-codesign-system, so the grants survive rebuilds (ADR-0022, ADR-0033,
         # docs/darwin-signing.md). The key is root-only; one job signs them all.

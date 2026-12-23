@@ -35,16 +35,6 @@
           # OCI hardware profile — the same one the base image boots with.
           self.nixosModules.oci-guest
           ./_common.nix
-          # agenix + neusis secrets (remoteBuildKey for distributed
-          # builds, the tailscale credentials via anklab_mesh).
-          self.neusis.features.agnostic.distributed-builds
-          # anklab's tailnets (cslab default, leoank switchable): the one ank's machines
-          # and their saarthi nodes use.
-          self.neusis.features.agnostic.anklab_mesh
-          # auto-updates: comin follows ghost001's deploy group (stable,
-          # a day behind rogue) and testing-ghost001, deploys signed heads
-          # only, and emails failures (docs/auto-update-guide.md).
-          self.neusis.features.agnostic.auto-update
         ];
 
         # What the fleet runs here. The saarthi hub, with a self-hosted ntfy, reachable over the
@@ -64,8 +54,6 @@
         # (EXP-20261211-kdyfte; UDP 40000 open in oci-anklab)
         rebelfleet.leoank-peer-relay.enable = true;
 
-        age.secrets.autoUpdateNotify.rekeyFile = ../secrets/common/auto-update-notify.age;
-        neusis.auto-update.notify.environmentFile = config.age.secrets.autoUpdateNotify.path;
 
         # Warn before a disk fills, through the same channels as deploy failures. /boot at
         # 60%: with one GRUB entry it holds one ~90 MB kernel (36%), and a switch to a new

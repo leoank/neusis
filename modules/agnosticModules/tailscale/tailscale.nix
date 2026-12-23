@@ -8,7 +8,8 @@
 # multiple daemons. For genuinely concurrent tailnets, see the future tsnet
 # application-proxy path (docs/history/tailmux-proxy-spec.md).
 #
-# Configure via `neusis.tailscale`:
+# A machine whose lab has `tailnets` only enables it: each is a profile, with its secrets.
+# Outside a lab, configure via `neusis.tailscale`:
 #
 #   imports = [ self.darwinModules.tailscale ];
 #   neusis.tailscale = {
@@ -42,7 +43,7 @@
 # bring-up; NixOS `services.tailscale` supplies the daemon + firewall and gets
 # a systemd oneshot (kept uniform with Darwin rather than using nixpkgs'
 # `authKeyFile` autoconnect, so the nickname / force-claim sequencing matches).
-{ ... }:
+{ self, ... }:
 let
   # OAuth helper scripts shipped next to this module (OS-agnostic curl/jq).
   forceClaimScript = ./force-claim.sh;
@@ -165,9 +166,9 @@ let
       ]
       ++ profile.extraUpFlags
       ++ lib.optionals (profile.hostName != null) [
-          "--hostname"
-          profile.hostName
-        ];
+        "--hostname"
+        profile.hostName
+      ];
     in
     pkgs.writeShellApplication {
       name = "neusis-ts-${name}";
@@ -236,6 +237,7 @@ in
     {
       config,
       _class,
+      options,
       lib,
       pkgs,
       ...
@@ -243,13 +245,23 @@ in
     let
       cfg = config.neusis.tailscale;
 
+      # The lab's tailnets, each a profile of its name, and their secrets, named after their
+      # files. A machine in no lab, or without agenix, declares its own profiles.
+      tailnets = if config.neusis.lab == null then { } else config.neusis.lab.tailnets;
+      secretName = file: lib.removeSuffix ".age" (baseNameOf file);
+      secretPath = file: config.age.secrets.${secretName file}.path;
+
       isDarwin = _class == "darwin";
       isLinux = _class == "nixos";
 
       scriptFor = name: profile: mkProfileScript pkgs lib cfg.package name profile;
-      defaultScript = mkProfileScript pkgs lib cfg.package cfg.defaultProfile cfg.profiles.${cfg.defaultProfile};
+      defaultScript =
+        mkProfileScript pkgs lib cfg.package cfg.defaultProfile
+          cfg.profiles.${cfg.defaultProfile};
     in
     {
+      imports = [ self.systemModules.context ];
+
       options.neusis.tailscale = {
         enable = lib.mkEnableOption "neusis-managed system tailscale (single active tailnet, switchable profiles)";
 
@@ -316,6 +328,38 @@ in
       };
 
       config = lib.mkMerge [
+        # The lab's tailnets: joined under the machine's own name, claimed if another device has
+        # it, with a key that does not expire.
+        (lib.mkIf cfg.enable (
+          {
+            neusis.tailscale.profiles = lib.mapAttrs (_: t: {
+              authKeyFile = secretPath t.authKeyFile;
+              hostName = config.networking.hostName;
+              forceHostName = true;
+              tailnetOrg = t.org;
+              clientIdFile = secretPath t.clientIdFile;
+              clientSecretFile = secretPath t.clientSecretFile;
+              disableKeyExpiry = true;
+              acceptRoutes = lib.mkDefault t.acceptRoutes;
+            }) tailnets;
+            neusis.tailscale.defaultProfile = lib.mkMerge (
+              lib.mapAttrsToList (name: t: lib.mkIf t.default (lib.mkDefault name)) tailnets
+            );
+          }
+          // lib.optionalAttrs (options ? age) {
+            age.secrets = lib.listToAttrs (
+              lib.concatMap (
+                t:
+                map (f: lib.nameValuePair (secretName f) { rekeyFile = f; }) [
+                  t.authKeyFile
+                  t.clientIdFile
+                  t.clientSecretFile
+                ]
+              ) (lib.attrValues tailnets)
+            );
+          }
+        ))
+
         # Cross-platform core (all keys exist on both). `services.tailscale`
         # exists on both platforms; its platform-only SUB-options are gated
         # deep (a value-level `optionalAttrs`, safe because the `services` key

@@ -22,8 +22,7 @@ modules/           the live flake (dendritic; one flake-parts module per file)
   homeModules/       home modules; an umbrella's tools are files that add to its module
   nix/ remote-access/ darwin-defaults/ homebrew/ metrics/ cloud/ mac-app-util/
                      capabilities laid out as all will be (ADR-0040): module and tests together
-  features/          what is left of features: the lab's wiring (agnostic/, until it becomes option
-                     defaults), the fleet's own modules (nixos/, rebelfleet.*) and flake plumbing
+  features/          the fleet's own modules (nixos/, rebelfleet.*) and flake plumbing (flake/)
   labs/              the labs: anklab, cslab, lmb — groups, tailnets, builders, secrets, and the
                      machines of which only homes are managed
   machines/          one file per host of anklab (rogue, ghost001, curiosity); `_`-prefixed = shared snippets
@@ -72,6 +71,10 @@ Conventions that matter:
   inert test holds that), imports the upstream module it sits on, and reaches
   packages, lib and other modules through the `self` and `inputs` of its file,
   never through module arguments (ADR-0048).
+- **A lab's wiring is option defaults**: a module reads `config.neusis.lab` and
+  `config.neusis.host` (core/context.nix, which it imports) for its defaults, so a machine
+  gets the lab's tailnets, builders, deploy branch and secrets by enabling the capability
+  (ADR-0045). No module names a lab.
 - **Machine files and home bundles only enable things and set data**: the builders
   import every module (ADR-0041). Imported by name, since they act on import:
   `secrets` (systems and homes), `oci-guest`, `mac-app-util`.

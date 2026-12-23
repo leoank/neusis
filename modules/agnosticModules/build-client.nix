@@ -1,7 +1,7 @@
 # Distributed builds — CONSUMER side (agnostic module).
 #
 # Part of `nixosModules.builds` and `darwinModules.builds`. Import it on any machine that should
-# offload builds, then configure via `neusis.builds.client`:
+# offload builds. In a lab with builders `neusis.builds.client.enable` is enough; outside one:
 #
 #   imports = [ self.darwinModules.builds ];
 #   neusis.builds.client = {
@@ -28,7 +28,7 @@
 # EXP-20261218-g76ptd), so they can be added and removed without a switch
 # (`neusis builders`). The first activation seeds it from `builders`, kept as
 # `/etc/nix/builders.default` for `neusis builders reset`; later switches leave it alone.
-{ ... }:
+{ self, ... }:
 {
   flake.systemModules.builds =
     {
@@ -39,10 +39,12 @@
     }:
     let
       cfg = config.neusis.builds.client;
+      lab = config.neusis.lab;
       host = config.networking.hostName;
       keep =
         b:
-        !(cfg.excludeLocalhost && b.hostName == host) && ((b.clients or null) == null || builtins.elem host b.clients);
+        !(cfg.excludeLocalhost && b.hostName == host)
+        && ((b.clients or null) == null || builtins.elem host b.clients);
       active = builtins.filter keep cfg.builders;
       machines = map (b: {
         inherit (b)
@@ -83,13 +85,15 @@
       '';
     in
     {
+      imports = [ self.systemModules.context ];
+
       options.neusis.builds.client = {
         enable = lib.mkEnableOption "nix distributed-builds consumer side";
 
         builders = lib.mkOption {
           type = lib.types.listOf lib.types.attrs;
-          default = [ ];
-          example = lib.literalExpression "config.neusis.lab.builders";
+          default = if lab == null then [ ] else lab.builders;
+          defaultText = lib.literalMD "the builders of the labs in the lab's `builds.from`";
           description = ''
             Builder specs to offer as `nix.buildMachines`. Each entry:
             `{ hostName; sshUser; systems; maxJobs; speedFactor;
@@ -101,7 +105,12 @@
 
         sshKey = lib.mkOption {
           type = lib.types.str;
-          default = "/etc/nix/remote-build-key";
+          default =
+            if lab != null && lab.builds.keyFile != null then
+              config.age.secrets.remoteBuildKey.path
+            else
+              "/etc/nix/remote-build-key";
+          defaultText = lib.literalMD "the lab's `builds.keyFile`, decrypted, else `/etc/nix/remote-build-key`";
           description = ''
             Default path to the private key used to reach builders. A
             builder entry may override it with its own `sshKey`.

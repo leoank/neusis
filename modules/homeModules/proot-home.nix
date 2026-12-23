@@ -12,7 +12,7 @@
 # activation writes them as plain files into <root> (bound back, so on the shared home).
 # Bootstrap on a new machine (docs/lmb/compute.md): build `config.neusis.proot-home.launcher`,
 # copy it to <root>/hosts/<host>/bin/launcher and run `launcher switch`.
-{ ... }:
+{ self, ... }:
 {
   flake.homeModules.proot-home =
     {
@@ -23,6 +23,12 @@
     }:
     let
       cfg = config.neusis.proot-home;
+      updates = import ../lib/_home-update-options.nix {
+        inherit lib;
+        inherit (config.neusis) lab;
+        cfg = cfg.autoUpdate;
+        prefix = "neusis.proot-home.autoUpdate";
+      };
       home = config.home.homeDirectory;
       q = lib.escapeShellArg;
       bindBack = map (p: "${home}/${p}") cfg.bindBack;
@@ -101,6 +107,8 @@
       dir = "${cfg.root}/hosts/${cfg.host}";
     in
     {
+      imports = [ self.homeModules.context ];
+
       options.neusis.proot-home = {
         enable = lib.mkEnableOption "this home behind a swapped $HOME in proot (ADR-0028)";
         host = lib.mkOption {
@@ -115,7 +123,7 @@
         };
         flake = lib.mkOption {
           type = lib.types.str;
-          default = "github:leoank/neusis";
+          inherit (updates.flake) default defaultText;
           description = "The flake `launcher switch` builds from when given none.";
         };
         root = lib.mkOption {
@@ -264,29 +272,7 @@
               top of `branch`'s, switch to it instead (ADR-0031). Signed the same way.
             '';
           };
-          url = lib.mkOption {
-            type = lib.types.str;
-            default = "https://github.com/leoank/neusis.git";
-            description = "The git remote `flake` comes from, for the branch's head and its signature.";
-          };
-          signers = lib.mkOption {
-            type = lib.types.listOf (
-              lib.types.submodule {
-                options = {
-                  principal = lib.mkOption {
-                    type = lib.types.str;
-                    description = "The committer email the key signs as.";
-                  };
-                  key = lib.mkOption {
-                    type = lib.types.str;
-                    description = "`<type> <base64>` of the ssh public key.";
-                  };
-                };
-              }
-            );
-            default = [ ];
-            description = "Who may sign a head the home switches to (`git verify-commit`, ssh keys).";
-          };
+          inherit (updates) url signers;
         };
         buildServer.enable = lib.mkEnableOption ''
           this machine as a nix builder for the fleet: activation writes
@@ -418,16 +404,16 @@
         # The launcher and the stub as plain files on the real home (bound back into the swap).
         home.activation.neusisProotHomeLauncher = lib.hm.dag.entryAfter [ "linkGeneration" ] (
           ''
-          run install -D -m 0755 ${cfg.launcher} ${q "${dir}/bin/launcher"}
-          run install -D -m 0644 ${pkgs.writeText "bashrc" cfg.stubText} ${q "${cfg.root}/bashrc"}
-        ''
-        + lib.optionalString cfg.buildServer.enable ''
-          run install -D -m 0755 ${pkgs.writeText "nix-daemon-build" ''
-            #!/bin/sh
-            # neusis: the fleet build key's forced command on ${cfg.host} (homeModules/proot-home.nix)
-            exec ${q "${dir}/bin/launcher"} daemon
-          ''} ${q "${cfg.stateDir}/bin/nix-daemon-build"}
-        ''
+            run install -D -m 0755 ${cfg.launcher} ${q "${dir}/bin/launcher"}
+            run install -D -m 0644 ${pkgs.writeText "bashrc" cfg.stubText} ${q "${cfg.root}/bashrc"}
+          ''
+          + lib.optionalString cfg.buildServer.enable ''
+            run install -D -m 0755 ${pkgs.writeText "nix-daemon-build" ''
+              #!/bin/sh
+              # neusis: the fleet build key's forced command on ${cfg.host} (homeModules/proot-home.nix)
+              exec ${q "${dir}/bin/launcher"} daemon
+            ''} ${q "${cfg.stateDir}/bin/nix-daemon-build"}
+          ''
         );
       };
     };

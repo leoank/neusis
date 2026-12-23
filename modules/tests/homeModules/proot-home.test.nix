@@ -19,6 +19,8 @@
           enable = true;
           host = "box1";
           configName = "alice@box1";
+          # in no lab, so where it updates from is said here
+          autoUpdate.url = "https://github.com/leoank/neusis.git";
           storeDir = "/ssd/alice/store";
           proot = "/ssd/alice/bin/proot";
           nix = "/ssd/alice/bin/nix";

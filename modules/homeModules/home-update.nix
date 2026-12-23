@@ -5,7 +5,7 @@
 # when that is on top of it, once an allowed signer signed it; the service then builds this
 # home's `homeConfigurations.<configName>` at that commit and activates it. A head is tried once,
 # a failed one again after an hour. With lingering, the timer runs without a login.
-{ ... }:
+{ self, ... }:
 {
   flake.homeModules.auto-update =
     {
@@ -42,22 +42,20 @@
       '';
     in
     {
+      imports = [ self.homeModules.context ];
+
       options.neusis.auto-update = {
         enable = lib.mkEnableOption "updating this standalone home from a deploy branch, like comin (ADR-0031)";
         configName = lib.mkOption {
           type = lib.types.str;
+          default =
+            if config.neusis.host != null then
+              "${config.home.username}@${config.neusis.host.name}"
+            else
+              throw "neusis.auto-update.configName: not set, and this home is on no machine of a lab";
+          defaultText = lib.literalMD "`<user>@<machine>`";
           example = "ank@oppy";
           description = "The flake's `homeConfigurations` entry to build and activate.";
-        };
-        flake = lib.mkOption {
-          type = lib.types.str;
-          default = "github:leoank/neusis";
-          description = "The flake to build from, given a revision as `<flake>/<rev>` (as `github:` takes one).";
-        };
-        url = lib.mkOption {
-          type = lib.types.str;
-          default = "https://github.com/leoank/neusis.git";
-          description = "The git remote `flake` comes from, for the branches' heads and their signatures.";
         };
         branch = lib.mkOption {
           type = lib.types.str;
@@ -72,23 +70,6 @@
             Also follow this branch, as comin follows its testing branch: when its head is on top
             of `branch`'s, switch to it instead. Signed the same way.
           '';
-        };
-        signers = lib.mkOption {
-          type = lib.types.listOf (
-            lib.types.submodule {
-              options = {
-                principal = lib.mkOption {
-                  type = lib.types.str;
-                  description = "The committer email the key signs as.";
-                };
-                key = lib.mkOption {
-                  type = lib.types.str;
-                  description = "`<type> <base64>` of the ssh public key.";
-                };
-              };
-            }
-          );
-          description = "Who may sign a head the home switches to (`git verify-commit`, ssh keys).";
         };
         interval = lib.mkOption {
           type = lib.types.str;
@@ -106,6 +87,12 @@
           defaultText = lib.literalExpression ''"''${config.xdg.stateHome}/neusis/home-update"'';
           description = "`update.seen`, the last head handled, and the commits it fetched.";
         };
+      }
+      // import ../lib/_home-update-options.nix {
+        inherit lib;
+        inherit (config.neusis) lab;
+        inherit cfg;
+        prefix = "neusis.auto-update";
       };
 
       config = lib.mkIf cfg.enable {

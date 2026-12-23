@@ -12,7 +12,7 @@
 # It creates a dedicated, nix-trusted build user whose authorized_keys
 # hold the shared build PUBLIC key. Self-contained — no registry or
 # flake-level data required, so it's reusable on its own.
-{ ... }:
+{ self, ... }:
 {
   flake.systemModules.builds =
     {
@@ -30,6 +30,8 @@
       isLinux = _class == "nixos";
     in
     {
+      imports = [ self.systemModules.context ];
+
       options.neusis.builds.server = {
         enable = lib.mkEnableOption "nix distributed-builds serving side (dedicated build user)";
 
@@ -51,7 +53,12 @@
 
         authorizedKeyFiles = lib.mkOption {
           type = lib.types.listOf lib.types.path;
-          default = [ ];
+          default =
+            let
+              lab = config.neusis.lab;
+            in
+            lib.optional (lab != null && lab.builds.publicKeyFile != null) lab.builds.publicKeyFile;
+          defaultText = lib.literalMD "the lab's `builds.publicKeyFile`";
           example = lib.literalExpression "[ ../secrets/common/remote-build.pub ]";
           description = "Public-key files added to the build user's authorized_keys.";
         };

@@ -29,6 +29,7 @@
           configName = "alice@box1";
           branch = "deploy/canary";
           testingBranch = "testing-box1";
+          url = "https://github.com/leoank/neusis.git";
           inherit signers;
         };
       };

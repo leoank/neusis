@@ -1,6 +1,23 @@
-# What ank's machines share: nix as neusis sets it, and the binary caches they fetch from.
+# What ank's machines share: nix as neusis sets it, the lab's builders, tailnets and update
+# branch, and the binary caches they fetch from.
 {
   neusis.nix.enable = true;
+
+  # Each builds for the others and offloads to them and the lab's builders. The list is edited
+  # at runtime with `neusis builders`, as the tailnets change under the builders.
+  neusis.builds.server.enable = true;
+  neusis.builds.client = {
+    enable = true;
+    runtimeFile = "/etc/nix/builders";
+  };
+
+  # anklab's tailnets, runxi first (labs/anklab.nix)
+  neusis.tailscale.enable = true;
+
+  # comin follows the machine's deploy group and `testing-<host>`, deploys signed heads only and
+  # emails failures (docs/auto-update-guide.md).
+  neusis.auto-update.enable = true;
+
   nix.settings = {
     substituters = [
       "https://cache.flox.dev"

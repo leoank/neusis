@@ -63,9 +63,6 @@ in
           inputs.anvesana.nixosModules.n1x
           inputs.anvesana.nixosModules.n1x-desktop
           ./_common.nix
-          self.neusis.features.agnostic.distributed-builds
-          self.neusis.features.agnostic.anklab_mesh
-          self.neusis.features.agnostic.auto-update
           inputs.bootvine.nixosModules.default
         ];
 
@@ -295,8 +292,6 @@ in
           passwordFile = config.age.secrets.lmbPassword.path;
           mountPoint = "/mnt/lmb/cephfs";
         };
-        age.secrets.autoUpdateNotify.rekeyFile = ../secrets/common/auto-update-notify.age;
-        neusis.auto-update.notify.environmentFile = config.age.secrets.autoUpdateNotify.path;
         # comin here also deploys heads signed on curiosity (pushed to testing-curiosity); added to
         # the lab's signers, which are all every other host trusts. CI promotes only heads the
         # lab's signers signed, so deploy/canary never moves to a commit signed here.

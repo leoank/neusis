@@ -481,12 +481,6 @@ let
             a capability's helpers live with it.
           '';
         };
-
-        features = mkOption {
-          type = types.lazyAttrsOf (types.lazyAttrsOf types.deferredModule);
-          default = { };
-          description = "What is left of config-only features, by platform.";
-        };
       };
     }
   );
