@@ -7,7 +7,7 @@ project: PRJ-0001
 status: active
 since: 51f7157aeada87740bb2f0bbd7b018997b074612
 until: null               # the commit it finished at: yajna phase done
-commits: [f4d3d437c83ec55ffc7fa302e47ff0e475c96495, f137175fda9534f14aec255db6927ff3b9d6bafe]
+commits: [f4d3d437c83ec55ffc7fa302e47ff0e475c96495, f137175fda9534f14aec255db6927ff3b9d6bafe, f3f3a6b5491dda4494fa11493f82ca243f2236e7, a4e6af131da877e2752ef72b81d7d8212f533177, 5f076e4ff21c49a315a340871cb5dd9ea3399708, 9e6402402d44e6b8a74b3da4e16bcc22a294cd29]
 created: 2026-12-23
 author: agent:claude-neusis-cleanup
 tags: []
@@ -21,7 +21,7 @@ Check: `fleet-diff --expect`, T0, T1, the scaffold test; on rogue, after Ank swi
 One item per piece of work, ticked when it lands; add items as the plan grows and keep the
 done ones. The project page's *Progress* lists this phase on one line.
 - [x] The dispatcher and the three Go programs
-- [ ] The shell programs as extensions; `update promote` with a gate per group and keys qualified by lab
+- [x] The shell programs as extensions; `update promote` with a gate per group and keys qualified by lab
 - [ ] `neusis access`
 - [ ] `neusis test`, with `--changed` and `--checks`; the heavy groups made lighter
 - [ ] doctor evaluates
@@ -78,4 +78,24 @@ link, and `home-manager-applications` and `-fonts`): not in the list above by na
   only the first on PATH runs. `neusis-ts` is one package without configuration, installed by
   both, which runs what each side links under `/etc/neusis/ts` and `~/.config/neusis/ts`.
   `neusis update` is the same case (`watch` in a home) and has no configuration of its own.
+
+Step 2, the rest: T0 500/500 on both systems, `vm-auto-update` and every `run-*` case pass, and
+each commit's `fleet-diff` against the one before finds nothing outside the list.
+- `neusis update` is installed by what updates itself. The option `neusis.auto-update.watch` for
+  homes is gone: a machine that comin updates has the command, elsewhere nothing was to watch.
+- `run-neusis-extensions` installs the extensions together and fails when one does not answer
+  the listing. `neusis smb` is made from a machine's shares and is not in it.
+- Otherwise than the plan's "a gate per group from its `ci`": a leading group also waits for the
+  builds of the groups that trail it. By the plan's words `canary` would move without
+  ghost001's build, and `stable` follows what `canary` ran.
+- Dry run on a clone of origin with main at 51f7157: `anklab/canary` would move once rogue is
+  built, held without it, `anklab/stable` waits; both members evaluate as enrolled.
+- Not run: the workflows themselves. That a called workflow's outputs reach the caller when one
+  of its jobs failed is GitHub's word, not tried; without them `tests` is not `true`, and every
+  group holds.
+
+For Ank before the merge:
+- `stable` waits one more soak (a day) after the first promotion, once.
+- Issue 100, "auto-update: canary held", is under the old name: no later run closes it. Close it by hand.
+- `DEPLOY_HOLD` takes `<lab>/<group>` (it is not set today).
 
