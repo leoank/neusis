@@ -1,0 +1,50 @@
+# The flake's inputs, and what every other file under modules/ is imported into.
+#
+# flake.nix is generated from `flake-file.inputs`, declared here or in any other module, by
+# `nix run .#write-flake`. New files are picked up without being listed, once git knows them.
+{ inputs, ... }:
+{
+  imports = [
+    inputs.flake-file.flakeModules.dendritic
+    # `flake.neusis.{users,labs,modules}`, and the configurations and checks built from them
+    inputs.neusis.flakeModules.default
+    # the tests beside the modules, run by `neusis test`
+    inputs.neusis.flakeModules.testing
+  ];
+
+  # The pins this fleet owns. Everything else neusis's modules need, it brings with it.
+  flake-file.inputs = {
+{{- if .IncludeDarwin }}
+    darwin = {
+      url = {{ .DarwinRef | nixStr }};
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+{{- end }}
+    flake-file.url = "github:denful/flake-file";
+    flake-parts = {
+      url = "github:hercules-ci/flake-parts";
+      inputs.nixpkgs-lib.follows = "nixpkgs";
+    };
+    home-manager = {
+      url = {{ .HMRef | nixStr }};
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    import-tree.url = "github:vic/import-tree";
+    # neusis on this fleet's pins, so that what is tested there runs on the same packages here
+    neusis = {
+      url = {{ .NeusisRef | nixStr }};
+      inputs = {
+{{- if .IncludeDarwin }}
+        darwin.follows = "darwin";
+{{- end }}
+        home-manager.follows = "home-manager";
+        nixpkgs.follows = "nixpkgs";
+      };
+    };
+    nixpkgs.url = {{ .NixpkgsRef | nixStr }};
+  };
+
+  flake-file.outputs = ''
+    inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules)
+  '';
+}

@@ -1,9 +1,10 @@
 package main
 
 import (
+	"bytes"
 	"fmt"
 	"os"
-	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/charmbracelet/huh"
@@ -20,15 +21,14 @@ import (
 func newAddCmd() *cobra.Command {
 	add := &cobra.Command{
 		Use:   "add",
-		Short: "Add a machine, user, registry, module, package, or feature to the current repository",
+		Short: "Add a machine, user, lab, module, package or secrets to the current repository",
 	}
 	add.AddCommand(
 		newAddMachineCmd(),
 		newAddUserCmd(),
-		newAddRegistryCmd(),
+		newAddLabCmd(),
 		newAddModuleCmd(),
 		newAddPackageCmd(),
-		newAddFeatureCmd(),
 		newAddSecretsCmd(),
 	)
 	return add
@@ -52,6 +52,24 @@ func openRepo(force bool) (*scaffold.Writer, string, error) {
 	return w, root, nil
 }
 
+// labOf is the lab that a machine or user goes into: the one named, or the only one there is.
+func labOf(root, named string) (string, error) {
+	labs := gen.Labs(root)
+	if named == "" && len(labs) == 1 {
+		return labs[0], nil
+	}
+	if slices.Contains(labs, named) {
+		return named, nil
+	}
+	if len(labs) == 0 {
+		return "", fmt.Errorf("the repository has no lab (no directory in modules/labs); run `neusis repo add lab <name>`")
+	}
+	if named == "" {
+		return "", fmt.Errorf("--lab is needed: one of %s", strings.Join(labs, ", "))
+	}
+	return "", fmt.Errorf("no lab %q; there are: %s", named, strings.Join(labs, ", "))
+}
+
 func finish(cmd *cobra.Command, w *scaffold.Writer, root string) {
 	out := cmd.OutOrStdout()
 	reportWritten(out, w)
@@ -65,7 +83,6 @@ func finish(cmd *cobra.Command, w *scaffold.Writer, root string) {
 func newAddMachineCmd() *cobra.Command {
 	var (
 		system      string
-		hostname    string
 		pubkey      string
 		primaryUser string
 		lab         string
@@ -74,7 +91,7 @@ func newAddMachineCmd() *cobra.Command {
 	)
 	cmd := &cobra.Command{
 		Use:   "machine [name]",
-		Short: "Add a host to the fleet",
+		Short: "Add a machine to a lab",
 		Args:  cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			w, root, err := openRepo(force)
@@ -85,19 +102,19 @@ func newAddMachineCmd() *cobra.Command {
 				System:       system,
 				HostPubkey:   pubkey,
 				PrimaryUser:  primaryUser,
-				Lab:          lab,
-				StateVersion: wizard.DefaultStateVersion,
-				Secrets:      secretsEnabled(root),
+				StateVersion: wizard.StateVersion(),
 			}
 			if len(args) == 1 {
 				m.Name = args[0]
-				m.Hostname = args[0]
 			}
-			if m.Lab == "" {
-				m.Lab = wizard.DefaultLab
+			if m.Lab, err = labOf(root, lab); err != nil {
+				return err
 			}
 			if !yes && isTTY() {
 				if err := runMachineForm(&m); err != nil {
+					return err
+				}
+				if m.Lab, err = labOf(root, m.Lab); err != nil {
 					return err
 				}
 			}
@@ -108,7 +125,7 @@ func newAddMachineCmd() *cobra.Command {
 			if err := gen.Machine(w, m); err != nil {
 				return err
 			}
-			fmt.Fprintf(cmd.OutOrStdout(), "Added machine %q to machine registry %q:\n", m.Name, m.Lab)
+			fmt.Fprintf(cmd.OutOrStdout(), "Added machine %q to lab %q:\n", m.Name, m.Lab)
 			finish(cmd, w, root)
 			if m.IsDarwin() && !hasDarwinInput(root) {
 				warnMissingDarwinInput(cmd, root)
@@ -118,11 +135,9 @@ func newAddMachineCmd() *cobra.Command {
 	}
 	f := cmd.Flags()
 	f.StringVar(&system, "system", "", "target system (e.g. x86_64-linux, aarch64-darwin)")
-	f.StringVar(&hostname, "hostname", "", "hostname (default: name)")
 	f.StringVar(&pubkey, "host-pubkey", "", "SSH host public key")
 	f.StringVar(&primaryUser, "primary-user", "", "primary user (darwin)")
-	f.StringVar(&lab, "registry", "", "machine registry to join (default: home)")
-	f.StringVar(&lab, "lab", "", "alias for --registry")
+	f.StringVar(&lab, "lab", "", "the lab it belongs to (default: the only one)")
 	f.BoolVar(&force, "force", false, "overwrite an existing file")
 	f.BoolVar(&yes, "yes", false, "non-interactive: use flags and defaults")
 	return cmd
@@ -153,9 +168,6 @@ func runMachineForm(m *tmpl.Machine) error {
 	if m.System == "" {
 		m.System = wizard.Systems[0].System
 	}
-	if m.Lab == "" {
-		m.Lab = wizard.DefaultRegistry
-	}
 	sysOpts := make([]huh.Option[string], 0, len(wizard.Systems))
 	for _, s := range wizard.Systems {
 		sysOpts = append(sysOpts, huh.NewOption(s.Label, s.System))
@@ -164,7 +176,7 @@ func runMachineForm(m *tmpl.Machine) error {
 		huh.NewGroup(
 			huh.NewInput().
 				Title("Machine name").
-				Description("Attribute key and hostname (e.g. oppy).").
+				Description("Also its hostname (e.g. laptop).").
 				Value(&m.Name).
 				Validate(wizard.ValidateIdent),
 			huh.NewSelect[string]().
@@ -173,8 +185,8 @@ func runMachineForm(m *tmpl.Machine) error {
 				Options(sysOpts...).
 				Value(&m.System),
 			huh.NewInput().
-				Title("Machine registry").
-				Description("Machine registry this host joins (e.g. home, work).").
+				Title("Lab").
+				Description("The lab it belongs to.").
 				Value(&m.Lab).
 				Validate(wizard.ValidateIdent),
 			huh.NewInput().
@@ -190,13 +202,13 @@ func runMachineForm(m *tmpl.Machine) error {
 	return form.Run()
 }
 
+// placeholderKey is well formed, so a fleet evaluates before its machines are there; `neusis repo
+// doctor` tells it from a real one.
+const placeholderKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+
 func normalizeMachine(m *tmpl.Machine) {
-	if m.Hostname == "" {
-		m.Hostname = m.Name
-	}
-	m.Platform = wizard.PlatformOf(m.System)
 	if m.HostPubkey == "" {
-		m.HostPubkey = "REPLACE-ME ssh-ed25519 AAAA..."
+		m.HostPubkey = placeholderKey
 	}
 }
 
@@ -235,24 +247,26 @@ func newAddUserCmd() *cobra.Command {
 				FullName: fullName,
 				Shell:    shell,
 				Role:     role,
-				Lab:      lab,
 			}
 			if len(args) == 1 {
 				u.Name = args[0]
 				u.Username = args[0]
 			}
 			if u.Shell == "" {
-				u.Shell = "zsh"
+				u.Shell = "bash"
 			}
 			if u.Role == "" {
 				u.Role = "admin"
 			}
-			if u.Lab == "" {
-				u.Lab = wizard.DefaultLab
+			if u.Lab, err = labOf(root, lab); err != nil {
+				return err
 			}
 			interactive := !yes && isTTY()
 			if interactive {
 				if err := runUserForm(w, &u); err != nil {
+					return err
+				}
+				if u.Lab, err = labOf(root, u.Lab); err != nil {
 					return err
 				}
 			} else if keyPath != "" {
@@ -267,17 +281,16 @@ func newAddUserCmd() *cobra.Command {
 			if err := gen.User(w, u); err != nil {
 				return err
 			}
-			fmt.Fprintf(cmd.OutOrStdout(), "Added user %q (%s) to user registry %q:\n", u.Name, u.Role, u.Lab)
+			fmt.Fprintf(cmd.OutOrStdout(), "Added user %q, %s in lab %q:\n", u.Name, u.Role, u.Lab)
 			finish(cmd, w, root)
 			return nil
 		},
 	}
 	f := cmd.Flags()
 	f.StringVar(&fullName, "full-name", "", "human-readable full name")
-	f.StringVar(&shell, "shell", "", "login shell (default: zsh)")
-	f.StringVar(&role, "role", "", "admin|regular|guest|locked (default: admin)")
-	f.StringVar(&lab, "registry", "", "user registry to join (default: home)")
-	f.StringVar(&lab, "lab", "", "alias for --registry")
+	f.StringVar(&shell, "shell", "", "login shell (default: bash)")
+	f.StringVar(&role, "role", "", "their role in the lab: admin, member, or one you wrote (default: admin)")
+	f.StringVar(&lab, "lab", "", "the lab they have the role in (default: the only one)")
 	f.StringVar(&keyPath, "ssh-key", "", "path to a public SSH key to copy in")
 	f.BoolVar(&force, "force", false, "overwrite an existing file")
 	f.BoolVar(&yes, "yes", false, "non-interactive: use flags and defaults")
@@ -285,9 +298,6 @@ func newAddUserCmd() *cobra.Command {
 }
 
 func runUserForm(w *scaffold.Writer, u *tmpl.User) error {
-	if u.Lab == "" {
-		u.Lab = wizard.DefaultRegistry
-	}
 	roleOpts := make([]huh.Option[string], 0, len(wizard.Roles))
 	for _, r := range wizard.Roles {
 		roleOpts = append(roleOpts, huh.NewOption(r.Role+" — "+r.Help, r.Role))
@@ -310,17 +320,17 @@ func runUserForm(w *scaffold.Writer, u *tmpl.User) error {
 				Value(&u.Shell),
 			huh.NewSelect[string]().
 				Title("Role").
-				Description("Determines privileges and which registry list the user joins.").
+				Description("What they may do on the lab's machines (`access.roles`).").
 				Options(roleOpts...).
 				Value(&u.Role),
 			huh.NewInput().
-				Title("User registry").
-				Description("User registry this person joins (e.g. home, work).").
+				Title("Lab").
+				Description("Where they have the role.").
 				Value(&u.Lab).
 				Validate(wizard.ValidateIdent),
 			huh.NewInput().
 				Title("Public SSH key path").
-				Description(schema.HelpOr("user", "sshKeys", "Public SSH key files authorized for this user.")+" Copied into modules/users/keys/; blank to add later.").
+				Description(schema.HelpOr("user", "sshKeys", "Public SSH key files authorized for this user.")+" Copied beside the user's file; blank to add later.").
 				Value(&keyPath),
 		),
 	)
@@ -338,15 +348,16 @@ func copyUserKey(w *scaffold.Writer, u *tmpl.User, keyPath string) error {
 	if err != nil {
 		return fmt.Errorf("read ssh key: %w", err)
 	}
-	name := u.Name
-	if name == "" {
-		name = "user"
+	if err := wizard.ValidateIdent(u.Name); err != nil {
+		return fmt.Errorf("user name: %w", err)
 	}
-	rel := filepath.Join("modules", "users", "keys", name+".pub")
-	if err := w.WriteFile(rel, data); err != nil {
+	if bytes.Contains(data, []byte("PRIVATE KEY")) {
+		return fmt.Errorf("%s is a private key; give the public one (%s.pub)", keyPath, keyPath)
+	}
+	if err := w.WriteFile(gen.UserDir(u.Name)+"/"+u.Name+".pub", data); err != nil {
 		return err
 	}
-	u.KeyFile = "./keys/" + name + ".pub"
+	u.KeyFile = "./" + u.Name + ".pub"
 	return nil
 }
 
@@ -359,46 +370,42 @@ func normalizeUser(u *tmpl.User) {
 	}
 }
 
-// ---- add registry ----
+// ---- add lab ----
 
-func newAddRegistryCmd() *cobra.Command {
-	var (
-		force bool
-		yes   bool
-	)
+func newAddLabCmd() *cobra.Command {
+	var force, yes bool
 	cmd := &cobra.Command{
-		Use:     "registry [name]",
-		Aliases: []string{"lab"},
-		Short:   "Add a registry (machine, user, and builders registries)",
-		Args:    cobra.MaximumNArgs(1),
+		Use:   "lab [name]",
+		Short: "Add a lab: machines, and what they share",
+		Args:  cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			w, root, err := openRepo(force)
 			if err != nil {
 				return err
 			}
-			reg := tmpl.Registry{}
+			l := tmpl.Lab{StateVersion: wizard.StateVersion()}
 			if len(args) == 1 {
-				reg.Name = args[0]
+				l.Name = args[0]
 			}
-			if reg.Name == "" && !yes && isTTY() {
+			if l.Name == "" && !yes && isTTY() {
 				form := huh.NewForm(huh.NewGroup(
 					huh.NewInput().
-						Title("Registry name").
-						Description("Creates machine, user, and builders registries under modules/registry/ (e.g. home, work).").
-						Value(&reg.Name).
+						Title("Lab name").
+						Description("e.g. home, work").
+						Value(&l.Name).
 						Validate(wizard.ValidateIdent),
 				))
 				if err := form.Run(); err != nil {
 					return err
 				}
 			}
-			if err := wizard.ValidateIdent(reg.Name); err != nil {
-				return fmt.Errorf("registry name: %w", err)
+			if err := wizard.ValidateIdent(l.Name); err != nil {
+				return fmt.Errorf("lab name: %w", err)
 			}
-			if err := gen.Registry(w, reg); err != nil {
+			if err := gen.Lab(w, l); err != nil {
 				return err
 			}
-			fmt.Fprintf(cmd.OutOrStdout(), "Added registry %q (machine, user, builders):\n", reg.Name)
+			fmt.Fprintf(cmd.OutOrStdout(), "Added lab %q:\n", l.Name)
 			finish(cmd, w, root)
 			return nil
 		},
@@ -420,12 +427,8 @@ func newAddSecretsCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "secrets [name]",
 		Short: "Set up agenix-rekey secrets, or scaffold a named secret",
-		Long: `Ensure the repo's agenix-rekey secrets infrastructure exists
-(secrets/ tree + master identity), then, if a secret name is given,
-print the operator workflow to create and wire it.
-
-The first run bootstraps: it records your master identity and, going
-forward, machines added with 'neusis repo add machine' are wired to it.`,
+		Long: `Set up agenix-rekey, once: whose key decrypts the secrets, and where each lab
+keeps them. With a name, say how to add a secret of that name.`,
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			w, root, err := openRepo(force)
@@ -434,7 +437,7 @@ forward, machines added with 'neusis repo add machine' are wired to it.`,
 			}
 			out := cmd.OutOrStdout()
 
-			if !secretsEnabled(root) {
+			if !gen.HasSecrets(root) {
 				id := tmpl.MasterIdentity{IdentityPath: masterID, Pubkey: masterPub}
 				if !yes && isTTY() {
 					if err := runMasterIdentityForm(&id); err != nil {
@@ -442,18 +445,16 @@ forward, machines added with 'neusis repo add machine' are wired to it.`,
 					}
 				}
 				if id.IdentityPath == "" || id.Pubkey == "" {
-					return fmt.Errorf("no secrets infrastructure yet; provide --master-identity and --master-pubkey (or run interactively)")
+					return fmt.Errorf("secrets are not set up yet; provide --master-identity and --master-pubkey (or run interactively)")
 				}
-				if err := gen.MasterIdentities(w, id); err != nil {
+				if err := gen.Secrets(w, id); err != nil {
 					return err
 				}
-				fmt.Fprintln(out, "Bootstrapped secrets infrastructure:")
+				fmt.Fprintln(out, "Set up secrets:")
 				finish(cmd, w, root)
-				fmt.Fprintln(out, "\nMachines added from now on will be wired to this identity.")
-				fmt.Fprintln(out, "Re-run `neusis repo add machine` for existing hosts, or add the")
-				fmt.Fprintln(out, "neusis.services.secrets block to them by hand.")
+				fmt.Fprintln(out, "\nEvery lab has them now, and labs added later will. `agenix` is in `nix develop`.")
 			} else {
-				fmt.Fprintln(out, "Secrets infrastructure already present (secrets/master-identities.nix).")
+				fmt.Fprintln(out, "Secrets are set up already (secrets/master-identities.nix).")
 			}
 
 			if len(args) == 1 {
@@ -470,18 +471,17 @@ forward, machines added with 'neusis repo add machine' are wired to it.`,
 	return cmd
 }
 
-// printSecretWorkflow explains how to create and wire one named secret.
-// Per-machine `age.secrets.<name>` wiring is a system-level option that
-// lives inside a host's module, so the CLI points at the operator steps
-// rather than editing machine files.
+// printSecretWorkflow says how to add one secret. Which machine or home has it is written in that
+// machine's or user's own file, so it is not done here.
 func printSecretWorkflow(cmd *cobra.Command, name string) {
-	out := cmd.OutOrStdout()
-	fmt.Fprintf(out, "\nTo add the secret %q:\n", name)
-	fmt.Fprintf(out, "  1. Create + encrypt it:   agenix edit secrets/common/%s.age\n", name)
-	fmt.Fprintf(out, "  2. Wire it into a host's module (modules/machines/<host>.nix):\n")
-	fmt.Fprintf(out, "       age.secrets.%s.rekeyFile = ../../secrets/common/%s.age;\n", name, name)
-	fmt.Fprintln(out, "  3. Rekey for every host:  agenix rekey")
-	fmt.Fprintln(out, "  4. git add secrets/ && commit")
+	fmt.Fprintf(cmd.OutOrStdout(), `
+To add the secret %[1]q:
+  1. write it:                    agenix edit secrets/%[1]s.age
+  2. in a machine's module:       age.secrets.%[1]s.rekeyFile = <path to>/secrets/%[1]s.age;
+     the program that needs it reads the file config.age.secrets.%[1]s.path
+  3. encrypt it for the machine:  agenix rekey
+  4. commit secrets/
+`, name)
 }
 
 // ---- add module ----
@@ -495,7 +495,7 @@ func newAddModuleCmd() *cobra.Command {
 	)
 	cmd := &cobra.Command{
 		Use:   "module [name]",
-		Short: "Add a reusable module (agnostic, home, nixos, darwin)",
+		Short: "Add a module of the fleet's own, with its test (system, nixos, darwin, home)",
 		Args:  cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			w, root, err := openRepo(force)
@@ -510,7 +510,7 @@ func newAddModuleCmd() *cobra.Command {
 				m.Name = args[0]
 			}
 			if m.Type == "" {
-				m.Type = "agnostic"
+				m.Type = "system"
 			}
 			interactive := !yes && isTTY()
 			if interactive {
@@ -531,8 +531,7 @@ func newAddModuleCmd() *cobra.Command {
 		},
 	}
 	f := cmd.Flags()
-	f.StringVarP(&modType, "type", "t", "agnostic", "module type: agnostic, home, nixos, darwin")
-	f.StringVar(&modType, "kind", "agnostic", "alias for --type")
+	f.StringVarP(&modType, "type", "t", "system", "module type: system (NixOS and nix-darwin), nixos, darwin, home")
 	f.StringVarP(&description, "description", "d", "", "description for options documentation")
 	f.BoolVar(&force, "force", false, "overwrite an existing file")
 	f.BoolVar(&yes, "yes", false, "non-interactive: use flags and defaults")
@@ -541,10 +540,10 @@ func newAddModuleCmd() *cobra.Command {
 
 func runModuleForm(m *tmpl.Module) error {
 	typeOpts := []huh.Option[string]{
-		huh.NewOption("agnostic — Cross-platform system module (NixOS + Darwin)", "agnostic"),
-		huh.NewOption("home — Home-manager module (user configuration)", "home"),
-		huh.NewOption("nixos — NixOS-only system module", "nixos"),
-		huh.NewOption("darwin — nix-darwin-only system module", "darwin"),
+		huh.NewOption("system — NixOS and nix-darwin alike", "system"),
+		huh.NewOption("home — home-manager", "home"),
+		huh.NewOption("nixos — NixOS only", "nixos"),
+		huh.NewOption("darwin — nix-darwin only", "darwin"),
 	}
 	form := huh.NewForm(
 		huh.NewGroup(
@@ -576,7 +575,7 @@ func normalizeModuleType(t string) string {
 	case "darwin", "nix-darwin":
 		return "darwin"
 	default:
-		return "agnostic"
+		return strings.ToLower(strings.TrimSpace(t))
 	}
 }
 
@@ -585,10 +584,10 @@ func validateModule(m tmpl.Module) error {
 		return fmt.Errorf("module name: %w", err)
 	}
 	switch m.Type {
-	case "agnostic", "home", "nixos", "darwin":
+	case "system", "home", "nixos", "darwin":
 		return nil
 	default:
-		return fmt.Errorf("invalid module type %q; must be agnostic, home, nixos, or darwin", m.Type)
+		return fmt.Errorf("invalid module type %q; it is system, nixos, darwin or home", m.Type)
 	}
 }
 
@@ -654,115 +653,4 @@ func runPackageForm(p *tmpl.Package) error {
 		),
 	)
 	return form.Run()
-}
-
-// ---- add feature ----
-
-func newAddFeatureCmd() *cobra.Command {
-	var (
-		featType    string
-		description string
-		force       bool
-		yes         bool
-	)
-	cmd := &cobra.Command{
-		Use:   "feature [name]",
-		Short: "Add an opt-in feature bundle (agnostic, darwin, nixos, hm, flake)",
-		Args:  cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			w, root, err := openRepo(force)
-			if err != nil {
-				return err
-			}
-			f := tmpl.Feature{
-				Type:        featType,
-				Description: description,
-			}
-			if len(args) == 1 {
-				f.Name = args[0]
-			}
-			if f.Type == "" {
-				f.Type = "agnostic"
-			}
-			interactive := !yes && isTTY()
-			if interactive {
-				if err := runFeatureForm(&f); err != nil {
-					return err
-				}
-			}
-			f.Type = normalizeFeatureType(f.Type)
-			if err := validateFeature(f); err != nil {
-				return err
-			}
-			if err := gen.Feature(w, f); err != nil {
-				return err
-			}
-			fmt.Fprintf(cmd.OutOrStdout(), "Added %s feature %q:\n", f.Type, f.Name)
-			finish(cmd, w, root)
-			return nil
-		},
-	}
-	flags := cmd.Flags()
-	flags.StringVarP(&featType, "type", "t", "agnostic", "feature type: agnostic, darwin, nixos, hm, flake")
-	flags.StringVar(&featType, "kind", "agnostic", "alias for --type")
-	flags.StringVarP(&description, "description", "d", "", "feature description")
-	flags.BoolVar(&force, "force", false, "overwrite an existing file")
-	flags.BoolVar(&yes, "yes", false, "non-interactive: use flags and defaults")
-	return cmd
-}
-
-func runFeatureForm(f *tmpl.Feature) error {
-	typeOpts := []huh.Option[string]{
-		huh.NewOption("agnostic — Cross-platform settings bundle (NixOS + Darwin)", "agnostic"),
-		huh.NewOption("darwin — nix-darwin settings bundle", "darwin"),
-		huh.NewOption("nixos — NixOS settings bundle", "nixos"),
-		huh.NewOption("hm — Home-manager user settings bundle", "hm"),
-		huh.NewOption("flake — Flake-level wiring (devShells, inputs, checks)", "flake"),
-	}
-	form := huh.NewForm(
-		huh.NewGroup(
-			huh.NewInput().
-				Title("Feature name").
-				Description("Identifier for the feature bundle (e.g. dev-tools, theme).").
-				Value(&f.Name).
-				Validate(wizard.ValidateIdent),
-			huh.NewSelect[string]().
-				Title("Feature type").
-				Description("Target category for this opt-in bundle.").
-				Options(typeOpts...).
-				Value(&f.Type),
-			huh.NewInput().
-				Title("Description").
-				Description("Short summary of this feature bundle (optional).").
-				Value(&f.Description),
-		),
-	)
-	return form.Run()
-}
-
-func normalizeFeatureType(t string) string {
-	switch strings.ToLower(strings.TrimSpace(t)) {
-	case "home", "hm", "homemanager", "home-manager":
-		return "hm"
-	case "darwin", "nix-darwin":
-		return "darwin"
-	case "nixos":
-		return "nixos"
-	case "flake", "flake-parts":
-		return "flake"
-	default:
-		return "agnostic"
-	}
-}
-
-func validateFeature(f tmpl.Feature) error {
-	if err := wizard.ValidateIdent(f.Name); err != nil {
-		return fmt.Errorf("feature name: %w", err)
-	}
-	switch f.Type {
-	case "agnostic", "darwin", "nixos", "hm", "flake":
-		return nil
-	default:
-		return fmt.Errorf("invalid feature type %q; must be agnostic, darwin, nixos, hm, or flake", f.Type)
-	}
 }

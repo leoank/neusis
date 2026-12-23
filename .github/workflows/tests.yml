@@ -126,6 +126,26 @@ jobs:
       - name: evaluate it on this commit's library and run its tests
         run: .github/scripts/example.sh minimal
 
+  scaffold:
+    name: What neusis repo writes (${{ matrix.style }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        style: [dendritic, plain]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: DeterminateSystems/nix-installer-action@v23
+        with:
+          determinate: false
+          diagnostic-endpoint: ""
+          extra-conf: |
+            access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
+      - name: scaffold a fleet with every add, evaluate it and run its tests
+        run: .github/scripts/scaffold.sh ${{ matrix.style }}
+
   darwin:
     name: Darwin runner — T0, T1, T2 packages
     runs-on: macos-latest

@@ -4,7 +4,12 @@
 #
 # Also `nix run github:leoank/neusis#neusis`, and `neusis-machine`, the operator's extension, for
 # a fleet repository's dev shell.
-{ self, lib, ... }:
+{
+  self,
+  lib,
+  flake-parts-lib,
+  ...
+}:
 let
   options.neusis.cli.enable = lib.mkEnableOption "`neusis`, which runs the commands this machine's capabilities install";
   core = pkgs: self.packages.${pkgs.stdenv.hostPlatform.system}.neusis;
@@ -27,6 +32,11 @@ in
         description = "Install, bootstrap and deploy a neusis fleet's NixOS machines";
       };
     };
+
+  # What the wizard says of an option, from the schema itself: `cli/internal/schema`.
+  flake.neusis.lib.cli.schema = import ../../cli/internal/schema/extract.nix {
+    inherit lib flake-parts-lib;
+  };
 
   flake.systemModules.cli =
     { config, pkgs, ... }:

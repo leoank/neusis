@@ -4,7 +4,7 @@ import "testing"
 
 func TestSnapshotLoaded(t *testing.T) {
 	cases := []struct{ cat, field, want string }{
-		{"machine", "system", "architecture"},
+		{"machine", "system", "nix-darwin"},
 		{"machine", "hostPubkey", "host public key"},
 		{"user", "shell", "shell"},
 		{"user", "username", "username"},

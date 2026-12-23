@@ -1,0 +1,9 @@
+# Whose keys decrypt this fleet's secrets, to edit them and to encrypt them again for each
+# machine. `identity` is a string, so the private key is read on your machine when it is needed
+# and never copied into the Nix store.
+[
+  {
+    identity = {{ .IdentityPath | nixStr }};
+    pubkey = {{ .Pubkey | nixStr }};
+  }
+]

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/charmbracelet/huh"
 	"github.com/leoank/neusis/cli/internal/gen"
@@ -35,9 +36,8 @@ func newInitCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "init [dir]",
 		Short: "Create a new neusis fleet repository",
-		Long: `Scaffold a minimal neusis fleet repository: a flake that imports
-neusis as a library plus modules/ holding your machines, users, and
-registries (machines, users, builders).
+		Long: `Scaffold a fleet's repository: a flake that imports neusis, with a first lab
+under modules/ to add machines and users to.
 
 Run with no flags to be guided interactively, or pass flags (with
 --yes) to script it.`,
@@ -61,7 +61,7 @@ Run with no flags to be guided interactively, or pass flags (with
 				style = wizard.DefaultStyle
 			}
 			if lab == "" {
-				lab = wizard.DefaultRegistry
+				lab = wizard.DefaultLab
 			}
 
 			repo := tmpl.Repo{
@@ -72,23 +72,28 @@ Run with no flags to be guided interactively, or pass flags (with
 				HMRef:         hmRef,
 				DarwinRef:     darwinRef,
 				IncludeDarwin: withDarwin,
-				Secrets:       secretsFlag,
 			}
 			id := tmpl.MasterIdentity{IdentityPath: masterID, Pubkey: masterPub}
 
 			var addMachine, addUser bool
 			interactive := !yes && isTTY()
 			if interactive {
-				if err := runInitForm(&repo, &lab, &addMachine, &addUser); err != nil {
+				if err := runInitForm(&repo, &lab, &secretsFlag, &addMachine, &addUser); err != nil {
 					return err
 				}
-				if repo.Secrets {
+				if secretsFlag {
 					if err := runMasterIdentityForm(&id); err != nil {
 						return err
 					}
 				}
 			}
-			if repo.Secrets && (id.IdentityPath == "" || id.Pubkey == "") {
+			if repo.Style != "dendritic" && repo.Style != "plain" {
+				return fmt.Errorf("--style is dendritic or plain")
+			}
+			if err := wizard.ValidateIdent(lab); err != nil {
+				return fmt.Errorf("lab name: %w", err)
+			}
+			if secretsFlag && (id.IdentityPath == "" || id.Pubkey == "") {
 				return fmt.Errorf("secrets enabled but master identity is incomplete (need --master-identity and --master-pubkey)")
 			}
 
@@ -101,17 +106,17 @@ Run with no flags to be guided interactively, or pass flags (with
 			if err := gen.Repo(w, repo); err != nil {
 				return err
 			}
-			if repo.Secrets {
-				if err := gen.MasterIdentities(w, id); err != nil {
+			if err := gen.Lab(w, tmpl.Lab{Name: lab, StateVersion: wizard.StateVersion()}); err != nil {
+				return err
+			}
+			if secretsFlag {
+				if err := gen.Secrets(w, id); err != nil {
 					return err
 				}
 			}
-			if err := gen.Registry(w, tmpl.Registry{Name: lab}); err != nil {
-				return err
-			}
 
 			if addMachine {
-				m := tmpl.Machine{Lab: lab, StateVersion: wizard.DefaultStateVersion, Secrets: repo.Secrets}
+				m := tmpl.Machine{Lab: lab, StateVersion: wizard.StateVersion()}
 				if err := runMachineForm(&m); err != nil {
 					return err
 				}
@@ -121,10 +126,11 @@ Run with no flags to be guided interactively, or pass flags (with
 				}
 			}
 			if addUser {
-				u := tmpl.User{Lab: lab, Shell: "zsh", Role: "admin"}
+				u := tmpl.User{Lab: lab, Shell: "bash", Role: "admin"}
 				if err := runUserForm(w, &u); err != nil {
 					return err
 				}
+				normalizeUser(&u)
 				if err := gen.User(w, u); err != nil {
 					return err
 				}
@@ -148,8 +154,7 @@ Run with no flags to be guided interactively, or pass flags (with
 	f := cmd.Flags()
 	f.StringVar(&name, "name", "", "project/flake name (default: target dir name)")
 	f.StringVar(&style, "style", "", "flake style: dendritic (default) or plain")
-	f.StringVar(&lab, "registry", "", "name of the first registry (default: home)")
-	f.StringVar(&lab, "lab", "", "alias for --registry")
+	f.StringVar(&lab, "lab", "", "name of the first lab (default: home)")
 	f.BoolVar(&withDarwin, "darwin", false, "include the nix-darwin input (for macOS hosts)")
 	f.StringVar(&neusisRef, "neusis-ref", wizard.DefaultNeusisRef, "flake ref for the neusis library")
 	f.StringVar(&nixpkgsRef, "nixpkgs-ref", wizard.DefaultNixpkgsRef, "flake ref for nixpkgs")
@@ -182,7 +187,7 @@ func runMasterIdentityForm(id *tmpl.MasterIdentity) error {
 	return form.Run()
 }
 
-func runInitForm(repo *tmpl.Repo, lab *string, addMachine, addUser *bool) error {
+func runInitForm(repo *tmpl.Repo, lab *string, secrets, addMachine, addUser *bool) error {
 	form := huh.NewForm(
 		huh.NewGroup(
 			huh.NewInput().
@@ -199,8 +204,8 @@ func runInitForm(repo *tmpl.Repo, lab *string, addMachine, addUser *bool) error 
 				).
 				Value(&repo.Style),
 			huh.NewInput().
-				Title("First registry name").
-				Description("A registry groups machines, users, and builders (e.g. home, work, cslab).").
+				Title("First lab").
+				Description("A lab owns machines and what they share: who may use them, their secrets, how they update (e.g. home, work).").
 				Value(lab).
 				Validate(wizard.ValidateIdent),
 			huh.NewConfirm().
@@ -209,8 +214,8 @@ func runInitForm(repo *tmpl.Repo, lab *string, addMachine, addUser *bool) error 
 				Value(&repo.IncludeDarwin),
 			huh.NewConfirm().
 				Title("Set up agenix-rekey secrets?").
-				Description("Scaffolds a secrets/ tree and wires each machine to your master identity.").
-				Value(&repo.Secrets),
+				Description("Secrets kept in the repository, encrypted to your key and to each machine's.").
+				Value(secrets),
 		),
 		huh.NewGroup(
 			huh.NewConfirm().
@@ -227,13 +232,15 @@ func runInitForm(repo *tmpl.Repo, lab *string, addMachine, addUser *bool) error 
 func printInitNextSteps(cmd *cobra.Command, dir string, repo tmpl.Repo, interactive bool) {
 	out := cmd.OutOrStdout()
 	fmt.Fprintln(out, "\nNext steps:")
-	rel, _ := filepath.Rel(mustCwd(), dir)
-	if rel != "." && rel != "" {
+	if rel, err := filepath.Rel(mustCwd(), dir); err == nil && rel != "." {
+		if strings.HasPrefix(rel, "..") {
+			rel = dir
+		}
 		fmt.Fprintf(out, "  cd %s\n", rel)
 	}
 	fmt.Fprintln(out, "  neusis repo add machine      # add a host")
 	fmt.Fprintln(out, "  neusis repo add user         # add a person")
-	fmt.Fprintln(out, "  neusis repo add registry     # add a registry (machine, user, builders)")
+	fmt.Fprintln(out, "  neusis repo doctor           # what is still missing")
 
 	if !nix.HasNix() {
 		fmt.Fprintln(out, "\nInstall nix, then run `nix flake lock` to pin inputs.")

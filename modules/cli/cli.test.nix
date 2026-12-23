@@ -35,6 +35,13 @@
   tests =
     { t, ... }:
     {
+      # What the wizard explains is the schema of today. When this fails:
+      #   nix eval --json .#neusis.lib.cli.schema > cli/internal/schema/v2/schema.json
+      test-the-wizard-knows-the-schema = {
+        expr = builtins.fromJSON (builtins.readFile ../../cli/internal/schema/v2/schema.json);
+        expected = self.neusis.lib.cli.schema;
+      };
+
       test-enabled-installs-the-core = {
         expr =
           let

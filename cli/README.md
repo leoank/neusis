@@ -1,59 +1,68 @@
 # neusis CLI
 
-The user-facing CLI for [neusis](https://github.com/leoank/neusis) —
-scaffold and grow a NixOS/nix-darwin fleet repository that consumes
-neusis as a library.
+`neusis` is a core and its extensions (ADR-0049). The core has the `repo` group, which scaffolds
+and checks a fleet's repository, and runs `neusis <name>` as the executable `neusis-<name>` on
+`PATH`. `neusis` alone lists what a machine has.
 
 ## Install
 
-Single command (Linux / macOS, all architectures):
+The core, on Linux and macOS, without Nix:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/leoank/neusis/main/cli/install.sh | sh
 ```
 
-Or, with Nix:
+`NEUSIS_VERSION` and `NEUSIS_INSTALL_DIR` override what and where. With Nix:
 
 ```bash
-nix run github:leoank/neusis#neusis -- init
+nix run github:leoank/neusis#neusis -- repo init
 ```
 
-Overrides for the install script: `NEUSIS_VERSION`, `NEUSIS_INSTALL_DIR`.
+On a machine neusis configures, `neusis.cli.enable` installs it, and each capability with an
+extension brings its own. A scaffolded repository's `nix develop` has it with `neusis machine`,
+`neusis access` and `neusis test`.
 
-## Usage
+## The repo group
 
 ```bash
-neusis repo init [dir]        # create a new fleet repo (wizard)
-neusis repo add machine       # add a host
-neusis repo add user          # add a person
-neusis repo add registry      # add a registry (machine, user, builders)
-neusis repo add module        # add a reusable module (agnostic, home, nixos, darwin)
-neusis repo add package       # add a flake package
-neusis repo add feature       # add an opt-in feature bundle
-neusis repo add secrets       # set up agenix-rekey secrets
-neusis machine install   # deploy with nixos-anywhere and decrypted age secrets
-neusis machine decrypt  # decrypt age files into a root directory for inspection
-neusis repo doctor [dir]      # inspect fleet repo health, conventions, and registrations
+neusis repo init [dir]        # a new fleet, with a first lab
+neusis repo add machine       # a machine of a lab
+neusis repo add user          # a person, their key, and their role in a lab
+neusis repo add lab           # another lab
+neusis repo add module        # a module of your own, with its test (system, nixos, darwin, home)
+neusis repo add package       # a package
+neusis repo add secrets       # agenix-rekey, for every lab
+neusis repo doctor [dir]      # what is wrong with it
+neusis repo update            # the newest templates, without a new release
 ```
 
-Every command runs as a wizard when invoked interactively, and accepts
-flags (with `--yes`) for scripting. The CLI only reads and writes files;
-it uses `nix` and `git` when present but never requires them.
+Each asks for what it needs when run by hand, and takes flags with `--yes`. They only write files,
+and never over one that is there without `--force`. `git` and `nix` are used when they are
+installed and needed by none but `doctor`, which evaluates the fleet.
 
 ## Development
 
-```bash
-go build -o neusis .     # build
-go test ./...            # test
+```
+core/       the dispatcher and the repo group    -> neusis
+machine/    install, bootstrap, deploy           -> neusis-machine
+builders/   a machine's remote builders          -> neusis-builders
+internal/   shared; ext/ finds the extensions, tmpl/ and schema/ are what repo writes and says
 ```
 
-Wizard help text is derived from neusis's option schema. Regenerate the
-snapshot after changing `modules/lib/neusis-options.nix`:
-
 ```bash
-cd internal/schema
-NEUSIS_ROOT=../../.. nix eval --impure --json -f extract.nix > files/schema.json
+cd cli && go test ./...
+.github/scripts/scaffold.sh dendritic      # scaffold a fleet with every `add`, and evaluate it
 ```
 
-Releases are cut by tagging `v*`; GitHub Actions runs goreleaser
-(`.goreleaser.yaml`) to publish per-OS/arch binaries.
+- **Templates** are in `internal/tmpl/v2/`. A released binary fetches newer ones from `main` and
+  fills them with its own data, so a template may change its text freely; when what it is given or
+  where its result goes changes, the directory gets a new name (`generation` in `tmpl.go`) and the
+  CLI is released with it.
+- **The wizard's explanations** are the schema's descriptions, in `internal/schema/v2/schema.json`.
+  A test fails when they are not those of `modules/core/schema.nix`:
+
+  ```bash
+  nix eval --json .#neusis.lib.cli.schema > cli/internal/schema/v2/schema.json
+  ```
+- **Releases** are cut by tagging `v*`: goreleaser (`.goreleaser.yaml`) builds the core for each OS
+  and architecture.

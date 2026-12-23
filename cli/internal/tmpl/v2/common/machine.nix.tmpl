@@ -1,0 +1,33 @@
+{
+  flake.neusis.labs.{{ .Lab }}.machines.{{ .Name }} = {
+    system = {{ .System | nixStr }};
+{{- if .ComputerName }}
+    computerName = {{ .ComputerName | nixStr }};
+{{- end }}
+{{- if .PrimaryUser }}
+    primaryUser = {{ .PrimaryUser | nixStr }};
+{{- end }}
+    # Its ssh host key, which its secrets are encrypted to: `ssh-keyscan -t ed25519 {{ .Name }}`
+    hostPubkey = {{ .HostPubkey | nixStr }};
+
+    # Every neusis module is imported already: a machine enables what it wants.
+    module = {
+      neusis.nix.enable = true;
+      neusis.remote-access.enable = true;
+{{ if .IsDarwin }}
+      system.stateVersion = 7;
+{{- else }}
+      # Stands in for the machine's own: `nixos-generate-config` writes a
+      # hardware-configuration.nix to import here instead.
+      fileSystems."/" = {
+        device = "/dev/disk/by-label/nixos";
+        fsType = "ext4";
+      };
+      boot.loader.systemd-boot.enable = true;
+
+      # The release it was installed with. Not to be raised with nixpkgs.
+      system.stateVersion = {{ .StateVersion | nixStr }};
+{{- end }}
+    };
+  };
+}

@@ -1,5 +1,8 @@
 # neusis CLI — Insider Docs
 
+> **Frozen on 2026-12-23.** The CLI this describes wrote registries and was one program. What it is
+> now: ADR-0049, ADR-0050 and `cli/README.md`.
+
 Design decisions, architecture, learnings, and a build log for the
 `neusis` CLI. Written for maintainers (and future-us) — not end users.
 For usage, see `cli/README.md`.

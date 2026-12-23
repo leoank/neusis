@@ -1,0 +1,27 @@
+{
+  flake.neusis.users.{{ .Name }} = {
+{{- if ne .Username .Name }}
+    username = {{ .Username | nixStr }};
+{{- end }}
+    fullName = {{ .FullName | nixStr }};
+    shell = {{ .Shell | nixStr }};
+{{- if .KeyFile }}
+    sshKeys = [ {{ .KeyFile }} ];
+{{- else }}
+    # public keys to log in with, as files beside this one
+    sshKeys = [ ];
+{{- end }}
+
+    # The home-manager modules of their home on each machine, by the machine's name:
+    #   homes.laptop = [ ./home.nix ];
+    homes = { };
+  };
+
+  # What they may do in the lab {{ .Lab | nixStr }}: on all of it, or on `machines = [ … ];`
+  flake.neusis.labs.{{ .Lab }}.access.bindings = [
+    {
+      users = [ {{ .Name | nixStr }} ];
+      role = {{ .Role | nixStr }};
+    }
+  ];
+}

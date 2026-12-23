@@ -1,0 +1,19 @@
+# The group "{{ .Name }}/{{ .Name }}": `neusis test {{ .Name }}`.
+{ self, ... }:
+{
+  tests =
+    { t, ... }:
+    {
+      test-enabled-evaluates = {
+        expr = t.failedAssertions (
+          t.eval.{{ .Class }} {
+            modules = [
+              self.neusis.modules.{{ .Class }}.{{ .Name }}
+              { neusis.{{ .Name }}.enable = true; }
+            ];
+          }
+        );
+        expected = [ ];
+      };
+    };
+}

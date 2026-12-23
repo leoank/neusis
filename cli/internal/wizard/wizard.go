@@ -1,8 +1,6 @@
 // Package wizard holds shared defaults, option catalogues, and small
-// validation/help helpers used by the interactive forms. The help text
-// mirrors the descriptions on the neusis option schema
-// (lib/neusis-options.nix); a future revision will load it from an
-// embedded snapshot refreshed from the neusis repo.
+// validation/help helpers used by the interactive forms.
+// What an option means comes from the schema itself (internal/schema).
 package wizard
 
 import (
@@ -11,45 +9,37 @@ import (
 	"strings"
 )
 
-// Default flake refs and versions for a freshly generated repo. Kept in
-// sync with neusis's own inputs (system-pkgs.nix / flakeModules).
+// Default flake refs and versions for a freshly generated repo. Moved with
+// neusis's own by .github/scripts/move-pins.sh.
 const (
-	DefaultNeusisRef    = "github:leoank/neusis"
-	DefaultNixpkgsRef   = "github:nixos/nixpkgs/nixos-26.11"
-	DefaultHMRef        = "github:nix-community/home-manager/release-26.11"
-	DefaultDarwinRef    = "github:LnL7/nix-darwin/nix-darwin-26.11"
-	DefaultStateVersion = "26.05"
-	DefaultRegistry     = "home"
-	DefaultLab          = DefaultRegistry
-	DefaultStyle        = "dendritic"
+	DefaultNeusisRef  = "github:leoank/neusis"
+	DefaultNixpkgsRef = "github:nixos/nixpkgs/nixos-26.11"
+	DefaultHMRef      = "github:nix-community/home-manager/release-26.11"
+	DefaultDarwinRef  = "github:LnL7/nix-darwin/nix-darwin-26.11"
+	DefaultLab        = "home"
+	DefaultStyle      = "dendritic"
 )
 
-// Systems offered in the machine wizard, with the platform each maps to.
-var Systems = []struct {
-	System, Platform, Label string
-}{
-	{"x86_64-linux", "nixos", "x86_64-linux — 64-bit Intel/AMD (NixOS)"},
-	{"aarch64-linux", "nixos", "aarch64-linux — 64-bit ARM (NixOS)"},
-	{"aarch64-darwin", "darwin", "aarch64-darwin — Apple Silicon (nix-darwin)"},
-	{"x86_64-darwin", "darwin", "x86_64-darwin — Intel Mac (nix-darwin)"},
+// StateVersion is the release DefaultNixpkgsRef is of: what is scaffolded now is created under it.
+func StateVersion() string {
+	return DefaultNixpkgsRef[strings.LastIndex(DefaultNixpkgsRef, "-")+1:]
 }
 
-// Roles offered in the user wizard, with help mirroring neusisOS.
+// Systems offered in the machine wizard.
+var Systems = []struct {
+	System, Label string
+}{
+	{"x86_64-linux", "x86_64-linux — 64-bit Intel/AMD (NixOS)"},
+	{"aarch64-linux", "aarch64-linux — 64-bit ARM (NixOS)"},
+	{"aarch64-darwin", "aarch64-darwin — Apple Silicon (nix-darwin)"},
+}
+
+// Roles are those the scaffold gives a lab.
 var Roles = []struct {
 	Role, Help string
 }{
-	{"admin", "wheel/sudo, networkmanager, libvirtd, docker, podman"},
-	{"regular", "libvirtd, docker, podman (no wheel/sudo)"},
-	{"guest", "minimal privileges (input, podman, docker)"},
-	{"locked", "account exists, data preserved, cannot login"},
-}
-
-// PlatformOf returns "darwin" for Darwin systems, else "nixos".
-func PlatformOf(system string) string {
-	if strings.HasSuffix(system, "darwin") {
-		return "darwin"
-	}
-	return "nixos"
+	{"admin", "may log in and use sudo"},
+	{"member", "may log in"},
 }
 
 var identRe = regexp.MustCompile(`^[a-zA-Z_][a-zA-Z0-9_-]*$`)

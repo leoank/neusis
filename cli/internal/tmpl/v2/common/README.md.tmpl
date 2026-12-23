@@ -1,0 +1,33 @@
+# {{ .Name }}
+
+A fleet on [neusis](https://github.com/leoank/neusis), scaffolded with its CLI.
+
+```
+flake.nix{{ if eq .Style "dendritic" }}                  generated: `nix run .#write-flake`{{ end }}
+modules/                   every .nix file here is imported
+{{- if eq .Style "dendritic" }}
+  dendritic.nix            the flake's inputs
+{{- end }}
+  shell.nix                `nix develop`
+  labs/<lab>/lab.nix       a lab: what its machines share
+  labs/<lab>/machines/     a file per machine
+  users/<user>/            a person: their keys, homes, and role in a lab
+  <name>/                  a module of your own, with its test
+  packages/<name>/         a package
+secrets/                   agenix-rekey: sources, and rekeyed/ for each machine
+```
+
+`nix develop` has the commands. `neusis` alone lists them.
+
+```bash
+neusis repo add machine|user|lab|module|package|secrets
+neusis repo doctor                        # what is wrong with it
+neusis test                               # the modules' tests
+neusis access list                        # who may do what, where
+
+nix build .#nixosConfigurations.<machine>.config.system.build.toplevel
+nixos-rebuild switch --flake .#<machine>
+darwin-rebuild switch --flake .#<machine>
+```
+
+Git has to know a new file before Nix sees it: `git add`.
