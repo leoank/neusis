@@ -1,11 +1,10 @@
 # Cleanup plan: the library and the fleet come apart
 
-Status: second draft for Ank's review, 2026-12-22. Written by agent:claude in
-[[AGS-20261222-qh4k6s]] and [[AGS-20261222-s1w98n]] from the request in
+Status: draft for Ank's review, 2026-12-23. Written by agent:claude over several
+sessions on 2026-12-22 and 23 ([[AGS-20261222-qh4k6s]] the first) from the request in
 `docs/cleanup.md`. Nothing in it is implemented. It is addressed to the agent who will
-implement it. The second draft adds the lib, the access model and the CLI (Ank's
-follow-up), five more experiments, and the answers to the pre-review of the first draft
-([[REV-20261222-rg6ej3]], threads T1 to T11).
+implement it. It has been pre-reviewed three times ([[REV-20261222-rg6ej3]], threads T1
+to T17), and each thread is answered in the text.
 
 ## 1. What this is
 
@@ -35,6 +34,14 @@ phase ends with a check that must pass before the next starts.
   That is checked, not argued: see *The derivation comparison* in section 4.11. If a
   step cannot be made equal, stop and say why before committing it. Phase 6 renames
   programs, so its differences are listed in advance and nothing else may differ.
+- A phase that makes a line of `AGENTS.md`, or of the *Design* bullets on the project
+  page, false corrects that line in the same phase. Every agent in this repo is told to
+  follow `AGENTS.md` exactly, the implementer at the start of each phase and Ank's other
+  sessions on `main` among them, so it cannot wait for the rewrite in phase 10: after
+  phase 2 it would still say to dispatch on `options ? systemd` and to put modules in
+  `agnosticModules/` and `features/`; after phase 5, to put tests under
+  `modules/tests/`; after phase 6, to run `neusis cloud deploy` and
+  `nix run .#neusis-test`. Phase 10 rewrites the whole; each phase keeps it true.
 - The number of nix-unit cases (474 today, in 114 files) may only fall with a stated
   reason per removed case. Record the count at the start and end of each phase.
 - Ank keeps committing to `main` while this runs. Work in small phases on a
@@ -82,7 +89,7 @@ Decisions this document makes, for Ank to accept or change at review, are marked
 
 ### 3.1 Evidence
 
-Ten experiments were run for this plan, each with a script and a recorded run:
+Eleven experiments were run for this plan, each with a script and a recorded run:
 
 | Experiment | Finding |
 |------------|---------|
@@ -96,6 +103,7 @@ Ten experiments were run for this plan, each with a script and a recorded run:
 | [[EXP-20261222-s1wbqp]] | The lab's repo is public and evaluates oppy to a toplevel derivation from rogue in about four minutes, no build. Its values already differ from `old_modules/` on the firewall (on), the nvidia driver (580.159.03) and the IOMMU (`amd_iommu=on`). |
 | [[EXP-20261222-sxjjm0]] | A consumer that imports the harness as a flakeModule runs its own nix-unit case on its own nixpkgs; the inert case passes for an enable-gated module and fails for one that acts on import. |
 | [[EXP-20261222-szeftz]] | The module system gives each of the 111 test groups its defining file. A run costs 1.8 s before its first case and 95.5 s for all 474; the time is spread, with a few heavy groups (the OCI image: 13 s for three cases). |
+| [[EXP-20261223-03nxx8]] | A capability moved from a fleet's flake into the library's leaves the fleet's machine the same derivation when the library's nixpkgs follows the fleet's, and a different one when the library keeps its own pin. |
 
 Four read-only audits (docs against code, the home-manager layer, the consumer surface
 and tooling, `old_modules/`) and a pre-review of the first draft supplied the rest.
@@ -613,7 +621,7 @@ builds them. Under D5 and D19 each of the two labs gets one group, `canary`, wit
 `after = null` and `ci = false`: its branch `deploy/<lab>/canary` moves with every
 `main` that passes the shared tests, and the homes build what they follow, as now.
 
-These two groups are created in rebelfleet (phase 8), not before. While the fleet is in
+These two groups are created in rebelfleet (phase 8 step 4), not before. While the fleet is in
 neusis, every machine follows `deploy/canary` or `deploy/stable`, and an ungated group
 sharing `deploy/canary` could move the branch rogue and curiosity follow to a commit
 whose rogue build failed. So until the cutover cslab and lmb have no group, and their
@@ -822,7 +830,7 @@ cannot drift from its place, and a path selects tests.
 | registries and machines typed out in `_fixtures` | `t.eval.fleet { labs; users; }`, a fleet through the schema; `t.fixtures` is one small fleet written that way |
 | `testPkgs` beside `pkgs` | one `pkgs` in the context, overlays applied |
 | `failedAssertions`, `pkgNames`, `hasPkg` | the same, under `t` |
-| `seededBuilders` | moves to the `builds` capability's own test |
+| `seededBuilders` | `t.builds.seeded`: a capability's test helper lives in its directory and reaches the context under the capability's name, since three test files of two other directories use this one |
 | `mkVmTest pkgs { … }` | `t.vm { … }`; a VM test stays a check, in `<name>.vm.nix` beside its capability |
 | (new) | `t.inert { class, modules }`, the inert case of 4.11 for any module list |
 
@@ -834,7 +842,7 @@ cannot drift from its place, and a path selects tests.
 | `pkg` | a package builds | the same |
 | `vm` | a NixOS VM test | the same |
 | `stack` | a terranix stack validates | `tofu-validate-<stack>` |
-| `run` | a program's own cases run | `gclb-cases`, `neusis-promote-cases`, `neusis-switch-check-cases`, `kalam-zero-headless…` |
+| `run` | something is run and passes or fails: a program's own cases, a comparison | `gclb-cases`, `neusis-promote-cases`, `neusis-switch-check-cases`, `kalam-zero-headless…`, `auto-update-hook-darwin`, `kalam-zero-init-matches-x86_64-linux` |
 
 `check-flake-file` is flake-file's own and keeps its name. The workflows that read a
 renamed check change in the same commit (appendix B).
@@ -922,12 +930,23 @@ committed in that state.
    tests; M6 holds.
 2. In neusis: add the directory under `modules/`, with its tests and docs. The default
    sets and the inert test pick it up. An ADR if it is a decision.
-3. In the fleet, in one commit: bump the `neusis` input, delete the fleet's copy and its
-   entry in `flake.neusis.modules`, keep the option values. One commit, because both
-   copies present is the "declared twice" error.
-4. The check: `neusis machine diff <before> WORKTREE` in the fleet reports every root
-   equal. The same module from another place gives the same machines; anything else is
-   explained from the tool's output before the commit.
+3. In the fleet, two commits. First bump the `neusis` input to the commit just before
+   the one that adds the capability, so that everything else the library changed since
+   the last bump arrives on its own and is compared on its own. Then, in one commit:
+   bump to the commit that adds it, delete the fleet's copy and its entry in
+   `flake.neusis.modules`, keep the option values. One commit, because both copies
+   present is the "declared twice" error.
+4. The check: `neusis machine diff <before> WORKTREE` in the fleet, across the second
+   commit, reports every root equal.
+
+The check holds under one condition, which [[EXP-20261223-03nxx8]] shows from both
+sides: the library's nixpkgs follows the fleet's
+(`inputs.neusis.inputs.nixpkgs.follows = "nixpkgs"`). A package the capability builds
+is built from the nixpkgs of the flake that defines it; with the `follows`, the machine
+and the package are the same derivations after the move as before, and with the library
+on its own pin both differ. The same goes for any other input the capability uses that
+both flakes have, an upstream module's among them: the fleet makes the library's follow
+its own, or the difference is expected and is listed with `--expect`.
 
 ## 5. The work
 
@@ -1044,9 +1063,11 @@ Goal: the schema of 4.2, the context of 4.4, the lib of 4.6, and no feature left
    `homeStateVersion` from the lab in the one place that needs it. `ciMatrix` iterates
    over labs and accepts a home-only machine. Rebuild `mkOciBaseImage`, the VM test
    helper and `curiosity-live` on `lib.modules.system`. In the harness: the fixtures
-   become one small fleet written through the schema (`t.eval.fleet`), and
-   `t.eval.machine` evaluates a fixture machine through the module lists (4.14); the
-   hand-typed machines and registries in `_fixtures` go.
+   become one small fleet written through the schema, and a fixture machine is
+   evaluated through the module lists (4.14); the hand-typed machines and registries in
+   `_fixtures` go. The context `t` does not exist until phase 5, so here the two are
+   functions of today's `lib.tests` (`evalFleet`, `evalMachine`) and take their final
+   names, `t.eval.fleet` and `t.eval.machine`, with the others.
 3. Move each lab-wiring feature into defaults (table in 4.4), one capability per
    commit, deleting the feature. Move the secret paths they declared into the lab
    entry. The builders now add the secrets set for a lab that declares `secrets`;
@@ -1102,7 +1123,7 @@ copy.
    moved files, nothing else. The second rewrites that capability's test files to the
    cases-only shape with the new helper names. Case names do not change and the case
    count is the same before and after; say both in the commit. `seededBuilders` moves
-   into the `builds` test.
+   stays a helper, defined in `builds/` and reached as `t.builds.seeded`.
 3. Move the fleet into a second import root, `fleet/`, with the layout of 4.8:
    labs, `users/ank`, fleet-only modules (a directory per capability, its tests beside
    it, as in the library), infra stacks, `secrets/`. The generated `flake.nix` imports
@@ -1112,8 +1133,9 @@ copy.
    tailscale capability; `comin-watch` joins auto-update.
 5. Rewrite `flakeModules` as in 4.9, `flakeModules.testing` among them. Replace both
    examples with `examples/minimal`, which carries a capability of its own with a test;
-   add the job that evaluates the example and runs its tests; extend `move-pins.sh` to
-   cover `examples/`.
+   add the job that evaluates the example and runs its tests (with the runner package
+   the harness has today; it becomes `neusis test` in phase 6); extend `move-pins.sh`
+   to cover `examples/`.
 6. Add the test for M6 and the "library alone" CI job (4.11).
 7. Rename the checks to the one scheme of 4.14 (`stack-<stack>`, `run-<name>`), and
    the workflows that read them (`tests.yml`, `kalam-zero-release.yml`) in the same
@@ -1203,22 +1225,28 @@ Ank first: rename `master` to `v1`, make the repo private, create an empty `main
 2. `neusis repo init` the repo with the CLI released in phase 6. Whenever the scaffold
    is wrong, fix it in neusis, not by hand in rebelfleet. Import
    `flakeModules.testing`: rebelfleet's T0 is the harness run on its own tests.
-3. Copy `fleet/` from neusis into the layout of 4.8. Set `repo.url` and drop the
+3. rebelfleet's inputs first. Its lock starts from neusis's: the same revision for
+   every input both have. And neusis's inputs follow rebelfleet's where both have one
+   (`inputs.neusis.inputs.nixpkgs.follows = "nixpkgs"`, and likewise home-manager,
+   nix-darwin and the rest): a package neusis builds is otherwise built from neusis's
+   pin, and the fleet would not come out as it is today
+   ([[EXP-20261223-03nxx8]]).
+4. Copy `fleet/` from neusis into the layout of 4.8. Set `repo.url` and drop the
    explicit `branch` overrides, so branches become `deploy/<lab>/<group>`. Create the
    `canary` groups of cslab and lmb (D19) and let their homes take the branch from the
    group.
-4. `yajna init project` there. Move the fleet's runbooks and ADRs (appendix D), with a
+5. `yajna init project` there. Move the fleet's runbooks and ADRs (appendix D), with a
    table mapping old ADR numbers to new ones, and link the two notebooks through
    `[repos]`. Write rebelfleet's `AGENTS.md` and correct the agent-harness guidelines
    file for the fleet's new home (first versions; phase 10 step 6 has what they say).
-5. Secrets: copy `.age` sources, rekeyed files and bootstrap keys. `agenix rekey` must
+6. Secrets: copy `.age` sources, rekeyed files and bootstrap keys. `agenix rekey` must
    then change nothing; if it wants to, stop: rekeying is Ank's.
-6. Cloud stacks and their encrypted state. The first `plan -detailed-exitcode` on each
+7. Cloud stacks and their encrypted state. The first `plan -detailed-exitcode` on each
    must exit 0; Ank runs it.
-7. CI: the gates, promotion and input-update workflows, on self-hosted runners (D12),
+8. CI: the gates, promotion and input-update workflows, on self-hosted runners (D12),
    iterating over labs. The GitHub App is installed on rebelfleet and its three secrets
    set, by Ank.
-8. Everything that reads the repository, made to read a private one. There are four
+9. Everything that reads the repository, made to read a private one. There are four
    readers, not one:
    - comin on each system, with a read credential as a secret;
    - the home follower's `git ls-remote` and `git fetch`, with a credential as a home
@@ -1278,7 +1306,8 @@ Goal: a newcomer, human or agent, can use and change neusis from its docs.
    two repos together, and the move, from 4.15.
 6. The three instruction files agents read (D25), each checked line by line against the
    finished state, every command in them run once:
-   - **neusis `AGENTS.md`**: a library. The layout of 4.7, the rules M1 to M6, how to
+   - **neusis `AGENTS.md`**: a library. Each phase has kept its lines true (see the
+     rules for the implementer); this is the rewrite as a whole. The layout of 4.7, the rules M1 to M6, how to
      add a capability and its tests, `neusis test` and its `--changed`, the ladder, the
      comparison tool, the consumer examples, the notebook. Nothing about machines,
      secrets or deploy branches, and no command that switches anything.
@@ -1328,16 +1357,16 @@ cannot express. The Cedar check enforces that.
 ## 6. Experiments still to run
 
 Each rests on something nobody has checked. Create the `EXP` page and a run with a
-script before probing, as the ten above were. They need tokens or machines that are
+script before probing, as the eleven above were. They need tokens or machines that are
 Ank's to provide.
 
 | Before | Question | What a negative result changes |
 |--------|----------|--------------------------------|
-| Phase 8 step 8 | Does comin 0.15 follow a private GitHub repository with `auth.access_token_path` on NixOS and on darwin, with signature checks unchanged? What kind of token: a fine-grained read-only one, or a deploy key over ssh? | A deploy key and an ssh remote, or rebelfleet stays public. |
-| Phase 8 step 8 | Can the home follower read a private repository (cron on a spark, a user timer on a cslab server) with a credential held as a home agenix secret, and build from what it fetched without a Nix access token? | A read-only public mirror of the deploy branches, or those homes are switched by hand. |
-| Phase 8 step 8 | Does the switch check pass on a private repository once it has a credential or uses a local fetch, including for a commit not yet on a deploy branch? | The check is skipped for the cutover switch only, by a flag Ank passes. |
-| Phase 8 step 7 | A self-hosted runner on ghost001 (arm, four cores): does it build `nixos-ghost001` and the x86_64 home checks through the remote builders in acceptable time, and where does darwin build? rogue is a laptop. | rogue is left out of CI like curiosity (it is the canary and builds itself), or a runner runs on rogue while it is awake. |
-| Phase 8 step 5 | Does `agenix rekey` in rebelfleet, with the files at their new paths, leave every rekeyed file as it is? | Ank rekeys once, and the comparison's expected list gains the secrets. |
+| Phase 8 step 9 | Does comin 0.15 follow a private GitHub repository with `auth.access_token_path` on NixOS and on darwin, with signature checks unchanged? What kind of token: a fine-grained read-only one, or a deploy key over ssh? | A deploy key and an ssh remote, or rebelfleet stays public. |
+| Phase 8 step 9 | Can the home follower read a private repository (cron on a spark, a user timer on a cslab server) with a credential held as a home agenix secret, and build from what it fetched without a Nix access token? | A read-only public mirror of the deploy branches, or those homes are switched by hand. |
+| Phase 8 step 9 | Does the switch check pass on a private repository once it has a credential or uses a local fetch, including for a commit not yet on a deploy branch? | The check is skipped for the cutover switch only, by a flag Ank passes. |
+| Phase 8 step 8 | A self-hosted runner on ghost001 (arm, four cores): does it build `nixos-ghost001` and the x86_64 home checks through the remote builders in acceptable time, and where does darwin build? rogue is a laptop. | rogue is left out of CI like curiosity (it is the canary and builds itself), or a runner runs on rogue while it is awake. |
+| Phase 8 step 6 | Does `agenix rekey` in rebelfleet, with the files at their new paths, leave every rekeyed file as it is? | Ank rekeys once, and the comparison's expected list gains the secrets. |
 | Phase 2 step 5 | Do the upstream modules stay inert when all are imported together, beside the neusis modules that configure them? (Experiments 3 and 4 tried them one at a time.) | The one that reacts stays an import by name. |
 | *Later* | How does a Cedar decision reach Nix evaluation: a generated decision file, or cedar at evaluation time? | See *Later* in section 5. |
 
@@ -1348,7 +1377,7 @@ Ank's to provide.
   Ank accepts this (D18): no history rewrite, and he rotates his secrets afterwards. The
   rotation is his, after the cutover; rebelfleet's runbook lists every secret that was
   ever in neusis, so none is missed.
-- **A private repository has four readers on every host** (phase 8 step 8). Missing one
+- **A private repository has four readers on every host** (phase 8 step 9). Missing one
   shows up at the cutover, on a live machine.
 - **A long refactor under a moving `main`.** Mitigation: phases 1 to 5 are sequences of
   small commits that each compare equal, so any prefix can be merged.
