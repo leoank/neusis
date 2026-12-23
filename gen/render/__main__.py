@@ -33,7 +33,7 @@ GENERATORS = {
     "flake-schema": modules.flake_schema,
     "lib": libref.lib,
     "cli": cli.cli,
-    "outputs": outputs.packages_and_templates,
+    "outputs": outputs.packages,
 }
 
 _MARKER = re.compile(r"^(?P<indent>\s*)<!--\s*gen:(?P<name>[\w-]+)\s*-->\s*$")

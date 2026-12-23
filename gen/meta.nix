@@ -3,7 +3,6 @@
 #   lib        neusis.neusis.lib.<group>.<fn>: source position, named
 #              arguments (true = has a default). render.py reads the
 #              comment block above each position for the prose.
-#   templates  neusis.templates.<name>.description
 #   packages   neusis.packages.<system>.<name>.meta.description
 {
   pkgs,
@@ -29,7 +28,6 @@ in
 pkgs.writeText "neusis-meta.json" (
   builtins.toJSON {
     lib = lib.mapAttrs (_: group: lib.mapAttrs (describeFn group) group) neusis.neusis.lib;
-    templates = lib.mapAttrs (_: t: t.description or "") neusis.templates;
     packages = lib.mapAttrs (_: p: p.meta.description or "") (neusis.packages.${system} or { });
   }
 )

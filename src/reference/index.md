@@ -16,7 +16,7 @@ source; it shows up on the next site build.
 | [Home Manager modules](home-modules/index.md) | `neusis.homeModules.*` and all their options |
 | [System modules](system-modules/index.md) | `neusis.{nixos,darwin}Modules.*` and all their options |
 | [Features](features.md) | config-only `neusis.features.*` bundles, with source |
-| [Packages & templates](outputs.md) | `nix run` / `nix flake init -t` targets |
+| [Packages](outputs.md) | `nix run` targets |
 
 Each option shows a **Declared in** link to the line in neusis that
 defines it, at the revision this site was built from.

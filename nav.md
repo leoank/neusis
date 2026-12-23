@@ -49,7 +49,7 @@
 - [System modules](reference/system-modules/index.md)
   <!-- gen:system-modules -->
 - [Features](reference/features.md)
-- [Packages & templates](reference/outputs.md)
+- [Packages](reference/outputs.md)
 
 # Development
 
@@ -75,6 +75,6 @@
   - [ADR-0017: Plugins inlined into kalam-zero](upstream/decisions/ADR-0017-kalam-zero-inlines-pure-lua-plugins.md)
   - [ADR-0018: No bundle; mini inlined](upstream/decisions/ADR-0018-kalam-zero-no-bundle-inline-mini.md)
 - [Testing](upstream/testing.md)
-- [Porting log (frozen)](upstream/porting.md)
+- [Porting log (frozen)](upstream/history/porting.md)
 - [Future considerations](upstream/future-considerations.md)
 - [About this site](contributing/docs-site.md)
