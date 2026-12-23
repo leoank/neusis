@@ -179,7 +179,6 @@
             namespaces = [
               "agnostic"
               "darwin"
-              "flake"
               "hm"
               "nixos"
             ];

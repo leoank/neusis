@@ -414,15 +414,6 @@ let
           home-manager configuration.
         '';
       };
-      flake = mkOption {
-        type = types.lazyAttrsOf types.deferredModule;
-        default = { };
-        description = ''
-          Flake-level feature modules. These are flake-parts modules
-          themselves (not NixOS/HM modules), wiring inputs, dev shells,
-          checks, or other flake-wide concerns (e.g. `agenix-rekey`).
-        '';
-      };
     };
   };
 
@@ -532,7 +523,7 @@ let
         default = { };
         description = ''
           Reusable feature module library. Organised by consumption
-          target (`nixos`, `darwin`, `agnostic`, `hm`, `flake`); each
+          target (`nixos`, `darwin`, `agnostic`, `hm`); each
           inner attr is a deferred module fragment that machine or
           user configurations can pull in by name, e.g.
           `self.neusis.features.darwin.defaults`.
