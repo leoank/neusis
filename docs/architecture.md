@@ -76,7 +76,8 @@ flowchart LR
   `kalam-zero` release after its headless test passes (ADR-0016).
 - `fleet/infra/` + `modules/cloud/terranix/`: OpenTofu stacks for the OCI base image,
   the hosts, and Cloudflare tunnels (`cloud/tutorial.md`).
-- `cli/`: the Go `neusis` CLI (scaffolding, `cloud bootstrap`, `cloud deploy`).
+- `cli/`: the Go `neusis` CLI (ADR-0049): the core (`core/`: the repo group, and `neusis <name>` as the
+  executable `neusis-<name>` on PATH) and the extensions `machine/` and `builders/`.
 - Packages live with their capability: kalam (nixvim flavours, including kalam-zero for
   machines without Nix), gclb, `neusis-notify`, `neusis-promote`; the CLI's is in `core/`.
 

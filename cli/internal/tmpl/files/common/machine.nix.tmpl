@@ -68,7 +68,7 @@
 {{- if .Secrets }}
 
         # agenix-rekey secrets for this host. Populate secrets with
-        # `agenix edit`/`agenix rekey`; see `neusis add secrets`.
+        # `agenix edit`/`agenix rekey`; see `neusis repo add secrets`.
         neusis.services.secrets = {
           enable = true;
           hostPubkey = {{ .HostPubkey | nixStr }};

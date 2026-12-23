@@ -1,4 +1,6 @@
-package cmd
+// Command neusis-builders edits a machine's remote builders; the neusis core runs it as
+// `neusis builders`.
+package main
 
 import (
 	"context"
@@ -9,23 +11,27 @@ import (
 	"text/tabwriter"
 
 	"github.com/leoank/neusis/cli/internal/builders"
+	"github.com/leoank/neusis/cli/internal/run"
 	"github.com/spf13/cobra"
 )
+
+// version is overridden at build time via -ldflags.
+var version = "dev"
 
 // keyscan is replaced in tests.
 var keyscan = builders.Keyscan
 
-func newBuildersCmd() *cobra.Command {
+func newRootCmd() *cobra.Command {
 	var file, defaultFile string
 	cmd := &cobra.Command{
-		Use:   "builders",
-		Short: "List, add and remove this machine's remote builders at runtime",
-		Long: `Edit the remote builders of this machine without a switch.
+		Use:         "neusis-builders",
+		Annotations: map[string]string{cobra.CommandDisplayNameAnnotation: "neusis builders"},
+		Short:       "List, add and remove this machine's remote builders at runtime",
+		Long: `List, add and remove the remote builders of this machine, without a switch.
 
-With neusis.services.build-client.runtimeFile set (the distributed-builds feature sets
-/etc/nix/builders), Nix reads its builders from that file on every build, so a change
-here applies to the next build. The first switch seeds the file from the builders
-registry, kept as /etc/nix/builders.default; reset goes back to it. Writing the
+With neusis.builds.client.runtimeFile set (/etc/nix/builders, say), Nix reads its builders from that file on every build, so a change
+here applies to the next build. The first switch seeds the file from the
+lab's builders, kept as /etc/nix/builders.default; reset goes back to it. Writing the
 root-owned file asks for sudo.`,
 	}
 	cmd.PersistentFlags().StringVar(&file, "file", "/etc/nix/builders", "the builders file Nix reads")
@@ -69,7 +75,7 @@ func newBuildersListCmd(file *string) *cobra.Command {
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			if _, err := os.Stat(*file); err != nil {
-				return fmt.Errorf("%s: %w (is neusis.services.build-client.runtimeFile set on this machine?)", *file, err)
+				return fmt.Errorf("%s: %w (is neusis.builds.client.runtimeFile set on this machine?)", *file, err)
 			}
 			f, err := builders.Load(*file)
 			if err != nil {
@@ -197,7 +203,7 @@ func newBuildersRmCmd(file *string) *cobra.Command {
 func newBuildersResetCmd(file, defaultFile *string) *cobra.Command {
 	return &cobra.Command{
 		Use:   "reset",
-		Short: "Go back to the builders from the neusis registry",
+		Short: "Go back to the builders the configuration names",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			b, err := os.ReadFile(*defaultFile)
@@ -212,3 +218,5 @@ func newBuildersResetCmd(file, defaultFile *string) *cobra.Command {
 		},
 	}
 }
+
+func main() { run.Main(newRootCmd(), version) }

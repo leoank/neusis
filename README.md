@@ -12,8 +12,8 @@ each person gets on each machine as typed data. Neusis builds the
 `nixosConfigurations`, `darwinConfigurations` and `homeConfigurations`
 from it.
 
-- **`neusis` CLI**: wizard-driven scaffolding. `neusis init` creates a fleet
-  repo, and `neusis add machine | user | registry | secrets` grows it.
+- **`neusis` CLI**: wizard-driven scaffolding. `neusis repo init` creates a fleet
+  repo, and `neusis repo add machine | user | registry | secrets` grows it.
 - **Library**: the `flake.neusis.{users,labs}` schema, from which every
   configuration and check is built, and `flakeModules` to import it into any
   flake-parts flake ([`examples/minimal`](examples/minimal)), with the test
@@ -29,10 +29,10 @@ from it.
 curl -fsSL https://raw.githubusercontent.com/leoank/neusis/main/cli/install.sh | sh
 # or: nix run github:leoank/neusis#neusis -- init my-fleet
 
-neusis init my-fleet --darwin
+neusis repo init my-fleet --darwin
 cd my-fleet
-neusis add machine laptop --system aarch64-darwin
-neusis add user alice --full-name "Alice Example"
+neusis repo add machine laptop --system aarch64-darwin
+neusis repo add user alice --full-name "Alice Example"
 
 git add . && nix run .#write-flake && nix flake lock
 sudo darwin-rebuild switch --flake .#laptop

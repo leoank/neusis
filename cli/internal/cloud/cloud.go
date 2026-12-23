@@ -1,4 +1,4 @@
-// Package cloud bootstraps and deploys neusis cloud machines
+// Package cloud bootstraps and deploys neusis machine machines
 // (docs/cloud-terranix-spec.md §5.4, §5.6).
 //
 // Bootstrap takes a freshly provisioned instance that booted the shared

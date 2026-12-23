@@ -1,7 +1,7 @@
 # ghost001 — first cloud host: an Oracle Cloud Ampere A1 (aarch64-linux)
 # NixOS machine for self-hosted apps, also a low-priority aarch64 builder.
 # Provisioned by the `oci-anklab` terranix stack (fleet/infra/) from the
-# shared base image, then switched to this config by `neusis cloud
+# shared base image, then switched to this config by `neusis machine
 # bootstrap ghost001` — see docs/history/cloud-terranix-spec.md §5.
 #
 # The host key was generated ahead of time: the private half lives

@@ -1,4 +1,4 @@
-package cmd
+package main
 
 import (
 	"bytes"
@@ -15,7 +15,7 @@ func TestAddRegistryCmdHelp(t *testing.T) {
 	var buf bytes.Buffer
 	root.SetOut(&buf)
 	root.SetErr(&buf)
-	root.SetArgs([]string{"add", "registry", "--help"})
+	root.SetArgs([]string{"repo", "add", "registry", "--help"})
 
 	if err := root.Execute(); err != nil {
 		t.Fatalf("add registry --help failed: %v", err)
@@ -32,7 +32,7 @@ func TestAddUserCmdHelp(t *testing.T) {
 	var buf bytes.Buffer
 	root.SetOut(&buf)
 	root.SetErr(&buf)
-	root.SetArgs([]string{"add", "user", "--help"})
+	root.SetArgs([]string{"repo", "add", "user", "--help"})
 
 	if err := root.Execute(); err != nil {
 		t.Fatalf("add user --help failed: %v", err)
@@ -52,7 +52,7 @@ func TestAddMachineCmdHelp(t *testing.T) {
 	var buf bytes.Buffer
 	root.SetOut(&buf)
 	root.SetErr(&buf)
-	root.SetArgs([]string{"add", "machine", "--help"})
+	root.SetArgs([]string{"repo", "add", "machine", "--help"})
 
 	if err := root.Execute(); err != nil {
 		t.Fatalf("add machine --help failed: %v", err)
@@ -96,7 +96,7 @@ func TestAddRegistryExecution(t *testing.T) {
 	var buf bytes.Buffer
 	root.SetOut(&buf)
 	root.SetErr(&buf)
-	root.SetArgs([]string{"add", "registry", "fleet"})
+	root.SetArgs([]string{"repo", "add", "registry", "fleet"})
 
 	if err := root.Execute(); err != nil {
 		t.Fatalf("add registry failed: %v", err)
@@ -133,7 +133,7 @@ func TestAddUserExecution(t *testing.T) {
 	var buf bytes.Buffer
 	root.SetOut(&buf)
 	root.SetErr(&buf)
-	root.SetArgs([]string{"add", "user", "--yes", "--registry", "special", "bob"})
+	root.SetArgs([]string{"repo", "add", "user", "--yes", "--registry", "special", "bob"})
 
 	if err := root.Execute(); err != nil {
 		t.Fatalf("add user failed: %v", err)
@@ -169,7 +169,7 @@ func TestAddMachineExecution(t *testing.T) {
 	var buf bytes.Buffer
 	root.SetOut(&buf)
 	root.SetErr(&buf)
-	root.SetArgs([]string{"add", "machine", "--yes", "--system", "x86_64-linux", "--registry", "special", "server01"})
+	root.SetArgs([]string{"repo", "add", "machine", "--yes", "--system", "x86_64-linux", "--registry", "special", "server01"})
 
 	if err := root.Execute(); err != nil {
 		t.Fatalf("add machine failed: %v", err)
@@ -195,7 +195,7 @@ func TestAddModuleCmdHelp(t *testing.T) {
 	var buf bytes.Buffer
 	root.SetOut(&buf)
 	root.SetErr(&buf)
-	root.SetArgs([]string{"add", "module", "--help"})
+	root.SetArgs([]string{"repo", "add", "module", "--help"})
 
 	if err := root.Execute(); err != nil {
 		t.Fatalf("add module --help failed: %v", err)
@@ -215,7 +215,7 @@ func TestAddPackageCmdHelp(t *testing.T) {
 	var buf bytes.Buffer
 	root.SetOut(&buf)
 	root.SetErr(&buf)
-	root.SetArgs([]string{"add", "package", "--help"})
+	root.SetArgs([]string{"repo", "add", "package", "--help"})
 
 	if err := root.Execute(); err != nil {
 		t.Fatalf("add package --help failed: %v", err)
@@ -232,7 +232,7 @@ func TestAddFeatureCmdHelp(t *testing.T) {
 	var buf bytes.Buffer
 	root.SetOut(&buf)
 	root.SetErr(&buf)
-	root.SetArgs([]string{"add", "feature", "--help"})
+	root.SetArgs([]string{"repo", "add", "feature", "--help"})
 
 	if err := root.Execute(); err != nil {
 		t.Fatalf("add feature --help failed: %v", err)
@@ -262,7 +262,7 @@ func TestAddModuleExecution(t *testing.T) {
 	var buf bytes.Buffer
 	root.SetOut(&buf)
 	root.SetErr(&buf)
-	root.SetArgs([]string{"add", "module", "--yes", "--type", "agnostic", "wireguard"})
+	root.SetArgs([]string{"repo", "add", "module", "--yes", "--type", "agnostic", "wireguard"})
 
 	if err := root.Execute(); err != nil {
 		t.Fatalf("add module failed: %v", err)
@@ -297,7 +297,7 @@ func TestAddPackageExecution(t *testing.T) {
 	var buf bytes.Buffer
 	root.SetOut(&buf)
 	root.SetErr(&buf)
-	root.SetArgs([]string{"add", "package", "--yes", "mycli"})
+	root.SetArgs([]string{"repo", "add", "package", "--yes", "mycli"})
 
 	if err := root.Execute(); err != nil {
 		t.Fatalf("add package failed: %v", err)
@@ -332,7 +332,7 @@ func TestAddFeatureExecution(t *testing.T) {
 	var buf bytes.Buffer
 	root.SetOut(&buf)
 	root.SetErr(&buf)
-	root.SetArgs([]string{"add", "feature", "--yes", "--type", "darwin", "system-defaults"})
+	root.SetArgs([]string{"repo", "add", "feature", "--yes", "--type", "darwin", "system-defaults"})
 
 	if err := root.Execute(); err != nil {
 		t.Fatalf("add feature failed: %v", err)

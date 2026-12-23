@@ -153,7 +153,7 @@ jobs:
           nix eval --raw .#checks.aarch64-darwin --apply \
             'cs: builtins.concatStringsSep "\n" (map (n: "${n}  ${cs.${n}.drvPath}") (builtins.attrNames cs)) + "\n"'
       - name: T2 package checks
-        run: nix build --no-link .#checks.aarch64-darwin.pkg-neusis .#checks.aarch64-darwin.pkg-gclb
+        run: nix build --no-link .#checks.aarch64-darwin.pkg-neusis .#checks.aarch64-darwin.pkg-neusis-builders .#checks.aarch64-darwin.pkg-neusis-machine .#checks.aarch64-darwin.pkg-gclb
 
   build-packages:
     name: T2 package checks
@@ -168,7 +168,7 @@ jobs:
           diagnostic-endpoint: ""
           extra-conf: |
             access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
-      - run: nix build --no-link .#checks.x86_64-linux.pkg-neusis .#checks.x86_64-linux.pkg-gclb .#checks.x86_64-linux.run-access-cedar .#checks.x86_64-linux.run-fleet-diff .#checks.x86_64-linux.run-neusis-promote .#checks.x86_64-linux.run-neusis-switch-check
+      - run: nix build --no-link .#checks.x86_64-linux.pkg-neusis .#checks.x86_64-linux.pkg-neusis-builders .#checks.x86_64-linux.pkg-neusis-machine .#checks.x86_64-linux.pkg-gclb .#checks.x86_64-linux.run-access-cedar .#checks.x86_64-linux.run-fleet-diff .#checks.x86_64-linux.run-neusis-promote .#checks.x86_64-linux.run-neusis-switch-check
       - name: kalam-zero on Neovim 0.8, 0.9, 0.10, 0.11 and 0.12
         run: >-
           nix build --no-link -L

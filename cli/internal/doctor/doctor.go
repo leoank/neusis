@@ -105,7 +105,7 @@ func checkFlakeAndGit(root string, r *Report) {
 			Status:  StatusFail,
 			Title:   "Missing flake.nix",
 			Message: "flake.nix was not found in the repository root.",
-			Remedy:  "Run 'neusis init' to scaffold a fleet repository.",
+			Remedy:  "Run 'neusis repo init' to scaffold a fleet repository.",
 		})
 		return
 	}
@@ -121,7 +121,7 @@ func checkFlakeAndGit(root string, r *Report) {
 			Status:  StatusFail,
 			Title:   "Missing modules/ directory",
 			Message: "The dendritic modules/ directory does not exist.",
-			Remedy:  "Create modules/ or run 'neusis init'.",
+			Remedy:  "Create modules/ or run 'neusis repo init'.",
 		})
 		return
 	}
@@ -176,7 +176,7 @@ func checkFlakeAndGit(root string, r *Report) {
 				Status:  StatusWarn,
 				Title:   "Missing modules/systems.nix (fleet entrypoint)",
 				Message: "Neither modules/systems.nix nor modules/deploy.nix was found. Fleet configurations (nixosConfigurations, darwinConfigurations) will not be generated.",
-				Remedy:  "Create modules/systems.nix calling mkNeusisFlake or run 'neusis init'.",
+				Remedy:  "Create modules/systems.nix calling mkNeusisFlake or run 'neusis repo init'.",
 			})
 		} else {
 			r.AddItem(cat, Item{
@@ -312,7 +312,7 @@ func checkMachinesAndRegistries(root string, r *Report, users map[string]*userDe
 					Title:   fmt.Sprintf("Machine %q references undefined primaryUser %q", m.Name, m.PrimaryUser),
 					File:    relFile,
 					Message: fmt.Sprintf("Machine references primaryUser %q, but no such user is defined in modules/users/.", m.PrimaryUser),
-					Remedy:  fmt.Sprintf("Run 'neusis add user %s' to create the user.", m.PrimaryUser),
+					Remedy:  fmt.Sprintf("Run 'neusis repo add user %s' to create the user.", m.PrimaryUser),
 				})
 			}
 		}
@@ -681,7 +681,7 @@ func checkRegistries(root string, r *Report) {
 			Status:  StatusWarn,
 			Title:   "modules/registry/ directory not found",
 			Message: "No registries defined under modules/registry/.",
-			Remedy:  "Run 'neusis add registry <name>' to create a registry.",
+			Remedy:  "Run 'neusis repo add registry <name>' to create a registry.",
 		})
 		return
 	}

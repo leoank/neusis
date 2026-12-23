@@ -10,14 +10,8 @@
         self.packages.${pkgs.stdenv.hostPlatform.system}.kalam
       ];
     };
-  # neusis CLI — this flake's own package; added here (not in
-  # _packages.nix) because `self` is only in scope at the flake-parts level.
-  flake.neusis.users.ank.bundles.neusis-cli =
-    { pkgs, ... }:
-    {
-      neusis.auto-update.watch.enable = true;
-      home.packages = [
-        self.packages.${pkgs.stdenv.hostPlatform.system}.neusis
-      ];
-    };
+  flake.neusis.users.ank.bundles.neusis-cli = {
+    neusis.cli.enable = true;
+    neusis.auto-update.watch.enable = true;
+  };
 }

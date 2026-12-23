@@ -34,6 +34,7 @@
     {
       config,
       lib,
+      pkgs,
       _class,
       ...
     }:
@@ -85,7 +86,10 @@
       '';
     in
     {
-      imports = [ self.systemModules.context ];
+      imports = [
+        self.systemModules.context
+        self.systemModules.cli
+      ];
 
       options.neusis.builds.client = {
         enable = lib.mkEnableOption "nix distributed-builds consumer side";
@@ -193,6 +197,10 @@
             {
               environment.etc."nix/builders.default".text = lib.concatMapStrings (m: line m + "\n") machines;
               nix.settings.builders = "@${cfg.runtimeFile}";
+              neusis.cli.enable = true;
+              environment.systemPackages = [
+                self.packages.${pkgs.stdenv.hostPlatform.system}.neusis-builders
+              ];
             }
             # ssh options for builders added at runtime too, which the Host block above can't name
             // lib.optionalAttrs (_class == "nixos") {

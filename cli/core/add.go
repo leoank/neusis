@@ -1,4 +1,4 @@
-package cmd
+package main
 
 import (
 	"fmt"
@@ -425,7 +425,7 @@ func newAddSecretsCmd() *cobra.Command {
 print the operator workflow to create and wire it.
 
 The first run bootstraps: it records your master identity and, going
-forward, machines added with 'neusis add machine' are wired to it.`,
+forward, machines added with 'neusis repo add machine' are wired to it.`,
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			w, root, err := openRepo(force)
@@ -450,7 +450,7 @@ forward, machines added with 'neusis add machine' are wired to it.`,
 				fmt.Fprintln(out, "Bootstrapped secrets infrastructure:")
 				finish(cmd, w, root)
 				fmt.Fprintln(out, "\nMachines added from now on will be wired to this identity.")
-				fmt.Fprintln(out, "Re-run `neusis add machine` for existing hosts, or add the")
+				fmt.Fprintln(out, "Re-run `neusis repo add machine` for existing hosts, or add the")
 				fmt.Fprintln(out, "neusis.services.secrets block to them by hand.")
 			} else {
 				fmt.Fprintln(out, "Secrets infrastructure already present (secrets/master-identities.nix).")

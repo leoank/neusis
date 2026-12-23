@@ -15,6 +15,7 @@
           "auto-update"
           "builds"
           "cache"
+          "cli"
           "context"
           "kanata"
           "metrics"

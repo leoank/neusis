@@ -1,4 +1,4 @@
-package cmd
+package main
 
 import (
 	"bytes"
@@ -23,7 +23,7 @@ func runBuilders(t *testing.T, dir string, args ...string) (string, error) {
 	var out bytes.Buffer
 	root.SetOut(&out)
 	root.SetErr(&out)
-	root.SetArgs(append([]string{"builders",
+	root.SetArgs(append([]string{
 		"--file", filepath.Join(dir, "builders"),
 		"--default-file", filepath.Join(dir, "builders.default")}, args...))
 	err := root.Execute()
@@ -33,8 +33,8 @@ func runBuilders(t *testing.T, dir string, args ...string) (string, error) {
 func setup(t *testing.T) string {
 	t.Helper()
 	dir := t.TempDir()
-	mustWriteFile(t, filepath.Join(dir, "builders"), testSeed)
-	mustWriteFile(t, filepath.Join(dir, "builders.default"), testSeed)
+	writeFile(t, filepath.Join(dir, "builders"), testSeed)
+	writeFile(t, filepath.Join(dir, "builders.default"), testSeed)
 	return dir
 }
 
@@ -131,5 +131,12 @@ func TestBuildersRmAndReset(t *testing.T) {
 	}
 	if !strings.Contains(out, "ghost001") {
 		t.Errorf("output:\n%s", out)
+	}
+}
+
+func writeFile(t *testing.T, path, content string) {
+	t.Helper()
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
 	}
 }

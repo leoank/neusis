@@ -1,4 +1,4 @@
-package cmd
+package main
 
 import (
 	"fmt"
@@ -231,9 +231,9 @@ func printInitNextSteps(cmd *cobra.Command, dir string, repo tmpl.Repo, interact
 	if rel != "." && rel != "" {
 		fmt.Fprintf(out, "  cd %s\n", rel)
 	}
-	fmt.Fprintln(out, "  neusis add machine      # add a host")
-	fmt.Fprintln(out, "  neusis add user         # add a person")
-	fmt.Fprintln(out, "  neusis add registry     # add a registry (machine, user, builders)")
+	fmt.Fprintln(out, "  neusis repo add machine      # add a host")
+	fmt.Fprintln(out, "  neusis repo add user         # add a person")
+	fmt.Fprintln(out, "  neusis repo add registry     # add a registry (machine, user, builders)")
 
 	if !nix.HasNix() {
 		fmt.Fprintln(out, "\nInstall nix, then run `nix flake lock` to pin inputs.")

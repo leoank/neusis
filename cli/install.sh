@@ -74,4 +74,4 @@ case ":$PATH:" in
 	*":$install_dir:"*) ;;
 	*) echo "Note: $install_dir is not on your PATH." ;;
 esac
-"$install_dir/neusis" version >/dev/null 2>&1 && echo "Run 'neusis init' to get started."
+"$install_dir/neusis" version >/dev/null 2>&1 && echo "Run 'neusis repo init' to get started."

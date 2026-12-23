@@ -20,6 +20,7 @@
           nodes.machine = {
             environment.systemPackages = [
               p.neusis
+              p.neusis-machine
               p.gclb
               p.kalam
             ];
@@ -29,9 +30,12 @@
             machine.wait_for_unit("multi-user.target")
 
             with subtest("neusis CLI"):
-                help = machine.succeed("neusis --help")
-                for sub in ["init", "add", "anywhere"]:
-                    assert sub in help, f"neusis --help should list {sub!r}"
+                listing = machine.succeed("neusis")
+                for group in ["neusis repo", "neusis machine"]:
+                    assert group in listing, listing
+                assert "init" in machine.succeed("neusis repo --help")
+                assert "bootstrap" in machine.succeed("neusis machine --help")
+                assert "no command" in machine.fail("neusis nothing 2>&1")
 
             with subtest("gclb is installed and runs"):
                 machine.succeed("gclb --help")

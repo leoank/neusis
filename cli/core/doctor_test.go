@@ -1,4 +1,4 @@
-package cmd
+package main
 
 import (
 	"bytes"
@@ -14,7 +14,7 @@ func TestDoctorCmdHelp(t *testing.T) {
 	var buf bytes.Buffer
 	root.SetOut(&buf)
 	root.SetErr(&buf)
-	root.SetArgs([]string{"doctor", "--help"})
+	root.SetArgs([]string{"repo", "doctor", "--help"})
 
 	if err := root.Execute(); err != nil {
 		t.Fatalf("doctor --help failed: %v", err)
@@ -53,7 +53,7 @@ func TestDoctorCmdHealthy(t *testing.T) {
 	var buf bytes.Buffer
 	root.SetOut(&buf)
 	root.SetErr(&buf)
-	root.SetArgs([]string{"doctor", dir})
+	root.SetArgs([]string{"repo", "doctor", dir})
 
 	if err := root.Execute(); err != nil {
 		t.Fatalf("expected doctor on healthy repo to pass, got: %v\nOutput: %s", err, buf.String())
@@ -82,7 +82,7 @@ func TestDoctorCmdJSON(t *testing.T) {
 	var buf bytes.Buffer
 	root.SetOut(&buf)
 	root.SetErr(&buf)
-	root.SetArgs([]string{"doctor", dir, "--json"})
+	root.SetArgs([]string{"repo", "doctor", dir, "--json"})
 
 	_ = root.Execute()
 
@@ -102,7 +102,7 @@ func TestDoctorCmdFailsOnIssues(t *testing.T) {
 	var buf bytes.Buffer
 	root.SetOut(&buf)
 	root.SetErr(&buf)
-	root.SetArgs([]string{"doctor", dir})
+	root.SetArgs([]string{"repo", "doctor", dir})
 
 	err := root.Execute()
 	if err == nil {
@@ -134,7 +134,7 @@ func TestDoctorCmdStrict(t *testing.T) {
 	var bufNonStrict bytes.Buffer
 	rootNonStrict.SetOut(&bufNonStrict)
 	rootNonStrict.SetErr(&bufNonStrict)
-	rootNonStrict.SetArgs([]string{"doctor", dir})
+	rootNonStrict.SetArgs([]string{"repo", "doctor", dir})
 
 	if err := rootNonStrict.Execute(); err != nil {
 		t.Fatalf("expected non-strict doctor to pass with only warnings, got: %v", err)
@@ -145,7 +145,7 @@ func TestDoctorCmdStrict(t *testing.T) {
 	var bufStrict bytes.Buffer
 	rootStrict.SetOut(&bufStrict)
 	rootStrict.SetErr(&bufStrict)
-	rootStrict.SetArgs([]string{"doctor", dir, "--strict"})
+	rootStrict.SetArgs([]string{"repo", "doctor", dir, "--strict"})
 
 	if err := rootStrict.Execute(); err == nil {
 		t.Fatal("expected strict doctor to fail when warnings exist")

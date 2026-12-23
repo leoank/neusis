@@ -1,4 +1,4 @@
-package cmd
+package main
 
 import (
 	"os"
@@ -9,25 +9,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-func newCloudCmd() *cobra.Command {
-	cmd := &cobra.Command{
-		Use:   "cloud",
-		Short: "Bootstrap and deploy neusis cloud machines (terranix stacks)",
-		Long: `Cloud machines are provisioned by the terranix stacks (nix run .#<stack>.apply)
-from a shared NixOS base image; these commands take them from there.
-
-  bootstrap  push the host's pre-generated SSH host key, verify it, and
-             nixos-rebuild switch the instance to its neusis configuration
-  deploy     nixos-rebuild switch an already bootstrapped host (day 2)
-
-Run from the repository root; both need nix, ssh and nixos-rebuild on PATH,
-bootstrap additionally needs age and your master identity.`,
-	}
-	cmd.AddCommand(newCloudBootstrapCmd(), newCloudDeployCmd())
-	return cmd
-}
-
-func newCloudBootstrapCmd() *cobra.Command {
+func newBootstrapCmd() *cobra.Command {
 	var opts cloud.Options
 	var timeout time.Duration
 	cmd := &cobra.Command{
@@ -51,7 +33,7 @@ func newCloudBootstrapCmd() *cobra.Command {
 	return cmd
 }
 
-func newCloudDeployCmd() *cobra.Command {
+func newDeployCmd() *cobra.Command {
 	var flakeDir, target string
 	var buildOnTarget bool
 	cmd := &cobra.Command{

@@ -1,4 +1,4 @@
-package cmd
+package main
 
 import (
 	"fmt"
@@ -26,7 +26,7 @@ func findRepoRoot(start string) (string, error) {
 		}
 		parent := filepath.Dir(dir)
 		if parent == dir {
-			return "", fmt.Errorf("not inside a neusis repo (no flake.nix + modules/ found); run `neusis init` first")
+			return "", fmt.Errorf("not inside a neusis repo (no flake.nix + modules/ found); run `neusis repo init` first")
 		}
 		dir = parent
 	}

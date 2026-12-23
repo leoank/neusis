@@ -1,4 +1,4 @@
-package cmd
+package main
 
 import (
 	"fmt"
@@ -8,67 +8,16 @@ import (
 	"github.com/spf13/cobra"
 )
 
-func newAnywhereCmd() *cobra.Command {
-	var (
-		tempFolder string
-		keyPath    string
-	)
-
-	cmd := &cobra.Command{
-		Use:   "anywhere",
-		Short: "Bootstrap NixOS machines with nixos-anywhere and agenix secrets",
-		Long: `Deploy NixOS systems using nixos-anywhere with decrypted age secrets,
-or prepare decrypted extra files locally for inspection.
-
-Features:
-  - Decrypts .age files using age with your host or user SSH private key
-  - Retains destination directory hierarchy and removes .age extensions
-  - Enforces correct permissions on SSH host keys (600 private, 644 public)
-  - Forwards configuration to nixos-anywhere with --extra-files and -t`,
-		Args: cobra.ArbitraryArgs,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			if len(args) == 0 {
-				return cmd.Help()
-			}
-			// Backward compatibility: running `neusis anywhere <extra_files_folder>` runs decrypt.
-			if len(args) == 1 {
-				absExtra, err := filepath.Abs(args[0])
-				if err != nil {
-					return err
-				}
-				absTemp, err := filepath.Abs(tempFolder)
-				if err != nil {
-					return err
-				}
-				absKey, err := filepath.Abs(keyPath)
-				if err != nil {
-					return err
-				}
-				return anywhere.CreateRootStructure(cmd.Context(), anywhere.DecryptOptions{
-					ExtraFilesFolder: absExtra,
-					TempFolder:       absTemp,
-					KeyPath:          absKey,
-					Out:              cmd.OutOrStdout(),
-					ErrOut:           cmd.ErrOrStderr(),
-				})
-			}
-			return cmd.Help()
-		},
-	}
-
-	cmd.PersistentFlags().StringVar(&tempFolder, "temp-folder", anywhere.DefaultTempFolder, "Temporary folder to assemble root structure")
-	cmd.PersistentFlags().StringVarP(&keyPath, "key", "k", anywhere.DefaultDecryptionKeyPath, "Path to SSH private key for age decryption")
-
-	cmd.AddCommand(
-		newAnywhereDeployCmd(&tempFolder, &keyPath),
-		newAnywhereDecryptCmd(&tempFolder, &keyPath),
-	)
-
-	return cmd
+// secretFlags are the flags of both commands that decrypt a folder of .age files.
+func secretFlags(cmd *cobra.Command, tempFolder, keyPath *string) {
+	cmd.Flags().StringVar(tempFolder, "temp-folder", anywhere.DefaultTempFolder, "Temporary folder to assemble root structure")
+	cmd.Flags().StringVarP(keyPath, "key", "k", anywhere.DefaultDecryptionKeyPath, "Path to SSH private key for age decryption")
 }
 
-func newAnywhereDeployCmd(tempFolder, keyPath *string) *cobra.Command {
+func newInstallCmd() *cobra.Command {
 	var (
+		tempFolder                string
+		keyPath                   string
 		flake                     string
 		extraFiles                string
 		sshPort                   int
@@ -84,9 +33,9 @@ func newAnywhereDeployCmd(tempFolder, keyPath *string) *cobra.Command {
 	)
 
 	cmd := &cobra.Command{
-		Use:   "deploy <target-host> [extra-files-folder]",
-		Short: "Deploy using nixos-anywhere with decrypted extra files",
-		Long: `Deploy a NixOS machine using nixos-anywhere with decrypted age secrets.
+		Use:   "install <target-host> [extra-files-folder]",
+		Short: "Install NixOS over SSH with nixos-anywhere and decrypted secrets",
+		Long: `Install NixOS on a machine using nixos-anywhere with decrypted age secrets.
 
 The target host is passed as the first positional argument. The folder
 containing .age files can be passed as the second positional argument or
@@ -106,11 +55,11 @@ via --extra-files.`,
 			if err != nil {
 				return err
 			}
-			absTemp, err := filepath.Abs(*tempFolder)
+			absTemp, err := filepath.Abs(tempFolder)
 			if err != nil {
 				return err
 			}
-			absKey, err := filepath.Abs(*keyPath)
+			absKey, err := filepath.Abs(keyPath)
 			if err != nil {
 				return err
 			}
@@ -144,6 +93,7 @@ via --extra-files.`,
 		},
 	}
 
+	secretFlags(cmd, &tempFolder, &keyPath)
 	cmd.Flags().StringVarP(&flake, "flake", "f", "", "Flake URI (e.g. .#machine-name) (required)")
 	_ = cmd.MarkFlagRequired("flake")
 	cmd.Flags().StringVar(&extraFiles, "extra-files", "", "Path to folder containing .age files (can also be passed as 2nd positional argument)")
@@ -161,8 +111,9 @@ via --extra-files.`,
 	return cmd
 }
 
-func newAnywhereDecryptCmd(tempFolder, keyPath *string) *cobra.Command {
-	return &cobra.Command{
+func newDecryptCmd() *cobra.Command {
+	var tempFolder, keyPath string
+	cmd := &cobra.Command{
 		Use:   "decrypt <extra-files-folder>",
 		Short: "Only decrypt files and create root structure",
 		Long: `Decrypt age files from the specified folder and assemble the destination
@@ -173,11 +124,11 @@ root structure into the temporary directory without executing nixos-anywhere.`,
 			if err != nil {
 				return err
 			}
-			absTemp, err := filepath.Abs(*tempFolder)
+			absTemp, err := filepath.Abs(tempFolder)
 			if err != nil {
 				return err
 			}
-			absKey, err := filepath.Abs(*keyPath)
+			absKey, err := filepath.Abs(keyPath)
 			if err != nil {
 				return err
 			}
@@ -191,4 +142,6 @@ root structure into the temporary directory without executing nixos-anywhere.`,
 			})
 		},
 	}
+	secretFlags(cmd, &tempFolder, &keyPath)
+	return cmd
 }

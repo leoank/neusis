@@ -1,36 +1,36 @@
-package cmd
+package main
 
 import (
 	"bytes"
 	"testing"
 )
 
-func TestAnywhereCmdHelp(t *testing.T) {
+func TestMachineHelp(t *testing.T) {
 	root := newRootCmd()
 	var buf bytes.Buffer
 	root.SetOut(&buf)
 	root.SetErr(&buf)
-	root.SetArgs([]string{"anywhere", "--help"})
+	root.SetArgs([]string{"--help"})
 
 	if err := root.Execute(); err != nil {
-		t.Fatalf("anywhere --help failed: %v", err)
+		t.Fatalf("--help failed: %v", err)
 	}
 
 	out := buf.String()
-	if !bytes.Contains(buf.Bytes(), []byte("deploy")) || !bytes.Contains(buf.Bytes(), []byte("decrypt")) {
-		t.Errorf("expected anywhere help to mention deploy and decrypt, got: %s", out)
+	if !bytes.Contains(buf.Bytes(), []byte("install")) || !bytes.Contains(buf.Bytes(), []byte("decrypt")) {
+		t.Errorf("expected the help to mention install and decrypt, got: %s", out)
 	}
 }
 
-func TestAnywhereDeployCmdHelp(t *testing.T) {
+func TestInstallHelp(t *testing.T) {
 	root := newRootCmd()
 	var buf bytes.Buffer
 	root.SetOut(&buf)
 	root.SetErr(&buf)
-	root.SetArgs([]string{"anywhere", "deploy", "--help"})
+	root.SetArgs([]string{"install", "--help"})
 
 	if err := root.Execute(); err != nil {
-		t.Fatalf("anywhere deploy --help failed: %v", err)
+		t.Fatalf("install --help failed: %v", err)
 	}
 
 	out := buf.String()
@@ -52,20 +52,20 @@ func TestAnywhereDeployCmdHelp(t *testing.T) {
 
 	for _, flag := range expectedFlags {
 		if !bytes.Contains(buf.Bytes(), []byte(flag)) {
-			t.Errorf("expected anywhere deploy help to contain flag %q, got: %s", flag, out)
+			t.Errorf("expected install help to contain flag %q, got: %s", flag, out)
 		}
 	}
 }
 
-func TestAnywhereDecryptCmdHelp(t *testing.T) {
+func TestDecryptHelp(t *testing.T) {
 	root := newRootCmd()
 	var buf bytes.Buffer
 	root.SetOut(&buf)
 	root.SetErr(&buf)
-	root.SetArgs([]string{"anywhere", "decrypt", "--help"})
+	root.SetArgs([]string{"decrypt", "--help"})
 
 	if err := root.Execute(); err != nil {
-		t.Fatalf("anywhere decrypt --help failed: %v", err)
+		t.Fatalf("decrypt --help failed: %v", err)
 	}
 
 	out := buf.String()
@@ -76,7 +76,7 @@ func TestAnywhereDecryptCmdHelp(t *testing.T) {
 
 	for _, flag := range expectedFlags {
 		if !bytes.Contains(buf.Bytes(), []byte(flag)) {
-			t.Errorf("expected anywhere decrypt help to contain flag %q, got: %s", flag, out)
+			t.Errorf("expected decrypt help to contain flag %q, got: %s", flag, out)
 		}
 	}
 }

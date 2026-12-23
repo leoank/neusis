@@ -80,7 +80,6 @@
               runtimeFile = "/etc/nix/builders";
             };
             environment.etc."nix/remote-build-key" = buildKey;
-            environment.systemPackages = [ self'.packages.neusis ];
           };
 
           testScript = ''

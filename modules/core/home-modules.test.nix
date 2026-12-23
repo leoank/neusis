@@ -13,6 +13,7 @@
           "auto-update"
           "brave"
           "brew-cask"
+          "cli"
           "context"
           "default"
           "deskflow"

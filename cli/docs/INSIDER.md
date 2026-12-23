@@ -14,11 +14,11 @@ that imports neusis as a flake library rather than forking it.
 
 Core commands:
 
-- `neusis init [dir]` — create a new fleet repo (wizard or flags)
-- `neusis add machine | user | registry | module | package | feature | secrets`
-- `neusis anywhere deploy | decrypt` — nixos-anywhere deployment with age secrets
-- `neusis doctor [dir]` — diagnose repo health, convention drift, and registrations
-- `neusis update` — refresh templates/schema from the neusis repo
+- `neusis repo init [dir]` — create a new fleet repo (wizard or flags)
+- `neusis repo add machine | user | registry | module | package | feature | secrets`
+- `neusis machine install | decrypt` — nixos-anywhere deployment with age secrets
+- `neusis repo doctor [dir]` — diagnose repo health, convention drift, and registrations
+- `neusis repo update` — refresh templates/schema from the neusis repo
 - `neusis version`
 
 Wizard-when-interactive, flags-when-scripted (`--yes`). It only reads
@@ -130,7 +130,7 @@ cli/
 **Byte-resolution flow:** `tmpl.Get` / `schema.Help` →
 `source.Resolve(subdir, rel, embedded)` → cache file if present, else
 embedded. `source.MaybeRefresh` (TTL-gated, non-fatal) runs before
-`init`/`add`; `neusis update` forces it.
+`init`/`add`; `neusis repo update` forces it.
 
 ---
 
@@ -254,7 +254,7 @@ Three channels, all verified:
 
 - `internal/source`: layered `cache → embedded`; raw-GitHub fetch of the
   `.tmpl` files and `schema.json`.
-- `neusis update` fetches into the XDG cache (`NEUSIS_REF` targets a
+- `neusis repo update` fetches into the XDG cache (`NEUSIS_REF` targets a
   branch/tag; default `main`; `NEUSIS_REPO` overrides the repo).
 - `init`/`add` auto-refresh: TTL-gated (24h), short timeout (4s),
   non-fatal. `NEUSIS_OFFLINE` disables all network.

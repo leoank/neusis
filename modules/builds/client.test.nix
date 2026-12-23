@@ -168,6 +168,10 @@
               seeded = cfg.environment.etc."nix/builders.default".text;
               knownHosts = builtins.attrNames cfg.programs.ssh.knownHosts;
               failed = t.failedAssertions cfg;
+              commands = map (n: t.hasPkg n cfg.environment.systemPackages) [
+                "neusis"
+                "neusis-builders"
+              ];
             };
             darwinCfg = darwinWith { runtimeFile = "/etc/nix/builders"; };
             nixosCfg = nixosWith { runtimeFile = "/etc/nix/builders"; };
@@ -188,6 +192,10 @@
               seeded = "ssh-ng://nixremote@other-builder aarch64-linux /etc/nix/remote-build-key 8 2 kvm - -\n";
               knownHosts = [ "other-builder" ];
               failed = [ ];
+              commands = [
+                true
+                true
+              ];
             };
             opts = "-o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=4";
           in
