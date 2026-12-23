@@ -248,6 +248,19 @@ in
       # files. A machine in no lab, or without agenix, declares its own profiles.
       tailnets = if config.neusis.lab == null then { } else config.neusis.lab.tailnets;
       secretName = file: lib.removeSuffix ".age" (baseNameOf file);
+      # each secret's name and the files that claim it
+      secretsByName = lib.mapAttrs (_: lib.unique) (
+        lib.groupBy secretName (
+          lib.concatMap (
+            t:
+            map toString [
+              t.authKeyFile
+              t.clientIdFile
+              t.clientSecretFile
+            ]
+          ) (lib.attrValues tailnets)
+        )
+      );
       secretPath = file: config.age.secrets.${secretName file}.path;
 
       isDarwin = _class == "darwin";
@@ -364,12 +377,17 @@ in
         # deep (a value-level `optionalAttrs`, safe because the `services` key
         # is present unconditionally).
         (lib.mkIf cfg.enable {
-          assertions = [
-            {
-              assertion = (!cfg.autoConnect) || (cfg.profiles ? ${cfg.defaultProfile});
-              message = "neusis.tailscale.defaultProfile '${cfg.defaultProfile}' is not defined in profiles.";
-            }
-          ];
+          assertions =
+            lib.mapAttrsToList (name: files: {
+              assertion = lib.length files == 1;
+              message = "neusis.tailscale: the lab's tailnets have ${toString (lib.length files)} secrets called `${name}`: ${lib.concatStringsSep ", " files}. A secret goes by its file's name, so give each a name of its own";
+            }) secretsByName
+            ++ [
+              {
+                assertion = (!cfg.autoConnect) || (cfg.profiles ? ${cfg.defaultProfile});
+                message = "neusis.tailscale.defaultProfile '${cfg.defaultProfile}' is not defined in profiles.";
+              }
+            ];
           environment.systemPackages = [ cfg.package ] ++ lib.mapAttrsToList scriptFor cfg.profiles;
 
           services.tailscale = {

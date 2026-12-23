@@ -210,45 +210,48 @@ let
     }
   );
 
-  deployGroupType = types.submodule (
-    { name, ... }:
-    {
-      options = {
-        branch = mkOption {
-          type = types.str;
-          default = "deploy/${name}";
-          description = "Git branch the group's machines deploy from.";
+  deployGroupType =
+    lab:
+    types.submodule (
+      { name, ... }:
+      {
+        options = {
+          branch = mkOption {
+            type = types.str;
+            default = "deploy/${lab}/${name}";
+            defaultText = lib.literalExpression ''"deploy/<lab>/<group>"'';
+            description = "Git branch the group's machines deploy from.";
+          };
+          after = mkOption {
+            type = types.nullOr types.str;
+            default = null;
+            example = "canary";
+            description = ''
+              Name of the group this one trails: only commits that group has run for `soakHours`
+              are promoted here. `null` promotes straight from a green `main`.
+            '';
+          };
+          soakHours = mkOption {
+            type = types.ints.unsigned;
+            default = 0;
+            description = "Hours a commit must have been the head of the `after` group before it is promoted here.";
+          };
+          pollPeriod = mkOption {
+            type = types.ints.positive;
+            default = 60;
+            description = "Seconds between polls of the group's branch on each member.";
+          };
+          ci = mkOption {
+            type = types.bool;
+            default = true;
+            description = ''
+              Whether CI gates this group's machines. `false` leaves them all out, as a machine's
+              own `ci = false` does; the group still moves with every green `main`.
+            '';
+          };
         };
-        after = mkOption {
-          type = types.nullOr types.str;
-          default = null;
-          example = "canary";
-          description = ''
-            Name of the group this one trails: only commits that group has run for `soakHours`
-            are promoted here. `null` promotes straight from a green `main`.
-          '';
-        };
-        soakHours = mkOption {
-          type = types.ints.unsigned;
-          default = 0;
-          description = "Hours a commit must have been the head of the `after` group before it is promoted here.";
-        };
-        pollPeriod = mkOption {
-          type = types.ints.positive;
-          default = 60;
-          description = "Seconds between polls of the group's branch on each member.";
-        };
-        ci = mkOption {
-          type = types.bool;
-          default = true;
-          description = ''
-            Whether CI gates this group's machines. `false` leaves them all out, as a machine's
-            own `ci = false` does; the group still moves with every green `main`.
-          '';
-        };
-      };
-    }
-  );
+      }
+    );
 
   # A tailnet the lab's machines can join.
   tailnetType = types.submodule {
@@ -294,175 +297,181 @@ let
     description = "Machines of the lab, by name, or `\"*\"` for all of them.";
   };
 
-  labType = types.submodule {
-    options = {
-      repo.url = mkOption {
-        type = types.nullOr types.str;
-        default = null;
-        example = "https://github.com/example/fleet.git";
-        description = "The repository this lab's machines and homes update themselves from.";
-      };
-
-      access = {
-        roles = mkOption {
-          type = types.attrsOf (types.listOf types.str);
-          default = { };
-          example = {
-            admin = [
-              "login"
-              "sudo"
-            ];
-            guest = [ "login" ];
-          };
-          description = "Roles, each a list of permissions (`neusis.access.permissions` on a machine).";
-        };
-        bindings = mkOption {
-          type = types.listOf (
-            types.submodule {
-              options = {
-                users = usersOption;
-                role = mkOption {
-                  type = types.str;
-                  description = "The role they have there.";
-                };
-                machines = machinesOption;
-              };
-            }
-          );
-          default = [ ];
-          description = "Who has which role where. Several bindings for one user add up.";
-        };
-        forbids = mkOption {
-          type = types.listOf (
-            types.submodule {
-              options = {
-                users = usersOption;
-                permission = mkOption {
-                  type = types.str;
-                  description = "What is taken from them.";
-                };
-                machines = machinesOption;
-              };
-            }
-          );
-          default = [ ];
-          description = "Permissions taken away, whatever the bindings say.";
-        };
-      };
-
-      secrets = mkOption {
-        default = null;
-        description = "How the lab's secrets are kept (agenix-rekey). `null`: it has none.";
-        type = types.nullOr (
-          types.submodule {
-            options = {
-              masterIdentities = mkOption {
-                type = types.listOf types.raw;
-                description = "The keys that decrypt the sources and re-encrypt them per host.";
-              };
-              rekeyedDir = mkOption {
-                type = types.path;
-                description = "Where each host's and home's re-encrypted secrets are kept.";
-              };
-              initialHashedPassword = mkOption {
-                type = types.nullOr types.path;
-                default = null;
-                description = ''
-                  Source of the hashed password every account that can log in starts with, on
-                  NixOS. Needed as soon as the lab has such an account without `sshKeys`.
-                '';
-              };
-            };
-          }
-        );
-      };
-
-      signers = mkOption {
-        type = types.listOf signerType;
-        default = [ ];
-        description = ''
-          Trusted commit signers. Machines and homes deploy only commits signed by one of
-          them, and CI promotes only those.
-        '';
-      };
-
-      deployGroups = mkOption {
-        type = types.attrsOf deployGroupType;
-        default = { };
-        description = "Deploy groups; a machine names the one it follows.";
-      };
-
-      notify = {
-        environmentFile = mkOption {
-          type = types.nullOr types.path;
-          default = null;
-          description = ''
-            agenix-rekey source of the credentials alerts are sent with (`POSTMARK_API_KEY`,
-            `NTFY_TOPIC`, optional `NTFY_TOKEN`).
-          '';
-        };
-        emailFrom = mkOption {
+  labType = types.submodule (
+    { name, ... }: {
+      options = {
+        repo.url = mkOption {
           type = types.nullOr types.str;
           default = null;
-          description = "Sender of alert emails.";
+          example = "https://github.com/example/fleet.git";
+          description = "The repository this lab's machines and homes update themselves from.";
         };
-        emailTo = mkOption {
-          type = types.listOf types.str;
+
+        access = {
+          roles = mkOption {
+            type = types.attrsOf (types.listOf types.str);
+            default = { };
+            example = {
+              admin = [
+                "login"
+                "sudo"
+              ];
+              guest = [ "login" ];
+            };
+            description = "Roles, each a list of permissions (`neusis.access.permissions` on a machine).";
+          };
+          bindings = mkOption {
+            type = types.listOf (
+              types.submodule {
+                options = {
+                  users = usersOption;
+                  role = mkOption {
+                    type = types.str;
+                    description = "The role they have there.";
+                  };
+                  machines = machinesOption;
+                };
+              }
+            );
+            default = [ ];
+            description = "Who has which role where. Several bindings for one user add up.";
+          };
+          forbids = mkOption {
+            type = types.listOf (
+              types.submodule {
+                options = {
+                  users = usersOption;
+                  permission = mkOption {
+                    type = types.str;
+                    description = "What is taken from them.";
+                  };
+                  machines = machinesOption;
+                };
+              }
+            );
+            default = [ ];
+            description = ''
+              Permissions taken away, whatever the bindings say. Without `login` an account is
+              closed and its data kept. When `login` is given back, a NixOS machine still has the
+              account expired: run `chage -E -1 <user>` there once.
+            '';
+          };
+        };
+
+        secrets = mkOption {
+          default = null;
+          description = "How the lab's secrets are kept (agenix-rekey). `null`: it has none.";
+          type = types.nullOr (
+            types.submodule {
+              options = {
+                masterIdentities = mkOption {
+                  type = types.listOf types.raw;
+                  description = "The keys that decrypt the sources and re-encrypt them per host.";
+                };
+                rekeyedDir = mkOption {
+                  type = types.path;
+                  description = "Where each host's and home's re-encrypted secrets are kept.";
+                };
+                initialHashedPassword = mkOption {
+                  type = types.nullOr types.path;
+                  default = null;
+                  description = ''
+                    Source of the hashed password every account that can log in starts with, on
+                    NixOS. Needed as soon as the lab has such an account without `sshKeys`.
+                  '';
+                };
+              };
+            }
+          );
+        };
+
+        signers = mkOption {
+          type = types.listOf signerType;
           default = [ ];
-          description = "Recipients of alert emails.";
+          description = ''
+            Trusted commit signers. Machines and homes deploy only commits signed by one of
+            them, and CI promotes only those.
+          '';
         };
-        ntfyUrl = mkOption {
+
+        deployGroups = mkOption {
+          type = types.attrsOf (deployGroupType name);
+          default = { };
+          description = "Deploy groups; a machine names the one it follows.";
+        };
+
+        notify = {
+          environmentFile = mkOption {
+            type = types.nullOr types.path;
+            default = null;
+            description = ''
+              agenix-rekey source of the credentials alerts are sent with (`POSTMARK_API_KEY`,
+              `NTFY_TOPIC`, optional `NTFY_TOKEN`).
+            '';
+          };
+          emailFrom = mkOption {
+            type = types.nullOr types.str;
+            default = null;
+            description = "Sender of alert emails.";
+          };
+          emailTo = mkOption {
+            type = types.listOf types.str;
+            default = [ ];
+            description = "Recipients of alert emails.";
+          };
+          ntfyUrl = mkOption {
+            type = types.str;
+            default = "https://ntfy.sh";
+            description = "ntfy server.";
+          };
+          onSuccess = mkOption {
+            type = types.bool;
+            default = false;
+            description = "Whether successful deployments are announced too (ntfy only).";
+          };
+        };
+
+        builds = {
+          keyFile = mkOption {
+            type = types.nullOr types.path;
+            default = null;
+            description = "agenix-rekey source of the SSH key the lab's machines reach builders with.";
+          };
+          publicKeyFile = mkOption {
+            type = types.nullOr types.path;
+            default = null;
+            description = "Its public half, which the lab's builders let in.";
+          };
+          from = mkOption {
+            type = types.listOf types.str;
+            default = [ ];
+            description = "The labs whose builders this lab's machines use, itself included when named.";
+          };
+        };
+
+        tailnets = mkOption {
+          type = types.attrsOf tailnetType;
+          default = { };
+          description = "The tailnets the lab's machines can join, by the name of their profile.";
+        };
+
+        homeStateVersion = mkOption {
           type = types.str;
-          default = "https://ntfy.sh";
-          description = "ntfy server.";
+          example = "25.11";
+          description = ''
+            `home.stateVersion` of the lab's homes that set none: the release they were created
+            under. Not to be raised with nixpkgs.
+          '';
         };
-        onSuccess = mkOption {
-          type = types.bool;
-          default = false;
-          description = "Whether successful deployments are announced too (ntfy only).";
-        };
-      };
 
-      builds = {
-        keyFile = mkOption {
-          type = types.nullOr types.path;
-          default = null;
-          description = "agenix-rekey source of the SSH key the lab's machines reach builders with.";
-        };
-        publicKeyFile = mkOption {
-          type = types.nullOr types.path;
-          default = null;
-          description = "Its public half, which the lab's builders let in.";
-        };
-        from = mkOption {
-          type = types.listOf types.str;
-          default = [ ];
-          description = "The labs whose builders this lab's machines use, itself included when named.";
+        machines = mkOption {
+          type = types.lazyAttrsOf machineType;
+          default = { };
+          description = "The lab's machines, by hostname.";
         };
       };
-
-      tailnets = mkOption {
-        type = types.attrsOf tailnetType;
-        default = { };
-        description = "The tailnets the lab's machines can join, by the name of their profile.";
-      };
-
-      homeStateVersion = mkOption {
-        type = types.str;
-        example = "25.11";
-        description = ''
-          `home.stateVersion` of the lab's homes that set none: the release they were created
-          under. Not to be raised with nixpkgs.
-        '';
-      };
-
-      machines = mkOption {
-        type = types.lazyAttrsOf machineType;
-        default = { };
-        description = "The lab's machines, by hostname.";
-      };
-    };
-  };
+    }
+  );
 
   # A lib namespace is raw: functions and data, no merging inside a value.
   neusisType = types.submodule (

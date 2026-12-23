@@ -328,9 +328,9 @@
       };
 
       config = lib.mkMerge [
-        # the lab's alert credentials, for other modules that alert too
+        # the lab's alert credentials
         (lib.optionalAttrs (options ? age) (
-          lib.mkIf (lab != null && lab.notify.environmentFile != null) {
+          lib.mkIf (cfg.enable && lab != null && lab.notify.environmentFile != null) {
             age.secrets.autoUpdateNotify.rekeyFile = lab.notify.environmentFile;
           }
         ))

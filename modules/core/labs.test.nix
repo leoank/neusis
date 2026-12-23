@@ -138,7 +138,7 @@
         expr = labs.promotionPlan;
         expected = {
           canary = {
-            branch = "deploy/canary";
+            branch = "deploy/one/canary";
             after = null;
             soakHours = 0;
             members = [
@@ -153,7 +153,7 @@
             ];
           };
           stable = {
-            branch = "deploy/stable";
+            branch = "deploy/one/stable";
             after = "canary";
             soakHours = 24;
             members = [

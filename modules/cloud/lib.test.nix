@@ -23,6 +23,8 @@
           qcow2 = lib.hasSuffix "-aarch64-linux.qcow2" image.qcow2;
           isDerivation = lib.isDerivation image;
           stateVersion = cfg.system.stateVersion;
+          # or every commit would be another image to bake and upload
+          revision = cfg.system.configurationRevision;
         };
         expected = {
           system = "aarch64-linux";
@@ -32,6 +34,7 @@
           qcow2 = true;
           isDerivation = true;
           stateVersion = "26.05";
+          revision = null;
         };
       };
 

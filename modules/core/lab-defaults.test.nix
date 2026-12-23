@@ -209,6 +209,49 @@
         };
       };
 
+      # A lab's data gives a machine nothing it has not enabled: of all those files, only the
+      # password its accounts start with.
+      test-a-lab-gives-no-secret-unasked = {
+        expr =
+          lib.attrNames
+            (t.eval.fleet {
+              inherit (f) users;
+              labs.lab = lib.recursiveUpdate f.lab {
+                notify.environmentFile = /secrets/notify.age;
+                builds.keyFile = /secrets/build-key.age;
+                tailnets.work = tailnet "work";
+              };
+            }).nixosConfigurations.fixture.config.age.secrets;
+        expected = [ "commonInitialHashedPassword" ];
+      };
+
+      # Two files of one name would be one secret, and one tailnet joined with the other's key.
+      test-tailnet-secrets-have-names-of-their-own = {
+        expr =
+          t.failedAssertions
+            (t.eval.fleet {
+              inherit (f) users;
+              labs.lab = lib.recursiveUpdate f.lab {
+                tailnets = {
+                  home = tailnet "home" // {
+                    default = true;
+                    authKeyFile = /secrets/home/tsAuthKey.age;
+                  };
+                  work = tailnet "work" // {
+                    authKeyFile = /secrets/work/tsAuthKey.age;
+                  };
+                };
+                machines.fixture.module = {
+                  imports = [ f.lab.machines.fixture.module ];
+                  neusis.tailscale.enable = true;
+                };
+              };
+            }).nixosConfigurations.fixture.config;
+        expected = [
+          "neusis.tailscale: the lab's tailnets have 2 secrets called `tsAuthKey`: /secrets/home/tsAuthKey.age, /secrets/work/tsAuthKey.age. A secret goes by its file's name, so give each a name of its own"
+        ];
+      };
+
       test-updates-follow-the-deploy-group = {
         expr =
           lib.mapAttrs
@@ -246,11 +289,11 @@
             )
             {
               nixos = {
-                branch = "deploy/stable";
+                branch = "deploy/lab/stable";
                 pollPeriod = 120;
               };
               darwin = {
-                branch = "deploy/canary";
+                branch = "deploy/lab/canary";
                 pollPeriod = 60;
               };
             };

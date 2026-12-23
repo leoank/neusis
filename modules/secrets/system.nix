@@ -53,8 +53,12 @@
 
         remoteBuildKeyFile = mkOption {
           type = types.nullOr types.path;
-          default = if config.neusis.lab == null then null else config.neusis.lab.builds.keyFile;
-          defaultText = literalMD "the lab's `builds.keyFile`";
+          default =
+            if config.neusis.lab != null && (config.neusis.builds.client.enable or false) then
+              config.neusis.lab.builds.keyFile
+            else
+              null;
+          defaultText = literalMD "the lab's `builds.keyFile`, where `neusis.builds.client` is enabled";
           example = literalExpression "../secrets/common/remote-build-key.age";
           description = ''
             rekeyFile for the shared distributed-build SSH key, exposed

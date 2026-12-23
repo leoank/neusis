@@ -30,6 +30,9 @@
                   "nix-command"
                   "flakes"
                 ];
+                # The image is no commit's: its name in Object Storage is its hash, so a
+                # revision in it would mean a new bake and upload at every commit.
+                system.configurationRevision = null;
                 # Release the image was created under; hosts set their own.
                 system.stateVersion = "26.05";
               }

@@ -6,7 +6,7 @@ let
   # key. Where the tailnet has a client limited to devices:core, `<profile>DeviceTsClientId` /
   # `<profile>DeviceTsClientSecret`, the machines use that one; the all-permission
   # `<profile>TsClientId` / `<profile>TsClientSecret` are for rogue only (rogue.nix). Edit with
-  # `agenix edit modules/secrets/anklab/<name>.age`, then `agenix rekey`.
+  # `agenix edit fleet/secrets/anklab/<name>.age`, then `agenix rekey`.
   tailnet = profile: client: {
     authKeyFile = ../../secrets/anklab + "/${profile}TsAuthKey.age";
     clientIdFile = ../../secrets/anklab + "/${profile}${client}TsClientId.age";
@@ -23,8 +23,10 @@ in
     # watched most closely, is the canary; the server ghost001 only gets what rogue has run for
     # a day. curiosity follows canary too, but CI neither builds nor gates it.
     deployGroups = {
-      canary = { };
+      # the branches from before a lab was in their name
+      canary.branch = "deploy/canary";
       stable = {
+        branch = "deploy/stable";
         after = "canary";
         soakHours = 24;
       };

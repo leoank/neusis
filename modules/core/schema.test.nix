@@ -203,7 +203,7 @@
             ;
         };
         expected = {
-          branch = "deploy/canary";
+          branch = "deploy/lab/canary";
           after = null;
           soakHours = 0;
           pollPeriod = 60;
