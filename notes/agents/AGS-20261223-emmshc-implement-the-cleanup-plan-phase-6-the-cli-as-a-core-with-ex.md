@@ -30,5 +30,6 @@ merged (51f7157), by the same rules: commits on this branch, no merge, push or s
   fleets had homes on machines that were not theirs; the scaffold's `flake.nix` was not what
   `write-flake` writes.
 - `gh-pages`: one commit, not pushed.
-- Main's pipeline waits for a macOS runner: rogue's build was cancelled three times for want of one
-  (once in the push's run, twice re-run at Ank's word), so canary is held.
+- Main's pipeline waits for a macOS runner: rogue's build was cancelled for want of one in the
+  push's run and again when re-run at Ank's word; a second re-run was asked for. Until one builds,
+  canary is held.
