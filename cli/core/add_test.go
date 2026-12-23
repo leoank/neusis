@@ -140,3 +140,41 @@ func TestOutsideARepository(t *testing.T) {
 		t.Errorf("%v: %s", err, out)
 	}
 }
+
+// Adding what is there writes nothing, and says so.
+func TestAddingItAgainFails(t *testing.T) {
+	dir := fleet(t, "home", "work")
+	machine := []string{"add", "machine", "box", "--yes", "--lab", "home", "--system", "x86_64-linux"}
+	for _, args := range [][]string{
+		machine,
+		{"add", "lab", "den", "--yes"},
+		{"add", "module", "m", "--yes"},
+		{"add", "package", "p", "--yes"},
+	} {
+		if out, err := neusis(t, dir, args...); err != nil {
+			t.Fatalf("%q: %s", args, out)
+		}
+		if out, err := neusis(t, dir, args...); err == nil || !strings.Contains(out, "is there already") || strings.Contains(out, "Added") {
+			t.Errorf("%q again: %v: %s", args, err, out)
+		}
+	}
+	if out, err := neusis(t, dir, append(machine, "--force")...); err != nil {
+		t.Errorf("--force: %s", out)
+	}
+}
+
+func TestAUserOfAnotherLab(t *testing.T) {
+	dir := fleet(t, "home", "work")
+	key := filepath.Join(t.TempDir(), "new.pub")
+	mustWriteFile(t, key, "ssh-ed25519 BBBB")
+	if out, err := neusis(t, dir, "add", "user", "al", "--yes", "--lab", "home"); err != nil {
+		t.Fatal(out)
+	}
+	out, err := neusis(t, dir, "add", "user", "al", "--yes", "--lab", "work", "--role", "member", "--ssh-key", key)
+	if err == nil || !strings.Contains(out, "labs.work.access.bindings") || !strings.Contains(out, `role = "member"`) {
+		t.Errorf("%v: %s", err, out)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "modules/users/al/al.pub")); err == nil {
+		t.Error("the key was written for a user that was not")
+	}
+}

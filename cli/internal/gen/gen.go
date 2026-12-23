@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/leoank/neusis/cli/internal/scaffold"
 	"github.com/leoank/neusis/cli/internal/tmpl"
@@ -59,9 +60,18 @@ func HasSecrets(root string) bool {
 	return err == nil
 }
 
+// Where the file that is a lab, a machine, a user, a module or a package is.
+func LabPath(name string) string { return "modules/labs/" + name + "/lab.nix" }
+func MachinePath(lab, name string) string {
+	return "modules/labs/" + lab + "/machines/" + name + ".nix"
+}
+func UserPath(name string) string    { return "modules/users/" + name + "/" + name + ".nix" }
+func ModulePath(name string) string  { return "modules/" + name + "/" + name + ".nix" }
+func PackagePath(name string) string { return "modules/packages/" + name + "/" + name + ".nix" }
+
 // Lab writes a lab, and how its secrets are kept if the repository has any.
 func Lab(w *scaffold.Writer, l tmpl.Lab) error {
-	if err := render(w, "modules/labs/"+l.Name+"/lab.nix", "common/lab.nix.tmpl", l); err != nil {
+	if err := render(w, LabPath(l.Name), "common/lab.nix.tmpl", l); err != nil {
 		return err
 	}
 	if HasSecrets(w.Root) {
@@ -96,27 +106,24 @@ func Secrets(w *scaffold.Writer, id tmpl.MasterIdentity) error {
 
 // Machine writes a machine of a lab.
 func Machine(w *scaffold.Writer, m tmpl.Machine) error {
-	return render(w, "modules/labs/"+m.Lab+"/machines/"+m.Name+".nix", "common/machine.nix.tmpl", m)
+	return render(w, MachinePath(m.Lab, m.Name), "common/machine.nix.tmpl", m)
 }
-
-// UserDir is where a user's files are.
-func UserDir(name string) string { return "modules/users/" + name }
 
 // User writes a person, and their role in a lab.
 func User(w *scaffold.Writer, u tmpl.User) error {
-	return render(w, UserDir(u.Name)+"/"+u.Name+".nix", "common/user.nix.tmpl", u)
+	return render(w, UserPath(u.Name), "common/user.nix.tmpl", u)
 }
 
 // Module writes a module of the fleet's own, and its test beside it.
 func Module(w *scaffold.Writer, m tmpl.Module) error {
-	path := "modules/" + m.Name + "/" + m.Name
-	if err := render(w, path+".nix", "common/module.nix.tmpl", m); err != nil {
+	path := ModulePath(m.Name)
+	if err := render(w, path, "common/module.nix.tmpl", m); err != nil {
 		return err
 	}
-	return render(w, path+".test.nix", "common/module.test.nix.tmpl", m)
+	return render(w, strings.TrimSuffix(path, ".nix")+".test.nix", "common/module.test.nix.tmpl", m)
 }
 
 // Package writes a package.
 func Package(w *scaffold.Writer, p tmpl.Package) error {
-	return render(w, "modules/packages/"+p.Name+"/"+p.Name+".nix", "common/package.nix.tmpl", p)
+	return render(w, PackagePath(p.Name), "common/package.nix.tmpl", p)
 }

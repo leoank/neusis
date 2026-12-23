@@ -52,6 +52,14 @@ func openRepo(force bool) (*scaffold.Writer, string, error) {
 	return w, root, nil
 }
 
+// isNew fails when what is about to be added is there already: writing nothing is not adding it.
+func isNew(w *scaffold.Writer, path, what string) error {
+	if w.Force || !w.Exists(path) {
+		return nil
+	}
+	return fmt.Errorf("%s is there already (%s); --force overwrites it", what, path)
+}
+
 // labOf is the lab that a machine or user goes into: the one named, or the only one there is.
 func labOf(root, named string) (string, error) {
 	labs := gen.Labs(root)
@@ -120,6 +128,9 @@ func newAddMachineCmd() *cobra.Command {
 			}
 			normalizeMachine(&m)
 			if err := validateMachine(m); err != nil {
+				return err
+			}
+			if err := isNew(w, gen.MachinePath(m.Lab, m.Name), "machine "+m.Name); err != nil {
 				return err
 			}
 			if err := gen.Machine(w, m); err != nil {
@@ -278,6 +289,9 @@ func newAddUserCmd() *cobra.Command {
 			if err := wizard.ValidateIdent(u.Name); err != nil {
 				return fmt.Errorf("user name: %w", err)
 			}
+			if err := newUser(w, &u); err != nil {
+				return err
+			}
 			if err := gen.User(w, u); err != nil {
 				return err
 			}
@@ -351,14 +365,30 @@ func copyUserKey(w *scaffold.Writer, u *tmpl.User, keyPath string) error {
 	if err := wizard.ValidateIdent(u.Name); err != nil {
 		return fmt.Errorf("user name: %w", err)
 	}
+	if err := newUser(w, u); err != nil {
+		return err
+	}
 	if bytes.Contains(data, []byte("PRIVATE KEY")) {
 		return fmt.Errorf("%s is a private key; give the public one (%s.pub)", keyPath, keyPath)
 	}
-	if err := w.WriteFile(gen.UserDir(u.Name)+"/"+u.Name+".pub", data); err != nil {
+	if err := w.WriteFile(strings.TrimSuffix(gen.UserPath(u.Name), ".nix")+".pub", data); err != nil {
 		return err
 	}
 	u.KeyFile = "./" + u.Name + ".pub"
 	return nil
+}
+
+// newUser fails for a user there is, with what gives them a role in another lab.
+func newUser(w *scaffold.Writer, u *tmpl.User) error {
+	path := gen.UserPath(u.Name)
+	if w.Force || !w.Exists(path) {
+		return nil
+	}
+	return fmt.Errorf(`user %[1]s is there already (%[2]s). For a role in the lab %[3]s, add there:
+
+  flake.neusis.labs.%[3]s.access.bindings = [
+    { users = [ "%[1]s" ]; role = "%[4]s"; }
+  ];`, u.Name, path, u.Lab, u.Role)
 }
 
 func normalizeUser(u *tmpl.User) {
@@ -401,6 +431,9 @@ func newAddLabCmd() *cobra.Command {
 			}
 			if err := wizard.ValidateIdent(l.Name); err != nil {
 				return fmt.Errorf("lab name: %w", err)
+			}
+			if err := isNew(w, gen.LabPath(l.Name), "lab "+l.Name); err != nil {
+				return err
 			}
 			if err := gen.Lab(w, l); err != nil {
 				return err
@@ -522,6 +555,9 @@ func newAddModuleCmd() *cobra.Command {
 			if err := validateModule(m); err != nil {
 				return err
 			}
+			if err := isNew(w, gen.ModulePath(m.Name), "module "+m.Name); err != nil {
+				return err
+			}
 			if err := gen.Module(w, m); err != nil {
 				return err
 			}
@@ -622,6 +658,9 @@ func newAddPackageCmd() *cobra.Command {
 			}
 			if err := wizard.ValidateIdent(p.Name); err != nil {
 				return fmt.Errorf("package name: %w", err)
+			}
+			if err := isNew(w, gen.PackagePath(p.Name), "package "+p.Name); err != nil {
+				return err
 			}
 			if err := gen.Package(w, p); err != nil {
 				return err

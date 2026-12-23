@@ -44,4 +44,8 @@ if [ "$style" = dendritic ]; then
   nix build --no-link "path:$PWD#checks.$system.check-flake-file"
 fi
 nix develop --command true
-"$neusis" repo doctor --strict
+# nothing to say but the age of nixpkgs, which is this repository's own
+"$neusis" repo doctor
+"$neusis" repo doctor --json | jq -e '
+  [.categories[].items[] | select(.status == "WARN" or .status == "FAIL")
+    | select(.title | test("^nixpkgs is [0-9]+ days old$") | not)] == []' >/dev/null
