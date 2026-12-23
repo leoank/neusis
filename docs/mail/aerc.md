@@ -3,7 +3,7 @@
 ank's four mail accounts are on rogue as a local maildir (ADR-0019). mbsync copies them
 into `~/Maildir` every five minutes and notmuch indexes them. aerc reads that copy and
 sends through each account's own SMTP server. The setup is
-[`fleet/users/ank/mail/mail.nix`](../../modules/users/ank/mail/mail.nix).
+[`fleet/users/ank/mail/mail.nix`](../../fleet/users/ank/mail/mail.nix).
 
 | aerc tab | Address | Sign-in |
 |---|---|---|
@@ -100,7 +100,7 @@ passwords.
   redirect that Microsoft's device-code endpoint never sends. After that,
   `oama access ak2396@cam.ac.uk` returns a token without asking again. Whether
   Cambridge allows this sign-in is EXP-20261106-2s4hg4.
-- **A password changed:** `agenix edit modules/secrets/ank/<secret>.age` (secret names
+- **A password changed:** `agenix edit fleet/secrets/ank/<secret>.age` (secret names
   are in the table above), then `agenix rekey -a` and switch.
 - **Gmail says "Invalid credentials":** the app password was revoked or mistyped. Make a
   new one under Google Account → Security → App passwords, then do the step above.

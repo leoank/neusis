@@ -59,7 +59,7 @@ block storage).
 download the private key, and copy the *Configuration file preview* (`user`, `fingerprint`,
 `tenancy`, `region`). Keep both files out of the repo.
 
-**Secrets**, each with `agenix edit modules/secrets/ank/<name>.age`, then `agenix rekey`; the
+**Secrets**, each with `agenix edit fleet/secrets/ank/<name>.age`, then `agenix rekey`; the
 home bundle delivers them:
 
 | Secret | Holds |
@@ -71,19 +71,19 @@ home bundle delivers them:
 ## 2. Define the machine (before anything exists)
 
 1. Generate the host key locally and store it encrypted to the master
-   identity: `modules/secrets/bootstrap/<host>/etc/ssh/ssh_host_ed25519_key.age`
+   identity: `fleet/secrets/bootstrap/<host>/etc/ssh/ssh_host_ed25519_key.age`
    (+ the `.pub` next to it). `hostPubkey` in the machine file is this
    public half, so `agenix rekey` prepares the host's secrets up front.
-2. `fleet/labs/anklab/machines/<host>.nix`: `system`, `hostPubkey`, `userRegistries`,
-   `initialHashedPassword`, and a `module` importing
-   `nixosModules.oci-guest`, nix settings, agenix + `nixosModules.secrets`,
-   distributed builds and a mesh (`cslab_mesh`). Add it to
-   `registry/machines/anklab.nix`; optionally to the builders registry.
-3. `agenix rekey`, then **`git add` the new `modules/secrets/rekeyed/<host>/`
+2. `fleet/labs/anklab/machines/<host>.nix`: `system`, `hostPubkey`, and a `module` that
+   imports `nixosModules.oci-guest` and `nixosModules.secrets` and enables `neusis.nix`,
+   `neusis.builds.client` and `neusis.tailscale`. Optionally `builder`, to build for the
+   lab's other machines. Its accounts come from the lab's `access`, and the homes on it
+   from each user's `homes.<host>`.
+3. `agenix rekey`, then **`git add` the new `fleet/secrets/rekeyed/<host>/`
    files** — a git flake only sees tracked files; an untracked rekeyed
    dir fails eval with "Rekeyed secret … not found". This covers
-   `initialHashedPassword` too: on a host that imports agenix-rekey,
-   `mkNeusisOS` declares it as a `rekeyFile`. Rekey *before* the first
+   the lab's `initialHashedPassword` too: on a host that imports `secrets`,
+   the lib declares it as a `rekeyFile`. Rekey *before* the first
    switch, or the seeded password never lands and the account stays
    locked (`passwd -S` → `L`; NixOS keeps an existing shadow entry when
    `users.mutableUsers = true`).
@@ -148,7 +148,7 @@ nix develop -c neusis cloud bootstrap <host>          # from the repo root
 ```
 
 Reads the IP from the stack output, waits for SSH, pushes the host key
-from `modules/secrets/bootstrap/<host>/` (decrypted with your master
+from `fleet/secrets/bootstrap/<host>/` (decrypted with your master
 identity), restarts sshd, verifies the host key, then
 `nixos-rebuild switch --flake .#<host> --target-host root@<ip>` (built
 locally / on the lab builders, copied over). Finish with a reboot: a
@@ -176,7 +176,7 @@ name, `/run/agenix/` holds its secrets, `systemctl --failed` is empty,
   instance replacement. NixOS does not format it: once, `mkfs.ext4 -L
   data /dev/sdb` on the host, then mount it declaratively
   (`fileSystems."/srv"` by label with `nofail`, see `ghost001.nix`).
-- **Builder**: a host in the builders registry is reachable by its peers
+- **Builder**: a host with a `builder` entry is reachable by its peers
   only over a shared tailnet (rogue ↔ ghost001 over cslab). Probe through
   the daemon: `nix build --max-jobs 0 --builders 'ssh-ng://nixremote@<host>
   aarch64-linux /etc/nix/remote-build-key' --expr '<trivial derivation>'`.
@@ -207,18 +207,17 @@ name, `/run/agenix/` holds its secrets, `systemctl --failed` is empty,
   new passphrase as primary, old as fallback, `apply`, drop the fallback.
 - **Decommission**: remove the instance from the stack → `plan`/`apply`
   (or `.destroy` for the whole stack); remove the machine and builder
-  entries, `modules/secrets/bootstrap/<host>/` and
-  `modules/secrets/rekeyed/<host>/`, `agenix rekey`, delete the node
+  entries, `fleet/secrets/bootstrap/<host>/` and
+  `fleet/secrets/rekeyed/<host>/`, `agenix rekey`, delete the node
   from the tailnet, log it with `yajna log`.
 
 ## 8. Consumers
 
-`flakeModules.default` now carries the cloud surface: the five
-`terranixModules`, `nixosModules.oci-guest`, `lib.cloud.mkOciBaseImage`
-and `lib.cloud.mkValidateCheck`. Add `flakeModules.terranix` for the
-stack runner (the terranix input, OpenTofu with the pinned OCI provider,
-the repo-root guard and the `tf.env` sourcing), then write
-`perSystem.terranix.terranixConfigurations.<stack>.modules` exactly as
+A consumer takes the parts from its `neusis` input: `inputs.neusis.terranixModules.*`,
+`inputs.neusis.nixosModules.oci-guest`, and `inputs.neusis.neusis.lib.cloud.mkOciBaseImage`
+and `.mkValidateCheck`. Import `flakeModules.terranix` for the stack runner (OpenTofu with
+the pinned providers, the repo-root guard and the `tf.env` sourcing; it brings terranix
+itself), then write `perSystem.terranix.terranixConfigurations.<stack>.modules` as
 `fleet/infra/oci-anklab.nix` does.
 
 ## 9. Public hostnames via Cloudflare Tunnel (`cloudflare-leoank`)
@@ -259,7 +258,7 @@ hostname outside every zone fails an assertion at eval).
    ```bash
    nix run .#cloudflare-leoank.terraform -- output -raw tunnel_token_ghost001 > /tmp/t \
      && agenix edit -i /tmp/t fleet/secrets/ank/cfTunnelGhost001.age && rm -f /tmp/t
-   agenix rekey && git add modules/secrets/rekeyed
+   agenix rekey && git add fleet/secrets/rekeyed
    nix develop -c neusis cloud deploy ghost001
    ```
    (`cfTunnelGhost001.age` holds a placeholder until then, so the config

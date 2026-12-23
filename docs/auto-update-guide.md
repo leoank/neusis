@@ -27,8 +27,9 @@ daily input bump (03:17 UTC)┴─► pipeline.yml: gates (tests, VM tests, ever
   mostly the rogue build in CI. You don't switch rogue yourself.
 - Groups only fast-forward. A rollback is a revert on `main`, which goes
   through the same gates.
-- Membership is `modules/registry/deploy-groups/anklab.nix`: `canary` is
-  rogue, `stable` is ghost001.
+- Groups are in `fleet/labs/anklab/lab.nix`, membership is each machine's
+  `deployGroup`: `canary` is
+  rogue and curiosity, `stable` is ghost001.
 
 ## Trying a change before it goes out
 
@@ -175,10 +176,8 @@ and then skips the deploy as already done. **Deployer**'s `Operation` is
 
 ## Enrolling a machine
 
-1. Add it to a group in `modules/registry/deploy-groups/anklab.nix`.
-2. In its machine file import `inputs.comin.<nixos|darwin>Modules.comin`,
-   `self.<nixos|darwin>Modules.auto-update` and
-   `self.neusis.features.agnostic.auto-update`; for failure emails set
+1. Set `deployGroup` in its machine file.
+2. There, set `neusis.auto-update.enable`; for failure emails also
    `age.secrets.autoUpdateNotify.rekeyFile =
    ../secrets/common/auto-update-notify.age` and
    `neusis.auto-update.notify.environmentFile =

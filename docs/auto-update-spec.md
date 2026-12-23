@@ -45,7 +45,7 @@ or `*-rebuild switch` by hand.
 - home-manager is **embedded** via `hm-system-init`, so a system switch
   also updates the homes.
 - Secrets are agenix-rekey with rekeyed files **committed**
-  (`modules/secrets/rekeyed/<host>/`). Evaluation needs no master
+  (`fleet/secrets/rekeyed/<host>/`). Evaluation needs no master
   identity, and a missing rekey is an eval failure, which is a safe
   no-op.
 - `flake.nix` is generated (flake-file). `nix flake update` touches only
@@ -130,19 +130,17 @@ Git can't hold a branch `deploy` next to branches `deploy/<group>`,
 because `refs/heads/deploy` can't be both a file and a directory. So
 every deploy branch is `deploy/<group>`.
 
-### 4.2 Groups, in the registry
+### 4.2 Groups, in the lab
 
 ```nix
-# modules/registry/deploy-groups/anklab.nix
-flake.neusis.registry.deployGroups.anklab = {
+# fleet/labs/anklab/lab.nix, and `deployGroup = "canary"` in a machine's own entry
+flake.neusis.labs.anklab.deployGroups = {
   canary = {
-    machines = [ m.rogue ];
     after = null;        # promote from a green main
     soakHours = 0;
     pollPeriod = 60;     # seconds; comin poller period for members
   };
   stable = {
-    machines = [ m.ghost001 ];
     after = "canary";    # only commits canary has run …
     soakHours = 24;      # … for at least this long
     pollPeriod = 60;
@@ -153,12 +151,12 @@ flake.neusis.registry.deployGroups.anklab = {
 More groups come later. Each is one attrset with no code change. nix-unit
 tests enforce these invariants:
 
-- every enrolled machine is in exactly one group;
+- a machine's `deployGroup` is one of its lab's groups;
 - group names are valid ref components;
 - `after` chains are acyclic and name existing groups.
 
-The feature looks up the host's group here. A machine file never
-repeats it.
+`neusis.auto-update` takes the branch and poll period of the host's group
+from here. A machine file never repeats them.
 
 ### 4.3 Promotion
 
@@ -182,7 +180,7 @@ A group that fails a gate stays at its last good commit and alerts
 CI never moves a deploy branch backwards. Emergency stop: put the group
 in `DEPLOY_HOLD`, or suspend comin on the host.
 
-**Implementation (M4):** `neusis-promote` (`modules/packages/`) applies
+**Implementation (M4):** `neusis-promote` (`modules/auto-update/promote/`) applies
 these rules for every group, `after` chains first, so a group with no
 soak follows its `after` group in the same run. It verifies with the
 signers of the group's *current* head (what its hosts will check), or
@@ -196,9 +194,9 @@ is reported as paused and doesn't alert.
 
 ## 5. Commit signing (humans and CI)
 
-- **Trust root:** `modules/registry/signers/anklab.nix`, a list of
+- **Trust root:** the lab's `signers` (`fleet/labs/_ank.nix`), a list of
   `{ principal; key; }` entries. Today they are ank's `id_ed25519` and
-  the **bot key**. The feature renders it into an `allowed_signers` file
+  the **bot key**. The module renders it into an `allowed_signers` file
   (`namespaces="git"`; comin accepts only key entries and `namespaces=`)
   for `services.comin.sshAllowedSignersPath`. CI's `git verify-commit`
   uses the same render.
@@ -206,7 +204,7 @@ is reported as paused and doesn't alert.
   commits. The private half is the `BOT_SIGNING_KEY` secret in a GitHub
   **Environment** `auto-update` restricted to `main`
   (`docs/github-bot-setup.md`). The public half is
-  in the signers registry. Commits are signed with
+  in the lab's `signers`. Commits are signed with
   `git -c gpg.format=ssh -c user.signingkey=<file> commit -S`.
 - **Rotation can't be hijacked:** hosts verify with the signers file of
   the config they are *running*. A commit that changes the signers must
@@ -287,7 +285,7 @@ success pings back on (`notify.onSuccess`, off in the anklab feature
 until then because success pings go to ntfy only). The tables below are
 the phase 2 picture; in phase 1 drop every "ntfy".
 
-A single package, `neusis-notify` (`modules/packages/`), is used by CI
+A single package, `neusis-notify` (`modules/auto-update/notify/`), is used by CI
 and by hosts. Usage: `neusis-notify --title … --priority … --tags … <body>`.
 It sends to every configured channel and fails only if all of them
 fail.
@@ -452,26 +450,26 @@ Every device lives on `shntnu.github`:
 Moving ghost001 also closed a latent gap: it lists spirit and oppy as
 remote builders, which it couldn't reach from `leoank.github`.
 
-### 8.4 Client side: `features.agnostic.neusis-cache`
+### 8.4 Client side: `neusis.cache`
 
-An opt-in feature that adds the substituter
+An opt-in module (`modules/cache/`) that adds the substituter
 (`http://spirit.tail5e510f.ts.net:8080/neusis`) and its public key, with
 `connect-timeout = 5` and `fallback = true`. When spirit is unreachable,
 a deploy costs a few seconds and then substitutes from cache.nixos.org
 or builds as today.
 
-## 9. Host side: the comin feature
+## 9. Host side: `neusis.auto-update`
 
 ### 9.1 Code by layer
 
 | Layer | File | Content |
 |---|---|---|
-| input + module | `modules/auto-update/auto-update.nix` | `flake-file.inputs.comin = { url = "github:nlewo/comin/v0.14.0"; inputs.nixpkgs.follows = "nixpkgs"; }` and the reusable `neusis.auto-update` module (re-exported as `{nixos,darwin}Modules.auto-update`). It turns `url`, `branch`, `pollPeriod`, `signers` and `notify.*` into one comin remote, `sshAllowedSignersPath` and the `postDeploymentCommand` hook (§9.4), and pins `services.comin.package` to the comin flake. It configures comin but does not import it (an import can't depend on the platform). |
-| registry | `modules/registry/deploy-groups/anklab.nix`, `modules/registry/signers/anklab.nix` (schema in `core/schema.nix`, helpers in `auto-update/lib.nix`) | §4.2, §5 |
-| feature | `flake.neusis.features.agnostic.auto-update` | anklab policy, config only: this repo's URL, the branch and poll period of the host's group, the anklab signers, and mail from `ghcibot@leoank.me` to `leoank98@gmail.com`. A host in no group fails an assertion. |
+| input + module | `modules/auto-update/auto-update.nix` | `flake-file.inputs.comin = { url = "github:nlewo/comin/v0.14.0"; inputs.nixpkgs.follows = "nixpkgs"; }` and the reusable `neusis.auto-update` module (re-exported as `{nixos,darwin}Modules.auto-update`). It turns `url`, `branch`, `pollPeriod`, `signers` and `notify.*` into one comin remote, `sshAllowedSignersPath` and the `postDeploymentCommand` hook (§9.4), and pins `services.comin.package` to the comin flake. It imports comin's module for its platform (`_class`). |
+| lab | `fleet/labs/anklab/lab.nix`, `fleet/labs/_ank.nix` (schema in `core/schema.nix`, helpers in `auto-update/lib.nix`) | §4.2, §5 |
+| defaults | the module's options, from `config.neusis.lab` | anklab policy: this repo's URL, the branch and poll period of the host's group, the anklab signers, and mail from `ghcibot@leoank.me` to `leoank98@gmail.com`. A host in no group fails an assertion. |
 | package | `modules/auto-update/notify/` | §6.4 |
-| cache | `flake.neusis.features.agnostic.neusis-cache` | §8.4 |
-| machine | `machines/<host>.nix` | `imports = [ inputs.comin.<nixos\|darwin>Modules.comin self.<nixos\|darwin>Modules.auto-update self.neusis.features.agnostic.auto-update self.neusis.features.agnostic.neusis-cache ];` plus `neusis.auto-update.notify.environmentFile` once the notify secret exists. |
+| cache | `neusis.cache` | §8.4 |
+| machine | `fleet/labs/anklab/machines/<host>.nix` | `deployGroup` in its entry, `neusis.auto-update.enable` and `neusis.cache.enable`, plus `neusis.auto-update.notify.environmentFile` once the notify secret exists. |
 
 ### 9.2 Configurability
 
@@ -523,13 +521,13 @@ enrolled: the config it switches to has no comin. Two guards stop that
   the group's head and at the candidate. A member that runs comin on the
   group's branch at the head but not at the candidate holds the group
   ("would unenroll"). To unenroll a host deliberately, take it out of the
-  group first; the registry then no longer lists it as a member.
+  group first; it is then no longer a member.
 - **Manual switch (host):** `neusis-switch-check` runs before
   activation: a NixOS pre-switch check, and the first `preActivation`
   step on darwin. It asks GitHub's compare API whether the branches comin
   follows (`deploy/<group>`, then `testing-<host>`) already contain the
   commit being switched to (`system.configurationRevision`, which the
-  anklab feature sets from the flake). If not, it refuses: comin would
+  builders set from the flake). If not, it refuses: comin would
   deploy the branch head over the switch, and on a first enrollment that
   head may not run comin at all. It points the system profile back at the
   running system, because the rebuild tools have already moved it and a
@@ -608,7 +606,7 @@ Phase 1:
    (`docs/github-bot-setup.md`): the App "Neusis auto updates ci bot"
    (`neusis-auto-updates-ci-bot[bot]`, App id 5529731), `APP_ID`,
    `APP_PRIVATE_KEY`, `BOT_SIGNING_KEY` in `auto-update`, and the
-   rulesets. The key is in the signers registry.
+   rulesets. The key is in the lab's `signers`.
 3. **The App's Workflows permission** (read and write; §10), added
    after the guide first said to leave it off. Accept the changed
    permissions on the installation too.
@@ -671,7 +669,7 @@ Phase 2:
   the subset and pause are repo variables.
 - **60 s poll** by default, configurable per group and per machine.
 - **Signed commits everywhere.** CI signs with a dedicated SSH key.
-  comin and CI verify against one signers registry.
+  comin and CI verify against one list of signers.
 - **Deploy branches `deploy/<group>`.** The first groups are `canary`
   (ghost001) and `stable` (rogue, after canary plus a 24 h soak). More
   groups come later, as registry entries. Swapped on 2026-10-30.

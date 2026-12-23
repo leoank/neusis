@@ -33,7 +33,8 @@ fleet/             ank's fleet, a second import root in the layout of the reposi
 cli/               Go `neusis` CLI: scaffolds consumer repos, `neusis cloud bootstrap|deploy` (flake.packages.<sys>.neusis)
 infra/<stack>/     OpenTofu working dirs; only the encrypted terraform.tfstate is committed
 scripts/           standalone helper scripts (reprovision-ghost001.sh, nix-file-cache-prune.py)
-examples/          consumer-repo examples
+examples/minimal/  a fleet on the library: one machine, a capability of its own with its test; CI
+                   evaluates it and runs its tests (.github/scripts/example.sh)
 docs/              overview, architecture.md, decisions/ (ADRs), per-module tutorials, specs,
                    history/ (finished specs, the frozen porting.md); cloud/tutorial.md is the OCI runbook; lmb/compute.md is how to
                    run Nix on the LMB sparks and SLURM cluster (read it before working there);
@@ -64,13 +65,17 @@ Conventions that matter:
 - **A lab's wiring is option defaults**: a module reads `config.neusis.lab` and
   `config.neusis.host` (core/context.nix, which it imports) for its defaults, so a machine
   gets the lab's tailnets, builders, deploy branch and secrets by enabling the capability
-  (ADR-0045). No module names a lab.
+  (ADR-0045).
+- **The library names no lab, host, person or fleet repository** (M6), examples and tests
+  included: `core/rules.test.nix` greps for the fleet's names. Someone's own defaults are set
+  in their home bundle. It also holds that a capability's directory, export and options
+  share one name (M1).
 - **Machine files and home bundles only enable things and set data**: the builders
   import every module (ADR-0041). Imported by name, since they act on import:
   `secrets` (systems and homes), `oci-guest`, `mac-app-util`.
 - **The fleet's own modules** (`rebelfleet.*`) go in `flake.neusis.modules.{nixos,darwin,home}`.
 - **Secrets**: agenix-rekey. Edit with `agenix edit fleet/secrets/<x>.age`,
-  then `agenix rekey`; commit the rekeyed files under `modules/secrets/rekeyed/`.
+  then `agenix rekey`; commit the rekeyed files under `fleet/secrets/rekeyed/`.
 - **stateVersion** (`home.stateVersion`, `system.stateVersion`) records the
   release a host/home was created under. Do not bump it when bumping nixpkgs.
 - `old_modules/` is not evaluated by the flake. Don't port from it silently —
@@ -117,7 +122,11 @@ group is its path (`tailscale/tailscale`). Evaluate through
 `t.eval.{nixos,darwin,home,machine,fleet}` and compare plain values, never
 derivations (`t.inert` is the exception); a known bug is pinned with
 `expectedError` and a comment, never skipped. Add or update the test in the same
-commit as the module change.
+commit as the module change. What the fleet lists in `flake.neusis.modules` is under the
+inert test with no case written.
+
+Checks are named `<kind>-<name>`: `nixos-`, `darwin-`, `home-`, `pkg-` build; `vm-` is a VM
+test; `stack-` validates a terranix stack; `run-` runs something that passes or fails.
 
 ## Lab notebook (yajna)
 

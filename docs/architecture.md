@@ -13,23 +13,30 @@ day-by-day history before 2026-11-03 is `history/porting.md`.
   exported `nixosModules` / `darwinModules` / `homeModules` without inheriting our machines.
 - No surprises: every feature is opt-in per user or per machine; shared defaults never
   turn something on.
-- Never hardcode a system; the registries drive which systems are built.
+- Never hardcode a system; the machines declared in the labs drive which systems are built.
 - Secrets never exist in plaintext in the repo (agenix-rekey).
 - Every change is checkable before a switch: the T0–T4 ladder in `testing.md`.
 
 ## Data model
-- **Registries** (`modules/registry/`): machines (system, roles, host keys), users,
-  builders, deploy groups and signers, grouped by lab (`anklab`, `cslab`, …). The source
-  of truth for who and what exists.
-  A lab's machines are `nixos`, `darwin` or `homes`. A `homes` machine is one whose system
-  is not ours (the LMB sparks, without root; the lab's servers, whose systems the lab
-  manages), where only users' standalone homes are built (ADR-0028).
-- **Machines** (`fleet/labs/anklab/machines/<host>.nix`): one file per host, importing modules and
-  features; `_`-prefixed files are shared snippets.
-- **Users** (`fleet/users/<user>/`): home bundles (`bundles.<name>`) and a
-  `homes` saying which bundles land on which host.
-- **Modules and features**: reusable modules in `agnosticModules/`, `nixosModules/`,
-  `darwinModules/`, `homeModules/`; opinionated wiring in `features/`.
+Everything a flake declares is under `flake.neusis`, typed in `modules/core/schema.nix`.
+
+- **Labs** (`labs.<lab>`, `fleet/labs/<lab>/`, ADR-0039): a lab owns its machines, deploy
+  groups, tailnets, signers, repository, secrets and access. Its machines carry what is
+  theirs: system, host key, deploy group, and a `builder` entry if they build for others.
+  A machine with `manage = "homes"` is one whose system is not ours (the LMB sparks, without
+  root; the lab's servers, whose systems the lab manages), where only users' standalone
+  homes are built (ADR-0028).
+- **Users** (`users.<user>`, `fleet/users/<user>/`): name, shell, keys, home bundles, and
+  `homes.<machine>`, the modules their home has there.
+- **Access** (`labs.<lab>.access`, ADR-0042): roles, bindings, permits and forbids in
+  Cedar's terms, resolved in Nix to the accounts of each machine and checked against `cedar`.
+- **Machines** (`fleet/labs/anklab/machines/<host>.nix`): one file per host, which enables
+  modules and sets data; `_`-prefixed files are shared snippets.
+- **Modules** (`modules/<capability>/`, ADR-0040, ADR-0047): a capability has one directory,
+  one namespace `neusis.<capability>` and one export name. The builders import every one
+  into every machine and home (ADR-0041), and it changes nothing until enabled. What it can
+  read from the lab (`config.neusis.{lab,host}`) are its option defaults (ADR-0045).
+  A flake lists the modules it keeps for itself in `flake.neusis.modules`.
 - **Secrets** (`fleet/secrets/`): `.age` sources per user and common, rekeyed per host
   under `rekeyed/<host>/`.
 - **Derived and rebuildable**: `flake.nix` (flake-file), `flake.lock`, the rekeyed
@@ -39,10 +46,9 @@ day-by-day history before 2026-11-03 is `history/porting.md`.
 
 ```mermaid
 flowchart LR
-  reg[registries] --> lib[lib.neusisOS]
   users[users + bundles] --> lib
-  mods[modules + features] --> lib
-  mach[machines] --> lib
+  labs[labs: machines, access, groups] --> lib[lib: queries, module lists, evaluators]
+  mods[modules, by capability] --> lib
   lib --> cfg[nixos / darwin / home configurations]
   cfg --> checks[tests: nix-unit, flake checks, VM tests]
   cfg --> ci[CI gates + update pipelines]
@@ -53,10 +59,16 @@ flowchart LR
   cli --> cfg
 ```
 
-- `modules/lib/neusisOS.nix` (`mkNeusisOS`, `mkNeusisDarwinOS`, `mkNeusisFlake`)
-  assembles a host from its machine module, an account per registered user and the
-  home-manager wiring for those users' bundles.
-- `modules/tests/` mirrors the tree: one `<name>.test.nix` per module, feature and machine.
+- `modules/core/`: the lib in three layers (ADR-0043). `_labs.nix` and `_access.nix` answer
+  questions about the declared data, `_modules.nix` gives the module list of a machine or a
+  home, `_build.nix` evaluates them and makes the flake's configurations and checks.
+- `modules/testing/`: the test harness (ADR-0051) and `fleet-diff`, which proves by
+  derivation that a refactor changed nothing (ADR-0046). Tests sit beside what they test.
+- `flakeModules.{default,testing,agenix,terranix}`: what a consumer imports. Each takes the
+  neusis flake as an argument, so a consumer brings only nixpkgs, home-manager and
+  nix-darwin (ADR-0048). `examples/minimal` is one, evaluated and tested by CI.
+- `fleet/`: ank's fleet, a second import root that will be a repository of its own
+  (ADR-0038). The library builds and passes its tests without it, which CI checks.
 - `.github/workflows/`: `tests.yml` and `gates.yml` build and test, `update-inputs.yml`
   bumps inputs, `move-pins.yml` moves the ones pinned to a release or tag, `pipeline.yml` / `promote.yml` move commits to the `deploy/*` branches
   that comin on each enrolled host follows (`auto-update-spec.md`).
@@ -65,13 +77,13 @@ flowchart LR
 - `fleet/infra/` + `modules/cloud/terranix/`: OpenTofu stacks for the OCI base image,
   the hosts, and Cloudflare tunnels (`cloud/tutorial.md`).
 - `cli/`: the Go `neusis` CLI (scaffolding, `cloud bootstrap`, `cloud deploy`).
-- `modules/packages/`: kalam (nixvim flavours, including kalam-zero for machines without
-  Nix), gclb, neusis-cli.
+- Packages live with their capability: kalam (nixvim flavours, including kalam-zero for
+  machines without Nix), gclb, `neusis-notify`, `neusis-promote`; the CLI's is in `core/`.
 
 ## Stack
 - Nix flakes with flake-parts, the dendritic pattern via import-tree, and flake-file for
-  the generated `flake.nix` (ADR-0002), under a typed `flake.neusis.*` schema (ADR-0003).
-- Modules that run on both platforms dispatch on their options set (ADR-0004), and
+  the generated `flake.nix` (ADR-0002), under a typed `flake.neusis.*` schema (ADR-0003, ADR-0039).
+- Modules that run on both platforms pick their parts by `_class` (ADR-0044), and
   everything is opt-in (ADR-0005).
 - nixpkgs, nix-darwin and home-manager on the current stable release (26.11), moved to the
   next one by the bot (ADR-0037), plus `pkgs.unstable`.
@@ -89,7 +101,7 @@ flowchart LR
 - darwin programs that hold a privacy grant run from copies signed with self-signed keys
   kept in agenix (ADR-0022), registered in `neusis.signing.programs` and signed by one
   launchd job per scope, the system's and a home's (ADR-0033).
-- Remote builders come from the builders registry into a runtime file each machine can edit
+- Remote builders come from the lab's machines with a `builder` entry into a runtime file each machine can edit
   with `neusis builders` (ADR-0034).
 - Go for the CLI.
 

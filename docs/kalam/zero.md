@@ -7,7 +7,7 @@ no git, no plugin manager, no internet after the download.
 
 The design and its limits are in ADR-0016, ADR-0017 and ADR-0018
 (`docs/decisions/`). The source is
-[`modules/packages/kalam/_flavors/zero/`](../../modules/packages/kalam/_flavors/zero/README.md).
+[`modules/kalam/_flavors/zero/`](../../modules/kalam/_flavors/zero/README.md).
 
 ---
 

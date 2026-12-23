@@ -1,6 +1,8 @@
 # Testing neusis — design and work scope
 
-Status: **implemented** (2026-10-06): phases 0–7 of the work scope are
+Status: sections 3.2, 3.4, 3.6 and 7.3 are how tests are written now (ADR-0051,
+2026-12-23). The rest is the design as first implemented (2026-10-06), with the paths and
+names of then: phases 0–7 of the work scope are
 in, including the NixOS VM tier; phase 8 is deferred. Section 6 lists what the suite found. Decisions
 marked ✅ are final; section 5 records how each open question was settled.
 
@@ -91,43 +93,39 @@ the cloud code sits lower: `checks.<sys>.stack-<stack>` (T2,
 `tofu validate` with Nix-provided plugins) and the terranix-module and
 machine unit tests (T0).
 
-### 3.2 Where tests live ✅ mirror tree `modules/tests/**/<name>.test.nix`
+### 3.2 Where tests live
 
-Options considered:
+Beside what they test: `modules/tailscale/tailscale.test.nix` tests
+`modules/tailscale/tailscale.nix`, and so in `fleet/`. import-tree picks them up; a VM test
+is `<name>.vm.nix`. (Until 2026-12-23 they were in a mirror tree, `modules/tests/`; ADR-0040
+says why that ended.) `flakeModules.*` import files by explicit path, so test files never
+leak to consumers.
 
-| | Layout | Pros | Cons |
-|---|---|---|---|
-| A | `modules/homeModules/brave.test.nix` next to `brave.nix` | Dendritic-idiomatic; test is one `ls` away from its module | ~80 extra files interleaved in the tree |
-| **B ✅** | Mirror tree `modules/brave/brave.test.nix` | One place to look; the live tree stays uncluttered; still inside `modules/` so import-tree picks tests up with no wiring | Distance from code; two trees to keep in sync |
-| C | Top-level `tests/` of plain Nix files (home-manager / nix-darwin style), one `modules/tests.nix` imports them | Familiar to nixpkgs people | Needs its own loader; loses the "every file is a flake-parts module" uniformity |
+A test file is its cases. The harness gives the context and names the group after the file,
+here `tailscale/tailscale`:
 
-Chosen: **B**, keeping the `<name>.test.nix` suffix so a test file is
-recognisable anywhere. The tree under `modules/tests/` mirrors the live
-tree one to one:
-
+```nix
+{ self, ... }:
+{
+  tests =
+    { t, pkgs, lib, ... }:
+    {
+      test-enabled-runs-the-daemon = {
+        expr =
+          (t.eval.nixos {
+            modules = [
+              self.nixosModules.tailscale
+              { neusis.tailscale.enable = true; }
+            ];
+          }).services.tailscale.enable;
+        expected = true;
+      };
+    };
+}
 ```
-modules/tests/
-  harness.nix              flake.neusis.lib.tests + perSystem.tests option + neusis-test runner
-  harness.test.nix         smoke tests for the harness itself
-  _fixtures/               alice, lab registry, fixture machines, base modules (import-tree skips `_`)
-  lib/neusisOS.test.nix
-  agnosticModules/tailscale.test.nix
-  homeModules/brave.test.nix
-  homeModules/supercharged-git/gh.test.nix
-  features/agnostic/nix-settings.test.nix
-  machines/rogue.test.nix
-  packages/checks.nix      checks.<sys>.pkg-* glue
-  …
-```
 
-A test file is an ordinary flake-parts module. It never touches the
-module's own output, only `perSystem.neusis.tests.*` (T0) and
-`perSystem.checks.*` (T1/T2). `flakeModules.*` imports files by explicit
-path, so test files never leak to consumers.
-
-Fixtures (fake user, lab registry, fixture machines, minimal base modules
-for HM / nix-darwin / NixOS) live in `modules/tests/_fixtures/` — `_` so
-import-tree skips them; the harness imports them by path.
+`modules/testing/` has the harness (`_harness.nix`), the runner (`neusis-test.sh`), the
+fixtures (`_fixtures/`: base modules per platform and one small fleet) and `fleet-diff/`.
 
 ### 3.3 Runner ✅ nix-unit, no new flake input (initially)
 
@@ -145,32 +143,29 @@ The runner is a package rather than a devShell entry because the devShell
 is being moved to `modules/flake/shell.nix` in parallel work; add
 `config.packages.neusis-test` to it once that lands.
 
-### 3.4 Harness: `flake.neusis.lib.tests`
+### 3.4 The context: `t`
 
-One file, `modules/tests/harness.nix`, exposes:
+| Helper | What it gives |
+|---|---|
+| `t.eval.nixos`, `.darwin`, `.home` `{ modules, system ? … }` | the `config` of a bare machine, or of alice's home, with the modules beside it |
+| `t.eval.machine <name>` | the `config` of a machine of the fixture fleet, built as the builders do |
+| `t.eval.fleet { labs; users; }` | a consumer's whole flake, through the schema |
+| `t.inert { class, modules }` | a case: the modules change nothing until something is enabled |
+| `t.failedAssertions cfg`, `t.pkgNames pkgs`, `t.hasPkg name pkgs` | `[ ]` when every assertion holds; the names in a package list |
+| `t.fixtures` | the fixtures: `users`, `lab`, `hostPubkey`, `placeholder`, … |
+| `t.builds.seeded` | a capability's own helper, defined in its directory and reached under its name |
 
-```nix
-evalHm      { pkgs, modules }     # homeManagerConfiguration with alice fixture → config
-evalDarwin  { modules }           # darwinSystem (aarch64-darwin) with minimal fixture → config
-evalNixos   { system ? x86_64-linux, modules }  # nixosSystem with minimal fixture → config
-failedAssertions cfg              # [] when every `assertions` entry holds
-pkgNames    [ pkgs ]              # sorted unique package names of a package list
-hasPkg      name [ pkgs ]
-fixtures.{alice, lab, machines, builders, hmBase, darwinBase, nixosBase}
-```
+Beside `t`: `pkgs` (one per system, with neusis's overlays), `lib`, `system`, and the
+perSystem `config`. A VM test uses the perSystem argument `vmTest`.
 
-Tests receive `testPkgs` (perSystem `pkgs` with neusis's overlays applied
-once per system, so `pkgs.unstable` / `pkgs.inputs.*` resolve as they do on
-real hosts) and pass it to `evalHm`.
+The group `neusis-modules` is made with no case written: what a flake lists in
+`flake.neusis.modules` changes nothing until it is enabled. `flakeModules.testing` gives a
+consumer all of this on its own pins (`examples/minimal`).
 
 Two nix-unit facts shape the harness: it only runs attributes whose name
-starts with `test` and silently ignores the rest (the `perSystem.tests`
-option throws on any other name), and it evaluates on a thread with the
+starts with `test` and silently ignores the rest (the harness throws on any other name), and it evaluates on a thread with the
 default stack, which segfaults on deep derivations such as `texliveFull`
 (the `neusis-test` wrapper raises the stack to the hard limit first).
-
-Each `eval*` injects the same `specialArgs` the real builders do
-(`inputs`, `outputs = self`) so modules that take `outputs` work unchanged.
 
 nix-unit compares plain values, so tests project `config` down to strings,
 bools and lists (`pkgNames`, `config.home.file."x".text`,
@@ -196,12 +191,15 @@ bools and lists (`pkgNames`, `config.home.file."x".text`,
 
 ### 3.6 Conventions
 
-- Test file name: `modules/tests/<mirror path>/<module>.test.nix`. Each
-  file owns one group, `tests.<layer>-<module>.test-<what>`, e.g.
-  `tests.hm-brave.test-enable-installs-brave`. nix-unit only runs
-  attributes whose name starts with `test`; the harness throws on any
-  other name so a typo cannot silently drop a test.
-- One `let cfg = evalHm {…}` per scenario; several asserts per scenario
+- Test file name: `<file>.test.nix` beside the file. A case is `test-<what>`: nix-unit only
+  runs attributes whose name starts with `test`, and the harness throws on any other name so
+  a typo cannot silently drop a test.
+- A check is named `<kind>-<name>`: `nixos-`, `darwin-`, `home-` and `pkg-` build something,
+  `vm-` is a VM test, `stack-` validates a terranix stack, `run-` runs something that passes
+  or fails.
+- `core/rules.test.nix` holds two rules for the library: a capability has one name, and
+  nothing names a lab, host or person of the fleet's.
+- One `let cfg = t.eval.home {…}` per scenario; several asserts per scenario
   are fine, one scenario per behaviour.
 - Platform-specific expectations go through `pkgs.stdenv.isDarwin` inside
   the test so the same file is valid under `tests.aarch64-darwin` and
@@ -346,20 +344,14 @@ the same agnostic modules on their NixOS side here.
 
 ### 7.3 Layout and helpers
 
-```
-modules/tests/vm/<name>.nix        perSystem.checks."vm-<name>" (Linux only)
-modules/tests/_fixtures/vm/        TEST-ONLY age identity, encrypted password, SSH keys (README inside)
-```
-
-`flake.neusis.lib.tests.mkVmTest pkgs { name; nodes; testScript; … }`
-wraps `runNixOSTest`, prefixes the name with `neusis-`, and passes the
-same `specialArgs` (`inputs`, `outputs`) as the real builders so machine
-and home modules work unchanged. `fixtures.vmNode` is the base for login
-hosts (agenix + openssh + zsh + the test age identity), and
-`fixtures.machines.vm` is the fixture machine with the real encrypted
-password. `mkNeusisOSModules` (lib) gives a VM node exactly the module
-list `mkNeusisOS` builds, so `vm-neusis-os` boots the full machine
-configuration rather than an approximation.
+A VM test is `<name>.vm.nix` beside its capability and sets
+`perSystem.checks."vm-<name>"`, on Linux only, with the perSystem argument `vmTest`: it
+passes everything to `runNixOSTest` and prefixes the name with `neusis-`.
+`fixtures.vmNode` is the base for login hosts (agenix + openssh + zsh + the test age
+identity), and `modules/testing/_fixtures/vm/` holds that TEST-ONLY identity, an encrypted
+password and SSH keys (README inside). `neusis.lib.modules.system <machine>` is exactly the
+module list the builders use, so `vm-neusis-os` boots the full machine configuration rather
+than an approximation.
 
 Conventions: the test script asserts observable state (`systemctl`,
 files, command output), never Nix values; nodes avoid
