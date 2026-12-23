@@ -4,8 +4,8 @@
     fleet-diff A B [--checks] [--only REGEX] [--expect FILE] [--allow-missing NAME]
 
 A and B are each a git revision, a directory holding an exported tree, or WORKTREE (the
-tracked files of the working tree as they are on disk, uncommitted edits included; a new
-file under an import root must be known to git, `git add -N`, or WORKTREE is refused).
+tracked files of the working tree as they are on disk, uncommitted edits included; with a
+file git does not know outside docs/ and notes/, WORKTREE is refused: `git add -N` it).
 
 Each tree is evaluated as a `path:` flake, so it has no `rev`; nothing is built. The roots:
 
@@ -13,16 +13,14 @@ Each tree is evaluated as a `path:` flake, so it has no `rev`; nothing is built.
     pkg-<system>-<name>                               packages.<system>.<name>
     check-<system>-<name>                             checks.<system>.<name>, with --checks
 
-A root is EQUAL when its derivation is the same in both trees after each derivation that
-differs has had three things replaced by tokens: the tree's own source path, the
-derivation's own output paths, and the derivation and output paths of those of its inputs
-that differ too (an input stands for its rewritten content, bottom-up). What is left is
-what the build would see.
+A root is EQUAL when it has the same derivation path in both trees, and nothing else counts
+as equal: a derivation that holds the tree's own source path differs whenever the tree does.
 
-For the roots that differ it prints the derivations that changed in themselves, not those
-that only depend on one that did. --expect names the derivations allowed to be among them
-(one shell pattern per line, `#` comments); --allow-missing names a root that may be in one
-tree only (a shell pattern, repeatable).
+For a root that differs, its two derivations are walked together, each input beside the input
+of the same name, and the ones that changed in themselves are printed, not those that only
+depend on one that did. --expect names the derivations allowed to be among them (one shell
+pattern per line, `#` comments); their differences are printed too. --allow-missing names a
+root that may be in one tree only (a shell pattern, repeatable).
 
 Exit status: 0 when every root is in both trees and EQUAL, or differs only by derivations
 --expect names; 1 otherwise; 2 when the comparison could not be made.
@@ -44,7 +42,7 @@ import time
 
 HASH = re.compile(r"[0-9a-df-np-sv-z]{32}")
 NIX = ["nix", "--extra-experimental-features", "nix-command flakes"]
-IMPORT_ROOTS = ["modules", "fleet"]  # what import-tree reads
+NOT_BUILT = [":!docs", ":!notes"]  # an untracked file elsewhere may belong to what is compared
 
 
 def die(message):
@@ -66,9 +64,9 @@ def export(spec, dest):
     repo = sh(["git", "rev-parse", "--show-toplevel"]).strip()
     os.makedirs(dest)
     if spec == "WORKTREE":
-        new = sh(["git", "-C", repo, "ls-files", "-z", "--others", "--exclude-standard", "--"] + IMPORT_ROOTS)
+        new = sh(["git", "-C", repo, "ls-files", "-z", "--others", "--exclude-standard", "--", "."] + NOT_BUILT)
         if new:
-            die("WORKTREE: untracked files under an import root would be left out; `git add -N` them:\n  "
+            die("WORKTREE: untracked files would be left out; `git add -N` them:\n  "
                 + "\n  ".join(new.strip("\0").split("\0")))
         for f in sh(["git", "-C", repo, "ls-files", "-z"]).split("\0"):
             src = os.path.join(repo, f)
@@ -169,72 +167,47 @@ def out_hashes(d):
     return res
 
 
-def rewrite(d, src, drvs, token):
-    """The derivation as text, `token(input)` standing for each input that has one."""
-    sub = {HASH.search(src).group(0): "<SRC>"}
-    for name, h in out_hashes(d).items():
-        sub[h] = f"<SELF.{name}>"
-    for i in input_drvs(d):
-        t = token(i)
-        if t is None:
-            continue
-        sub[i[:32]] = f"<DRV.{t}>"
-        for name, h in out_hashes(drvs[i]).items():
-            sub[h] = f"<OUT.{t}.{name}>"
+def own_text(d, drvs, other):
+    """(the derivation as text with each input that is not in `other` reduced to its name, {token: input})."""
+    where = json.dumps({k: v for k, v in d.items() if k not in ("inputs", "inputDrvs")})
+
+    def first_use(i):
+        found = [where.find(h) for h in out_hashes(drvs[i]).values()]
+        return (min((f for f in found if f >= 0), default=len(where)), i)
+
+    sub = {h: f"<SELF.{name}>" for name, h in out_hashes(d).items()}
+    tokens, seen = {}, collections.Counter()
+    for i in sorted((i for i in input_drvs(d) if i not in other), key=first_use):
+        name = drvs[i]["name"]
+        token = f"{name}#{seen[name]}"  # inputs of one name are told apart by the order they are used in
+        seen[name] += 1
+        tokens[token] = i
+        sub[i[:32]] = f"<DRV.{token}>"
+        for out, h in out_hashes(drvs[i]).items():
+            sub[h] = f"<OUT.{token}.{out}>"
     obj = json.loads(HASH.sub(lambda m: sub.get(m.group(0), m.group(0)), json.dumps(d)))
     for holder, field in ((obj.get("inputs", {}), "srcs"), (obj, "inputSrcs")):
         if isinstance(holder.get(field), list):
             holder[field] = sorted(holder[field])  # sorted by hash in the original
-    return json.dumps(obj, sort_keys=True, indent=1)
+    return json.dumps(obj, sort_keys=True, indent=1), tokens
 
 
-def digests(drvs, common, src):
-    """{basename: digest of the rewritten derivation} for every derivation not in `common`."""
-    digest = {}
-    order, seen, stack = [], set(), [(k, False) for k in drvs if k not in common]
-    while stack:  # post-order, iteratively: closures are deep
-        k, done = stack.pop()
-        if done:
-            order.append(k)
+def changed_in_themselves(pairs, da, db):
+    """[(name, text in A or None, text in B or None)] over the (A, B) root derivations `pairs`."""
+    res, seen, todo = [], set(), list(pairs)
+    while todo:
+        ka, kb = pair = todo.pop()
+        if ka == kb or pair in seen:
             continue
-        if k in seen:
-            continue
-        seen.add(k)
-        stack.append((k, True))
-        stack.extend((i, False) for i in input_drvs(drvs[k]) if i not in common and i not in seen)
-    for k in order:
-        text = rewrite(drvs[k], src, drvs, lambda i: None if i in common else digest[i])
-        digest[k] = hashlib.sha256(text.encode()).hexdigest()[:20]
-    return digest
-
-
-def changed_in_themselves(da, db, ca, cb, sa, sb):
-    """[(name, text in A or None, text in B)]: what differs with an input that differs reduced to its name."""
-
-    def own_text(drvs, digest, other, src):
-        shared = set(other.values())
-        res = collections.defaultdict(list)
-        for k, c in digest.items():
-            if c in shared:
-                continue
-
-            def token(i):
-                if i not in digest:
-                    return None  # the same derivation in both trees
-                return digest[i] if digest[i] in shared else "~" + drvs[i]["name"]
-
-            res[drvs[k]["name"]].append(rewrite(drvs[k], src, drvs, token))
-        return res
-
-    ta, tb = own_text(da, ca, cb, sa), own_text(db, cb, ca, sb)
-    res = []
-    for name in sorted(tb):
-        old = [t for t in ta.get(name, []) if t not in tb[name]]
-        for t in tb[name]:
-            if t not in ta.get(name, []):
-                near = difflib.get_close_matches(t, old, 1, 0) if len(old) > 1 else old
-                res.append((name, near[0] if near else None, t))
-    return sorted(res, key=lambda c: (c[1] is None, c[0]))  # what has a counterpart first
+        seen.add(pair)
+        (ta, ia), (tb, ib) = own_text(da[ka], da, db), own_text(db[kb], db, da)
+        if ta != tb:
+            res.append((db[kb]["name"], ta, tb))
+        todo += [(ia[t], ib[t]) for t in ia.keys() & ib.keys()]
+        res += [(da[ia[t]]["name"], own_text(da[ia[t]], da, db)[0], None) for t in ia.keys() - ib.keys()]
+        res += [(db[ib[t]]["name"], None, own_text(db[ib[t]], db, da)[0]) for t in ib.keys() - ia.keys()]
+    # what has a counterpart first
+    return sorted(set(res), key=lambda c: (c[1] is None or c[2] is None, c[0], c[1] or "", c[2] or ""))
 
 
 def read_expected(path):
@@ -268,26 +241,16 @@ def main():
     both = sorted(set(ra) & set(rb))
     if not both:
         die("no root is in both trees")
-    moved = [r for r in both if ra[r] != rb[r]]  # the same drvPath is the same derivation: no need to read those
+    differ = [r for r in both if ra[r] != rb[r]]
     with cf.ThreadPoolExecutor(2) as ex:
-        da, db = ex.map(closure, ([ra[r] for r in moved], [rb[r] for r in moved]))
-    common = set(da) & set(db)
-    ca, cb = digests(da, common, sa), digests(db, common, sb)
-
-    def same(r):
-        ka, kb = os.path.basename(ra[r]), os.path.basename(rb[r])
-        return ca.get(ka, ka) == cb.get(kb, kb)
-
-    differ = [r for r in moved if not same(r)]
+        da, db = ex.map(closure, ([ra[r] for r in differ], [rb[r] for r in differ]))
     missing = sorted(set(ra) ^ set(rb))
     not_allowed = [r for r in missing if not any(fnmatch.fnmatchcase(r, p) for p in a.allow_missing)]
-    changed = changed_in_themselves(da, db, ca, cb, sa, sb) if differ else []
+    changed = changed_in_themselves([(os.path.basename(ra[r]), os.path.basename(rb[r])) for r in differ], da, db)
     unexpected = [c for c in changed if not any(fnmatch.fnmatchcase(c[0], p) for p in expected)]
 
     print(f"A {a.a}  source {sa}\nB {a.b}  source {sb}")
-    print(f"roots {len(both)}  drvPath differs {len(moved)}  DIFFERENT after rewrite {len(differ)}")
-    if moved:
-        print(f"derivations of those: A {len(da)}  B {len(db)}  not shared {len(ca)} / {len(cb)}")
+    print(f"roots {len(both)}  DIFFERENT {len(differ)}")
     print(f"evaluation {t1 - t0:.0f} s  comparison {time.time() - t1:.0f} s")
     for r in missing:
         print(f"ONLY IN {'A' if r in ra else 'B'}  {r}{'' if r in not_allowed else '  (allowed)'}")
@@ -296,12 +259,12 @@ def main():
 
     if differ:
         print(f"\nchanged in themselves: {len(changed)} derivation(s), {len(unexpected)} not expected")
-        for name, old, _ in changed:
-            mark = " " if (name, old, _) in unexpected else "expected"
-            print(f"  {mark:8} {name}{'  (new)' if old is None else ''}")
-        for name, old, new in unexpected[: a.show]:
-            print(f"\n--- {name}{'  (no derivation of that name in A)' if old is None else ''}")
-            if old is not None:
+        for c in changed:
+            mark = " " if c in unexpected else "expected"
+            print(f"  {mark:8} {c[0]}{'  (only in B)' if c[1] is None else '  (only in A)' if c[2] is None else ''}")
+        for name, old, new in unexpected[: a.show] + [c for c in changed if c not in unexpected]:
+            if old is not None and new is not None:
+                print(f"\n--- {name}")
                 diff = difflib.unified_diff(old.splitlines(), new.splitlines(), "A", "B", lineterm="", n=1)
                 for line in list(diff)[:60]:
                     print(line[:400])

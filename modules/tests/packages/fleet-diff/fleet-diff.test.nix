@@ -20,8 +20,8 @@
               pkgs.git
               pkgs.nix
             ];
-            # `tool` is inside `packages`, `packages` inside host's system; host also reads a
-            # file of the tree, so the source path reaches it, as it does a real flake's.
+            # `tool` is inside `packages`, `packages` inside host's system. `a` and `b` each have a
+            # `cfg` of their own, which holds the tool too.
             fleet = ''
               { outputs = { self }: let
                   drv = name: script: derivation {
@@ -30,10 +30,11 @@
                   value = import ./modules/value.nix;
                   tool = drv "tool" "echo ''${value} > $out";
                   packages = drv "system-path" "echo ''${tool} > $out";
-                  host = drv "host" "echo ''${packages} ''${self}/modules/data > $out";
+                  cfg = text: drv "cfg" "echo ''${tool} ''${text} > $out";
+                  host = drv "host" "echo ''${packages} ''${cfg "a"} > $out";
                 in {
                   nixosConfigurations.a.config.system.build.toplevel = host;
-                  nixosConfigurations.b.config.system.build.toplevel = drv "other" "echo b > $out";
+                  nixosConfigurations.b.config.system.build.toplevel = drv "other" "echo b ''${cfg "b"} > $out";
                   homeConfigurations."u@a".activationPackage = drv "home" "echo ''${tool} > $out";
                   packages.${system}.tool = tool;
                   checks.${system}.unit = drv "unit" "echo ''${value} > $out";
@@ -70,7 +71,6 @@
             # 1. A docs-only change: every root equal.
             variant docs; echo "A line that changes nothing." > docs/docs/overview.md
             run 0 base docs
-            has "drvPath differs 1  DIFFERENT after rewrite 0"
             has "OK: 4 of 4 roots equal"
 
             # 2. A moved module file: every root equal.
@@ -85,9 +85,17 @@
             has "DIFFERENT  nixos-a"
             has "DIFFERENT  home-u@a"
             has "DIFFERENT  pkg-${system}-tool"
-            hasnt "DIFFERENT  nixos-b"
             has "changed in themselves: 1 derivation(s), 1 not expected"
             has "--- tool"
+
+            # 3b. What holds the source path differs with the tree, whatever changed in it: a file
+            #     read through it is never compared by name only.
+            sed 's,echo ''${packages},cat ''${self}/modules/data ''${packages},' base/flake.nix > flake.self
+            variant self1; cp flake.self self1/flake.nix
+            variant self2; cp flake.self self2/flake.nix; echo other > self2/modules/data
+            run 0 self1 self1
+            run 1 self1 self2
+            has "DIFFERENT  nixos-a"
 
             # 4. A root in one tree only is a failure unless it is named.
             variant gone; sed -i '/nixosConfigurations.b/d' gone/flake.nix
@@ -104,9 +112,18 @@
             run 1 base real --expect expected
             has "changed in themselves: 2 derivation(s), 1 not expected"
             has "--- other"
+            has "--- tool"
             printf 'tool\noth*\nnothing\n' > expected
             run 0 base real --expect expected
             has "expected, but did not change: nothing"
+
+            # 5b. Two systems that swap a part of one name, beside an expected change that makes
+            #     every such part differ: the swap is not lost among them.
+            variant swap; echo '"two"' > swap/modules/value.nix
+            sed -i 's/cfg "a"/cfg "X"/; s/cfg "b"/cfg "a"/; s/cfg "X"/cfg "b"/' swap/flake.nix
+            echo tool > expected
+            run 1 base swap --expect expected
+            has "--- cfg"
 
             # 6. --checks adds the checks.
             run 1 base real --checks --only check
@@ -119,10 +136,12 @@
             git -c protocol.file.allow=always submodule --quiet add "$TMPDIR/sub" vendored
             git add . ; git commit -q -m base
             run 0 HEAD WORKTREE
-            touch modules/new.nix
+            mkdir cli; touch modules/new.nix cli/new.go docs/new.md
             run 2 HEAD WORKTREE
             has "modules/new.nix"
-            git add -N modules/new.nix
+            has "cli/new.go"
+            hasnt "docs/new.md"
+            git add -N modules/new.nix cli/new.go
             echo '"three"' > modules/value.nix
             run 1 HEAD WORKTREE
             has "--- tool"
