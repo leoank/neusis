@@ -92,7 +92,6 @@
     {
       imports = [
         self.neusis.users.ank.hmBundles.secrets-base
-        self.homeModules.signing
       ];
 
       # ank's code-signing key (neusis-codesign-ank, ADR-0022) on macOS: the home's signing

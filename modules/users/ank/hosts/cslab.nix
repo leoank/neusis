@@ -26,7 +26,6 @@ let
       imports = [
         self.neusis.users.ank.hmBundles.host
         self.homeModules.secrets
-        self.homeModules.home-update
       ];
       ank.host.name = name;
       ank.host.saarthiCtl = false;
@@ -51,7 +50,7 @@ let
       # It updates itself like comin (ADR-0031): deploy/canary, rogue's group, or its own
       # testing-<name> when that is on top of it, signed by an anklab signer. Only ank's home,
       # so canary is fine here; CI does not build these homes, each server builds its own.
-      neusis.home-update = {
+      neusis.auto-update = {
         enable = true;
         configName = "ank@${name}";
         branch = "deploy/canary";

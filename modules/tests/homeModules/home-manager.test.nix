@@ -11,11 +11,13 @@
           expr = builtins.attrNames self.homeModules;
           expected = [
             "agent-harness"
+            "auto-update"
             "brave"
             "brew-cask"
+            "default"
             "deskflow"
             "hammerspoon"
-            "home-update"
+            "mac-app-util"
             "mail-sync"
             "mpd"
             "nix"

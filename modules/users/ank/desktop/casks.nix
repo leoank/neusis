@@ -11,8 +11,6 @@
   flake.neusis.users.ank.hmBundles.casks =
     { ... }:
     {
-      imports = [ self.homeModules.brew-cask ];
-
       neusis.brew-cask = {
         enable = true;
         # Two casks live on the system `homebrew.casks`

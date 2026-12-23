@@ -398,6 +398,8 @@ in
                 inputs.home-manager.lib.homeManagerConfiguration {
                   pkgs = pkgsFor machine;
                   modules = [
+                    self.homeModules.default
+                    { imports = lib.attrValues self.neusis.modules.home; }
                     (mkStandaloneDefaults user)
                   ]
                   ++ user.machineToBundlesMap.${machine.hostname};

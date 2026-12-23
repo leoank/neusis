@@ -7,7 +7,7 @@
 # a failed one again after an hour. With lingering, the timer runs without a login.
 { ... }:
 {
-  flake.homeModules.home-update =
+  flake.homeModules.auto-update =
     {
       config,
       lib,
@@ -15,7 +15,7 @@
       ...
     }:
     let
-      cfg = config.neusis.home-update;
+      cfg = config.neusis.auto-update;
       follow = lib.getExe (pkgs.callPackage ./_home-follow { });
       allowedSigners = pkgs.writeText "neusis-allowed-signers" (
         lib.concatMapStrings (x: "${x.principal} ${x.key}\n") cfg.signers
@@ -42,7 +42,7 @@
       '';
     in
     {
-      options.neusis.home-update = {
+      options.neusis.auto-update = {
         enable = lib.mkEnableOption "updating this standalone home from a deploy branch, like comin (ADR-0031)";
         configName = lib.mkOption {
           type = lib.types.str;
@@ -109,11 +109,11 @@
       };
 
       config = lib.mkIf cfg.enable {
-        neusis.home-update.script = update;
+        neusis.auto-update.script = update;
         assertions = [
           {
             assertion = cfg.signers != [ ];
-            message = "neusis.home-update: needs at least one signer.";
+            message = "neusis.auto-update: needs at least one signer.";
           }
         ];
 

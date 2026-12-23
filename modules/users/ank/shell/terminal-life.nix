@@ -5,9 +5,6 @@
     { config, ... }:
     {
       imports = [
-        self.homeModules.supercharged-git
-        self.homeModules.supercharged-shell
-        self.homeModules.terminal-velocity
         self.neusis.users.ank.hmBundles.zsh
       ];
 

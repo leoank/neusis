@@ -122,7 +122,6 @@ in
     {
       imports = [
         inputs.sandhi.homeModules.sandhi
-        self.homeModules.signing
       ];
 
       # macOS with ank's key (rogue): sandhi runs a copy signed as dev.leoank.sandhi, so its

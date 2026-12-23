@@ -1,4 +1,4 @@
-# Tests for flake.homeModules.home-update (ADR-0031): a standalone home that follows a deploy
+# Tests for flake.homeModules.auto-update (ADR-0031): a standalone home that follows a deploy
 # branch like comin, from a systemd user timer; and neusis-follow (homeModules/_home-follow),
 # the step it shares with the spark homes' tick, run against a local repository with signed and
 # unsigned commits.
@@ -13,7 +13,7 @@
         t.evalHm {
           pkgs = testPkgs;
           modules = [
-            self.homeModules.home-update
+            self.homeModules.auto-update
             extra
           ];
         };
@@ -24,7 +24,7 @@
         }
       ];
       on = eval {
-        neusis.home-update = {
+        neusis.auto-update = {
           enable = true;
           configName = "alice@box1";
           branch = "deploy/canary";
@@ -34,7 +34,7 @@
       };
       unit = on.systemd.user.services.neusis-home-update;
       timer = on.systemd.user.timers.neusis-home-update;
-      script = builtins.unsafeDiscardStringContext on.neusis.home-update.script.drvAttrs.text;
+      script = builtins.unsafeDiscardStringContext on.neusis.auto-update.script.drvAttrs.text;
       has = s: lib.hasInfix s script;
     in
     {
@@ -56,7 +56,7 @@
             builds = has ''github:leoank/neusis"/$rev#homeConfigurations.\"alice@box1\".activationPackage"'';
             activates = has ''"$g/activate"'';
             records = has ''done "$state" "$rev" ok'' && has ''done "$state" "$rev" failed'';
-            state = lib.hasSuffix "/.local/state/neusis/home-update" on.neusis.home-update.stateDir;
+            state = lib.hasSuffix "/.local/state/neusis/home-update" on.neusis.auto-update.stateDir;
             failed = t.failedAssertions on;
           };
           expected = {
@@ -83,7 +83,7 @@
 
         test-needs-signers = {
           expr = t.failedAssertions (eval {
-            neusis.home-update = {
+            neusis.auto-update = {
               enable = true;
               configName = "alice@box1";
               branch = "deploy/canary";
@@ -92,7 +92,7 @@
           });
           expectedError = {
             type = "ThrownError";
-            msg = "neusis.home-update: needs at least one signer";
+            msg = "neusis.auto-update: needs at least one signer";
           };
         };
       };

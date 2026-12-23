@@ -34,8 +34,6 @@ in
       isServer = name == server;
     in
     {
-      imports = [ self.homeModules.deskflow ];
-
       # macOS with ank's home key (rogue): deskflow-core from nixpkgs, signed so its
       # Accessibility grant survives rebuilds (ADR-0022), not the cask's app.
       neusis.deskflow.darwin.signing.enable = config.neusis.signing.enable;

@@ -22,7 +22,7 @@
           expr = map (
             n:
             let
-              u = (home n).neusis.home-update;
+              u = (home n).neusis.auto-update;
             in
             {
               inherit (u)

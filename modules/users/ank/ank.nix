@@ -5,10 +5,7 @@
 { self, lib, ... }:
 let
   # nixpkgs with neusis's overlays, which every home of ank's makes for itself
-  nix = {
-    imports = [ self.homeModules.nix ];
-    neusis.nix.enable = true;
-  };
+  nix.neusis.nix.enable = true;
 in
 {
   # Configuring user for neusisOS
@@ -55,7 +52,7 @@ in
           ++ [
             b.host-rogue
             b.deskflow
-            self.neusis.features.hm.mac-app-util
+            self.homeModules.mac-app-util
             b.yajna
             b.nitya-node
             b.darwin-tools

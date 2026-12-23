@@ -12,7 +12,7 @@
 # consumers import — and they have no `flake-file` option. neusis's own
 # `home-manager` input is declared in `homeModules/home-manager.nix`;
 # downstream consumers declare their own `home-manager` input directly.
-{ inputs, ... }:
+{ self, inputs, ... }:
 {
   flake.systemModules.hm-system-init =
     {
@@ -85,6 +85,8 @@
             extraSpecialArgs = { inherit inputs outputs; };
             users = hmUsers;
             sharedModules = [
+              self.homeModules.default
+              { imports = lib.attrValues self.neusis.modules.home; }
               { home.stateVersion = mkDefault cfg.defaultStateVersion; }
             ];
           };

@@ -44,7 +44,6 @@ let
     {
       imports = [
         self.neusis.users.ank.hmBundles.host
-        self.homeModules.proot-home
         # the gh login, from the ghauthToken home secret
         self.neusis.users.ank.hmBundles.gh-token-login
         self.neusis.users.ank.hmBundles.saarthi-node

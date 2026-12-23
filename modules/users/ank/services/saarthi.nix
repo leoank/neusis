@@ -190,8 +190,6 @@ in
         };
     in
     {
-      imports = [ self.homeModules.signing ];
-
       age.secrets = lib.mkMerge [
         (lib.mkIf home {
           ${nodeToken} = {

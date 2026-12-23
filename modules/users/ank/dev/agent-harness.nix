@@ -9,11 +9,6 @@
       ...
     }:
     {
-      imports = [
-        self.homeModules.qmd-reindex
-        self.homeModules.agent-harness
-      ];
-
       neusis.qmd-reindex.enable = true;
       neusis.agent-harness = {
         enable = true;

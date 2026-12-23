@@ -39,8 +39,6 @@
       bat = ''${lib.getExe pkgs.bat} -fP --style=plain --theme=ansi ''${AERC_FILENAME:+"--file-name=$AERC_FILENAME"}'';
     in
     {
-      imports = [ self.homeModules.mail-sync ];
-
       config = lib.mkMerge [
         {
           age.secrets = lib.genAttrs [ "mailGmail" "mailMigadu" "mailMrclmb" ] (name: {
