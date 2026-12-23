@@ -1,12 +1,11 @@
 # Tests for flake.systemModules.secrets (agenix-rekey wiring) on both
 # platforms. The machine imports the platform-correct agenix modules, the
 # way rogue.nix does.
-{ self, inputs, ... }:
+{ self, ... }:
 {
-  perSystem =
-    { lib, ... }:
+  tests =
+    { t, lib, ... }:
     let
-      t = self.neusis.lib.tests;
       f = t.fixtures;
 
       master = {
@@ -27,7 +26,7 @@
 
       darwinWith =
         extra:
-        t.evalDarwin {
+        t.eval.darwin {
           modules = [
             self.darwinModules.secrets
             { networking.hostName = "fixture-darwin"; }
@@ -37,7 +36,7 @@
 
       nixosWith =
         extra:
-        t.evalNixos {
+        t.eval.nixos {
           modules = [
             f.nixosLogin
             self.nixosModules.secrets
@@ -60,73 +59,72 @@
       };
     in
     {
-      tests.agnostic-secrets = {
-        test-darwin-wires-agenix-rekey = {
-          expr = rekeySummary darwin // {
-            failed = t.failedAssertions darwin;
-          };
-          expected = {
-            hostPubkey = f.hostPubkey;
-            masters = [ f.hostPubkey ];
-            storageMode = "local";
-            storageDir = "/tmp/consumer/rekeyed/fixture-darwin";
-            buildKey = false;
-            failed = [ ];
-          };
+      test-darwin-wires-agenix-rekey = {
+        expr = rekeySummary darwin // {
+          failed = t.failedAssertions darwin;
         };
-
-        test-nixos-wires-agenix-rekey = {
-          expr = rekeySummary nixos // {
-            failed = t.failedAssertions nixos;
-          };
-          expected = {
-            hostPubkey = f.hostPubkey;
-            masters = [ f.hostPubkey ];
-            storageMode = "local";
-            storageDir = "/tmp/consumer/rekeyed/fixture";
-            buildKey = false;
-            failed = [ ];
-          };
+        expected = {
+          hostPubkey = f.hostPubkey;
+          masters = [ f.hostPubkey ];
+          storageMode = "local";
+          storageDir = "/tmp/consumer/rekeyed/fixture-darwin";
+          buildKey = false;
+          failed = [ ];
         };
+      };
 
-        test-root-password-is-nixos-only = {
-          expr = {
-            nixosSecret = nixos.age.secrets ? neusis-root-pw-hash;
-            nixosRoot = nixos.users.users.root.hashedPasswordFile;
-            darwinIgnores =
-              (darwinWith { rootUserPassPath = f.placeholder; }).age.secrets
-              ? neusis-root-pw-hash;
-            nixosWithoutPath = (nixosWith { }).age.secrets ? neusis-root-pw-hash;
-          };
-          expected = {
-            nixosSecret = true;
-            nixosRoot = "/run/agenix/neusis-root-pw-hash";
-            darwinIgnores = false;
-            nixosWithoutPath = false;
-          };
+      test-nixos-wires-agenix-rekey = {
+        expr = rekeySummary nixos // {
+          failed = t.failedAssertions nixos;
         };
-
-        test-remote-build-key-only-when-named = {
-          expr =
-            let
-              key = (darwinWith { remoteBuildKeyFile = f.placeholder; }).age.secrets.remoteBuildKey;
-            in
-            {
-              rekeyFile = key.rekeyFile;
-              inherit (key) path mode owner;
-            };
-          expected = {
-            rekeyFile = f.placeholder;
-            path = "/etc/nix/remote-build-key";
-            mode = "0400";
-            owner = "root";
-          };
+        expected = {
+          hostPubkey = f.hostPubkey;
+          masters = [ f.hostPubkey ];
+          storageMode = "local";
+          storageDir = "/tmp/consumer/rekeyed/fixture";
+          buildKey = false;
+          failed = [ ];
         };
+      };
 
-        # No default storage dir: one would point into neusis's own source.
-        test-storage-base-dir-has-no-default = {
-          expr = toString
-            (t.evalDarwin {
+      test-root-password-is-nixos-only = {
+        expr = {
+          nixosSecret = nixos.age.secrets ? neusis-root-pw-hash;
+          nixosRoot = nixos.users.users.root.hashedPasswordFile;
+          darwinIgnores =
+            (darwinWith { rootUserPassPath = f.placeholder; }).age.secrets ? neusis-root-pw-hash;
+          nixosWithoutPath = (nixosWith { }).age.secrets ? neusis-root-pw-hash;
+        };
+        expected = {
+          nixosSecret = true;
+          nixosRoot = "/run/agenix/neusis-root-pw-hash";
+          darwinIgnores = false;
+          nixosWithoutPath = false;
+        };
+      };
+
+      test-remote-build-key-only-when-named = {
+        expr =
+          let
+            key = (darwinWith { remoteBuildKeyFile = f.placeholder; }).age.secrets.remoteBuildKey;
+          in
+          {
+            rekeyFile = key.rekeyFile;
+            inherit (key) path mode owner;
+          };
+        expected = {
+          rekeyFile = f.placeholder;
+          path = "/etc/nix/remote-build-key";
+          mode = "0400";
+          owner = "root";
+        };
+      };
+
+      # No default storage dir: one would point into neusis's own source.
+      test-storage-base-dir-has-no-default = {
+        expr =
+          toString
+            (t.eval.darwin {
               modules = [
                 self.darwinModules.secrets
                 { networking.hostName = "fixture-darwin"; }
@@ -139,29 +137,28 @@
                 }
               ];
             }).age.rekey.localStorageDir;
-          expectedError = {
-            type = "ThrownError";
-            msg = "storageBaseDir";
-          };
+        expectedError = {
+          type = "ThrownError";
+          msg = "storageBaseDir";
         };
+      };
 
-        test-disabled-sets-nothing = {
-          expr =
-            let
-              cfg = t.evalDarwin {
-                modules = [
-                  self.darwinModules.secrets
-                ];
-              };
-            in
-            {
-              secrets = builtins.attrNames cfg.age.secrets;
-              enable = cfg.neusis.secrets.enable;
+      test-disabled-sets-nothing = {
+        expr =
+          let
+            cfg = t.eval.darwin {
+              modules = [
+                self.darwinModules.secrets
+              ];
             };
-          expected = {
-            secrets = [ ];
-            enable = false;
+          in
+          {
+            secrets = builtins.attrNames cfg.age.secrets;
+            enable = cfg.neusis.secrets.enable;
           };
+        expected = {
+          secrets = [ ];
+          enable = false;
         };
       };
     };

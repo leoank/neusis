@@ -2,10 +2,9 @@
 # terminal daemons on both platforms.
 { self, ... }:
 {
-  perSystem =
-    { ... }:
+  tests =
+    { t, ... }:
     let
-      t = self.neusis.lib.tests;
       enabled.neusis.remote-access.enable = true;
       summary = cfg: {
         ssh = cfg.services.openssh.enable;
@@ -19,29 +18,27 @@
       };
     in
     {
-      tests.remote-access = {
-        test-darwin = {
-          expr = summary (
-            t.evalDarwin {
-              modules = [
-                self.darwinModules.remote-access
-                enabled
-              ];
-            }
-          );
-          inherit expected;
-        };
-        test-nixos = {
-          expr = summary (
-            t.evalNixos {
-              modules = [
-                self.nixosModules.remote-access
-                enabled
-              ];
-            }
-          );
-          inherit expected;
-        };
+      test-darwin = {
+        expr = summary (
+          t.eval.darwin {
+            modules = [
+              self.darwinModules.remote-access
+              enabled
+            ];
+          }
+        );
+        inherit expected;
+      };
+      test-nixos = {
+        expr = summary (
+          t.eval.nixos {
+            modules = [
+              self.nixosModules.remote-access
+              enabled
+            ];
+          }
+        );
+        inherit expected;
       };
     };
 }

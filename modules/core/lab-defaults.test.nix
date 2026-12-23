@@ -2,12 +2,11 @@
 # tailnets as tailscale profiles, its builders, its update branch, signers and alerts, each with
 # its secrets declared. The fixture machines are built by the lib, so the lab reaches the modules
 # the way it does a real one's.
-{ self, ... }:
+{ ... }:
 {
-  perSystem =
-    { lib, ... }:
+  tests =
+    { t, lib, ... }:
     let
-      t = self.neusis.lib.tests;
       f = t.fixtures;
 
       signers = [
@@ -39,7 +38,7 @@
 
       fleetWith =
         machines:
-        t.evalFleet {
+        t.eval.fleet {
           users.alice = f.users.alice // {
             homes = f.users.alice.homes // {
               server = [
@@ -141,212 +140,210 @@
       secretFiles = cfg: lib.mapAttrs (_: s: baseNameOf s.rekeyFile) cfg.age.secrets;
     in
     {
-      tests.core-lab-defaults = {
-        test-tailnets-are-profiles-with-their-secrets = {
-          expr = {
-            default = darwin.neusis.tailscale.defaultProfile;
-            profiles = lib.mapAttrs (_: p: {
-              inherit (p)
-                authKeyFile
-                hostName
-                forceHostName
-                tailnetOrg
-                clientIdFile
-                disableKeyExpiry
-                acceptRoutes
-                ;
-            }) darwin.neusis.tailscale.profiles;
-            failed = t.failedAssertions darwin;
+      test-tailnets-are-profiles-with-their-secrets = {
+        expr = {
+          default = darwin.neusis.tailscale.defaultProfile;
+          profiles = lib.mapAttrs (_: p: {
+            inherit (p)
+              authKeyFile
+              hostName
+              forceHostName
+              tailnetOrg
+              clientIdFile
+              disableKeyExpiry
+              acceptRoutes
+              ;
+          }) darwin.neusis.tailscale.profiles;
+          failed = t.failedAssertions darwin;
+        };
+        expected = {
+          default = "home";
+          profiles = {
+            home = {
+              authKeyFile = "/run/agenix/homeTsAuthKey";
+              hostName = "fixture-darwin";
+              forceHostName = true;
+              tailnetOrg = "-";
+              clientIdFile = "/run/agenix/homeDeviceTsClientId";
+              disableKeyExpiry = true;
+              acceptRoutes = true;
+            };
+            work = {
+              authKeyFile = "/run/agenix/workTsAuthKey";
+              hostName = "fixture-darwin";
+              forceHostName = true;
+              tailnetOrg = "work.github";
+              clientIdFile = "/run/agenix/workDeviceTsClientId";
+              disableKeyExpiry = true;
+              acceptRoutes = false;
+            };
           };
-          expected = {
-            default = "home";
-            profiles = {
-              home = {
-                authKeyFile = "/run/agenix/homeTsAuthKey";
-                hostName = "fixture-darwin";
-                forceHostName = true;
-                tailnetOrg = "-";
-                clientIdFile = "/run/agenix/homeDeviceTsClientId";
-                disableKeyExpiry = true;
-                acceptRoutes = true;
+          failed = [ ];
+        };
+      };
+
+      test-a-machine-may-prefer-another-tailnet = {
+        expr =
+          (fleetWith {
+            fixture.module = everything {
+              imports = [ f.lab.machines.fixture.module ];
+              neusis.tailscale.defaultProfile = "work";
+            };
+          }).nixosConfigurations.fixture.config.neusis.tailscale.defaultProfile;
+        expected = "work";
+      };
+
+      # every secret the lab names, under its file's name, and nothing else
+      test-secrets-come-from-the-labs-files = {
+        expr = secretFiles nixos;
+        expected = {
+          autoUpdateNotify = "notify.age";
+          commonInitialHashedPassword = "placeholder.age";
+          homeDeviceTsClientId = "homeDeviceTsClientId.age";
+          homeDeviceTsClientSecret = "homeDeviceTsClientSecret.age";
+          homeTsAuthKey = "homeTsAuthKey.age";
+          remoteBuildKey = "build-key.age";
+          workDeviceTsClientId = "workDeviceTsClientId.age";
+          workDeviceTsClientSecret = "workDeviceTsClientSecret.age";
+          workTsAuthKey = "workTsAuthKey.age";
+        };
+      };
+
+      test-updates-follow-the-deploy-group = {
+        expr =
+          lib.mapAttrs
+            (_: cfg: {
+              inherit (cfg.neusis.auto-update)
+                url
+                branch
+                pollPeriod
+                signers
+                ;
+              inherit (cfg.neusis.auto-update.notify)
+                environmentFile
+                emailFrom
+                emailTo
+                onSuccess
+                ;
+            })
+            {
+              inherit nixos darwin;
+            };
+        expected =
+          lib.mapAttrs
+            (
+              _: group:
+              group
+              // {
+                url = "https://github.com/example/fleet.git";
+                inherit signers;
+                environmentFile = "/run/agenix/autoUpdateNotify";
+                emailFrom = "bot@example.com";
+                emailTo = [ "alice@example.com" ];
+                # ntfy only, so off unless the lab asks
+                onSuccess = false;
+              }
+            )
+            {
+              nixos = {
+                branch = "deploy/stable";
+                pollPeriod = 120;
               };
-              work = {
-                authKeyFile = "/run/agenix/workTsAuthKey";
-                hostName = "fixture-darwin";
-                forceHostName = true;
-                tailnetOrg = "work.github";
-                clientIdFile = "/run/agenix/workDeviceTsClientId";
-                disableKeyExpiry = true;
-                acceptRoutes = false;
+              darwin = {
+                branch = "deploy/canary";
+                pollPeriod = 60;
               };
             };
-            failed = [ ];
-          };
-        };
+      };
 
-        test-a-machine-may-prefer-another-tailnet = {
-          expr =
+      # comin's daemon lacks App Management on macOS, so the check that needs it is off
+      test-app-management-check-is-off-under-comin = {
+        expr = darwin.home-manager.users.alice.targets.darwin.copyApps.enableChecks;
+        expected = false;
+      };
+
+      # A machine adds signers of its own; the lab's stay.
+      test-a-machine-adds-signers = {
+        expr =
+          map (s: s.principal)
             (fleetWith {
               fixture.module = everything {
                 imports = [ f.lab.machines.fixture.module ];
-                neusis.tailscale.defaultProfile = "work";
+                neusis.auto-update.signers = [
+                  {
+                    principal = "bob@example.com";
+                    key = "ssh-ed25519 AAAA2";
+                  }
+                ];
               };
-            }).nixosConfigurations.fixture.config.neusis.tailscale.defaultProfile;
-          expected = "work";
-        };
+            }).nixosConfigurations.fixture.config.neusis.auto-update.signers;
+        expected = [
+          "alice@example.com"
+          "bob@example.com"
+        ];
+      };
 
-        # every secret the lab names, under its file's name, and nothing else
-        test-secrets-come-from-the-labs-files = {
-          expr = secretFiles nixos;
-          expected = {
-            autoUpdateNotify = "notify.age";
-            commonInitialHashedPassword = "placeholder.age";
-            homeDeviceTsClientId = "homeDeviceTsClientId.age";
-            homeDeviceTsClientSecret = "homeDeviceTsClientSecret.age";
-            homeTsAuthKey = "homeTsAuthKey.age";
-            remoteBuildKey = "build-key.age";
-            workDeviceTsClientId = "workDeviceTsClientId.age";
-            workDeviceTsClientSecret = "workDeviceTsClientSecret.age";
-            workTsAuthKey = "workTsAuthKey.age";
-          };
-        };
+      test-a-machine-can-poll-faster = {
+        expr =
+          (fleetWith {
+            fixture.module = everything {
+              imports = [ f.lab.machines.fixture.module ];
+              neusis.auto-update.pollPeriod = 10;
+            };
+          }).nixosConfigurations.fixture.config.neusis.auto-update.pollPeriod;
+        expected = 10;
+      };
 
-        test-updates-follow-the-deploy-group = {
-          expr =
-            lib.mapAttrs
-              (_: cfg: {
-                inherit (cfg.neusis.auto-update)
-                  url
-                  branch
-                  pollPeriod
-                  signers
-                  ;
-                inherit (cfg.neusis.auto-update.notify)
-                  environmentFile
-                  emailFrom
-                  emailTo
-                  onSuccess
-                  ;
-              })
-              {
-                inherit nixos darwin;
-              };
-          expected =
-            lib.mapAttrs
-              (
-                _: group:
-                group
-                // {
-                  url = "https://github.com/example/fleet.git";
-                  inherit signers;
-                  environmentFile = "/run/agenix/autoUpdateNotify";
-                  emailFrom = "bot@example.com";
-                  emailTo = [ "alice@example.com" ];
-                  # ntfy only, so off unless the lab asks
-                  onSuccess = false;
-                }
-              )
-              {
-                nixos = {
-                  branch = "deploy/stable";
-                  pollPeriod = 120;
-                };
-                darwin = {
-                  branch = "deploy/canary";
-                  pollPeriod = 60;
-                };
-              };
-        };
+      test-a-machine-in-no-group-has-no-branch = {
+        expr =
+          (fleetWith { fixture.deployGroup = null; })
+          .nixosConfigurations.fixture.config.neusis.auto-update.branch;
+        expectedError.msg = "`fixture` is in no deploy group of a lab";
+      };
 
-        # comin's daemon lacks App Management on macOS, so the check that needs it is off
-        test-app-management-check-is-off-under-comin = {
-          expr = darwin.home-manager.users.alice.targets.darwin.copyApps.enableChecks;
-          expected = false;
+      # The builders of the labs in `builds.from`, without the machine itself and those that
+      # name other clients, reached with the lab's key and letting its public half in.
+      test-builders-across-labs = {
+        expr = {
+          nixos = map (b: b.hostName) (t.builds.seeded nixos);
+          darwin = map (b: b.hostName) (t.builds.seeded darwin);
+          keys = lib.unique (map (b: b.sshKey) (t.builds.seeded darwin));
+          file = darwin.nix.settings.builders;
+          pinned = builtins.attrNames darwin.programs.ssh.knownHosts;
+          lets-in = map baseNameOf nixos.neusis.builds.server.authorizedKeyFiles;
         };
-
-        # A machine adds signers of its own; the lab's stay.
-        test-a-machine-adds-signers = {
-          expr =
-            map (s: s.principal)
-              (fleetWith {
-                fixture.module = everything {
-                  imports = [ f.lab.machines.fixture.module ];
-                  neusis.auto-update.signers = [
-                    {
-                      principal = "bob@example.com";
-                      key = "ssh-ed25519 AAAA2";
-                    }
-                  ];
-                };
-              }).nixosConfigurations.fixture.config.neusis.auto-update.signers;
-          expected = [
-            "alice@example.com"
-            "bob@example.com"
+        expected = {
+          nixos = [ "fixture-darwin" ];
+          darwin = [
+            "spark.example.internal"
+            "fixture"
           ];
+          keys = [ "/etc/nix/remote-build-key" ];
+          file = "@/etc/nix/builders";
+          pinned = [
+            "fixture"
+            "spark.example.internal"
+          ];
+          lets-in = [ "placeholder.age" ];
         };
+      };
 
-        test-a-machine-can-poll-faster = {
-          expr =
-            (fleetWith {
-              fixture.module = everything {
-                imports = [ f.lab.machines.fixture.module ];
-                neusis.auto-update.pollPeriod = 10;
-              };
-            }).nixosConfigurations.fixture.config.neusis.auto-update.pollPeriod;
-          expected = 10;
+      # A standalone home of a machine whose system is someone else's updates from the same
+      # repository, trusting the same signers.
+      test-a-standalone-home-updates-from-the-lab = {
+        expr = {
+          inherit (fleet.homeConfigurations."alice@server".config.neusis.auto-update)
+            configName
+            flake
+            url
+            signers
+            ;
         };
-
-        test-a-machine-in-no-group-has-no-branch = {
-          expr =
-            (fleetWith { fixture.deployGroup = null; })
-            .nixosConfigurations.fixture.config.neusis.auto-update.branch;
-          expectedError.msg = "`fixture` is in no deploy group of a lab";
-        };
-
-        # The builders of the labs in `builds.from`, without the machine itself and those that
-        # name other clients, reached with the lab's key and letting its public half in.
-        test-builders-across-labs = {
-          expr = {
-            nixos = map (b: b.hostName) (t.seededBuilders nixos);
-            darwin = map (b: b.hostName) (t.seededBuilders darwin);
-            keys = lib.unique (map (b: b.sshKey) (t.seededBuilders darwin));
-            file = darwin.nix.settings.builders;
-            pinned = builtins.attrNames darwin.programs.ssh.knownHosts;
-            lets-in = map baseNameOf nixos.neusis.builds.server.authorizedKeyFiles;
-          };
-          expected = {
-            nixos = [ "fixture-darwin" ];
-            darwin = [
-              "spark.example.internal"
-              "fixture"
-            ];
-            keys = [ "/etc/nix/remote-build-key" ];
-            file = "@/etc/nix/builders";
-            pinned = [
-              "fixture"
-              "spark.example.internal"
-            ];
-            lets-in = [ "placeholder.age" ];
-          };
-        };
-
-        # A standalone home of a machine whose system is someone else's updates from the same
-        # repository, trusting the same signers.
-        test-a-standalone-home-updates-from-the-lab = {
-          expr = {
-            inherit (fleet.homeConfigurations."alice@server".config.neusis.auto-update)
-              configName
-              flake
-              url
-              signers
-              ;
-          };
-          expected = {
-            configName = "alice@server";
-            flake = "github:example/fleet";
-            url = "https://github.com/example/fleet.git";
-            inherit signers;
-          };
+        expected = {
+          configName = "alice@server";
+          flake = "github:example/fleet";
+          url = "https://github.com/example/fleet.git";
+          inherit signers;
         };
       };
     };

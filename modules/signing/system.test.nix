@@ -4,10 +4,9 @@
 # and no job.
 { self, ... }:
 {
-  perSystem =
-    { lib, ... }:
+  tests =
+    { t, lib, ... }:
     let
-      t = self.neusis.lib.tests;
 
       programs = {
         neusis.signing.programs = {
@@ -30,7 +29,7 @@
       };
       darwin =
         modules:
-        t.evalDarwin {
+        t.eval.darwin {
           modules = [ self.darwinModules.signing ] ++ modules;
         };
       # a module registering a program imports the signing module itself; twice is once
@@ -50,104 +49,107 @@
       part =
         name:
         let
-          after = lib.last (lib.splitString "dest=${lib.escapeShellArg "/Library/Application Support/neusis/signed/dev.example.${name}/${name}"}" script);
+          after = lib.last (
+            lib.splitString "dest=${lib.escapeShellArg "/Library/Application Support/neusis/signed/dev.example.${name}/${name}"}" script
+          );
         in
         builtins.head (lib.splitString "dest=" after);
     in
     {
-      tests.agnostic-signing = {
-        test-darwin-one-job-signs-every-program = {
-          expr = {
-            label = job.serviceConfig.Label;
-            runAtLoad = job.serviceConfig.RunAtLoad;
-            log = job.serviceConfig.StandardErrorPath;
-            oneShot = !(job.serviceConfig ? KeepAlive) || job.serviceConfig.KeepAlive == null;
-            jobs = lib.filter (lib.hasInfix "sign") (builtins.attrNames signed.launchd.daemons);
-            paths = lib.mapAttrs (_: p: p.path) signed.neusis.signing.programs;
-            # each from its store path, with its identifier and the machine's key, no
-            # time-stamp server
-            signsTool = has "program=/nix/store/00000000000000000000000000000000-tool/bin/tool";
-            signsOther = has "program=/nix/store/00000000000000000000000000000000-other/bin/.other-wrapped";
-            identifiers = has "--binary-identifier dev.example.tool " && has "--binary-identifier dev.example.other ";
-            key = has "key=/run/agenix/codesign";
-            offline = has "--timestamp-url none";
-            # each in a subshell, as the signing step exits
-            subshells = lib.length (lib.filter (l: l == "(") (lib.splitString "\n" script));
-            failed = t.failedAssertions signed;
-            importedTwice = t.failedAssertions twice;
+      test-darwin-one-job-signs-every-program = {
+        expr = {
+          label = job.serviceConfig.Label;
+          runAtLoad = job.serviceConfig.RunAtLoad;
+          log = job.serviceConfig.StandardErrorPath;
+          oneShot = !(job.serviceConfig ? KeepAlive) || job.serviceConfig.KeepAlive == null;
+          jobs = lib.filter (lib.hasInfix "sign") (builtins.attrNames signed.launchd.daemons);
+          paths = lib.mapAttrs (_: p: p.path) signed.neusis.signing.programs;
+          # each from its store path, with its identifier and the machine's key, no
+          # time-stamp server
+          signsTool = has "program=/nix/store/00000000000000000000000000000000-tool/bin/tool";
+          signsOther = has "program=/nix/store/00000000000000000000000000000000-other/bin/.other-wrapped";
+          identifiers =
+            has "--binary-identifier dev.example.tool " && has "--binary-identifier dev.example.other ";
+          key = has "key=/run/agenix/codesign";
+          offline = has "--timestamp-url none";
+          # each in a subshell, as the signing step exits
+          subshells = lib.length (lib.filter (l: l == "(") (lib.splitString "\n" script));
+          failed = t.failedAssertions signed;
+          importedTwice = t.failedAssertions twice;
+        };
+        expected = {
+          label = "org.neusis.sign";
+          runAtLoad = true;
+          log = "/Library/Logs/neusis-sign.log";
+          oneShot = true;
+          jobs = [ "neusis-sign" ];
+          paths = {
+            other = "/Library/Application Support/neusis/signed/dev.example.other/other";
+            tool = "/Library/Application Support/neusis/signed/dev.example.tool/tool";
           };
-          expected = {
-            label = "org.neusis.sign";
-            runAtLoad = true;
-            log = "/Library/Logs/neusis-sign.log";
-            oneShot = true;
-            jobs = [ "neusis-sign" ];
-            paths = {
-              other = "/Library/Application Support/neusis/signed/dev.example.other/other";
-              tool = "/Library/Application Support/neusis/signed/dev.example.tool/tool";
+          signsTool = true;
+          signsOther = true;
+          identifiers = true;
+          key = true;
+          offline = true;
+          subshells = 2;
+          failed = [ ];
+          importedTwice = [ ];
+        };
+      };
+
+      # A new copy reloads only its own program's daemons, by bootout and bootstrap from the
+      # plist, bounded: a kickstart hangs on a daemon launchd parked before its copy existed
+      # (kanata, 2026-11-27).
+      test-darwin-reloads-only-the-programs-own-daemons = {
+        expr = {
+          tool =
+            lib.hasInfix "timeout 20 /bin/launchctl bootout \"system/org.example.tool\"" (part "tool")
+            && lib.hasInfix "/bin/launchctl bootstrap \"system\" /Library/LaunchDaemons/org.example.tool.plist" (
+              part "tool"
+            );
+          other = lib.hasInfix "launchctl" (part "other");
+          kickstart = has "kickstart";
+        };
+        expected = {
+          tool = true;
+          other = false;
+          kickstart = false;
+        };
+      };
+
+      test-darwin-programs-without-a-key-are-refused = {
+        expr = t.failedAssertions (darwin [ programs ]);
+        expected = [ "neusis.signing: programs to sign (other, tool) but no keyFile and certFile." ];
+      };
+
+      test-darwin-no-programs-no-job = {
+        expr = (darwin [ key ]).launchd.daemons ? neusis-sign;
+        expected = false;
+      };
+
+      # The options exist on NixOS, so an agnostic module registers without asking the
+      # platform; nothing runs.
+      test-nixos-ignores-the-programs = {
+        expr =
+          let
+            cfg = t.eval.nixos {
+              modules = [
+                self.nixosModules.signing
+                programs
+              ];
             };
-            signsTool = true;
-            signsOther = true;
-            identifiers = true;
-            key = true;
-            offline = true;
-            subshells = 2;
-            failed = [ ];
-            importedTwice = [ ];
+          in
+          {
+            programs = builtins.attrNames cfg.neusis.signing.programs;
+            failed = t.failedAssertions cfg;
           };
-        };
-
-        # A new copy reloads only its own program's daemons, by bootout and bootstrap from the
-        # plist, bounded: a kickstart hangs on a daemon launchd parked before its copy existed
-        # (kanata, 2026-11-27).
-        test-darwin-reloads-only-the-programs-own-daemons = {
-          expr = {
-            tool =
-              lib.hasInfix "timeout 20 /bin/launchctl bootout \"system/org.example.tool\"" (part "tool")
-              && lib.hasInfix "/bin/launchctl bootstrap \"system\" /Library/LaunchDaemons/org.example.tool.plist" (part "tool");
-            other = lib.hasInfix "launchctl" (part "other");
-            kickstart = has "kickstart";
-          };
-          expected = {
-            tool = true;
-            other = false;
-            kickstart = false;
-          };
-        };
-
-        test-darwin-programs-without-a-key-are-refused = {
-          expr = t.failedAssertions (darwin [ programs ]);
-          expected = [ "neusis.signing: programs to sign (other, tool) but no keyFile and certFile." ];
-        };
-
-        test-darwin-no-programs-no-job = {
-          expr = (darwin [ key ]).launchd.daemons ? neusis-sign;
-          expected = false;
-        };
-
-        # The options exist on NixOS, so an agnostic module registers without asking the
-        # platform; nothing runs.
-        test-nixos-ignores-the-programs = {
-          expr =
-            let
-              cfg = t.evalNixos {
-                modules = [
-                  self.nixosModules.signing
-                  programs
-                ];
-              };
-            in
-            {
-              programs = builtins.attrNames cfg.neusis.signing.programs;
-              failed = t.failedAssertions cfg;
-            };
-          expected = {
-            programs = [
-              "other"
-              "tool"
-            ];
-            failed = [ ];
-          };
+        expected = {
+          programs = [
+            "other"
+            "tool"
+          ];
+          failed = [ ];
         };
       };
     };

@@ -3,12 +3,11 @@
 # Darwin enabling it fails an assertion instead of doing nothing.
 { self, ... }:
 {
-  perSystem =
-    { lib, ... }:
+  tests =
+    { t, lib, ... }:
     let
-      t = self.neusis.lib.tests;
 
-      nixos = t.evalNixos {
+      nixos = t.eval.nixos {
         modules = [
           self.nixosModules.cloudflare-tunnel
           {
@@ -19,42 +18,40 @@
           }
         ];
       };
-      off = t.evalNixos { modules = [ self.nixosModules.cloudflare-tunnel ]; };
+      off = t.eval.nixos { modules = [ self.nixosModules.cloudflare-tunnel ]; };
 
       unit = nixos.systemd.services.cloudflared-tunnel;
     in
     {
-      tests.cloudflare-tunnel = {
-        test-connector-runs-with-the-token-as-a-credential = {
-          expr = {
-            exec = lib.hasSuffix "/bin/cloudflared tunnel --no-autoupdate run --token-file %d/token" unit.serviceConfig.ExecStart;
-            credential = unit.serviceConfig.LoadCredential;
-            dynamicUser = unit.serviceConfig.DynamicUser;
-            restart = unit.serviceConfig.Restart;
-            wantedBy = unit.wantedBy;
-            afterNetwork = builtins.elem "network-online.target" unit.after;
-            failed = t.failedAssertions nixos;
-          };
-          expected = {
-            exec = true;
-            credential = [ "token:/run/agenix/cfTunnelToken" ];
-            dynamicUser = true;
-            restart = "on-failure";
-            wantedBy = [ "multi-user.target" ];
-            afterNetwork = true;
-            failed = [ ];
-          };
+      test-connector-runs-with-the-token-as-a-credential = {
+        expr = {
+          exec = lib.hasSuffix "/bin/cloudflared tunnel --no-autoupdate run --token-file %d/token" unit.serviceConfig.ExecStart;
+          credential = unit.serviceConfig.LoadCredential;
+          dynamicUser = unit.serviceConfig.DynamicUser;
+          restart = unit.serviceConfig.Restart;
+          wantedBy = unit.wantedBy;
+          afterNetwork = builtins.elem "network-online.target" unit.after;
+          failed = t.failedAssertions nixos;
         };
+        expected = {
+          exec = true;
+          credential = [ "token:/run/agenix/cfTunnelToken" ];
+          dynamicUser = true;
+          restart = "on-failure";
+          wantedBy = [ "multi-user.target" ];
+          afterNetwork = true;
+          failed = [ ];
+        };
+      };
 
-        test-disabled-defines-no-unit = {
-          expr = off.systemd.services ? cloudflared-tunnel;
-          expected = false;
-        };
+      test-disabled-defines-no-unit = {
+        expr = off.systemd.services ? cloudflared-tunnel;
+        expected = false;
+      };
 
-        test-there-is-no-darwin-module = {
-          expr = self.darwinModules ? cloudflare-tunnel;
-          expected = false;
-        };
+      test-there-is-no-darwin-module = {
+        expr = self.darwinModules ? cloudflare-tunnel;
+        expected = false;
       };
     };
 }

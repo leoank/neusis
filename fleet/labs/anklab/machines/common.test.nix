@@ -1,13 +1,13 @@
 # What ank's machines share (fleet/labs/anklab/machines/_common.nix): the binary caches, each with its key.
 { self, ... }:
 {
-  perSystem =
+  tests =
     { lib, ... }:
     let
       machines = self.nixosConfigurations // self.darwinConfigurations;
     in
     {
-      tests.machines-common.test-every-machine-has-the-caches-and-their-keys = {
+      test-every-machine-has-the-caches-and-their-keys = {
         expr = lib.mapAttrs (
           _: m:
           let

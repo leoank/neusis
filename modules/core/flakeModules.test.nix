@@ -3,13 +3,12 @@
 # lib, from neusis's modules, with no wiring of its own.
 { self, ... }:
 {
-  perSystem =
-    { lib, ... }:
+  tests =
+    { t, lib, ... }:
     let
-      t = self.neusis.lib.tests;
       f = t.fixtures;
 
-      consumer = t.evalFleet {
+      consumer = t.eval.fleet {
         users.alice = {
           fullName = "Alice Consumer";
           shell = "zsh";
@@ -45,59 +44,57 @@
       box = consumer.nixosConfigurations.box.config;
     in
     {
-      tests.flake-modules = {
-        test-exported-flake-modules = {
-          expr = builtins.attrNames self.flakeModules;
-          expected = [
-            "agenix"
-            "default"
-            "terranix"
+      test-exported-flake-modules = {
+        expr = builtins.attrNames self.flakeModules;
+        expected = [
+          "agenix"
+          "default"
+          "terranix"
+        ];
+      };
+
+      test-default-module-gives-a-consumer-the-lib-and-no-modules-of-its-own = {
+        expr = {
+          lib = builtins.attrNames consumer.neusis.lib;
+          build = builtins.attrNames consumer.neusis.lib.build;
+          nixosModules = consumer.nixosModules or { };
+        };
+        expected = {
+          lib = [
+            "access"
+            "autoUpdate"
+            "build"
+            "labs"
+            "modules"
           ];
+          build = [
+            "darwin"
+            "fleet"
+            "home"
+            "nixos"
+          ];
+          nixosModules = { };
         };
+      };
 
-        test-default-module-gives-a-consumer-the-lib-and-no-modules-of-its-own = {
-          expr = {
-            lib = builtins.attrNames consumer.neusis.lib;
-            build = builtins.attrNames consumer.neusis.lib.build;
-            nixosModules = consumer.nixosModules or { };
-          };
-          expected = {
-            lib = [
-              "access"
-              "autoUpdate"
-              "build"
-              "labs"
-              "modules"
-            ];
-            build = [
-              "darwin"
-              "fleet"
-              "home"
-              "nixos"
-            ];
-            nixosModules = { };
-          };
+      test-consumer-machine-builds-from-its-lab = {
+        expr = {
+          hosts = builtins.attrNames consumer.nixosConfigurations;
+          hostName = box.networking.hostName;
+          alice = box.users.users.alice.isNormalUser;
+          wheel = builtins.elem "wheel" box.users.users.alice.extraGroups;
+          hmUsers = builtins.attrNames box.home-manager.users;
+          et = box.services.eternal-terminal.enable;
+          failed = t.failedAssertions box;
         };
-
-        test-consumer-machine-builds-from-its-lab = {
-          expr = {
-            hosts = builtins.attrNames consumer.nixosConfigurations;
-            hostName = box.networking.hostName;
-            alice = box.users.users.alice.isNormalUser;
-            wheel = builtins.elem "wheel" box.users.users.alice.extraGroups;
-            hmUsers = builtins.attrNames box.home-manager.users;
-            et = box.services.eternal-terminal.enable;
-            failed = t.failedAssertions box;
-          };
-          expected = {
-            hosts = [ "box" ];
-            hostName = "box";
-            alice = true;
-            wheel = true;
-            hmUsers = [ "alice" ];
-            et = true;
-            failed = [ ];
-          };
+        expected = {
+          hosts = [ "box" ];
+          hostName = "box";
+          alice = true;
+          wheel = true;
+          hmUsers = [ "alice" ];
+          et = true;
+          failed = [ ];
         };
       };
     };

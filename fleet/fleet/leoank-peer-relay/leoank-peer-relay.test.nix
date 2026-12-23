@@ -3,10 +3,9 @@
 # serving peer relays on UDP 40000, which the host firewall opens (EXP-20261211-kdyfte).
 { self, ... }:
 {
-  perSystem =
-    { lib, ... }:
+  tests =
+    { t, lib, ... }:
     let
-      t = self.neusis.lib.tests;
       stubAgenix =
         { lib, ... }:
         {
@@ -26,7 +25,7 @@
           };
           config.age.secrets.sandhiLeoankTsAuthKey = { };
         };
-      cfg = t.evalNixos {
+      cfg = t.eval.nixos {
         system = "aarch64-linux";
         modules = [
           stubAgenix
@@ -39,28 +38,26 @@
       up = svc.postStart;
     in
     {
-      tests.fleet-leoank-peer-relay = {
-        test-relay-only-tailscaled = {
-          expr = {
-            daemon = lib.all (f: lib.hasInfix f svc.serviceConfig.ExecStart) [
-              "--tun=userspace-networking"
-              "--state=mem:"
-              "--socket=/run/tailscale-relay-leoank/tailscaled.sock"
-            ];
-            joins = lib.hasInfix "up --auth-key=file:/run/agenix/sandhiLeoankTsAuthKey" up;
-            name = lib.hasInfix "--hostname=relay-box1" up;
-            relays = lib.hasInfix "set --relay-server-port=40000" up;
-            firewall = lib.elem 40000 cfg.networking.firewall.allowedUDPPorts;
-            onBoot = svc.wantedBy;
-          };
-          expected = {
-            daemon = true;
-            joins = true;
-            name = true;
-            relays = true;
-            firewall = true;
-            onBoot = [ "multi-user.target" ];
-          };
+      test-relay-only-tailscaled = {
+        expr = {
+          daemon = lib.all (f: lib.hasInfix f svc.serviceConfig.ExecStart) [
+            "--tun=userspace-networking"
+            "--state=mem:"
+            "--socket=/run/tailscale-relay-leoank/tailscaled.sock"
+          ];
+          joins = lib.hasInfix "up --auth-key=file:/run/agenix/sandhiLeoankTsAuthKey" up;
+          name = lib.hasInfix "--hostname=relay-box1" up;
+          relays = lib.hasInfix "set --relay-server-port=40000" up;
+          firewall = lib.elem 40000 cfg.networking.firewall.allowedUDPPorts;
+          onBoot = svc.wantedBy;
+        };
+        expected = {
+          daemon = true;
+          joins = true;
+          name = true;
+          relays = true;
+          firewall = true;
+          onBoot = [ "multi-user.target" ];
         };
       };
     };

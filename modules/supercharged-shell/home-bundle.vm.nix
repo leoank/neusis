@@ -7,7 +7,12 @@
 { self, ... }:
 {
   perSystem =
-    { pkgs, lib, ... }:
+    {
+      pkgs,
+      lib,
+      vmTest,
+      ...
+    }:
     let
       t = self.neusis.lib.tests;
       f = t.fixtures;
@@ -38,7 +43,7 @@
         };
       };
 
-      fleet = t.evalFleet {
+      fleet = t.eval.fleet {
         users = f.users // {
           alice = f.users.alice // {
             homes.fixture = [ bundle ];
@@ -49,7 +54,7 @@
     in
     {
       checks = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-        vm-home-bundle = t.mkVmTest pkgs {
+        vm-home-bundle = vmTest {
           name = "vm-home-bundle";
 
           nodes.fixture.imports = fleet.neusis.lib.modules.system fleet.neusis.machines.fixture;

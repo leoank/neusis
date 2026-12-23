@@ -5,18 +5,23 @@
 { self, ... }:
 {
   perSystem =
-    { pkgs, lib, ... }:
+    {
+      pkgs,
+      lib,
+      vmTest,
+      ...
+    }:
     let
       t = self.neusis.lib.tests;
       f = t.fixtures;
-      fleet = t.evalFleet {
+      fleet = t.eval.fleet {
         inherit (f) users;
         labs.lab = f.vmLab;
       };
     in
     {
       checks = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-        vm-neusis-os = t.mkVmTest pkgs {
+        vm-neusis-os = vmTest {
           name = "vm-neusis-os";
 
           # the platform comes from the test framework

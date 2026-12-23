@@ -127,11 +127,11 @@ in
       };
     };
 
-    # What a test file set before `tests` above, until the last one is rewritten.
+    # The cases of every file for one system, by group: what nix-unit reads.
     perSystem = flake-parts-lib.mkPerSystemOption {
       options.tests = lib.mkOption {
         type = lib.types.lazyAttrsOf (lib.types.lazyAttrsOf lib.types.raw);
-        default = { };
+        internal = true;
         apply = lib.mapAttrs checkNames;
       };
     };
@@ -252,8 +252,6 @@ in
         _module.args = {
           # a NixOS VM test in a check (T3, Linux only): everything goes to `runNixOSTest`
           vmTest = args: pkgs.testers.runNixOSTest (args // { name = "neusis-${args.name}"; });
-          # until the last test file is rewritten
-          testPkgs = pkgsFor.${system};
         };
 
         packages.neusis-test = pkgs.writeShellApplication {

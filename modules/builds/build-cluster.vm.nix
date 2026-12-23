@@ -11,10 +11,10 @@
       pkgs,
       lib,
       self',
+      vmTest,
       ...
     }:
     let
-      t = self.neusis.lib.tests;
       vm = ../testing/_fixtures/vm;
       system = pkgs.stdenv.hostPlatform.system;
       serverHostPubkey = lib.removeSuffix "\n" (builtins.readFile (vm + "/server_host_key.pub"));
@@ -39,7 +39,7 @@
     in
     {
       checks = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-        vm-build-cluster = t.mkVmTest pkgs {
+        vm-build-cluster = vmTest {
           name = "vm-build-cluster";
 
           nodes.server = {

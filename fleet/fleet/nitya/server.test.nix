@@ -3,10 +3,9 @@
 # three nitya agenix secrets. agenix is stubbed (the machine test exercises it with agenix present).
 { self, ... }:
 {
-  perSystem =
-    { lib, ... }:
+  tests =
+    { t, lib, ... }:
     let
-      t = self.neusis.lib.tests;
       stubAgenix =
         { lib, ... }:
         {
@@ -39,7 +38,7 @@
                 rekeyFile = ./server.test.nix;
               });
         };
-      cfg = t.evalNixos {
+      cfg = t.eval.nixos {
         system = "aarch64-linux";
         modules = [
           stubAgenix
@@ -50,33 +49,31 @@
       s = cfg.systemd.services.nitya-server.serviceConfig;
     in
     {
-      tests.fleet-nitya-server = {
-        test-wires-server-to-agenix-secrets = {
-          expr = {
-            on = cfg.services.nitya-server.enable;
-            creds = s.LoadCredential;
-            user = s.User;
-            state = s.StateDirectory;
-            flags =
-              let
-                e = builtins.unsafeDiscardStringContext s.ExecStart;
-              in
-              lib.hasInfix "--hostname nitya --port 7300 " e
-              && lib.hasSuffix "--authkey-file %d/authkey --delegate-key %d/delegate-key --google-client %d/google-client" e;
-            admin = builtins.any (p: (p.name or "") == "nitya-admin") cfg.environment.systemPackages;
-          };
-          expected = {
-            on = true;
-            creds = [
-              "authkey:/run/agenix/nityaServerTsAuthKey"
-              "delegate-key:/run/agenix/nityaDelegateKey"
-              "google-client:/run/agenix/nityaGoogleClient"
-            ];
-            user = "nitya";
-            state = "nitya";
-            flags = true;
-            admin = true;
-          };
+      test-wires-server-to-agenix-secrets = {
+        expr = {
+          on = cfg.services.nitya-server.enable;
+          creds = s.LoadCredential;
+          user = s.User;
+          state = s.StateDirectory;
+          flags =
+            let
+              e = builtins.unsafeDiscardStringContext s.ExecStart;
+            in
+            lib.hasInfix "--hostname nitya --port 7300 " e
+            && lib.hasSuffix "--authkey-file %d/authkey --delegate-key %d/delegate-key --google-client %d/google-client" e;
+          admin = builtins.any (p: (p.name or "") == "nitya-admin") cfg.environment.systemPackages;
+        };
+        expected = {
+          on = true;
+          creds = [
+            "authkey:/run/agenix/nityaServerTsAuthKey"
+            "delegate-key:/run/agenix/nityaDelegateKey"
+            "google-client:/run/agenix/nityaGoogleClient"
+          ];
+          user = "nitya";
+          state = "nitya";
+          flags = true;
+          admin = true;
         };
       };
     };

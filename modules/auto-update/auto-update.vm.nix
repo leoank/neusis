@@ -9,12 +9,16 @@
 #   eval failure      → nothing changes, no hook
 #   failing switch    → logged `failed`, ntfy + email
 #   signed commit     → switched again
-{ self, inputs, ... }:
+{ self, ... }:
 {
   perSystem =
-    { pkgs, lib, ... }:
+    {
+      pkgs,
+      lib,
+      vmTest,
+      ...
+    }:
     let
-      t = self.neusis.lib.tests;
       vm = ../testing/_fixtures/vm;
       system = pkgs.stdenv.hostPlatform.system;
 
@@ -48,7 +52,7 @@
     in
     {
       checks = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-        vm-auto-update = t.mkVmTest pkgs {
+        vm-auto-update = vmTest {
           name = "vm-auto-update";
 
           nodes.machine = {

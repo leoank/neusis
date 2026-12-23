@@ -2,37 +2,38 @@
 # mac-app-util home-manager module (Spotlight trampolines for nix apps).
 { self, ... }:
 {
-  perSystem =
-    { lib, testPkgs, ... }:
+  tests =
+    {
+      t,
+      lib,
+      pkgs,
+      ...
+    }:
     let
-      t = self.neusis.lib.tests;
-      isDarwin = testPkgs.stdenv.hostPlatform.isDarwin;
-      home = t.evalHm {
-        pkgs = testPkgs;
+      isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
+      home = t.eval.home {
         modules = [ self.homeModules.mac-app-util ];
       };
     in
     {
-      tests.hm-mac-app-util = {
-        test-adds-trampoline-activation = {
-          expr =
-            if isDarwin then
-              {
-                activation = home.home.activation ? trampolineApps;
-                options = home.targets.darwin ? mac-app-util;
-                failed = t.failedAssertions home;
-              }
-            else
-              {
-                activation = true;
-                options = true;
-                failed = [ ];
-              };
-          expected = {
-            activation = true;
-            options = true;
-            failed = [ ];
-          };
+      test-adds-trampoline-activation = {
+        expr =
+          if isDarwin then
+            {
+              activation = home.home.activation ? trampolineApps;
+              options = home.targets.darwin ? mac-app-util;
+              failed = t.failedAssertions home;
+            }
+          else
+            {
+              activation = true;
+              options = true;
+              failed = [ ];
+            };
+        expected = {
+          activation = true;
+          options = true;
+          failed = [ ];
         };
       };
     };

@@ -3,7 +3,7 @@
 # every declared zone.
 { self, inputs, ... }:
 {
-  perSystem =
+  tests =
     { pkgs, ... }:
     let
       eval =
@@ -37,35 +37,33 @@
       };
     in
     {
-      tests.terranix-cloudflare-records = {
-        test-a-dns-only-record-from-a-sensitive-variable = {
-          expr = {
-            record = cfg.resource.cloudflare_dns_record.record_relay;
-            variable = cfg.variable.box_public_ip;
+      test-a-dns-only-record-from-a-sensitive-variable = {
+        expr = {
+          record = cfg.resource.cloudflare_dns_record.record_relay;
+          variable = cfg.variable.box_public_ip;
+        };
+        expected = {
+          record = {
+            zone_id = "\${data.cloudflare_zones.lab_leoank_me.result[0].id}";
+            name = "relay.lab.leoank.me";
+            type = "A";
+            content = "\${var.box_public_ip}";
+            proxied = false;
+            ttl = 300;
+            comment = "neusis: record relay";
           };
-          expected = {
-            record = {
-              zone_id = "\${data.cloudflare_zones.lab_leoank_me.result[0].id}";
-              name = "relay.lab.leoank.me";
-              type = "A";
-              content = "\${var.box_public_ip}";
-              proxied = false;
-              ttl = 300;
-              comment = "neusis: record relay";
-            };
-            variable = {
-              type = "string";
-              sensitive = true;
-            };
+          variable = {
+            type = "string";
+            sensitive = true;
           };
         };
-        # terranix checks `assertions` while rendering, so this throws.
-        test-a-record-outside-the-zones-is-refused = {
-          expr = outside.resource;
-          expectedError = {
-            type = "ThrownError";
-            msg = "relay.example.org is under none of the declared zones";
-          };
+      };
+      # terranix checks `assertions` while rendering, so this throws.
+      test-a-record-outside-the-zones-is-refused = {
+        expr = outside.resource;
+        expectedError = {
+          type = "ThrownError";
+          msg = "relay.example.org is under none of the declared zones";
         };
       };
     };

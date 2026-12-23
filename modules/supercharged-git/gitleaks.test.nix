@@ -2,26 +2,33 @@
 # (neusis.supercharged-git.tools.gitleaks), through the umbrella.
 { self, ... }:
 {
-  perSystem =
-    { lib, testPkgs, ... }:
+  tests =
+    {
+      t,
+      lib,
+      pkgs,
+      ...
+    }:
     let
-      t = self.neusis.lib.tests;
       f = t.fixtures;
 
       withTool =
         extra:
-        t.evalHm {
-          pkgs = testPkgs;
+        t.eval.home {
           modules = [
             self.homeModules.supercharged-git
             f.gitIdentity
-            { neusis.supercharged-git.tools.gitleaks = { enable = true; } // extra; }
+            {
+              neusis.supercharged-git.tools.gitleaks = {
+                enable = true;
+              }
+              // extra;
+            }
           ];
         };
 
       home = withTool { };
-      off = t.evalHm {
-        pkgs = testPkgs;
+      off = t.eval.home {
         modules = [
           self.homeModules.supercharged-git
           f.gitIdentity
@@ -29,16 +36,14 @@
       };
     in
     {
-      tests.hm-supercharged-git-gitleaks = {
-        test-installs-gitleaks = {
-          expr = {
-            on = t.hasPkg "gitleaks" home.home.packages;
-            off = t.hasPkg "gitleaks" off.home.packages;
-          };
-          expected = {
-            on = true;
-            off = false;
-          };
+      test-installs-gitleaks = {
+        expr = {
+          on = t.hasPkg "gitleaks" home.home.packages;
+          off = t.hasPkg "gitleaks" off.home.packages;
+        };
+        expected = {
+          on = true;
+          off = false;
         };
       };
     };

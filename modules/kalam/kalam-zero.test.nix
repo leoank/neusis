@@ -12,6 +12,65 @@
 # versions nixpkgs doesn't carry.
 { self, ... }:
 {
+  tests =
+    { lib, system, ... }:
+    let
+      zero = self.packages.${system}.kalam-zero;
+    in
+    {
+      test-overrides-base-where-it-must = {
+        expr = {
+          inherit (zero.config.opts)
+            foldmethod
+            exrc
+            termguicolors
+            timeoutlen
+            ;
+          # base's options and keymaps come through unchanged
+          leader = zero.config.globals.mapleader;
+          save = lib.any (k: k.key == "<leader><space>") zero.config.keymaps;
+        };
+        expected = {
+          foldmethod = "indent";
+          exrc = false;
+          termguicolors = false;
+          timeoutlen = 800;
+          leader = " ";
+          save = true;
+        };
+      };
+
+      test-only-oil-and-mini-and-no-providers = {
+        expr = {
+          # nixvim's own `nvim-config` carries the config; besides it,
+          # oil and mini (inlined in kalam-zero-init, ADR-0017/0018)
+          plugins = lib.sort lib.lessThan (
+            map (
+              n:
+              if lib.hasInfix "oil.nvim" n then
+                "oil"
+              else if lib.hasInfix "mini.nvim" n then
+                "mini"
+              else
+                n
+            ) (lib.filter (n: n != "nvim-config") (map (p: p.name or p.plugin.name) zero.config.build.plugins))
+          );
+          python = zero.config.withPython3;
+          ruby = zero.config.withRuby;
+          fallbacks = lib.hasInfix "_G.KalamZero" zero.config.extraConfigLua;
+        };
+        expected = {
+          plugins = [
+            "mini"
+            "oil"
+          ];
+          python = false;
+          ruby = false;
+          fallbacks = true;
+        };
+      };
+    };
+
   perSystem =
     {
       lib,
@@ -74,7 +133,9 @@
             printf '%s\n' '" kalam-zero session' 'let g:kalam_zero_session_ran = 1' > .nvim.session
 
             export KALAM_ZERO_EXPECT_RG=${if withRg then "1" else "0"}
-            if ! nvim ${lib.optionalString (!appname) "-u $XDG_CONFIG_HOME/kalam/init.lua"} --headless -c "luafile ${./_kalam-zero/headless.lua}" > $TMPDIR/out 2>&1; then
+            if ! nvim ${
+              lib.optionalString (!appname) "-u $XDG_CONFIG_HOME/kalam/init.lua"
+            } --headless -c "luafile ${./_kalam-zero/headless.lua}" > $TMPDIR/out 2>&1; then
               cat $TMPDIR/out >&2
               exit 1
             fi
@@ -111,61 +172,12 @@
           let
             name = "kalam-zero-headless-nvim-${lib.replaceStrings [ "." ] [ "_" ] v}";
           in
-          lib.nameValuePair name (
-            headless {
-              inherit name nvim;
-              appname = v != "0.8";
-            }
-          )
+          lib.nameValuePair name (headless {
+            inherit name nvim;
+            appname = v != "0.8";
+          })
         ) releases
       );
 
-      tests.pkg-kalam-zero = {
-        test-overrides-base-where-it-must = {
-          expr = {
-            inherit (zero.config.opts)
-              foldmethod
-              exrc
-              termguicolors
-              timeoutlen
-              ;
-            # base's options and keymaps come through unchanged
-            leader = zero.config.globals.mapleader;
-            save = lib.any (k: k.key == "<leader><space>") zero.config.keymaps;
-          };
-          expected = {
-            foldmethod = "indent";
-            exrc = false;
-            termguicolors = false;
-            timeoutlen = 800;
-            leader = " ";
-            save = true;
-          };
-        };
-
-        test-only-oil-and-mini-and-no-providers = {
-          expr = {
-            # nixvim's own `nvim-config` carries the config; besides it,
-            # oil and mini (inlined in kalam-zero-init, ADR-0017/0018)
-            plugins = lib.sort lib.lessThan (
-              map (n: if lib.hasInfix "oil.nvim" n then "oil" else if lib.hasInfix "mini.nvim" n then "mini" else n) (
-                lib.filter (n: n != "nvim-config") (map (p: p.name or p.plugin.name) zero.config.build.plugins)
-              )
-            );
-            python = zero.config.withPython3;
-            ruby = zero.config.withRuby;
-            fallbacks = lib.hasInfix "_G.KalamZero" zero.config.extraConfigLua;
-          };
-          expected = {
-            plugins = [
-              "mini"
-              "oil"
-            ];
-            python = false;
-            ruby = false;
-            fallbacks = true;
-          };
-        };
-      };
     };
 }

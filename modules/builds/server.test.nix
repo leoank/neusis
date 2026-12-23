@@ -2,10 +2,9 @@
 # build user with the shared build public key, on NixOS and nix-darwin.
 { self, ... }:
 {
-  perSystem =
-    { lib, ... }:
+  tests =
+    { t, lib, ... }:
     let
-      t = self.neusis.lib.tests;
       f = t.fixtures;
 
       server = extra: {
@@ -17,10 +16,17 @@
         // extra;
       };
 
-      darwinWith = extra: t.evalDarwin { modules = [ self.darwinModules.builds (server extra) ]; };
+      darwinWith =
+        extra:
+        t.eval.darwin {
+          modules = [
+            self.darwinModules.builds
+            (server extra)
+          ];
+        };
       nixosWith =
         extra:
-        t.evalNixos {
+        t.eval.nixos {
           modules = [
             self.nixosModules.builds
             f.nixosBase
@@ -39,83 +45,83 @@
       };
     in
     {
-      tests.agnostic-build-server = {
-        test-nixos-creates-system-build-user = {
-          expr = common nixos "nixremote" // {
-            inherit (nixos.users.users.nixremote) isSystemUser group useDefaultShell;
-            hasGroup = nixos.users.groups ? nixremote;
-          };
-          expected = {
-            trusted = true;
-            keys = [ f.hostPubkey ];
-            keyFiles = [ "placeholder.age" ];
-            failed = [ ];
-            isSystemUser = true;
-            group = "nixremote";
-            useDefaultShell = true;
-            hasGroup = true;
-          };
+      test-nixos-creates-system-build-user = {
+        expr = common nixos "nixremote" // {
+          inherit (nixos.users.users.nixremote) isSystemUser group useDefaultShell;
+          hasGroup = nixos.users.groups ? nixremote;
         };
-
-        test-darwin-creates-known-build-user = {
-          expr = common darwin "nixremote" // {
-            inherit (darwin.users.users.nixremote) uid home;
-            shell = toString darwin.users.users.nixremote.shell;
-            known = builtins.elem "nixremote" darwin.users.knownUsers;
-          };
-          expected = {
-            trusted = true;
-            keys = [ f.hostPubkey ];
-            keyFiles = [ "placeholder.age" ];
-            failed = [ ];
-            uid = 601;
-            home = "/Users/nixremote";
-            shell = "/bin/zsh";
-            known = true;
-          };
+        expected = {
+          trusted = true;
+          keys = [ f.hostPubkey ];
+          keyFiles = [ "placeholder.age" ];
+          failed = [ ];
+          isSystemUser = true;
+          group = "nixremote";
+          useDefaultShell = true;
+          hasGroup = true;
         };
+      };
 
-        test-user-name-uid-and-trust-are-configurable = {
-          expr =
-            let
-              cfg = darwinWith {
-                user = "builder";
-                uid = 777;
-                trust = false;
-              };
-            in
-            {
-              users = builtins.attrNames (lib.filterAttrs (n: _: n == "builder" || n == "nixremote") cfg.users.users);
-              uid = cfg.users.users.builder.uid;
-              trusted = builtins.elem "builder" cfg.nix.settings.trusted-users;
+      test-darwin-creates-known-build-user = {
+        expr = common darwin "nixremote" // {
+          inherit (darwin.users.users.nixremote) uid home;
+          shell = toString darwin.users.users.nixremote.shell;
+          known = builtins.elem "nixremote" darwin.users.knownUsers;
+        };
+        expected = {
+          trusted = true;
+          keys = [ f.hostPubkey ];
+          keyFiles = [ "placeholder.age" ];
+          failed = [ ];
+          uid = 601;
+          home = "/Users/nixremote";
+          shell = "/bin/zsh";
+          known = true;
+        };
+      };
+
+      test-user-name-uid-and-trust-are-configurable = {
+        expr =
+          let
+            cfg = darwinWith {
+              user = "builder";
+              uid = 777;
+              trust = false;
             };
-          expected = {
-            users = [ "builder" ];
-            uid = 777;
-            trusted = false;
+          in
+          {
+            users = builtins.attrNames (
+              lib.filterAttrs (n: _: n == "builder" || n == "nixremote") cfg.users.users
+            );
+            uid = cfg.users.users.builder.uid;
+            trusted = builtins.elem "builder" cfg.nix.settings.trusted-users;
           };
+        expected = {
+          users = [ "builder" ];
+          uid = 777;
+          trusted = false;
         };
+      };
 
-        test-disabled-creates-no-user = {
-          expr =
-            let
-              darwinOff = t.evalDarwin { modules = [ self.darwinModules.builds ]; };
-              nixosOff = t.evalNixos { modules = [ self.nixosModules.builds ]; };
-            in
-            {
-              darwinUser = darwinOff.users.users ? nixremote;
-              darwinKnown = builtins.elem "nixremote" darwinOff.users.knownUsers;
-              nixosUser = nixosOff.users.users ? nixremote;
-              nixosGroup = nixosOff.users.groups ? nixremote;
-              trusted = builtins.elem "nixremote" nixosOff.nix.settings.trusted-users;
-            };
-          expected = {
-            darwinUser = false;
-            darwinKnown = false;
-            nixosUser = false;
-            nixosGroup = false;
-            trusted = false;
+      test-disabled-creates-no-user = {
+        expr =
+          let
+            darwinOff = t.eval.darwin { modules = [ self.darwinModules.builds ]; };
+            nixosOff = t.eval.nixos { modules = [ self.nixosModules.builds ]; };
+          in
+          {
+            darwinUser = darwinOff.users.users ? nixremote;
+            darwinKnown = builtins.elem "nixremote" darwinOff.users.knownUsers;
+            nixosUser = nixosOff.users.users ? nixremote;
+            nixosGroup = nixosOff.users.groups ? nixremote;
+            trusted = builtins.elem "nixremote" nixosOff.nix.settings.trusted-users;
           };
+        expected = {
+          darwinUser = false;
+          darwinKnown = false;
+          nixosUser = false;
+          nixosGroup = false;
+          trusted = false;
         };
       };
     };

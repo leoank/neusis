@@ -2,15 +2,18 @@
 # (neusis.terminal-velocity.tools.eternal-terminal), through the umbrella import.
 { self, ... }:
 {
-  perSystem =
-    { lib, testPkgs, ... }:
+  tests =
+    {
+      t,
+      lib,
+      pkgs,
+      ...
+    }:
     let
-      t = self.neusis.lib.tests;
 
       withTool =
         extra:
-        t.evalHm {
-          pkgs = testPkgs;
+        t.eval.home {
           modules = [
             self.homeModules.terminal-velocity
             { neusis.terminal-velocity.enable = true; }
@@ -24,8 +27,7 @@
         };
 
       home = withTool { };
-      off = t.evalHm {
-        pkgs = testPkgs;
+      off = t.eval.home {
         modules = [
           self.homeModules.terminal-velocity
           { neusis.terminal-velocity.enable = true; }
@@ -33,16 +35,14 @@
       };
     in
     {
-      tests.hm-terminal-velocity-eternal-terminal = {
-        test-installs-et = {
-          expr = {
-            on = t.hasPkg "eternal-terminal" home.home.packages;
-            off = t.hasPkg "eternal-terminal" off.home.packages;
-          };
-          expected = {
-            on = true;
-            off = false;
-          };
+      test-installs-et = {
+        expr = {
+          on = t.hasPkg "eternal-terminal" home.home.packages;
+          off = t.hasPkg "eternal-terminal" off.home.packages;
+        };
+        expected = {
+          on = true;
+          off = false;
         };
       };
     };

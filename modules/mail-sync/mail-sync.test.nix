@@ -2,14 +2,17 @@
 # new` job — launchd agent on Darwin, systemd user timer on Linux.
 { self, ... }:
 {
-  perSystem =
-    { lib, testPkgs, ... }:
+  tests =
+    {
+      t,
+      lib,
+      pkgs,
+      ...
+    }:
     let
-      t = self.neusis.lib.tests;
       job =
         extra:
-        t.evalHm {
-          pkgs = testPkgs;
+        t.eval.home {
           modules = [
             self.homeModules.mail-sync
             {
@@ -29,7 +32,7 @@
           notmuch.enable = true;
         };
       };
-      isDarwin = testPkgs.stdenv.hostPlatform.isDarwin;
+      isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
       # The command the job runs, from launchd's or systemd's unit.
       commandOf =
         home:
@@ -51,77 +54,73 @@
           home.systemd.user.timers.mail-sync.Timer.OnUnitActiveSec;
     in
     {
-      tests.hm-mail-sync = {
-        # notmuch indexes after every sync, even when one account failed
-        # (`;`, not `&&`).
-        test-syncs-then-indexes-every-five-minutes = {
-          expr =
-            let
-              home = job withNotmuch;
-            in
-            {
-              cmd = commandOf home;
-              interval = intervalOf home;
-              failed = t.failedAssertions home;
-            };
-          expected =
-            let
-              home = job withNotmuch;
-            in
-            {
-              cmd = "${home.programs.mbsync.package}/bin/mbsync -a; ${home.programs.notmuch.package}/bin/notmuch new";
-              interval = if isDarwin then 300 else "300s";
-              failed = [ ];
-            };
-        };
-
-        test-without-notmuch-only-syncs = {
-          expr =
-            let
-              home = job { neusis.mail-sync.interval = 900; };
-            in
-            {
-              cmd = commandOf home;
-              interval = intervalOf home;
-            };
-          expected = {
-            cmd = "${(job { }).programs.mbsync.package}/bin/mbsync -a";
-            interval = if isDarwin then 900 else "900s";
+      # notmuch indexes after every sync, even when one account failed
+      # (`;`, not `&&`).
+      test-syncs-then-indexes-every-five-minutes = {
+        expr =
+          let
+            home = job withNotmuch;
+          in
+          {
+            cmd = commandOf home;
+            interval = intervalOf home;
+            failed = t.failedAssertions home;
           };
-        };
-
-        test-needs-mbsync = {
-          expr = commandOf (
-            t.evalHm {
-              pkgs = testPkgs;
-              modules = [
-                self.homeModules.mail-sync
-                { neusis.mail-sync.enable = true; }
-              ];
-            }
-          );
-          expectedError = {
-            type = "ThrownError";
-            msg = "neusis.mail-sync needs programs.mbsync.enable";
+        expected =
+          let
+            home = job withNotmuch;
+          in
+          {
+            cmd = "${home.programs.mbsync.package}/bin/mbsync -a; ${home.programs.notmuch.package}/bin/notmuch new";
+            interval = if isDarwin then 300 else "300s";
+            failed = [ ];
           };
-        };
+      };
 
-        test-disabled-schedules-nothing = {
-          expr =
-            let
-              cfg = t.evalHm {
-                pkgs = testPkgs;
-                modules = [ self.homeModules.mail-sync ];
-              };
-            in
-            {
-              launchd = cfg.launchd.agents ? mail-sync;
-              systemd = cfg.systemd.user.services ? mail-sync;
+      test-without-notmuch-only-syncs = {
+        expr =
+          let
+            home = job { neusis.mail-sync.interval = 900; };
+          in
+          {
+            cmd = commandOf home;
+            interval = intervalOf home;
+          };
+        expected = {
+          cmd = "${(job { }).programs.mbsync.package}/bin/mbsync -a";
+          interval = if isDarwin then 900 else "900s";
+        };
+      };
+
+      test-needs-mbsync = {
+        expr = commandOf (
+          t.eval.home {
+            modules = [
+              self.homeModules.mail-sync
+              { neusis.mail-sync.enable = true; }
+            ];
+          }
+        );
+        expectedError = {
+          type = "ThrownError";
+          msg = "neusis.mail-sync needs programs.mbsync.enable";
+        };
+      };
+
+      test-disabled-schedules-nothing = {
+        expr =
+          let
+            cfg = t.eval.home {
+              modules = [ self.homeModules.mail-sync ];
             };
-          expected = {
-            launchd = false;
-            systemd = false;
+          in
+          {
+            launchd = cfg.launchd.agents ? mail-sync;
+            systemd = cfg.systemd.user.services ? mail-sync;
           };
+        expected = {
+          launchd = false;
+          systemd = false;
         };
       };
     };

@@ -2,10 +2,9 @@
 # watch-store on NixOS and the post-build-hook on darwin (EXP-20261218-gj3pqx).
 { self, ... }:
 {
-  perSystem =
-    { lib, ... }:
+  tests =
+    { t, lib, ... }:
     let
-      t = self.neusis.lib.tests;
       key = "neusis:GYg4amFnhei6QLAPrxwyiD3JDPehvSL8ankoWzoJiPw=";
       attic = push: {
         neusis.cache = {
@@ -20,7 +19,7 @@
       };
       darwinWith =
         push:
-        t.evalDarwin {
+        t.eval.darwin {
           modules = [
             self.darwinModules.cache
             (attic push)
@@ -28,7 +27,7 @@
         };
       nixosWith =
         push:
-        t.evalNixos {
+        t.eval.nixos {
           modules = [
             self.nixosModules.cache
             (attic push)
@@ -50,69 +49,67 @@
       };
     in
     {
-      tests.agnostic-attic = {
-        test-substituter-on-both = {
-          expr = {
-            darwin = substituter (darwinWith false);
-            nixos = substituter (nixosWith false);
-          };
-          expected = {
-            darwin = asSubstituter;
-            nixos = asSubstituter;
-          };
+      test-substituter-on-both = {
+        expr = {
+          darwin = substituter (darwinWith false);
+          nixos = substituter (nixosWith false);
         };
+        expected = {
+          darwin = asSubstituter;
+          nixos = asSubstituter;
+        };
+      };
 
-        test-no-push-by-default = {
-          expr = {
-            darwinHook = (darwinWith false).nix.settings ? post-build-hook;
-            nixosWatch = (nixosWith false).systemd.services ? attic-watch-store;
-          };
-          expected = {
-            darwinHook = false;
-            nixosWatch = false;
-          };
+      test-no-push-by-default = {
+        expr = {
+          darwinHook = (darwinWith false).nix.settings ? post-build-hook;
+          nixosWatch = (nixosWith false).systemd.services ? attic-watch-store;
         };
+        expected = {
+          darwinHook = false;
+          nixosWatch = false;
+        };
+      };
 
-        test-nixos-pushes-with-watch-store = {
-          expr =
-            let
-              s = (nixosWith true).systemd.services.attic-watch-store;
-            in
-            {
-              watches = lib.hasSuffix "/bin/attic watch-store neusis:neusis" s.serviceConfig.ExecStart;
-              config = lib.hasSuffix "-config.toml" s.environment.XDG_CONFIG_HOME;
-              wantedBy = s.wantedBy;
-              hook = (nixosWith true).nix.settings ? post-build-hook;
-            };
-          expected = {
-            watches = true;
-            config = true;
-            wantedBy = [ "multi-user.target" ];
-            hook = false;
+      test-nixos-pushes-with-watch-store = {
+        expr =
+          let
+            s = (nixosWith true).systemd.services.attic-watch-store;
+          in
+          {
+            watches = lib.hasSuffix "/bin/attic watch-store neusis:neusis" s.serviceConfig.ExecStart;
+            config = lib.hasSuffix "-config.toml" s.environment.XDG_CONFIG_HOME;
+            wantedBy = s.wantedBy;
+            hook = (nixosWith true).nix.settings ? post-build-hook;
           };
+        expected = {
+          watches = true;
+          config = true;
+          wantedBy = [ "multi-user.target" ];
+          hook = false;
         };
+      };
 
-        test-darwin-pushes-with-the-post-build-hook = {
-          expr =
-            let
-              cfg = darwinWith true;
-            in
-            {
-              hook = lib.hasInfix "neusis-attic-push" cfg.nix.settings.post-build-hook;
-              watch = cfg.launchd.daemons ? attic-watch-store;
-            };
-          expected = {
-            hook = true;
-            watch = false;
+      test-darwin-pushes-with-the-post-build-hook = {
+        expr =
+          let
+            cfg = darwinWith true;
+          in
+          {
+            hook = lib.hasInfix "neusis-attic-push" cfg.nix.settings.post-build-hook;
+            watch = cfg.launchd.daemons ? attic-watch-store;
           };
+        expected = {
+          hook = true;
+          watch = false;
         };
+      };
 
-        test-disabled-sets-nothing = {
-          expr =
-            builtins.elem "http://spirit:8080/neusis"
-              (t.evalDarwin { modules = [ self.darwinModules.cache ]; }).nix.settings.substituters;
-          expected = false;
-        };
+      test-disabled-sets-nothing = {
+        expr =
+          builtins.elem "http://spirit:8080/neusis"
+            (t.eval.darwin { modules = [ self.darwinModules.cache ]; }).nix.settings.substituters;
+        expected = false;
       };
     };
 }

@@ -2,10 +2,9 @@
 # nix.buildMachines entries (minus the local host) with pinned host keys.
 { self, ... }:
 {
-  perSystem =
-    { lib, ... }:
+  tests =
+    { t, lib, ... }:
     let
-      t = self.neusis.lib.tests;
       f = t.fixtures;
 
       client = extra: {
@@ -19,7 +18,7 @@
       # The local host is called `fixture`, matching the first builder.
       darwinWith =
         extra:
-        t.evalDarwin {
+        t.eval.darwin {
           modules = [
             self.darwinModules.builds
             { networking.hostName = "fixture"; }
@@ -28,7 +27,7 @@
         };
       nixosWith =
         extra:
-        t.evalNixos {
+        t.eval.nixos {
           modules = [
             self.nixosModules.builds
             { networking.hostName = "fixture"; }
@@ -79,151 +78,154 @@
       };
     in
     {
-      tests.agnostic-build-client = {
-        test-darwin-offers-remote-builders-minus-self = {
-          expr = summary darwin;
-          expected = expectedSummary;
-        };
+      test-darwin-offers-remote-builders-minus-self = {
+        expr = summary darwin;
+        expected = expectedSummary;
+      };
 
-        test-nixos-offers-remote-builders-minus-self = {
-          expr = summary nixos;
-          expected = expectedSummary;
-        };
+      test-nixos-offers-remote-builders-minus-self = {
+        expr = summary nixos;
+        expected = expectedSummary;
+      };
 
-        test-exclude-localhost-off-keeps-self = {
-          expr = map (m: m.hostName) (darwinWith { excludeLocalhost = false; }).nix.buildMachines;
-          expected = [
-            "fixture"
-            "other-builder"
-          ];
-        };
+      test-exclude-localhost-off-keeps-self = {
+        expr = map (m: m.hostName) (darwinWith { excludeLocalhost = false; }).nix.buildMachines;
+        expected = [
+          "fixture"
+          "other-builder"
+        ];
+      };
 
-        test-protocol-and-key-overrides = {
-          expr =
-            let
-              cfg = nixosWith {
-                protocol = "ssh";
-                sshKey = "/root/.ssh/builder";
-                useSubstitutes = false;
-                builders = f.builders ++ [
-                  (builtins.head f.builders // {
+      test-protocol-and-key-overrides = {
+        expr =
+          let
+            cfg = nixosWith {
+              protocol = "ssh";
+              sshKey = "/root/.ssh/builder";
+              useSubstitutes = false;
+              builders = f.builders ++ [
+                (
+                  builtins.head f.builders
+                  // {
                     hostName = "keyed";
                     sshKey = "/root/.ssh/special";
-                  })
-                ];
-              };
-            in
-            {
-              keys = map (m: "${m.hostName}:${m.protocol}:${m.sshKey}") cfg.nix.buildMachines;
-              substitutes = cfg.nix.settings.builders-use-substitutes;
+                  }
+                )
+              ];
             };
-          expected = {
-            keys = [
-              "other-builder:ssh:/root/.ssh/builder"
-              "keyed:ssh:/root/.ssh/special"
-            ];
-            substitutes = false;
+          in
+          {
+            keys = map (m: "${m.hostName}:${m.protocol}:${m.sshKey}") cfg.nix.buildMachines;
+            substitutes = cfg.nix.settings.builders-use-substitutes;
           };
+        expected = {
+          keys = [
+            "other-builder:ssh:/root/.ssh/builder"
+            "keyed:ssh:/root/.ssh/special"
+          ];
+          substitutes = false;
         };
+      };
 
-        # An unreachable builder is skipped after the connect timeout instead of the TCP
-        # one; the block lists the remote builders only, on both platforms.
-        test-builders-get-a-short-ssh-connect-timeout = {
-          expr = {
-            darwin = darwin.programs.ssh.extraConfig;
-            nixos = nixos.programs.ssh.extraConfig;
-            custom = lib.hasInfix "ConnectTimeout 3" (darwinWith { connectTimeout = 3; }).programs.ssh.extraConfig;
-            off = (nixosWith { connectTimeout = null; }).programs.ssh.extraConfig;
-          };
-          expected = {
-            darwin = ''
-              Host other-builder
-                ConnectTimeout 10
-                ServerAliveInterval 15
-                ServerAliveCountMax 4
-            '';
-            nixos = ''
-              Host other-builder
-                ConnectTimeout 10
-                ServerAliveInterval 15
-                ServerAliveCountMax 4
-            '';
-            custom = true;
-            off = "";
-          };
+      # An unreachable builder is skipped after the connect timeout instead of the TCP
+      # one; the block lists the remote builders only, on both platforms.
+      test-builders-get-a-short-ssh-connect-timeout = {
+        expr = {
+          darwin = darwin.programs.ssh.extraConfig;
+          nixos = nixos.programs.ssh.extraConfig;
+          custom =
+            lib.hasInfix "ConnectTimeout 3"
+              (darwinWith { connectTimeout = 3; }).programs.ssh.extraConfig;
+          off = (nixosWith { connectTimeout = null; }).programs.ssh.extraConfig;
         };
-
-        # runtimeFile: the builders go to a file Nix reads on every build, seeded once from
-        # the list (kept as builders.default for `neusis builders reset`), and the daemon's
-        # ssh gets the connect timeout for any host, since builders added later are unnamed.
-        test-runtime-file-holds-the-builders = {
-          expr =
-            let
-              summary = cfg: {
-                machines = cfg.nix.buildMachines;
-                builders = cfg.nix.settings.builders;
-                seeded = cfg.environment.etc."nix/builders.default".text;
-                knownHosts = builtins.attrNames cfg.programs.ssh.knownHosts;
-                failed = t.failedAssertions cfg;
-              };
-              darwinCfg = darwinWith { runtimeFile = "/etc/nix/builders"; };
-              nixosCfg = nixosWith { runtimeFile = "/etc/nix/builders"; };
-            in
-            {
-              darwin = summary darwinCfg;
-              nixos = summary nixosCfg;
-              darwinSeeds = lib.hasInfix "install -m 0644 \"$systemConfig/etc/nix/builders.default\" /etc/nix/builders" darwinCfg.system.activationScripts.postActivation.text;
-              nixosSeeds = nixosCfg.system.activationScripts.neusis-builders.deps;
-              darwinSshOpts = darwinCfg.launchd.daemons.nix-daemon.serviceConfig.EnvironmentVariables.NIX_SSHOPTS;
-              nixosSshOpts = nixosCfg.systemd.services.nix-daemon.environment.NIX_SSHOPTS;
-            };
-          expected =
-            let
-              summary = {
-                machines = [ ];
-                builders = "@/etc/nix/builders";
-                seeded = "ssh-ng://nixremote@other-builder aarch64-linux /etc/nix/remote-build-key 8 2 kvm - -\n";
-                knownHosts = [ "other-builder" ];
-                failed = [ ];
-              };
-              opts = "-o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=4";
-            in
-            {
-              darwin = summary;
-              nixos = summary;
-              darwinSeeds = true;
-              nixosSeeds = [ "etc" ];
-              darwinSshOpts = opts;
-              nixosSshOpts = opts;
-            };
+        expected = {
+          darwin = ''
+            Host other-builder
+              ConnectTimeout 10
+              ServerAliveInterval 15
+              ServerAliveCountMax 4
+          '';
+          nixos = ''
+            Host other-builder
+              ConnectTimeout 10
+              ServerAliveInterval 15
+              ServerAliveCountMax 4
+          '';
+          custom = true;
+          off = "";
         };
+      };
 
-        test-no-runtime-file-by-default = {
-          expr = {
-            seeded = darwin.environment.etc ? "nix/builders.default";
-            nixosActivation = nixos.system.activationScripts ? neusis-builders;
-            sshOpts = nixos.systemd.services.nix-daemon.environment ? NIX_SSHOPTS;
-          };
-          expected = {
-            seeded = false;
-            nixosActivation = false;
-            sshOpts = false;
-          };
-        };
-
-        test-disabled-adds-no-builders = {
-          expr =
-            let
-              cfg = t.evalDarwin { modules = [ self.darwinModules.builds ]; };
-            in
-            {
+      # runtimeFile: the builders go to a file Nix reads on every build, seeded once from
+      # the list (kept as builders.default for `neusis builders reset`), and the daemon's
+      # ssh gets the connect timeout for any host, since builders added later are unnamed.
+      test-runtime-file-holds-the-builders = {
+        expr =
+          let
+            summary = cfg: {
               machines = cfg.nix.buildMachines;
-              distributed = cfg.nix.distributedBuilds;
+              builders = cfg.nix.settings.builders;
+              seeded = cfg.environment.etc."nix/builders.default".text;
+              knownHosts = builtins.attrNames cfg.programs.ssh.knownHosts;
+              failed = t.failedAssertions cfg;
             };
-          expected = {
-            machines = [ ];
-            distributed = false;
+            darwinCfg = darwinWith { runtimeFile = "/etc/nix/builders"; };
+            nixosCfg = nixosWith { runtimeFile = "/etc/nix/builders"; };
+          in
+          {
+            darwin = summary darwinCfg;
+            nixos = summary nixosCfg;
+            darwinSeeds = lib.hasInfix "install -m 0644 \"$systemConfig/etc/nix/builders.default\" /etc/nix/builders" darwinCfg.system.activationScripts.postActivation.text;
+            nixosSeeds = nixosCfg.system.activationScripts.neusis-builders.deps;
+            darwinSshOpts = darwinCfg.launchd.daemons.nix-daemon.serviceConfig.EnvironmentVariables.NIX_SSHOPTS;
+            nixosSshOpts = nixosCfg.systemd.services.nix-daemon.environment.NIX_SSHOPTS;
           };
+        expected =
+          let
+            summary = {
+              machines = [ ];
+              builders = "@/etc/nix/builders";
+              seeded = "ssh-ng://nixremote@other-builder aarch64-linux /etc/nix/remote-build-key 8 2 kvm - -\n";
+              knownHosts = [ "other-builder" ];
+              failed = [ ];
+            };
+            opts = "-o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=4";
+          in
+          {
+            darwin = summary;
+            nixos = summary;
+            darwinSeeds = true;
+            nixosSeeds = [ "etc" ];
+            darwinSshOpts = opts;
+            nixosSshOpts = opts;
+          };
+      };
+
+      test-no-runtime-file-by-default = {
+        expr = {
+          seeded = darwin.environment.etc ? "nix/builders.default";
+          nixosActivation = nixos.system.activationScripts ? neusis-builders;
+          sshOpts = nixos.systemd.services.nix-daemon.environment ? NIX_SSHOPTS;
+        };
+        expected = {
+          seeded = false;
+          nixosActivation = false;
+          sshOpts = false;
+        };
+      };
+
+      test-disabled-adds-no-builders = {
+        expr =
+          let
+            cfg = t.eval.darwin { modules = [ self.darwinModules.builds ]; };
+          in
+          {
+            machines = cfg.nix.buildMachines;
+            distributed = cfg.nix.distributedBuilds;
+          };
+        expected = {
+          machines = [ ];
+          distributed = false;
         };
       };
     };

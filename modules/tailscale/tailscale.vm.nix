@@ -5,13 +5,15 @@
 { self, ... }:
 {
   perSystem =
-    { pkgs, lib, ... }:
-    let
-      t = self.neusis.lib.tests;
-    in
+    {
+      pkgs,
+      lib,
+      vmTest,
+      ...
+    }:
     {
       checks = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-        vm-tailscale = t.mkVmTest pkgs {
+        vm-tailscale = vmTest {
           name = "vm-tailscale";
 
           nodes.machine = {

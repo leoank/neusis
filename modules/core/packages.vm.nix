@@ -3,14 +3,18 @@
 { self, ... }:
 {
   perSystem =
-    { pkgs, lib, ... }:
+    {
+      pkgs,
+      lib,
+      vmTest,
+      ...
+    }:
     let
-      t = self.neusis.lib.tests;
       p = self.packages.${pkgs.stdenv.hostPlatform.system};
     in
     {
       checks = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-        vm-packages = t.mkVmTest pkgs {
+        vm-packages = vmTest {
           name = "vm-packages";
 
           nodes.machine = {
