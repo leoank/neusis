@@ -11,8 +11,8 @@ here was run for real against `ghost001` (2026-10-24).
 | Piece | Where | What it does |
 |---|---|---|
 | terranix stacks | `fleet/infra/<stack>.nix` → `nix run .#<stack>.{plan,apply,destroy,terraform}` | `oci-images` uploads/imports the base image, `oci-anklab` provisions network + instances |
-| reusable terranix modules | `modules/terranixModules/` (`state-encryption`, `oci-provider`, `oci-network`, `oci-image`, `oci-instance`) | the OCI resources, typed by `neusis.oci.*` options |
-| base image | `packages.<linux>.oci-base-image` (`modules/images/oci-base.nix`, `lib.cloud.mkOciBaseImage`) | one qcow2 per architecture, no host-specific content |
+| reusable terranix modules | `modules/cloud/terranix/` (`state-encryption`, `oci-provider`, `oci-network`, `oci-image`, `oci-instance`) | the OCI resources, typed by `neusis.oci.*` options |
+| base image | `packages.<linux>.oci-base-image` (`modules/cloud/oci-base-image.nix`, `lib.cloud.mkOciBaseImage`) | one qcow2 per architecture, no host-specific content |
 | guest profile | `nixosModules.oci-guest` | imported by the image *and* every host, so a switch keeps disk layout + bootloader |
 | CLI | `neusis cloud bootstrap <host>`, `neusis cloud deploy <host>` | first switch (pushes the pre-generated host key) and day-2 switches |
 | state | `infra/<stack>/terraform.tfstate`, encrypted client-side, committed | the only copy; the passphrase is a secret |

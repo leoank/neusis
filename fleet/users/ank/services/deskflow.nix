@@ -1,4 +1,4 @@
-# Deskflow between ank's machines (homeModules/deskflow.nix): rogue's keyboard and mouse drive
+# Deskflow between ank's machines (deskflow/deskflow.nix): rogue's keyboard and mouse drive
 # curiosity too. rogue is the server, every other machine a client reaching it as `rogue` on
 # the system tailnet (runxi, where both are by default). The layouts depend on where ank sits;
 # `deskflow-switch office|college` picks one at runtime, on the server.

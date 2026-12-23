@@ -1,6 +1,6 @@
 # ank's home on the lab's servers (fleet/labs/cslab/lab.nix): user ank in /home/ank on a NixOS
 # system the lab manages. One host bundle per server, `host-<name>`, naming the machine. The home
-# updates itself from deploy/canary or testing-<name> (homeModules/home-update.nix, ADR-0031).
+# updates itself from deploy/canary or testing-<name> (auto-update/home.nix, ADR-0031).
 #
 # Each server has a user key of its own for ank's home secrets (the host keys are the lab's and
 # root-only): `<name>UserKey`, made by its agenix generator (`agenix generate`) and kept only

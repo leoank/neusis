@@ -16,7 +16,7 @@ kind=$1
 write=${2:-}
 cd "$(git rev-parse --show-toplevel)"
 
-files() { git ls-files 'modules/*.nix' ':!modules/tests' cli/internal/wizard/wizard.go; }
+files() { git ls-files 'modules/*.nix' 'fleet/*.nix' ':!*.test.nix' cli/internal/wizard/wizard.go; }
 # Every pinned flake URL in those files: github:owner/repo/<ref matching $1>
 pins() { files | xargs grep -hoE "\"github:[^/\"]+/[^/\"]+/$1\"" | tr -d '"' | sort -u; }
 refs() { git ls-remote "$1" "https://github.com/$2" | sed 's|.*refs/[a-z]*/||'; }

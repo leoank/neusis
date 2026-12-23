@@ -5,7 +5,7 @@ Every file inside the `modules` directory is a `flake-parts` top level module.
 These modules are automatically imported into the flake using the `import-tree` package.
 
 No file based imports are used in this flake. Every output of the flake can be accessed through the `self` property.
-Every `flake-parts` module gets a perconfigured `pkgs` based on the configuration here: `modules/system-pkgs.nix`
+Every `flake-parts` module gets a perconfigured `pkgs` based on the configuration here: `modules/flake/nixpkgs.nix`
 
 > Note: after adding a new flake-file.input, run `nix run .#write-flake` before using the flake input in code. Otherwise this command will fail eventually.
 

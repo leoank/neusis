@@ -16,8 +16,8 @@ with its key, set once, and one launchd job:
 
 | Scope | Module | Key | Job | Log |
 |---|---|---|---|---|
-| the system's daemons | `agnosticModules/signing.nix` | `neusisCodesignSystem`, root-only | `org.neusis.sign` | `/Library/Logs/neusis-sign.log` |
-| a home's agents | `homeModules/signing.nix` | the home's, ank's `neusisCodesignAnk` | `org.nix-community.home.neusis-sign` | `~/Library/Logs/neusis-sign.log` |
+| the system's daemons | `signing/system.nix` | `neusisCodesignSystem`, root-only | `org.neusis.sign` | `/Library/Logs/neusis-sign.log` |
+| a home's agents | `signing/home.nix` | the home's, ank's `neusisCodesignAnk` | `org.nix-community.home.neusis-sign` | `~/Library/Logs/neusis-sign.log` |
 
 The job is not an activation step: nix-darwin's agenix decrypts secrets in its own launchd
 job, beside activation, so the key may appear a moment later. Its script names every
@@ -26,7 +26,7 @@ program, so a new build of any of them reloads the job. For each program it sign
 store program changed (a stamp beside the copy), then reloads the program's `restart` jobs
 onto the copy (bootout and bootstrap, bounded). It never fails a switch: with no key it keeps
 the previous signed copy, or runs the program unsigned, and warns in the log. The step itself
-is `neusis.lib.darwinSigning.mkSignScript` (`modules/lib/darwin-signing.nix`).
+is `neusis.lib.darwinSigning.mkSignScript` (`modules/signing/lib.nix`).
 
 Programs signed on rogue:
 

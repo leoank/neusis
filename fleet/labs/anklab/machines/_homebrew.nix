@@ -26,7 +26,7 @@
     }) (builtins.attrNames config.nix-homebrew.taps);
 
     # Casks are managed via brew-nix in the per-user `casks`
-    # home bundle (see `homeModules/brew-cask.nix`). The list below
+    # home bundle (see `brew-cask/brew-cask.nix`). The list below
     # is the fallback path for casks brew-nix can't currently
     # build — retry on each `nix flake update brew-nix brew-api`.
     #

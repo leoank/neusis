@@ -22,7 +22,7 @@ and [ADR-0027](decisions/ADR-0027-lmb-nix-file-cache-moves-to-flash.md) and not 
 | `scripts/cache-secrets.sh` and the recipients | lab PR #15 | written; exercised in EXP-20261217-06e0c1 and EXP-20261218-g6qqgr |
 | The secrets themselves (`.age`) and `*-signing-key.pub` | lab PR #15 | **not generated.** Until they are committed, the lab machines don't evaluate (`cache.nix` reads the `.pub` files) |
 | PR #15 | carpenter-shen-lab/neusis | draft, 4 commits, up to date with the lab's main, no reviews, no CI checks |
-| `neusis.cache` (read, push) | neusis `agnosticModules/attic.nix` | merged (add7a3b), unit-tested in T0; **turned on on no machine** |
+| `neusis.cache` (read, push) | neusis `cache/cache.nix` | merged (add7a3b), unit-tested in T0; **turned on on no machine** |
 | darwin push via post-build-hook | neusis | worked on rogue against a test atticd (EXP-20261218-gj3pqx); nothing configured now |
 | NixOS push via watch-store | neusis | worked on the lab machines in a test (EXP-20261217-06e0c1); not used anywhere |
 | CI pushing to attic | neusis CI | not started (auto-updates M7); CI reads only cache.nixos.org and numtide's cache today |
@@ -166,7 +166,7 @@ to attic on its own. A lab user who wants a path in attic (to reach ank's machin
 
 ## neusis side: `neusis.cache`
 
-`modules/agnosticModules/attic.nix`, exported as `nixosModules.cache` and
+`modules/cache/cache.nix`, exported as `nixosModules.cache` and
 `darwinModules.cache`:
 
 ```nix

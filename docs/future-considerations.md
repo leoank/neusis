@@ -31,7 +31,7 @@ new role today means editing the lib file.
 Promote the catalogue to a typed flake option so consumers can extend
 it from their own modules without forking the lib.
 
-In `modules/lib/neusis-options.nix`:
+In `modules/core/schema.nix`:
 
 ```nix
 roleSpecType = types.submodule {

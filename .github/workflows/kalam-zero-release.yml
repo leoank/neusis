@@ -12,9 +12,9 @@ on:
   push:
     branches: [main]
     paths:
-      - "modules/packages/kalam/**"
-      - "modules/lib/kalam.nix"
-      - "modules/tests/packages/kalam/**"
+      - "modules/kalam/**"
+      - "modules/kalam/lib.nix"
+      - "modules/kalam/**"
       - "flake.lock"
       - ".github/workflows/kalam-zero-release.yml"
   workflow_dispatch:

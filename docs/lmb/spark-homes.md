@@ -177,7 +177,7 @@ logind session stays `closing`, which keeps the real user manager up, so `/run/u
 the mounted secrets stay too. dinit (3 MB) was picked over process-compose (48 MB).
 
 - **Choosing services:** `neusis.proot-home.services = [ "<name>" … ]` picks systemd user
-  services the home already defines. `modules/homeModules/_proot-home/dinit.nix` translates
+  services the home already defines. `modules/proot-home/_files/dinit.nix` translates
   them into dinit services.
 - **What translates:** `ExecStart`, `ExecStartPre`, `Environment`, `EnvironmentFile`,
   `WorkingDirectory`, `Type` (simple/exec → process, oneshot → scripted), `RemainAfterExit`,
@@ -325,16 +325,16 @@ every spark's host bundle.
 
 | file | what |
 |---|---|
-| `modules/homeModules/proot-home.nix` | the module: options, launcher and stub, guard, `reloadSystemd` no-op, dinit wiring, `neusis-services` |
-| `modules/homeModules/_proot-home/launcher.sh` | the launcher (template; `@…@` filled by the module) |
-| `modules/homeModules/_proot-home/bashrc.sh` | the `~/.bashrc` stub |
-| `modules/homeModules/_proot-home/dinit.nix` | systemd user services → dinit services |
-| `modules/lib/neusis-options.nix`, `modules/lib/neusisOS.nix` | the registry's `homes`: home-only machines, no system |
+| `modules/proot-home/proot-home.nix` | the module: options, launcher and stub, guard, `reloadSystemd` no-op, dinit wiring, `neusis-services` |
+| `modules/proot-home/_files/launcher.sh` | the launcher (template; `@…@` filled by the module) |
+| `modules/proot-home/_files/bashrc.sh` | the `~/.bashrc` stub |
+| `modules/proot-home/_files/dinit.nix` | systemd user services → dinit services |
+| `modules/core/schema.nix`, `modules/lib/neusisOS.nix` | the registry's `homes`: home-only machines, no system |
 | `modules/machines/lgspark.nix` | the sparks in the anklab registry (aarch64-linux, host keys) |
 | `fleet/users/ank/hosts/lgspark.nix` | `host-lgspark<N>`: kumar, keys, proot paths, nix.conf, services, saarthi |
 | `fleet/users/ank/ank.nix` | which bundles the sparks get |
 | `fleet/users/ank/secrets.nix` | `secrets-base`, `gh-token-login` |
-| `modules/tests/homeModules/proot-home.test.nix`, `fleet/labs/lmb/homes.test.nix` | tests |
+| `modules/proot-home/proot-home.test.nix`, `fleet/labs/lmb/homes.test.nix` | tests |
 
 ## How we got here
 

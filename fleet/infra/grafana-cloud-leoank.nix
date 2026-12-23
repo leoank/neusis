@@ -1,5 +1,5 @@
 # Stack `grafana-cloud-leoank`: the fleet's Grafana Cloud (ADR-0026) through terranix, with
-# terranixModules/grafana-cloud.nix: the existing stack the v1 monitoring module pushed to
+# cloud/terranix/grafana-cloud.nix: the existing stack the v1 monitoring module pushed to
 # (adopted, not created), the metrics:write token the hub's vmagent on ghost001 forwards with,
 # and anvesana's dashboards in the stack's Grafana.
 #

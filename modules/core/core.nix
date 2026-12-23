@@ -3,7 +3,7 @@
 { self, ... }:
 {
   imports = [
-    ../lib/neusis-options.nix
+    ./schema.nix
     (import ./_labs.nix { neusis = self; })
     (import ./_access.nix { neusis = self; })
     (import ./_modules.nix { neusis = self; })

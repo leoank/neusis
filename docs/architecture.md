@@ -62,7 +62,7 @@ flowchart LR
   that comin on each enrolled host follows (`auto-update-spec.md`).
   `kalam-zero-release.yml` republishes kalam-zero's `init.lua` on the rolling
   `kalam-zero` release after its headless test passes (ADR-0016).
-- `fleet/infra/` + `modules/terranixModules/`: OpenTofu stacks for the OCI base image,
+- `fleet/infra/` + `modules/cloud/terranix/`: OpenTofu stacks for the OCI base image,
   the hosts, and Cloudflare tunnels (`cloud/tutorial.md`).
 - `cli/`: the Go `neusis` CLI (scaffolding, `cloud bootstrap`, `cloud deploy`).
 - `modules/packages/`: kalam (nixvim flavours, including kalam-zero for machines without

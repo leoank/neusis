@@ -1,7 +1,7 @@
 # VM test fixtures — TEST ONLY
 
 Every key in this directory is public by design: it exists so the NixOS VM
-tests under `modules/tests/vm/` can exercise agenix secrets and SSH-based
+tests (`*.vm.nix`) can exercise agenix secrets and SSH-based
 distributed builds without network access or real credentials. Nothing here
 protects anything; never reuse these keys.
 

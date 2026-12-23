@@ -172,7 +172,7 @@
           expected = {
             enable = true;
             keyboards = [ "default" ];
-            cfgFile = toString ../../../../modules/agnosticModules/kanata/custom.kbd;
+            cfgFile = toString ../../../../modules/kanata/custom.kbd;
             devices = [ ];
           };
         };

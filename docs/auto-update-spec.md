@@ -466,10 +466,10 @@ or builds as today.
 
 | Layer | File | Content |
 |---|---|---|
-| input + module | `modules/agnosticModules/auto-update.nix` | `flake-file.inputs.comin = { url = "github:nlewo/comin/v0.14.0"; inputs.nixpkgs.follows = "nixpkgs"; }` and the reusable `neusis.auto-update` module (re-exported as `{nixos,darwin}Modules.auto-update`). It turns `url`, `branch`, `pollPeriod`, `signers` and `notify.*` into one comin remote, `sshAllowedSignersPath` and the `postDeploymentCommand` hook (§9.4), and pins `services.comin.package` to the comin flake. It configures comin but does not import it (an import can't depend on the platform). |
-| registry | `modules/registry/deploy-groups/anklab.nix`, `modules/registry/signers/anklab.nix` (schema in `lib/neusis-options.nix`, helpers in `lib/auto-update.nix`) | §4.2, §5 |
+| input + module | `modules/auto-update/auto-update.nix` | `flake-file.inputs.comin = { url = "github:nlewo/comin/v0.14.0"; inputs.nixpkgs.follows = "nixpkgs"; }` and the reusable `neusis.auto-update` module (re-exported as `{nixos,darwin}Modules.auto-update`). It turns `url`, `branch`, `pollPeriod`, `signers` and `notify.*` into one comin remote, `sshAllowedSignersPath` and the `postDeploymentCommand` hook (§9.4), and pins `services.comin.package` to the comin flake. It configures comin but does not import it (an import can't depend on the platform). |
+| registry | `modules/registry/deploy-groups/anklab.nix`, `modules/registry/signers/anklab.nix` (schema in `core/schema.nix`, helpers in `auto-update/lib.nix`) | §4.2, §5 |
 | feature | `flake.neusis.features.agnostic.auto-update` | anklab policy, config only: this repo's URL, the branch and poll period of the host's group, the anklab signers, and mail from `ghcibot@leoank.me` to `leoank98@gmail.com`. A host in no group fails an assertion. |
-| package | `modules/packages/neusis-notify/` | §6.4 |
+| package | `modules/auto-update/notify/` | §6.4 |
 | cache | `flake.neusis.features.agnostic.neusis-cache` | §8.4 |
 | machine | `machines/<host>.nix` | `imports = [ inputs.comin.<nixos\|darwin>Modules.comin self.<nixos\|darwin>Modules.auto-update self.neusis.features.agnostic.auto-update self.neusis.features.agnostic.neusis-cache ];` plus `neusis.auto-update.notify.environmentFile` once the notify secret exists. |
 

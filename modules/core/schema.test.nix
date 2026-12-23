@@ -12,7 +12,7 @@
       evalOptions =
         modules:
         (inputs.flake-parts.lib.evalFlakeModule { inherit inputs; } {
-          imports = [ ../lib/neusis-options.nix ] ++ modules;
+          imports = [ ./schema.nix ] ++ modules;
           systems = [ ];
         }).config.flake;
 

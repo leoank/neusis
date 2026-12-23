@@ -1,5 +1,5 @@
 # ank's home on the LMB sparks (machines/lgspark.nix): user kumar on the NFS home shared with
-# the other LMB machines, behind a swapped $HOME in proot (homeModules/proot-home.nix,
+# the other LMB machines, behind a swapped $HOME in proot (proot-home/proot-home.nix,
 # ADR-0028), so all of it stays on the spark. One host bundle per spark, `host-lgspark<N>`.
 #
 # Home secrets: only the `secrets-base` bundle (gh token, atuin), decrypted with the spark's own

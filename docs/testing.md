@@ -98,7 +98,7 @@ Options considered:
 | | Layout | Pros | Cons |
 |---|---|---|---|
 | A | `modules/homeModules/brave.test.nix` next to `brave.nix` | Dendritic-idiomatic; test is one `ls` away from its module | ~80 extra files interleaved in the tree |
-| **B ✅** | Mirror tree `modules/tests/homeModules/brave.test.nix` | One place to look; the live tree stays uncluttered; still inside `modules/` so import-tree picks tests up with no wiring | Distance from code; two trees to keep in sync |
+| **B ✅** | Mirror tree `modules/brave/brave.test.nix` | One place to look; the live tree stays uncluttered; still inside `modules/` so import-tree picks tests up with no wiring | Distance from code; two trees to keep in sync |
 | C | Top-level `tests/` of plain Nix files (home-manager / nix-darwin style), one `modules/tests.nix` imports them | Familiar to nixpkgs people | Needs its own loader; loses the "every file is a flake-parts module" uniformity |
 
 Chosen: **B**, keeping the `<name>.test.nix` suffix so a test file is
@@ -142,7 +142,7 @@ We can add the nix-unit input later if we want T0 inside `nix flake
 check`; nothing in the test files would change.
 
 The runner is a package rather than a devShell entry because the devShell
-is being moved to `modules/features/flake/shell.nix` in parallel work; add
+is being moved to `modules/flake/shell.nix` in parallel work; add
 `config.packages.neusis-test` to it once that lands.
 
 ### 3.4 Harness: `flake.neusis.lib.tests`
@@ -181,7 +181,7 @@ bools and lists (`pkgNames`, `config.home.file."x".text`,
 | Layer | Test kind | Examples |
 |---|---|---|
 | `lib/neusisOS.nix` | T0 unit + `expectedError` | `mergeUserConfigs` concatenates per role; `locked` plural regression; `mkNeusisFlake` names homes `alice@fixture`; missing `initialHashedPassword` throws the documented message; Darwin `nixpkgs` override throws; admin gets `wheel`, locked gets `nologin` + `hashedPassword = "!"`; HM wiring present iff registries non-empty |
-| `lib/neusis-options.nix` | T0 | `hostname`/`username` default to the attr name; wrong types rejected |
+| `core/schema.nix` | T0 | `hostname`/`username` default to the attr name; wrong types rejected |
 | `agnosticModules/*` | T0 on **both** `evalDarwin` and `evalNixos` | tailscale: `launchd.daemons.neusis-tailscale-autoconnect` on Darwin, `systemd.services.…` with `Type = oneshot` on NixOS, neither leaks to the other; `defaultProfile` assertion; hm-system-init populates `home-manager.users.alice` from `machineToBundlesMap`; kanata / build-client / build-server / secrets likewise |
 | `homeModules/*` (41 files) | T0 via `evalHm`, per file, Darwin + Linux pkgs | enable → expected packages and files; disabled → nothing leaks; each `tools.<x>` toggle; option passthrough (`brave.extraExtensions`, git `userName`); `failedAssertions == []` |
 | `features/*` | T0 | `nix-settings` sets experimental features; `darwin.defaults` composes without conflicts; `distributed-builds` drops the local host from `nix.buildMachines` given the fixture builders registry; `mac-app-util` imports |
@@ -232,7 +232,7 @@ command green before the next starts. Commit per item
 | **Phase 1 — lib** | | |
 | 1.1 | `tests/lib/neusisOS.test.nix` | T0 |
 | 1.2 | `tests/lib/neusis-options.test.nix` | T0 |
-| 1.3 | `tests/lib/kalam.test.nix` (pure helpers only) | T0 |
+| 1.3 | `kalam/lib.test.nix` (pure helpers only) | T0 |
 | **Phase 2 — agnosticModules (both platforms)** | | |
 | 2.1 | tailscale | T0 |
 | 2.2 | hm-system-init | T0 |
@@ -297,14 +297,14 @@ pinned them with `expectedError` now assert the fixed behaviour.
 
 | Where | What the suite found | Resolution |
 |---|---|---|
-| `agnosticModules/kanata/kanata.nix` | Did not evaluate on NixOS: the Darwin block was gated with `lib.mkIf pkgs.stdenv.isDarwin`, which still registers `launchd` / `system.activationScripts.preActivation` on Linux; the Linux forwarding to `services.kanata` was commented out. | Dispatch on `options ? launchd` / `options ? systemd` like tailscale.nix; Linux forwarding restored and tested. |
-| `agnosticModules/build-server.nix` | Did not evaluate on NixOS, even disabled: `users.knownUsers` (Darwin-only) under `mkIf pkgs.stdenv.isDarwin`. | Same dispatch; NixOS system user tested. |
-| `homeModules/terminal-velocity/sesh.nix` | `tools.sesh` without `tools.tmux` tripped home-manager's `programs.fzf.tmux.enableShellIntegration` assertion. | sesh.nix sets it itself. |
-| `homeModules/secrets.nix` | Importing without enabling failed: agenix-rekey's HM module asserts `age.rekey.masterIdentities` once loaded. | Import means enable: `enable` defaults to `true`; `false` is rejected with a neusis assertion. |
+| `kanata/kanata.nix` | Did not evaluate on NixOS: the Darwin block was gated with `lib.mkIf pkgs.stdenv.isDarwin`, which still registers `launchd` / `system.activationScripts.preActivation` on Linux; the Linux forwarding to `services.kanata` was commented out. | Dispatch on `options ? launchd` / `options ? systemd` like tailscale.nix; Linux forwarding restored and tested. |
+| `builds/server.nix` | Did not evaluate on NixOS, even disabled: `users.knownUsers` (Darwin-only) under `mkIf pkgs.stdenv.isDarwin`. | Same dispatch; NixOS system user tested. |
+| `terminal-velocity/sesh.nix` | `tools.sesh` without `tools.tmux` tripped home-manager's `programs.fzf.tmux.enableShellIntegration` assertion. | sesh.nix sets it itself. |
+| `secrets/home.nix` | Importing without enabling failed: agenix-rekey's HM module asserts `age.rekey.masterIdentities` once loaded. | Import means enable: `enable` defaults to `true`; `false` is rejected with a neusis assertion. |
 | `features/hm/setup-terminals.nix` | Read `./wezterm.lua`, `./gclb.py`, `./zellij*.kdl` that were never ported; unused since terminal-velocity. | Removed. |
 | `registry/users/{all,cslab,cslab_karkinos}.nix` | Stale `self.registry` / `self.lib` / `self.users` paths; `cslab_karkinos.nix` defined `cslab` a second time; `all` omitted `kumaranklab`. | Paths fixed, karkinos has its own key, `all` merges every lab. |
 | `packages/kalam` | `kalam-py` could not evaluate on Darwin (Wayland `badPlatforms`), breaking `nix flake check`. | `py` and `v2` flavours removed; `kalam` and `kalam-full` remain. |
-| `homeModules/supercharged-git/multi-account.nix` | home-manager 26.05 deprecation warnings: `programs.ssh.matchBlocks` → `settings`, legacy `Host *` defaults. | Ported to `programs.ssh.settings`; `enableDefaultConfig = mkDefault false`. The suite now runs warning-free. |
+| `supercharged-git/multi-account.nix` | home-manager 26.05 deprecation warnings: `programs.ssh.matchBlocks` → `settings`, legacy `Host *` defaults. | Ported to `programs.ssh.settings`; `enableDefaultConfig = mkDefault false`. The suite now runs warning-free. |
 | `examples/{external-flake,flake-parts-consumer}` | Used the pre-refactor API (`userConfig`, `homeManager`, `neusisOS.homeModules`, `self.flake.neusis`), referenced files that did not exist, and the flake-parts one imported `flakeModules.lib` which lacks the integration modules `mkNeusisOS` needs. | Rewritten against `userRegistries` / `machineToBundlesMap` / `flakeModules.default` with placeholder key and secret; both evaluate (`nix eval .#nixosConfigurations.myhost…` in each directory). |
 
 ## 7. VM tests (T3)
