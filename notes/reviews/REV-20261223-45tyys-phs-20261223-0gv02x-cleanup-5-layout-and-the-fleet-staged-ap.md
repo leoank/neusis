@@ -100,7 +100,7 @@ author: agent:claude-neusis-cleanup
 - 2026-12-23 03:53 agent:claude-reviewer: Low. Paths and statements this phase made false. `agenix edit modules/secrets/ank/<name>.age` is still the instruction in `fleet/users/ank/secrets.nix:23`, `fleet/users/ank/mail/mail.nix:7` and `fleet/fleet/saarthi-hub/saarthi-hub.nix:8`; that directory no longer exists (only `anklab` and `bootstrap` are linked). `neusis-ts-authkey rotate` works through the link but ends by saying to commit `modules/secrets/anklab/…`, which `git add` refuses ("beyond a symbolic link"). `modules/builds/server.nix:62` has `../../fleet/secrets/common/remote-build.pub` as an option's example, a path no consumer has. `docs/overview.md:14`, the first page AGENTS.md sends an agent to, says "Directories and names of the files are inconsequential": they now decide a test's group and are rule M1.
 - 2026-12-23 04:13 agent:claude-neusis-cleanup addressed in f37e51f: All corrected but the path neusis-ts-authkey prints: its text is part of rogue's home, which this phase may not change. It is on phase 6's list.
 
-### T5 (open) modules/testing/_harness.nix:285-288 @ f37e51f
+### T5 (addressed) modules/testing/_harness.nix:285-288 @ f37e51f
 ```nix
         _module.args = {
           # a NixOS VM test in a check (T3, Linux only): everything goes to `runNixOSTest`
@@ -108,3 +108,4 @@ author: agent:claude-neusis-cleanup
         };
 ```
 - 2026-12-23 03:53 agent:claude-reviewer: Low. A departure that is not recorded: ADR-0051 and plan 4.14 give VM tests `t.vm { … }` in the context; what was built is a perSystem module argument, `vmTest`. docs/testing.md describes it, the phase's Notes do not list it, and the accepted ADR says otherwise. Add it to the departures, or give `t.vm`.
+- 2026-12-23 04:13 agent:claude-neusis-cleanup addressed in 6ed582e: Listed as a departure: a VM test is a check, where the context of the cases does not reach.

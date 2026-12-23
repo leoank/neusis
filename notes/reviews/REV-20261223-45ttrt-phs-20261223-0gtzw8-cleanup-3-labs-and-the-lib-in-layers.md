@@ -52,11 +52,12 @@ author: agent:claude-neusis-cleanup
 - 2026-12-23 03:55 agent:claude-reviewer: The step is phase 8 step 4 (the copy of `fleet/`), not step 9.
 - 2026-12-23 04:13 agent:claude-neusis-cleanup addressed in 0a62414: The default is deploy/<lab>/<group>; anklab's two groups name deploy/canary and deploy/stable.
 
-### T5 (open) notes/phases/PHS-20261223-0gtzw8-cleanup-3-labs-and-the-lib-in-layers.md:28 @ 0a62414
+### T5 (addressed) notes/phases/PHS-20261223-0gtzw8-cleanup-3-labs-and-the-lib-in-layers.md:28 @ 0a62414
 ```md
 - [x] `registry/`, `flake.neusis.features` and `deploy.nix` gone; the workflows iterate over labs; the CLI's schema follows
 ```
 - 2026-12-23 03:55 agent:claude-reviewer: This item is ticked with "the CLI's schema follows", while the Notes below say "The CLI's schema does not follow yet". `cli/internal/schema/{extract.nix,files/schema.json}` are untouched in this range, and plan step 5 also asks that `doctor` say it reports nothing for the new schema, which it does not. The work is on phase 6's list, so take it out of this item rather than tick it.
+- 2026-12-23 04:13 agent:claude-neusis-cleanup addressed in 6ed582e: The item no longer claims it; phase 6 has it.
 
 ### T6 (addressed) AGENTS.md:73-75 @ 0a62414
 ```md
@@ -67,8 +68,9 @@ author: agent:claude-neusis-cleanup
 - 2026-12-23 03:55 agent:claude-reviewer: False for systems since 1223cab: "Imported by name, since they act on import: `secrets` (systems and homes)". The builders import and enable the system `secrets` module for every machine of a lab with `secrets` (`lib.modules.secrets`), and no machine file imports it any more; only homes still do. An agent that follows this adds the import back. Still so at HEAD (line 75).
 - 2026-12-23 04:13 agent:claude-neusis-cleanup addressed in f37e51f: Corrected.
 
-### T7 (open) general
+### T7 (addressed) general
 - 2026-12-23 03:55 agent:claude-reviewer: A departure the page does not record: the builders do not add the home `secrets` module. Plan §4.3 ("From phase 3 the builders add it to every machine and home of a lab that declares `secrets`"), phase 3 step 3 ("remove the explicit imports of phase 2") and ADR-0041 (the neusis `secrets` modules, "which the builders add for a lab that declares its secrets") all say they do. `lib.modules.home` adds none, and `users/ank/secrets.nix` and `hosts/cslab.nix` still import `self.homeModules.secrets`. There is a good reason (a home without a user key, ghost001's, must not have it: agenix-rekey takes every home that has `age`, and `userPubkey` has no default), but it belongs in the Notes, as ADR-0041 reads otherwise.
+- 2026-12-23 04:13 agent:claude-neusis-cleanup addressed in 6ed582e: Listed as a departure, with the reason.
 
 ### T8 (addressed) docs/auto-update-guide.md:179-186 @ 43416be
 ```md

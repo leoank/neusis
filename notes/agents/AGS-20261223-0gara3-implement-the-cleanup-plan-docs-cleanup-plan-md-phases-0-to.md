@@ -8,7 +8,7 @@ harness: claude-code
 session_id: e14b3376-8f32-4dd9-9b95-762b19305847
 host: rogue
 started: 2026-12-23T00:27+00:00
-active: 2026-12-23T03:48+00:00
+active: 2026-12-23T04:13+00:00
 finished: null
 created_entities: [EXP-20261223-10rmbz, RUN-20261223-10rnd5, REV-20261223-0gtxww, REV-20261223-0rtxzv, REV-20261223-10m2d7, REV-20261223-45ttrt, REV-20261223-45twfh, REV-20261223-45tyys]
 edited_entities: [PRJ-0001, PHS-20261223-0gtxa8, PHS-20261223-0gtyse, PHS-20261223-0gtzw8, PHS-20261223-0gtzy8, PHS-20261223-0gv02x, PHS-20261223-0gv01t]
@@ -49,4 +49,8 @@ derivations, one namespace, closures) are accepted.
   for one another's path. Stopping them and running fewer is the way out.
 - `gh-pages` has two commits, 3e662c4 and a958dda, not pushed. The second needs the new layout on
   `main`, so push it right after `main`.
+- The pre-reviews of phases 2 to 5 raised twenty threads. The equal comparison could see none of
+  the code ones: they were about a second user, a second lab, a consumer, the next commit.
+- For Ank to decide: curiosity holds the lab's build key though it builds nothing remotely
+  (a line in its machine file); it did before too.
 - Not done, and Ank's: merging, pushing, any switch. Not run: the CI jobs added here.
