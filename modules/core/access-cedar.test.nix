@@ -27,8 +27,8 @@
         };
       cases = {
         fixtures = caseOf self.neusis.lib.tests.fixtures.accessFleet;
-        this-flake = caseOf self;
-      };
+      }
+      // lib.optionalAttrs (self.neusis.labs != { }) { this-flake = caseOf self; };
     in
     {
       checks.run-access-cedar =

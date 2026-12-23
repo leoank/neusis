@@ -77,8 +77,22 @@ in
           ++ map (m: "${what} names the machine `${m}`, which the lab does not have") (
             lib.optionals (s.machines != "*") (lib.subtractLists machines s.machines)
           );
+        # Two users with one username are one account, where a forbid on one would mean nothing.
+        sharedAccounts =
+          machine:
+          let
+            named = lib.unique (lib.concatMap (b: b.users) (lib.filter (b: covers b machine) a.bindings));
+            byAccount = lib.groupBy (u: cfg.users.${u}.username) (lib.filter (u: cfg.users ? ${u}) named);
+          in
+          lib.mapAttrsToList (
+            account: users:
+            "the users ${
+              lib.concatMapStringsSep " and " (u: "`${u}`") users
+            } are one account, `${account}`, on `${machine}`"
+          ) (lib.filterAttrs (_: users: lib.length users > 1) byAccount);
       in
-      lib.concatMap (
+      lib.concatMap sharedAccounts machines
+      ++ lib.concatMap (
         b:
         statement "a binding" b
         ++ lib.optional (

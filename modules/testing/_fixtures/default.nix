@@ -79,7 +79,10 @@ rec {
       };
     };
     bob.fullName = "Bob Fixture";
-    carol.fullName = "Carol Locked";
+    carol = {
+      fullName = "Carol Locked";
+      sshKeys = [ ./placeholder.age ]; # only ever named
+    };
   };
 
   # An agenix source that is only ever named, never decrypted.

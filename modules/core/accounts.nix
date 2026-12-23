@@ -6,6 +6,12 @@
 # binding names them, with the groups of the permissions they hold, of those groups the ones the
 # machine really has. On darwin an account is its description, home, keys and shell: nix-darwin
 # manages no groups here.
+#
+# An account without `login` is closed: no key and no password opens it, its data stays. On NixOS it
+# is also expired, which reaches an account that exists already (its password does not change while
+# `users.mutableUsers` is on) and which sshd asks about however the user proves who they are. NixOS
+# never takes an expiry back: after giving `login` again, run `chage -E -1 <user>` there once.
+# nix-darwin changes no account it did not make, so on a Mac only the keys go, with a warning.
 { self, ... }:
 {
   flake.systemModules.accounts =
@@ -36,6 +42,21 @@
         lib.unique (lib.concatMap (a: a.permissions) accounts)
       );
       noWayIn = lib.filter (a: may "login" a && a.user.sshKeys == [ ] && password == null) accounts;
+      closed = lib.filter (a: !(may "login" a)) accounts;
+      administrators = lib.filter (a: may "sudo" a && may "login" a) accounts;
+      # sudo asks a wheel user for a password: is there one for some administrator?
+      passwordFor =
+        a:
+        let
+          u = config.users.users.${a.user.username};
+        in
+        lib.any (o: u.${o} or null != null) [
+          "password"
+          "hashedPassword"
+          "hashedPasswordFile"
+          "initialPassword"
+          "initialHashedPassword"
+        ];
       # who a binding makes an administrator here and a forbid keeps from logging in
       lockedOut = lib.filter (a: may "sudo" a && !(may "login" a)) accounts;
       names = lib.concatMapStringsSep ", " (a: a.name);
@@ -92,17 +113,29 @@
               message = "neusis: lab `${lab.name}` gives permissions `${host.name}` knows nothing about: ${lib.concatStringsSep ", " unknown}";
             }
             {
-              assertion = lib.any (may "sudo") accounts;
-              message = "neusis: nobody may `sudo` on `${host.name}`: the access of lab `${lab.name}` leaves it without an administrator";
+              assertion = administrators != [ ];
+              message = "neusis: nobody may both `login` and `sudo` on `${host.name}`: the access of lab `${lab.name}` leaves it without an administrator";
             }
             {
               assertion = _class == "darwin" || noWayIn == [ ];
               message = "neusis: `login` on `${host.name}` without a way in: ${names noWayIn}. Give them `sshKeys`, or the lab `${lab.name}` a `secrets.initialHashedPassword`";
             }
-          ];
-          warnings = lib.optional (
-            lockedOut != [ ]
-          ) "neusis: on `${host.name}` a forbid keeps an administrator from logging in: ${names lockedOut}";
+          ]
+          ++ lib.optional (_class == "nixos") {
+            assertion =
+              administrators == [ ]
+              || noWayIn != [ ]
+              || !config.security.sudo.wheelNeedsPassword
+              || lib.any passwordFor administrators;
+            message = "neusis: `sudo` on `${host.name}` asks for a password, and no administrator has one: ${names administrators}. Give the lab `${lab.name}` a `secrets.initialHashedPassword`, or set `security.sudo.wheelNeedsPassword = false` there";
+          };
+          warnings =
+            lib.optional (
+              lockedOut != [ ]
+            ) "neusis: on `${host.name}` a forbid keeps an administrator from logging in: ${names lockedOut}"
+            ++
+              lib.optional (_class == "darwin" && closed != [ ])
+                "neusis: `${host.name}` is a Mac, where only the ssh keys of an account without `login` are taken away: ${names closed}. Disable the account in System Settings";
 
           users.users = lib.listToAttrs (
             map (
@@ -110,7 +143,7 @@
               lib.nameValuePair a.user.username (
                 {
                   description = a.user.fullName;
-                  openssh.authorizedKeys.keyFiles = a.user.sshKeys;
+                  openssh.authorizedKeys.keyFiles = lib.optionals (may "login" a) a.user.sshKeys;
                   shell =
                     if may "login" a then
                       pkgs.${a.user.shell}
@@ -128,7 +161,10 @@
                   }
                   // (
                     if !(may "login" a) then
-                      { hashedPassword = "!"; }
+                      {
+                        hashedPassword = "!";
+                        expires = "1970-01-02";
+                      }
                     else
                       lib.optionalAttrs (password != null) {
                         hashedPasswordFile = config.age.secrets.commonInitialHashedPassword.path;

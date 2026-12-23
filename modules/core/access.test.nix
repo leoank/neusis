@@ -103,13 +103,22 @@
           in
           {
             shell = lib.hasSuffix "/bin/nologin" (toString u.shell);
-            inherit (u) hashedPassword hashedPasswordFile isNormalUser;
+            inherit (u)
+              hashedPassword
+              hashedPasswordFile
+              isNormalUser
+              expires
+              ;
+            # she has a key
+            keys = u.openssh.authorizedKeys.keyFiles;
           };
         expected = {
           shell = true;
           hashedPassword = "!";
           hashedPasswordFile = null;
           isNormalUser = true;
+          expires = "1970-01-02";
+          keys = [ ];
         };
       };
 
@@ -166,7 +175,7 @@
       test-every-machine-needs-an-administrator = {
         expr = failures { access.roles.admin = [ "login" ]; };
         expected = [
-          "neusis: nobody may `sudo` on `fixture`: the access of lab `lab` leaves it without an administrator"
+          "neusis: nobody may both `login` and `sudo` on `fixture`: the access of lab `lab` leaves it without an administrator"
         ];
       };
 
@@ -177,17 +186,94 @@
         ];
       };
 
+      # Another administrator is left: a warning. None is left: refused.
       test-an-administrator-locked-out-is-reported = {
         expr =
-          (labWith {
-            access.forbids = [
+          let
+            forbids = [
               {
                 users = [ "alice" ];
                 permission = "login";
               }
             ];
-          }).nixosConfigurations.fixture.config.warnings;
-        expected = [ "neusis: on `fixture` a forbid keeps an administrator from logging in: alice" ];
+          in
+          {
+            warned =
+              (labWith {
+                access = {
+                  inherit forbids;
+                  bindings = f.lab.access.bindings ++ [
+                    {
+                      users = [ "bob" ];
+                      role = "admin";
+                    }
+                  ];
+                };
+              }).nixosConfigurations.fixture.config.warnings;
+            alone = failures { access = { inherit forbids; }; };
+          };
+        expected = {
+          warned = [ "neusis: on `fixture` a forbid keeps an administrator from logging in: alice" ];
+          alone = [
+            "neusis: nobody may both `login` and `sudo` on `fixture`: the access of lab `lab` leaves it without an administrator"
+          ];
+        };
+      };
+
+      # With keys and no password a new machine lets the administrator in and never to root.
+      test-sudo-needs-a-password-or-to-ask-for-none = {
+        expr =
+          let
+            keysOnly = sudo: {
+              secrets.initialHashedPassword = null;
+              machines.fixture.module = {
+                imports = [ f.lab.machines.fixture.module ];
+                security.sudo.wheelNeedsPassword = sudo;
+              };
+            };
+            withKeys =
+              change:
+              t.failedAssertions
+                (t.eval.fleet {
+                  users = lib.mapAttrs (_: u: u // { sshKeys = [ f.placeholder ]; }) f.users;
+                  labs.lab = lib.recursiveUpdate f.lab change;
+                }).nixosConfigurations.fixture.config;
+          in
+          {
+            asks = withKeys (keysOnly true);
+            askingNobody = withKeys (keysOnly false);
+          };
+        expected = {
+          asks = [
+            "neusis: `sudo` on `fixture` asks for a password, and no administrator has one: alice. Give the lab `lab` a `secrets.initialHashedPassword`, or set `security.sudo.wheelNeedsPassword = false` there"
+          ];
+          askingNobody = [ ];
+        };
+      };
+
+      # Two users of one username would be one account: a forbid on one would close nothing.
+      test-one-account-has-one-user = {
+        expr =
+          (t.eval.fleet {
+            users = f.users // {
+              guest = {
+                fullName = "Guest";
+                username = "alice";
+              };
+            };
+            labs.lab = lib.recursiveUpdate f.lab {
+              access.bindings = f.lab.access.bindings ++ [
+                {
+                  users = [ "guest" ];
+                  role = "regular";
+                }
+              ];
+            };
+          }).neusis.lib.labs.problems;
+        expected = [
+          "lab `lab`: the users `alice` and `guest` are one account, `alice`, on `fixture`"
+          "lab `lab`: the users `alice` and `guest` are one account, `alice`, on `fixture-darwin`"
+        ];
       };
     };
 }

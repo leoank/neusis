@@ -96,8 +96,18 @@
       };
 
       test-darwin-closed-account-uses-false-shell = {
-        expr = toString darwin.users.users.carol.shell;
-        expected = "/usr/bin/false";
+        expr = {
+          shell = toString darwin.users.users.carol.shell;
+          keys = darwin.users.users.carol.openssh.authorizedKeys.keyFiles;
+          inherit (darwin) warnings;
+        };
+        expected = {
+          shell = "/usr/bin/false";
+          keys = [ ];
+          warnings = [
+            "neusis: `fixture-darwin` is a Mac, where only the ssh keys of an account without `login` are taken away: carol. Disable the account in System Settings"
+          ];
+        };
       };
 
       # ---- the first password (that one is needed: access.test.nix)

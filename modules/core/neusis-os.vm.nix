@@ -44,6 +44,23 @@
                     shadow = fixture.succeed(f"getent shadow {user}").split(":")[1]
                     assert shadow == secret, f"{user}'s shadow entry is not the seeded hash"
 
+            with subtest("an account without login lets nobody in, not even one that existed before"):
+                fixture.succeed("ssh-keygen -q -t ed25519 -N ''' -f /root/key")
+                for user in ["bob", "carol"]:
+                    fixture.succeed(
+                        f"install -d -m700 -o {user} -g users /home/{user}/.ssh",
+                        f"install -m600 -o {user} -g users /root/key.pub /home/{user}/.ssh/authorized_keys",
+                    )
+                # as it would be if she could log in until now: open, with a password and a shell
+                fixture.succeed("chage -E -1 carol", "echo carol:secret | chpasswd", "usermod -s /run/current-system/sw/bin/bash carol")
+                # -n: the driver's shell has no stdin to give; -N asks for no shell, so nologin
+                # would not stop it, and a tunnel that opens stays open until `timeout` (124)
+                tunnel = "timeout 5 ssh -n -N -i /root/key -o BatchMode=yes -o StrictHostKeyChecking=no"
+                assert fixture.execute(f"{tunnel} carol@localhost")[0] == 124, "carol's tunnel should open before"
+                fixture.succeed("/run/current-system/activate")
+                assert fixture.execute(f"{tunnel} bob@localhost")[0] == 124, "bob's tunnel should open"
+                assert fixture.execute(f"{tunnel} carol@localhost")[0] == 255, "carol should be refused"
+
             with subtest("home-manager activates alice's bundles and nobody else's"):
                 fixture.wait_for_unit("home-manager-alice.service")
                 fixture.succeed("su - alice -c '/home/alice/.nix-profile/bin/hello' | grep -q 'Hello, world'")

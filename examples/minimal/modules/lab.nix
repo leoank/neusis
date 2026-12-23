@@ -56,6 +56,8 @@
           fsType = "ext4";
         };
         boot.loader.systemd-boot.enable = true;
+        # alice logs in with her key and has no password for sudo to ask for
+        security.sudo.wheelNeedsPassword = false;
         system.stateVersion = "26.11";
       };
     };
