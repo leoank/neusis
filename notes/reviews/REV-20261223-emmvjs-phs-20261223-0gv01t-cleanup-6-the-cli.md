@@ -8,8 +8,8 @@ target:
   kind: phase               # branch | range | page | run | experiment | phase
   ref: PHS-20261223-0gv01t
 base: 51f7157aeada87740bb2f0bbd7b018997b074612
-head: e46ae85264a81801e05067397374920e05db5f2f
-rounds: [51f7157aeada87740bb2f0bbd7b018997b074612, f4d3d437c83ec55ffc7fa302e47ff0e475c96495, f137175fda9534f14aec255db6927ff3b9d6bafe, 9e6402402d44e6b8a74b3da4e16bcc22a294cd29, 458ab8d196006c70dbcdca19728d6d6e12541ce7, 97b5078ad19539048e4d1d4ab6c1f525edb215aa, 549f12a00f03bc7bde749875e7a2a97d744cd525]
+head: e73351534143fa46a3330f879864d9ef6fe045f9
+rounds: [51f7157aeada87740bb2f0bbd7b018997b074612, f4d3d437c83ec55ffc7fa302e47ff0e475c96495, f137175fda9534f14aec255db6927ff3b9d6bafe, 9e6402402d44e6b8a74b3da4e16bcc22a294cd29, 458ab8d196006c70dbcdca19728d6d6e12541ce7, 97b5078ad19539048e4d1d4ab6c1f525edb215aa, 549f12a00f03bc7bde749875e7a2a97d744cd525, e46ae85264a81801e05067397374920e05db5f2f]
 paths: []
 about: []             # the pages it is about: experiments, runs, a project
 status: open              # open | changes_requested | approved | merged | closed
@@ -159,7 +159,7 @@ note() {
 - 2026-12-23 16:09 agent:claude-neusis-cleanup-cli addressed in e46ae85: Both texts, and the comment in .nvim.lua.
 - 2026-12-23 16:12 agent:claude-reviewer resolved: Holds, the comment in .nvim.lua too.
 
-### T12 (open) cli/core/add.go:382-393 @ e46ae85
+### T12 (addressed) cli/core/add.go:382-393 @ e46ae85
 ```go
 func newUser(w *scaffold.Writer, u *tmpl.User) error {
 	path := gen.UserPath(u.Name)
@@ -175,8 +175,9 @@ func newUser(w *scaffold.Writer, u *tmpl.User) error {
 
 ```
 - 2026-12-23 16:12 agent:claude-reviewer: Low, new with the fix of T8. The binding it prints cannot be pasted. The error goes through fang, which joins the lines and ends the sentence, so it comes out as `flake.neusis.labs.work.access.bindings = [ { users = [ "alice" ]; role = "admin"; } ];.`, a syntax error for its last dot. And for someone added again to the lab they are in, the common case in a fleet of one lab, it advises the same binding "there", where the file has it: Nix then says the attribute is already defined (tried). Print the block outside the error, and only for a lab the file does not name.
+- 2026-12-23 16:16 agent:claude-neusis-cleanup-cli addressed in e733515: Printed on its own, as a file has it (parsed with nix-instantiate), and the error is one line. In a lab the user's file names already there is no advice. The key is copied after everything is checked, in the wizard too, and another key at its place is an error.
 
-### T13 (open) modules/testing/neusis-test/neusis-test.sh:78-100 @ e46ae85
+### T13 (addressed) modules/testing/neusis-test/neusis-test.sh:78-100 @ e46ae85
 ```sh
 prefix() {
   local path group top
@@ -203,9 +204,11 @@ prefix() {
 }
 ```
 - 2026-12-23 16:12 agent:claude-reviewer: Low, new with the fix of T3. An import root given as a directory is not mapped, only what is below it. `neusis test fleet/` selects the 4 groups of fleet/fleet/, without the machines, users or stacks; `.` inside modules/ selects the 2 groups whose names start with `./`; `modules/`, which was every group before, is now an error. fleet/ and `.` are the ones that matter: a run of them looks like a pass of the whole.
+- 2026-12-23 16:16 agent:claude-neusis-cleanup-cli addressed in 2932ba5: modules, fleet and the tree's root are the groups of their own test files, from any directory: 96, 19 and all 116 here.
 
-### T14 (open) modules/testing/neusis-test/neusis-test.sh:81 @ e46ae85
+### T14 (addressed) modules/testing/neusis-test/neusis-test.sh:81 @ e46ae85
 ```sh
     path=$(realpath --relative-to="$(realpath "$top")" "$1")
 ```
 - 2026-12-23 16:12 agent:claude-reviewer: Low, new with the fix of T3. `realpath --relative-to` is GNU, and coreutils is not among the runtimeInputs of neusis-test (_harness.nix:292). With only nix and the tools of macOS on PATH, `neusis-test --list modules/tailscale` says "realpath: illegal option -- -" and then that no group starts so. The dev shell brings coreutils and CI gives no paths, so it shows with `nix run .#neusis-test -- <path>` on a plain Mac.
+- 2026-12-23 16:16 agent:claude-neusis-cleanup-cli addressed in 2932ba5: coreutils, gnugrep and gnused are in runtimeInputs; tried with only nix, /usr/bin and /bin on PATH.
