@@ -179,17 +179,6 @@ in
       registries:
       lib.genAttrs (map pluralOf roleOrder) (key: lib.concatMap (r: r.${key} or [ ]) registries);
 
-    # ---- Per-role user builders ----
-    # Thin aliases over `mkUser` for callers that want a role-named
-    # entry point. Equivalent to `mkUser "admin"` etc.
-    mkAdmin = mkUser "admin";
-    mkRegular = mkUser "regular";
-    mkGuest = mkUser "guest";
-    mkLocked = mkUser "locked";
-
-    # Build all user account modules from a list of registries.
-    mkDynamicUsers = mkUserAccountModules;
-
     # ---- System builders ----
 
     # The NixOS module list a neusis machine is made of: the machine's own

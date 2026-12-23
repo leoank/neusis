@@ -1,5 +1,5 @@
 # Tests for flake.neusis.lib.neusisOS (modules/lib/neusisOS.nix): registry
-# helpers, per-role user builders, the two system builders and
+# helpers, the account each role gets, the two system builders and
 # mkNeusisFlake. The NixOS paths are exercised nowhere else — the live
 # registry has only Darwin hosts.
 { self, inputs, ... }:
@@ -21,38 +21,37 @@
         locked = [ f.bob ];
       };
 
-      passwordSecret = {
-        age.secrets.commonInitialHashedPassword.file = f.machines.fixture.initialHashedPassword;
-      };
-
-      # Role builders on NixOS.
-      nixosUsers = t.evalNixos {
-        modules = [
-          f.nixosLogin
-          passwordSecret
-          (os.mkAdmin f.alice)
-          (os.mkRegular f.bob)
-          (os.mkLocked {
+      # The fixture lab (alice admin, bob regular) with a locked account beside them.
+      labWithLocked = f.lab // {
+        locked = [
+          {
             username = "carol";
             fullName = "Carol Locked";
             shell = "bash";
             sshKeys = [ ];
-          })
+            machineToBundlesMap = { };
+          }
         ];
       };
 
-      # Role builders on Darwin.
-      darwinUsers = t.evalDarwin {
-        modules = [
-          (os.mkAdmin f.alice)
-          (os.mkLocked {
-            username = "carol";
-            fullName = "Carol Locked";
-            shell = "bash";
-            sshKeys = [ ];
-          })
-        ];
-      };
+      # The accounts of each role on NixOS.
+      nixosUsers =
+        (os.mkNeusisOS {
+          machineName = "fixture";
+          userModule = f.machines.fixture.module;
+          userRegistries = [ labWithLocked ];
+          inherit (f.machines.fixture) initialHashedPassword;
+        }).config;
+
+      # The accounts of each role on Darwin.
+      darwinUsers =
+        (os.mkNeusisDarwinOS {
+          machineName = "fixture-darwin";
+          computerName = "Fixture Mac";
+          primaryUser = "alice";
+          userModule = f.machines.fixture-darwin.module;
+          userRegistries = [ labWithLocked ];
+        }).config;
 
       # Full NixOS system through mkNeusisOS with the fixture lab.
       fixtureOS =
@@ -121,12 +120,7 @@
           ];
         };
 
-        test-mk-dynamic-users-one-module-per-user = {
-          expr = builtins.length (os.mkDynamicUsers [ f.lab lockedOnly ]);
-          expected = 3;
-        };
-
-        # ---- per-role builders, NixOS
+        # ---- the account of each role, NixOS
 
         test-nixos-admin-account = {
           expr =
@@ -188,7 +182,7 @@
           expected = [ ];
         };
 
-        # ---- per-role builders, Darwin
+        # ---- the account of each role, Darwin
 
         test-darwin-admin-account-gets-home-dir = {
           expr =

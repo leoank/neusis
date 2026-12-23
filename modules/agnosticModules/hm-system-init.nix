@@ -66,9 +66,8 @@
             listed registries gets a `home-manager.users.<name>` entry
             built from their `machineToBundlesMap.<hostname>` modules.
 
-            Note: System users must still be created separately (e.g. via
-            `mkAdmin`/`mkRegular`) — this module only wires up
-            home-manager.
+            Note: this module only wires up home-manager; the accounts
+            come from the system builders (`lib.neusisOS`).
           '';
         };
         defaultStateVersion = mkOption {

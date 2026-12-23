@@ -85,8 +85,8 @@ let
   # to a `flake.neusis.users.<name>.neusisOS` value carrying
   # `username`, `sshKeys`, `machineToBundlesMap`, …). The earlier
   # `listOf deferredModule` typing here was a bug: `deferredModule`'s
-  # merge wraps each value as `{ imports = [orig]; }`, so `mkAdmin`
-  # saw `adminConfig.username` as missing. `listOf attrs` passes the
+  # merge wraps each value as `{ imports = [orig]; }`, so the account
+  # builder saw `username` as missing. `listOf attrs` passes the
   # values through verbatim.
   userRegistryType = types.submodule {
     options = {
@@ -244,8 +244,8 @@ let
             User registries to install on this machine. Each entry is
             typically a `flake.neusis.registry.users.<lab>` value.
             Threaded into the system builders, which use it both to
-            create system accounts (via `mkDynamicUsers`) and to wire
-            up home-manager (via the `hm-system-init` module).
+            create system accounts and to wire up home-manager (via
+            the `hm-system-init` module).
           '';
         };
       };

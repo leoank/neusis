@@ -8,7 +8,6 @@
     let
       t = self.neusis.lib.tests;
       f = t.fixtures;
-      os = self.neusis.lib.neusisOS;
 
       init = extra: {
         neusis.services.hm-system-init = {
@@ -21,8 +20,7 @@
       darwinModules = extra: [
         inputs.home-manager.darwinModules.home-manager
         self.darwinModules.hm-system-init
-        (os.mkAdmin f.alice)
-        (os.mkRegular f.bob)
+        { users.users = lib.genAttrs [ "alice" "bob" ] (u: { home = "/Users/${u}"; }); }
         { networking.hostName = "fixture-darwin"; }
         (init extra)
       ];
@@ -30,10 +28,8 @@
       nixosModules = extra: [
         inputs.home-manager.nixosModules.home-manager
         self.nixosModules.hm-system-init
-        f.nixosLogin
-        { age.secrets.commonInitialHashedPassword.file = f.machines.fixture.initialHashedPassword; }
-        (os.mkAdmin f.alice)
-        (os.mkRegular f.bob)
+        f.nixosBase
+        { users.users = lib.genAttrs [ "alice" "bob" ] (_: { isNormalUser = true; }); }
         { networking.hostName = "fixture"; }
         (init extra)
       ];

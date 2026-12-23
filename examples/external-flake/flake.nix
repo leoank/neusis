@@ -61,10 +61,6 @@
       };
     in
     {
-      # Smoke test for the neusis lib import path. Verify with:
-      #   nix eval .#hello
-      hello = neusis.neusis.lib.utils.helloWorld "alice";
-
       nixosConfigurations.myhost = mkNeusisOS {
         machineName = "myhost";
 

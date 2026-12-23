@@ -14,13 +14,11 @@
 
     # Library implementation only. Must include the options module —
     # without it `flake.neusis` has no declared type, and writing
-    # `flake.neusis.lib.neusisOS` from one file and
-    # `flake.neusis.lib.utils` from another fails to merge.
+    # under it from two files fails to merge.
     lib = {
       imports = [
         ./lib/neusis-options.nix
         ./lib/neusisOS.nix
-        ./lib/utils.nix
       ];
     };
 
@@ -45,7 +43,7 @@
     };
 
     # Full neusis integration: option declarations, the bundled
-    # `neusisOS` lib (mkNeusisOS, mkAdmin, mergeUserConfigs, …), and the
+    # `neusisOS` lib (mkNeusisOS, mergeUserConfigs, …), and the
     # agnostic integration modules the builders reach for via
     # `self.{nixos,darwin}Modules.*` (hm-system-init, secrets). This is
     # the usual import for downstream flake-parts consumers.
@@ -57,7 +55,6 @@
       imports = [
         ./lib/neusis-options.nix
         ./lib/neusisOS.nix
-        ./lib/utils.nix
         ./agnosticModules/hm-system-init.nix
         ./agnosticModules/secrets.nix
         ./agnosticModules/re-export-all.nix

@@ -78,7 +78,6 @@
             lib = [
               "cloud"
               "neusisOS"
-              "utils"
             ];
             builders = true;
             agnostic = [
