@@ -31,8 +31,8 @@
       };
     in
     {
-      checks.access-cedar =
-        pkgs.runCommand "access-cedar"
+      checks.run-access-cedar =
+        pkgs.runCommand "run-access-cedar"
           {
             nativeBuildInputs = [
               pkgs.cedar

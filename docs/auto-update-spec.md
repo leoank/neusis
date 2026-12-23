@@ -191,7 +191,7 @@ recorded as a git note on `refs/notes/neusis-deploy` (`<group>
 <epoch>`), which is where soak times come from: a group with `after`
 moves to the newest commit its `after` group reached at least
 `soakHours` ago. Keeping the clock in git makes the rules testable
-offline (`checks.<sys>.neusis-promote-cases`). A group in `DEPLOY_HOLD`
+offline (`checks.<sys>.run-neusis-promote`). A group in `DEPLOY_HOLD`
 is reported as paused and doesn't alert.
 
 ## 5. Commit signing (humans and CI)
@@ -268,7 +268,7 @@ re-runs quickly, because the Linux closures substitute from attic.
 |---|---|---|
 | T0 | ubuntu | `nix run .#neusis-test` (both sets) |
 | T1 | ubuntu + macOS | instantiate every system's checks |
-| T2 | ubuntu | `pkg-*`, `check-flake-file`, `tofu-validate-*` |
+| T2 | ubuntu | `pkg-*`, `check-flake-file`, `stack-*` |
 | T3 | ubuntu (KVM) | `vm-*`, now a gate on every candidate |
 | **system/ghost001** | `ubuntu-24.04-arm` (native aarch64, free for public repos) | `nixos-ghost001`, `home-ank@ghost001`; in phase 2, then `attic push` |
 | **system/rogue** | `macos-latest` (experiment, §7.2) | `darwin-rogue`, `home-ank@rogue` |

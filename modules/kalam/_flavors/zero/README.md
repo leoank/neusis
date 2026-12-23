@@ -25,6 +25,6 @@ Files:
   settings (surround on `gs…`), and the pickers and grep use mini.pick.
 
 Tests: `modules/kalam/kalam-zero.test.nix`. The headless checks
-(`checks.<system>.kalam-zero-headless{,-no-rg}`) install `init.lua` under
+(`checks.<system>.run-kalam-zero-headless{,-no-rg}`) install `init.lua` under
 `NVIM_APPNAME=kalam` and run every fallback; on x86_64-linux the same test runs on the
 official 0.8–0.11 release builds.

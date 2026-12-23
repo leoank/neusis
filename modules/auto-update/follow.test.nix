@@ -10,8 +10,8 @@
       #   testing not on top of canary                   → canary's head
       #   a head nobody trusted signed                   → nothing, and not tried again
       #   a failed switch                                → nothing for an hour
-      checks.home-follow-cases =
-        pkgs.runCommand "home-follow-cases"
+      checks.run-neusis-follow =
+        pkgs.runCommand "run-neusis-follow"
           {
             nativeBuildInputs = [
               (pkgs.callPackage ./_follow { })

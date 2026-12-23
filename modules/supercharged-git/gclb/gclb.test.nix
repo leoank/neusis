@@ -11,8 +11,8 @@
       ...
     }:
     {
-      checks.gclb-cases =
-        pkgs.runCommand "gclb-cases"
+      checks.run-gclb =
+        pkgs.runCommand "run-gclb"
           {
             nativeBuildInputs = [
               config.packages.gclb

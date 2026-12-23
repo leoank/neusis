@@ -55,7 +55,7 @@
           ssh = lib.any (
             r: r.protocol == "6" && r.tcp_options.min == 22
           ) tf.resource.oci_core_security_list.anklab.ingress_security_rules;
-          check = self.checks.${system} ? tofu-validate-oci-anklab;
+          check = self.checks.${system} ? stack-oci-anklab;
         };
         expected = {
           ssh = true;

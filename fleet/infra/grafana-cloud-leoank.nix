@@ -17,7 +17,7 @@
   perSystem =
     { config, pkgs, ... }:
     {
-      checks.tofu-validate-grafana-cloud-leoank = self.neusis.lib.cloud.mkValidateCheck {
+      checks.stack-grafana-cloud-leoank = self.neusis.lib.cloud.mkValidateCheck {
         inherit pkgs;
         name = "grafana-cloud-leoank";
         modules = config.terranix.terranixConfigurations.grafana-cloud-leoank.modules;

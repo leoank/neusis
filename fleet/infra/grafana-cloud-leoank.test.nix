@@ -30,7 +30,7 @@
           preventDestroy = s.lifecycle.prevent_destroy;
           providers = map (p: p.alias) tf.provider.grafana;
           encrypted = tf.terraform.encryption.state.enforced;
-          check = self.checks.${system} ? tofu-validate-grafana-cloud-leoank;
+          check = self.checks.${system} ? stack-grafana-cloud-leoank;
         };
         expected = {
           workdir = "infra/grafana-cloud-leoank";

@@ -93,7 +93,7 @@
           p.grafana_grafana
         ]);
       in
-      pkgs.runCommand "tofu-validate-${name}" { nativeBuildInputs = [ tofu ]; } ''
+      pkgs.runCommand "stack-${name}" { nativeBuildInputs = [ tofu ]; } ''
         export HOME=$TMPDIR
         mkdir work && cd work
         ln -s ${config} config.tf.json

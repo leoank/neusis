@@ -26,7 +26,7 @@
             && lib.hasSuffix "-aarch64-linux.qcow2" tf.resource.oci_objectstorage_object.oci-base-aarch64.source;
           shapes = lib.mapAttrsToList (_: s: s.shape_name) tf.resource.oci_core_shape_management;
           encrypted = tf.terraform.encryption.state.enforced;
-          check = self.checks.${system} ? tofu-validate-oci-images;
+          check = self.checks.${system} ? stack-oci-images;
         };
         expected = {
           workdir = "infra/oci-images";

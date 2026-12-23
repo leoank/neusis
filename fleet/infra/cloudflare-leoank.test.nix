@@ -46,7 +46,7 @@
             secret = tf.variable.ghost001_public_ip.sensitive;
           };
           encrypted = tf.terraform.encryption.state.enforced;
-          check = self.checks.${system} ? tofu-validate-cloudflare-leoank;
+          check = self.checks.${system} ? stack-cloudflare-leoank;
         };
         expected = {
           workdir = "infra/cloudflare-leoank";

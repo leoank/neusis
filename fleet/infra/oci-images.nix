@@ -30,7 +30,7 @@
         }
       ];
 
-      checks.tofu-validate-oci-images = self.neusis.lib.cloud.mkValidateCheck {
+      checks.stack-oci-images = self.neusis.lib.cloud.mkValidateCheck {
         inherit pkgs;
         name = "oci-images";
         modules = config.terranix.terranixConfigurations.oci-images.modules;

@@ -12,8 +12,8 @@
       ...
     }:
     {
-      checks.fleet-diff-cases =
-        pkgs.runCommand "fleet-diff-cases"
+      checks.run-fleet-diff =
+        pkgs.runCommand "run-fleet-diff"
           {
             nativeBuildInputs = [
               config.packages.fleet-diff

@@ -23,8 +23,8 @@
   perSystem =
     { pkgs, config, ... }:
     {
-      checks.neusis-promote-cases =
-        pkgs.runCommand "neusis-promote-cases"
+      checks.run-neusis-promote =
+        pkgs.runCommand "run-neusis-promote"
           {
             nativeBuildInputs = [
               config.packages.neusis-promote

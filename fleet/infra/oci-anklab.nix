@@ -17,7 +17,7 @@
       ...
     }:
     {
-      checks.tofu-validate-oci-anklab = self.neusis.lib.cloud.mkValidateCheck {
+      checks.stack-oci-anklab = self.neusis.lib.cloud.mkValidateCheck {
         inherit pkgs;
         name = "oci-anklab";
         modules = config.terranix.terranixConfigurations.oci-anklab.modules;
@@ -70,7 +70,9 @@
             reservedIp = true;
             # Root on first boot (via instance metadata) — ank's keys from
             # flake.neusis.users.
-            sshAuthorizedKeys = map (f: lib.removeSuffix "\n" (builtins.readFile f)) self.neusis.users.ank.sshKeys;
+            sshAuthorizedKeys = map (
+              f: lib.removeSuffix "\n" (builtins.readFile f)
+            ) self.neusis.users.ank.sshKeys;
           };
         }
       ];

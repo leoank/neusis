@@ -87,7 +87,7 @@ section 7. T4 is the only rung that touches something outside Nix (the
 OCI tenancy and a live host); it is read-only by construction (`plan`,
 `systemctl --failed`, …) and needs the operator's `tf.env`, so it is run
 by hand after an infra or host change, never by CI. The offline half of
-the cloud code sits lower: `checks.<sys>.tofu-validate-<stack>` (T2,
+the cloud code sits lower: `checks.<sys>.stack-<stack>` (T2,
 `tofu validate` with Nix-provided plugins) and the terranix-module and
 machine unit tests (T0).
 
@@ -188,10 +188,10 @@ bools and lists (`pkgNames`, `config.home.file."x".text`,
 | `machines/*` | T0 invariants + T2 build | hostName / computerName / primaryUser; `home.stateVersion == "25.11"` and `system.stateVersion == 5` (encodes the "do not bump" policy); every registry user has an HM entry; `checks.aarch64-darwin.darwin-<host>` and `home-<user>@<host>` auto-generated from the registry |
 | fixture NixOS machine | T0 | the only place `mkNeusisOS` runs end to end: users, groups, HM wiring, password guard |
 | `packages/*` | T2 | `checks.<sys>.pkg-<name>` for kalam, kalam-full, gclb, neusis (`buildGoModule` runs `go test` in its check phase, so the CLI is covered by its build) |
-| `packages/neusis-promote` | T2 | `checks.<sys>.neusis-promote-cases`: the promotion rules against a local bare origin in the sandbox — gated candidate, red gates, unsigned and untrusted heads, fast-forward, soak, `DEPLOY_HOLD`, a commit that would unenroll a member |
-| `packages/fleet-diff` | T2 | `checks.<sys>.fleet-diff-cases`: the comparison on a made-up fleet of bare derivations — a docs-only change, a moved module, a real change, a root in one tree only, `--expect`, `--allow-reorder`, `WORKTREE` with a file git does not know and with a submodule |
-| `packages/neusis-switch-check` | T2 | `checks.<linux>.neusis-switch-check-cases`: the pre-switch check against a stub of GitHub's compare API — contained, behind, ahead, the testing branch, dirty and unknown revisions, GitHub down, `force-switch` |
-| `packages/kalam` (kalam-zero) | T0 + T2 | `pkg-kalam-zero.*`: the flavour's overrides of base and its one plugin; `checks.<sys>.kalam-zero-headless{,-no-rg}` install `kalam-zero-init`'s `init.lua` as a user would and run every fallback headless, with and without ripgrep; on x86_64-linux `kalam-zero-headless-nvim-0_{8,9,10,11}` repeat it on the official Neovim release builds (ADR-0016) |
+| `packages/neusis-promote` | T2 | `checks.<sys>.run-neusis-promote`: the promotion rules against a local bare origin in the sandbox — gated candidate, red gates, unsigned and untrusted heads, fast-forward, soak, `DEPLOY_HOLD`, a commit that would unenroll a member |
+| `packages/fleet-diff` | T2 | `checks.<sys>.run-fleet-diff`: the comparison on a made-up fleet of bare derivations — a docs-only change, a moved module, a real change, a root in one tree only, `--expect`, `--allow-reorder`, `WORKTREE` with a file git does not know and with a submodule |
+| `packages/neusis-switch-check` | T2 | `checks.<linux>.run-neusis-switch-check`: the pre-switch check against a stub of GitHub's compare API — contained, behind, ahead, the testing branch, dirty and unknown revisions, GitHub down, `force-switch` |
+| `packages/kalam` (kalam-zero) | T0 + T2 | `pkg-kalam-zero.*`: the flavour's overrides of base and its one plugin; `checks.<sys>.run-kalam-zero-headless{,-no-rg}` install `kalam-zero-init`'s `init.lua` as a user would and run every fallback headless, with and without ripgrep; on x86_64-linux `run-kalam-zero-headless-nvim-0_{8,9,10,11}` repeat it on the official Neovim release builds (ADR-0016) |
 | `flakeModules.*` | T0 consumer smoke | a nested `mkFlake` importing `self.flakeModules.default` the way `examples/flake-parts-consumer` does; asserts `flake.neusis.lib.neusisOS.mkNeusisFlake` exists and a one-machine registry produces `nixosConfigurations.fixture` |
 
 ### 3.6 Conventions
@@ -409,7 +409,7 @@ Two consequences, both only visible on a store that has never built it
   `nix flake check --no-build` fails on `nixos-ghost001` with "path …-ank
   is not valid" (agenix-rekey's home rekeyed dir, a Linux IFD it won't
   build), while `nix eval .#checks.aarch64-linux.nixos-ghost001.drvPath`
-  — and the `home-ank@ghost001` / `tofu-validate-*` checks — instantiate
+  — and the `home-ank@ghost001` / `stack-*` checks — instantiate
   fine through the Linux builders. Use `nix eval` for the Linux hosts.
 - `builtins.readFile` of a derivation output inside a test is also IFD;
   prefer attributes that carry the content (`writeText`'s `.text`).

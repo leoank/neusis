@@ -16,7 +16,7 @@
   perSystem =
     { config, pkgs, ... }:
     {
-      checks.tofu-validate-cloudflare-leoank = self.neusis.lib.cloud.mkValidateCheck {
+      checks.stack-cloudflare-leoank = self.neusis.lib.cloud.mkValidateCheck {
         inherit pkgs;
         name = "cloudflare-leoank";
         modules = config.terranix.terranixConfigurations.cloudflare-leoank.modules;

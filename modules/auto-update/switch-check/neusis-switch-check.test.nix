@@ -21,8 +21,8 @@
     }:
     {
       checks = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-        neusis-switch-check-cases =
-          pkgs.runCommand "neusis-switch-check-cases"
+        run-neusis-switch-check =
+          pkgs.runCommand "run-neusis-switch-check"
             {
               nativeBuildInputs = [
                 config.packages.neusis-switch-check

@@ -1,13 +1,13 @@
 # Tests for kalam-zero (_flavors/zero, ADR-0016).
 #
 # T0: the flavour's config differs from base where it must.
-# Checks (T1 evaluates, T2 builds): `kalam-zero-headless` and
-# `kalam-zero-headless-no-rg` install `kalam-zero-init`'s init.lua the way
+# Checks (T1 evaluates, T2 builds): `run-kalam-zero-headless` and
+# `run-kalam-zero-headless-no-rg` install `kalam-zero-init`'s init.lua the way
 # a user would (NVIM_APPNAME=kalam) and run `_kalam-zero/headless.lua`
 # against it in a scratch git repo: startup is silent, every shortcut is
 # mapped, oil (inlined) works, and each fallback runs. The second variant
 # has no ripgrep on PATH, so grep and :find use their fallbacks. On
-# x86_64-linux, `kalam-zero-headless-nvim-0_{8,9,10,11}` run the same test
+# x86_64-linux, `run-kalam-zero-headless-nvim-0_{8,9,10,11}` run the same test
 # on the official release builds (`_kalam-zero/neovim-releases.nix`), the
 # versions nixpkgs doesn't carry.
 { self, ... }:
@@ -147,9 +147,9 @@
     in
     {
       checks = {
-        kalam-zero-headless = headless { name = "kalam-zero-headless"; };
-        kalam-zero-headless-no-rg = headless {
-          name = "kalam-zero-headless-no-rg";
+        run-kalam-zero-headless = headless { name = "run-kalam-zero-headless"; };
+        run-kalam-zero-headless-no-rg = headless {
+          name = "run-kalam-zero-headless-no-rg";
           withRg = false;
         };
       }
@@ -158,7 +158,7 @@
       # against the release's sha256 (REV-20261103-hv2prm T7). Needs an
       # x86_64-linux builder (a Mac uses /etc/nix/machines).
       // lib.optionalAttrs (system != "x86_64-linux") {
-        kalam-zero-init-matches-x86_64-linux = pkgs.runCommand "kalam-zero-init-matches-x86_64-linux" { } ''
+        run-kalam-zero-init-matches = pkgs.runCommand "run-kalam-zero-init-matches" { } ''
           if ! cmp ${init}/init.lua ${self.packages.x86_64-linux.kalam-zero-init}/init.lua; then
             diff ${init}/init.lua ${self.packages.x86_64-linux.kalam-zero-init}/init.lua | head -20 >&2
             exit 1
@@ -170,7 +170,7 @@
         lib.mapAttrs' (
           v: nvim:
           let
-            name = "kalam-zero-headless-nvim-${lib.replaceStrings [ "." ] [ "_" ] v}";
+            name = "run-kalam-zero-headless-nvim-${lib.replaceStrings [ "." ] [ "_" ] v}";
           in
           lib.nameValuePair name (headless {
             inherit name nvim;

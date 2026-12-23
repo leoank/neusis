@@ -371,7 +371,7 @@
     { lib, pkgs, ... }:
     {
       checks = lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
-        auto-update-hook-darwin =
+        run-auto-update-hook =
           let
             cfg = self.neusis.lib.tests.eval.darwin {
               modules = [
@@ -390,7 +390,7 @@
               ];
             };
           in
-          pkgs.runCommand "auto-update-hook-darwin" { } ''
+          pkgs.runCommand "run-auto-update-hook" { } ''
             test -x ${cfg.services.comin.postDeploymentCommand}
             touch $out
           '';
