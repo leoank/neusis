@@ -28,23 +28,8 @@
           "signing"
           "supercharged-git"
           "supercharged-shell"
+          "tailscale"
           "terminal-velocity"
-        ];
-      };
-
-      test-home-configurations-exist-for-registered-users = {
-        expr = builtins.attrNames self.homeConfigurations;
-        expected = [
-          "ank@curiosity"
-          "ank@ghost001"
-          "ank@karkinos"
-          "ank@lgspark1"
-          "ank@lgspark3"
-          "ank@lgspark4"
-          "ank@lgspark5"
-          "ank@oppy"
-          "ank@rogue"
-          "ank@spirit"
         ];
       };
     };

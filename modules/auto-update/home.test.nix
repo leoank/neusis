@@ -1,6 +1,6 @@
 # Tests for flake.homeModules.auto-update (ADR-0031): a standalone home that follows a deploy
 # branch like comin, from a systemd user timer; and neusis-follow (_follow/),
-# the step it shares with the spark homes' tick, run against a local repository with signed and
+# the step it shares with a proot home's tick, run against a local repository with signed and
 # unsigned commits.
 { self, ... }:
 {
@@ -32,7 +32,7 @@
           configName = "alice@box1";
           branch = "deploy/canary";
           testingBranch = "testing-box1";
-          url = "https://github.com/leoank/neusis.git";
+          url = "https://github.com/example/fleet.git";
           inherit signers;
         };
       };
@@ -52,11 +52,11 @@
           nixOnPath = lib.any (lib.hasInfix "/run/current-system/sw/bin") unit.Service.Environment;
           every = timer.Timer.OnUnitInactiveSec;
           wanted = timer.Install.WantedBy;
-          picks = has ''pick "$state" https://github.com/leoank/neusis.git deploy/canary testing-box1 /nix/store/'';
+          picks = has ''pick "$state" https://github.com/example/fleet.git deploy/canary testing-box1 /nix/store/'';
           signersFile = has (
             builtins.unsafeDiscardStringContext "${pkgs.writeText "neusis-allowed-signers" "alice@example.org ssh-ed25519 AAAA\n"}"
           );
-          builds = has ''github:leoank/neusis"/$rev#homeConfigurations.\"alice@box1\".activationPackage"'';
+          builds = has ''github:example/fleet"/$rev#homeConfigurations.\"alice@box1\".activationPackage"'';
           activates = has ''"$g/activate"'';
           records = has ''done "$state" "$rev" ok'' && has ''done "$state" "$rev" failed'';
           state = lib.hasSuffix "/.local/state/neusis/home-update" on.neusis.auto-update.stateDir;
@@ -97,6 +97,19 @@
           type = "ThrownError";
           msg = "neusis.auto-update: needs at least one signer";
         };
+      };
+
+      # comin-watch, for homes on machines comin updates, whether or not the home updates itself
+      test-watch-installs-comin-watch = {
+        expr =
+          t.hasPkg "comin-watch"
+            (t.eval.home {
+              modules = [
+                self.homeModules.auto-update
+                { neusis.auto-update.watch.enable = true; }
+              ];
+            }).home.packages;
+        expected = true;
       };
     };
 }
