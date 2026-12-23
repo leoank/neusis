@@ -70,7 +70,8 @@ secret is at `config.age.secrets.my-token.path`.
 ## Initial passwords on NixOS
 
 On NixOS, everyone who may `login` on a machine needs `sshKeys` or a
-password. For a password, give the lab the agenix source of a password hash
+password, and an administrator needs a password unless
+`security.sudo.wheelNeedsPassword` is off. For a password, give the lab the agenix source of a password hash
 (`mkpasswd -m sha-512`), which each account that can log in then starts with:
 
 ```nix

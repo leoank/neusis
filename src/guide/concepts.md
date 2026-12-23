@@ -110,9 +110,14 @@ machine, such as its Linux groups, is in
 [`neusis.access.permissions`](../reference/system-modules/accounts.md). On
 nix-darwin no groups are managed.
 
-Every machine needs someone who may `sudo` on it. On NixOS, everyone who may
-`login` needs a way in: `sshKeys`, or the lab's
-[initial password](secrets.md#initial-passwords-on-nixos).
+Every machine needs someone who may both `login` and `sudo` on it. On NixOS,
+everyone who may `login` needs a way in: `sshKeys`, or the lab's
+[initial password](secrets.md#initial-passwords-on-nixos). Where `sudo` asks
+for a password, as it does by default, an administrator needs one.
+
+Taking `login` away closes the account: its keys go and, on NixOS, it
+expires. NixOS never clears an expiry, so after giving `login` back run
+`chage -E -1 <user>` on the machine once. On a Mac only the keys go.
 
 ## From data to configurations
 
