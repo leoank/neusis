@@ -18,6 +18,12 @@
       script = live.boot.initrd.systemd.contents."/etc/curiosity-host-key.sh".text;
     in
     {
+      # The image is in legacyPackages, out of every check: its whole system must at least evaluate.
+      test-the-live-disk-evaluates = {
+        expr = lib.hasSuffix ".drv" live.system.build.toplevel.drvPath;
+        expected = true;
+      };
+
       # the backup to the lab: work directories only (the lab keeps personal data off its
       # storage), skipped rather than failed off the lab's networks, stamped only on success,
       # and off on the live disk.

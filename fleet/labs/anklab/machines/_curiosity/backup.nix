@@ -94,6 +94,9 @@ in
     StateDirectory = "neusis-backup";
   };
 
+  # The alert's credentials, also on the live disk, where auto-update is off and declares none.
+  age.secrets.autoUpdateNotify.rekeyFile = config.neusis.lab.notify.environmentFile;
+
   systemd.services.backup-lab-stale = {
     description = "Alert when curiosity has had no successful backup for ${toString staleDays} days";
     startAt = "*-*-* 12:45";

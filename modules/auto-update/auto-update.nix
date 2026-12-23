@@ -289,7 +289,14 @@
           environmentFile = lib.mkOption {
             type = lib.types.nullOr lib.types.str;
             default = fromLab (
-              l: if l.notify.environmentFile == null then null else config.age.secrets.autoUpdateNotify.path
+              l:
+              if l.notify.environmentFile == null then
+                null
+              else
+                (config.age.secrets.autoUpdateNotify or (throw ''
+                  neusis.auto-update.notify.environmentFile: the lab's credentials are only on a machine
+                  with `neusis.auto-update` on; to alert without it, declare `age.secrets.autoUpdateNotify`'')
+                ).path
             ) null;
             defaultText = lib.literalMD "the lab's `notify.environmentFile`, decrypted";
             example = "/run/agenix/autoUpdateNotify";
