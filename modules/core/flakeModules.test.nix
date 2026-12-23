@@ -16,7 +16,18 @@
           homes.box = [ f.aliceBundle ];
         };
         labs.lab = {
-          users.admins = [ "alice" ];
+          access = {
+            roles.admin = [
+              "login"
+              "sudo"
+            ];
+            bindings = [
+              {
+                users = [ "alice" ];
+                role = "admin";
+              }
+            ];
+          };
           inherit (f.lab) secrets homeStateVersion;
           machines.box = {
             inherit (f) hostPubkey;
@@ -52,6 +63,7 @@
           };
           expected = {
             lib = [
+              "access"
               "autoUpdate"
               "build"
               "labs"

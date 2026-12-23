@@ -55,18 +55,24 @@
           };
         };
 
-        test-users = {
+        # ank administers every machine whose system is his, and has his account on the others
+        test-access = {
           expr = {
-            admins = lib.mapAttrs (_: l: l.users.admins) self.neusis.labs;
-            declared = builtins.attrNames self.neusis.users;
+            matrix = lib.unique (lib.attrValues self.neusis.lib.access.matrix);
+            users = builtins.attrNames self.neusis.users;
           };
           expected = {
-            admins = {
-              anklab = [ "ank" ];
-              cslab = [ "ank" ];
-              lmb = [ "ank" ];
-            };
-            declared = [ "ank" ];
+            matrix = [
+              {
+                ank = [
+                  "login"
+                  "sudo"
+                  "input"
+                  "network"
+                ];
+              }
+            ];
+            users = [ "ank" ];
           };
         };
 

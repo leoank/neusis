@@ -91,12 +91,35 @@ rec {
     pubkey = hostPubkey;
   };
 
-  # alice is admin, bob a regular user, carol's account is locked.
+  # alice is admin, bob a regular user, carol's account is closed.
   lab = {
-    users = {
-      admins = [ "alice" ];
-      regulars = [ "bob" ];
-      locked = [ "carol" ];
+    access = {
+      roles = {
+        admin = [
+          "login"
+          "sudo"
+        ];
+        regular = [ "login" ];
+      };
+      bindings = [
+        {
+          users = [ "alice" ];
+          role = "admin";
+        }
+        {
+          users = [
+            "bob"
+            "carol"
+          ];
+          role = "regular";
+        }
+      ];
+      forbids = [
+        {
+          users = [ "carol" ];
+          permission = "login";
+        }
+      ];
     };
     secrets = {
       masterIdentities = [ master ];
@@ -126,6 +149,114 @@ rec {
   fleet = evalFleet {
     inherit users;
     labs.lab = lab;
+  };
+
+  # Two labs whose access uses everything the model has: a union of two bindings, a user on one
+  # machine and not another, a forbid on a lab and one that takes all a user had.
+  accessFleet = evalFleet {
+    inherit users;
+    labs =
+      let
+        machine = module: {
+          inherit hostPubkey;
+          module = {
+            imports = [
+              nixosBase
+              module
+            ];
+            services.openssh.enable = true;
+            programs.zsh.enable = true;
+            # what a capability would declare
+            neusis.access.permissions.containers = {
+              description = "run containers";
+              groups = [
+                "podman"
+                "docker"
+              ];
+            };
+          };
+        };
+      in
+      {
+        one = {
+          inherit (lab) secrets homeStateVersion;
+          access = {
+            roles = {
+              admin = [
+                "login"
+                "sudo"
+                "containers"
+              ];
+              member = [
+                "login"
+                "containers"
+              ];
+              guest = [ "login" ];
+            };
+            bindings = [
+              {
+                users = [ "alice" ];
+                role = "admin";
+                machines = "*";
+              }
+              {
+                users = [ "bob" ];
+                role = "guest";
+                machines = "*";
+              }
+              {
+                users = [ "bob" ];
+                role = "member";
+                machines = [ "box" ];
+              }
+              {
+                users = [ "carol" ];
+                role = "member";
+                machines = "*";
+              }
+            ];
+            forbids = [
+              {
+                users = [ "carol" ];
+                permission = "login";
+                machines = "*";
+              }
+            ];
+          };
+          machines.box = machine { users.groups.podman = { }; };
+          machines.srv = machine { };
+        };
+        two = {
+          inherit (lab) secrets homeStateVersion;
+          access = {
+            roles = {
+              admin = [
+                "login"
+                "sudo"
+              ];
+              guest = [ "login" ];
+            };
+            bindings = [
+              {
+                users = [ "bob" ];
+                role = "admin";
+              }
+              {
+                users = [ "carol" ];
+                role = "guest";
+              }
+            ];
+            forbids = [
+              {
+                users = [ "carol" ];
+                permission = "login";
+                machines = [ "lone" ];
+              }
+            ];
+          };
+          machines.lone = machine { };
+        };
+      };
   };
 
   # The fixture machine as a VM test node: the test framework gives it a disk and a platform,

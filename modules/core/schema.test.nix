@@ -154,7 +154,7 @@
           };
         };
 
-        # A lab can be written from many files: its machines, its users, its secrets.
+        # A lab can be written from many files: its machines, its access, its secrets.
         test-a-lab-merges-across-files = {
           expr =
             let
@@ -162,12 +162,12 @@
                 (evalOptions [
                   { flake.neusis.labs.lab.machines.a.hostPubkey = f.hostPubkey; }
                   { flake.neusis.labs.lab.machines.b.hostPubkey = f.hostPubkey; }
-                  { flake.neusis.labs.lab.users.admins = [ "alice" ]; }
+                  { flake.neusis.labs.lab.access.roles.admin = [ "sudo" ]; }
                 ]).neusis.labs.lab;
             in
             {
               machines = builtins.attrNames l.machines;
-              inherit (l.users) admins locked;
+              inherit (l.access) roles bindings;
               inherit (l) secrets;
             };
           expected = {
@@ -175,8 +175,8 @@
               "a"
               "b"
             ];
-            admins = [ "alice" ];
-            locked = [ ];
+            roles.admin = [ "sudo" ];
+            bindings = [ ];
             secrets = null;
           };
         };

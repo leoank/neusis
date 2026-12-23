@@ -19,7 +19,7 @@ let
       options.neusis.lab = lib.mkOption {
         type = lib.types.nullOr lib.types.raw;
         default = null;
-        description = "The machine's lab, with `name` and its `builders`. Set by the builders.";
+        description = "The machine's lab, with `name`, its `builders` and the machine's `accounts`. Set by the builders.";
       };
     };
 in

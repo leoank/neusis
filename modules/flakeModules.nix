@@ -12,6 +12,7 @@
       ./lib/neusis-options.nix
       ./lib/auto-update.nix
       (import ./core/_labs.nix { neusis = self; })
+      (import ./core/_access.nix { neusis = self; })
       (import ./core/_modules.nix { neusis = self; })
       (import ./core/_build.nix { neusis = self; })
     ];

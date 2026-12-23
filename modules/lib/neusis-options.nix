@@ -283,6 +283,17 @@ let
     };
   };
 
+  # Both kinds of statement in a lab's `access` name users and machines.
+  usersOption = mkOption {
+    type = types.listOf types.str;
+    description = "Users, by their name in `flake.neusis.users`.";
+  };
+  machinesOption = mkOption {
+    type = types.either (types.enum [ "*" ]) (types.listOf types.str);
+    default = "*";
+    description = "Machines of the lab, by name, or `\"*\"` for all of them.";
+  };
+
   labType = types.submodule {
     options = {
       repo.url = mkOption {
@@ -292,15 +303,52 @@ let
         description = "The repository this lab's machines and homes update themselves from.";
       };
 
-      # Who has an account on the lab's machines, by user name and role.
-      users = lib.genAttrs [ "admins" "regulars" "guests" "locked" ] (
-        role:
-        mkOption {
-          type = types.listOf types.str;
+      access = {
+        roles = mkOption {
+          type = types.attrsOf (types.listOf types.str);
+          default = { };
+          example = {
+            admin = [
+              "login"
+              "sudo"
+            ];
+            guest = [ "login" ];
+          };
+          description = "Roles, each a list of permissions (`neusis.access.permissions` on a machine).";
+        };
+        bindings = mkOption {
+          type = types.listOf (
+            types.submodule {
+              options = {
+                users = usersOption;
+                role = mkOption {
+                  type = types.str;
+                  description = "The role they have there.";
+                };
+                machines = machinesOption;
+              };
+            }
+          );
           default = [ ];
-          description = "Users with the role ${role}, by their name in `flake.neusis.users`.";
-        }
-      );
+          description = "Who has which role where. Several bindings for one user add up.";
+        };
+        forbids = mkOption {
+          type = types.listOf (
+            types.submodule {
+              options = {
+                users = usersOption;
+                permission = mkOption {
+                  type = types.str;
+                  description = "What is taken from them.";
+                };
+                machines = machinesOption;
+              };
+            }
+          );
+          default = [ ];
+          description = "Permissions taken away, whatever the bindings say.";
+        };
+      };
 
       secrets = mkOption {
         default = null;

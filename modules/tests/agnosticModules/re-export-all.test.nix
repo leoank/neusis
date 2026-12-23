@@ -12,6 +12,7 @@
         test-system-module-set = {
           expr = system;
           expected = [
+            "accounts"
             "auto-update"
             "builds"
             "cache"

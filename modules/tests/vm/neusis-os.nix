@@ -25,7 +25,7 @@
           testScript = ''
             fixture.wait_for_unit("multi-user.target")
 
-            with subtest("accounts follow the lab's roles"):
+            with subtest("accounts follow the lab's access"):
                 fixture.succeed("getent passwd alice | grep -q '/home/alice:.*/zsh$'")
                 fixture.succeed("getent passwd bob | grep -q '/home/bob:.*/bash$'")
                 assert "wheel" in fixture.succeed("id -nG alice").split(), "alice (admin) should be in wheel"

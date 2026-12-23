@@ -45,28 +45,6 @@ in
           )
         );
 
-    # A lab's users with a role, or with any (`null`), as entries of `flake.neusis.users`.
-    users =
-      lab: role:
-      let
-        by = cfg.labs.${lab}.users;
-        names =
-          if role != null then
-            by.${role}
-          else
-            lib.concatMap (r: by.${r}) [
-              "admins"
-              "regulars"
-              "guests"
-              "locked"
-            ];
-      in
-      map (
-        n:
-        cfg.users.${n}
-          or (throw "neusis: lab `${lab}` gives access to `${n}`, who is not in flake.neusis.users")
-      ) names;
-
     # A lab's deploy groups with the machines that follow each: `machines`, and of those the
     # ones CI leaves out, `notInCi`.
     deployGroups =
@@ -133,9 +111,7 @@ in
           ++ map (o: "`builds.from` names `${o}`, which is no lab") (
             lib.filter (o: !(cfg.labs ? ${o})) l.builds.from
           )
-          ++ map (u: "`users` names `${u}`, who is not in flake.neusis.users") (
-            lib.filter (u: !(cfg.users ? ${u})) (lib.concatLists (lib.attrValues l.users))
-          )
+          ++ self.neusis.lib.access.problems name
           ++ lib.concatLists (
             lib.mapAttrsToList (
               host: m:

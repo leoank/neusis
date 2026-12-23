@@ -16,7 +16,6 @@
       two = t.evalFleet {
         users.alice.fullName = "Alice Fixture";
         labs.one = lab // {
-          users.admins = [ "alice" ];
           builds.from = [
             "two"
             "one"
@@ -172,7 +171,12 @@
         test-problems-name-what-does-not-exist = {
           expr = problemsOf {
             labs.one = lab // {
-              users.admins = [ "nobody" ];
+              access.bindings = [
+                {
+                  users = [ "nobody" ];
+                  role = "admin";
+                }
+              ];
               builds.from = [ "three" ];
               deployGroups.stable.after = "canary";
               machines.a = machine { deployGroup = "nightly"; };
@@ -181,7 +185,8 @@
           expected = [
             "lab `one`: deploy group `stable`: `after` names unknown group `canary`"
             "lab `one`: `builds.from` names `three`, which is no lab"
-            "lab `one`: `users` names `nobody`, who is not in flake.neusis.users"
+            "lab `one`: a binding names the user `nobody`, who is not in flake.neusis.users"
+            "lab `one`: a binding names the role `admin`, which the lab does not have"
             "lab `one`: machine `a` follows the deploy group `nightly`, which the lab does not have"
           ];
         };

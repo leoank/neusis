@@ -7,7 +7,21 @@ let
 in
 {
   repo.url = "https://github.com/leoank/neusis.git";
-  users.admins = [ "ank" ];
+  access = {
+    roles.admin = [
+      "login"
+      "sudo"
+      "input"
+      "network"
+    ];
+    bindings = [
+      {
+        users = [ "ank" ];
+        role = "admin";
+        machines = "*";
+      }
+    ];
+  };
 
   secrets = {
     masterIdentities = [

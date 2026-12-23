@@ -16,72 +16,12 @@ let
   modules = self.neusis.lib.modules;
   labs = self.neusis.lib.labs;
   classOf = machine: if lib.hasSuffix "darwin" machine.system then "darwin" else "nixos";
-  labOf = machine: if (machine.lab or null) == null then null else labs.lab machine.lab;
-
-  # Role catalogue: the Linux groups each role has. `locked` is an account that cannot log in.
-  # nix-darwin manages neither.
-  roles = {
-    admins.groups = [
-      "networkmanager"
-      "wheel"
-      "libvirtd"
-      "qemu-libvirtd"
-      "input"
-      "podman"
-      "docker"
-      "ipmiusers"
-    ];
-    regulars.groups = [
-      "libvirtd"
-      "qemu-libvirtd"
-      "input"
-      "podman"
-      "docker"
-    ];
-    guests.groups = [
-      "input"
-      "podman"
-      "docker"
-    ];
-    locked.groups = [ "input" ];
-  };
-  roleOrder = [
-    "admins"
-    "regulars"
-    "guests"
-    "locked"
-  ];
-
-  account =
-    class: role: user:
-    { config, pkgs, ... }:
-    {
-      users.users.${user.username} = {
-        description = user.fullName;
-        openssh.authorizedKeys.keyFiles = user.sshKeys;
-        shell =
-          if role != "locked" then
-            pkgs.${user.shell}
-          else if class == "darwin" then
-            "/usr/bin/false"
-          else
-            "${pkgs.shadow}/bin/nologin";
-      }
-      # nix-darwin gives `users.users.<name>.home` no default, and home-manager reads it
-      // lib.optionalAttrs (class == "darwin") { home = "/Users/${user.username}"; }
-      // lib.optionalAttrs (class == "nixos") (
-        {
-          isNormalUser = true;
-          extraGroups = roles.${role}.groups;
-        }
-        // (
-          if role == "locked" then
-            { hashedPassword = "!"; }
-          else
-            { hashedPasswordFile = config.age.secrets.commonInitialHashedPassword.path; }
-        )
-      );
-    };
+  labOf =
+    machine:
+    if (machine.lab or null) == null then
+      null
+    else
+      labs.lab machine.lab // { accounts = self.neusis.lib.access.accountsOn machine.name; };
 in
 {
   flake.neusis.lib.modules = {
@@ -93,37 +33,14 @@ in
       }
     ];
 
-    # The accounts of the machine's lab, and the secret their first password comes from.
-    accounts =
-      machine:
-      let
-        lab = labOf machine;
-        class = classOf machine;
-        usersOf = role: labs.users machine.lab role;
-        canLogIn = lib.concatMap usersOf (lib.remove "locked" roleOrder) != [ ];
-        password = if lab.secrets == null then null else lab.secrets.initialHashedPassword;
-      in
-      lib.optionals (lab != null) (
-        lib.optional (class == "nixos" && canLogIn) (
-          if password == null then
-            throw ''
-              neusis: machine `${machine.name}` has users who can log in, but its lab `${lab.name}` has no
-              `secrets.initialHashedPassword`, the agenix source of the hashed password their
-              accounts start with. There is no default: neusis will not silently seed accounts from
-              a secret you cannot decrypt.''
-          else
-            { age.secrets.commonInitialHashedPassword.rekeyFile = password; }
-        )
-        ++ lib.concatMap (role: map (account class role) (usersOf role)) roleOrder
-      );
-
     # home-manager, with the homes of the users who have an account here.
     homes =
       machine:
       let
         class = classOf machine;
+        lab = labOf machine;
         users = lib.filter (u: u.homes ? ${machine.name}) (
-          if (machine.lab or null) == null then [ ] else labs.users machine.lab null
+          lib.optionals (lab != null) (map (a: a.user) lab.accounts)
         );
       in
       [ inputs.home-manager."${class}Modules".home-manager ]
@@ -178,7 +95,7 @@ in
       ];
 
     # Everything a machine's system is made of but its platform, which the evaluator sets: every
-    # neusis module and the flake's own, the machine's own, its accounts and their homes.
+    # neusis module and the flake's own, the machine's own, and the homes of who has an account there (accounts.nix).
     system =
       machine:
       let
@@ -207,7 +124,6 @@ in
       )
       ++ modules.context machine
       ++ modules.secrets machine
-      ++ modules.accounts machine
       ++ modules.homes machine;
 
     # What every home on a machine is made of, before the user's own `homes.<machine>`.

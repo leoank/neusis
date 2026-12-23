@@ -52,61 +52,75 @@
               ];
             };
           };
-          labs.lab = lib.recursiveUpdate f.lab {
-            users = {
-              admins = [ "alice" ];
-              regulars = [ ];
-              locked = [ ];
-            };
-            repo.url = "https://github.com/example/fleet.git";
-            inherit signers;
-            deployGroups = {
-              canary = { };
-              stable = {
-                after = "canary";
-                soakHours = 24;
-                pollPeriod = 120;
+          labs.lab =
+            lib.recursiveUpdate
+              (
+                f.lab
+                // {
+                  access = {
+                    roles.admin = [
+                      "login"
+                      "sudo"
+                    ];
+                    bindings = [
+                      {
+                        users = [ "alice" ];
+                        role = "admin";
+                      }
+                    ];
+                  };
+                }
+              )
+              {
+                repo.url = "https://github.com/example/fleet.git";
+                inherit signers;
+                deployGroups = {
+                  canary = { };
+                  stable = {
+                    after = "canary";
+                    soakHours = 24;
+                    pollPeriod = 120;
+                  };
+                };
+                notify = {
+                  environmentFile = /secrets/notify.age;
+                  emailFrom = "bot@example.com";
+                  emailTo = [ "alice@example.com" ];
+                };
+                builds = {
+                  keyFile = /secrets/build-key.age;
+                  publicKeyFile = f.placeholder;
+                  from = [
+                    "lab"
+                    "other"
+                  ];
+                };
+                tailnets = {
+                  home = tailnet "home" // {
+                    default = true;
+                    acceptRoutes = true;
+                  };
+                  work = tailnet "work" // {
+                    org = "work.github";
+                  };
+                };
+                machines = lib.recursiveUpdate {
+                  fixture = {
+                    deployGroup = "stable";
+                    builder.order = 3;
+                    module = everything f.lab.machines.fixture.module;
+                  };
+                  fixture-darwin = {
+                    deployGroup = "canary";
+                    builder.order = 1;
+                    module = everything f.lab.machines.fixture-darwin.module;
+                  };
+                  server = {
+                    manage = "homes";
+                    inherit (f) hostPubkey;
+                  };
+                } machines;
               };
-            };
-            notify = {
-              environmentFile = /secrets/notify.age;
-              emailFrom = "bot@example.com";
-              emailTo = [ "alice@example.com" ];
-            };
-            builds = {
-              keyFile = /secrets/build-key.age;
-              publicKeyFile = f.placeholder;
-              from = [
-                "lab"
-                "other"
-              ];
-            };
-            tailnets = {
-              home = tailnet "home" // {
-                default = true;
-                acceptRoutes = true;
-              };
-              work = tailnet "work" // {
-                org = "work.github";
-              };
-            };
-            machines = lib.recursiveUpdate {
-              fixture = {
-                deployGroup = "stable";
-                builder.order = 3;
-                module = everything f.lab.machines.fixture.module;
-              };
-              fixture-darwin = {
-                deployGroup = "canary";
-                builder.order = 1;
-                module = everything f.lab.machines.fixture-darwin.module;
-              };
-              server = {
-                manage = "homes";
-                inherit (f) hostPubkey;
-              };
-            } machines;
-          };
           labs.other = {
             homeStateVersion = "25.11";
             machines.spark = {

@@ -51,15 +51,15 @@
             in
             {
               wheel = builtins.elem "wheel" u.extraGroups;
-              docker = builtins.elem "docker" u.extraGroups;
+              shell = lib.getName u.shell;
             };
           expected = {
             wheel = false;
-            docker = true;
+            shell = "bash-interactive";
           };
         };
 
-        test-nixos-locked-account-cannot-login = {
+        test-nixos-closed-account-cannot-login = {
           expr =
             let
               u = nixos.users.users.carol;
@@ -74,7 +74,7 @@
             shell = true;
             hashedPassword = "!";
             hasPasswordFile = false;
-            groups = [ "input" ];
+            groups = [ ];
           };
         };
 
@@ -97,34 +97,12 @@
           };
         };
 
-        test-darwin-locked-account-uses-false-shell = {
+        test-darwin-closed-account-uses-false-shell = {
           expr = toString darwin.users.users.carol.shell;
           expected = "/usr/bin/false";
         };
 
-        # ---- the first password
-
-        test-login-users-need-an-initial-password = {
-          expr =
-            (fleetWith { secrets.initialHashedPassword = null; })
-            .nixosConfigurations.fixture.config.networking.hostName;
-          expectedError = {
-            type = "ThrownError";
-            msg = "has users who can log in, but its lab `lab` has no";
-          };
-        };
-
-        test-locked-only-needs-no-password = {
-          expr =
-            (t.evalFleet {
-              inherit (f) users;
-              labs.lab = f.lab // {
-                users.locked = [ "carol" ];
-                secrets = null;
-              };
-            }).nixosConfigurations.fixture.config.networking.hostName;
-          expected = "fixture";
-        };
+        # ---- the first password (that one is needed: access.test.nix)
 
         # through agenix-rekey, so `agenix rekey` encrypts it for a new host's key
         test-initial-password-through-agenix-rekey = {
