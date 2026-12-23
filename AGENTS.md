@@ -97,7 +97,8 @@ cd cli && go test ./...                               # neusis CLI
 nix run .#oci-anklab.plan -- -detailed-exitcode        # cloud: drift check (0 clean, 2 changes); .apply/.destroy/.terraform likewise
 nix develop -c neusis machine deploy ghost001         # cloud: day-2 switch over the tailnet (bootstrap for a fresh instance)
 nix run .#neusis-test                                 # T0: nix-unit eval tests, 3 parallel shards (~80 s)
-NEUSIS_TEST_SYSTEM=x86_64-linux nix run .#neusis-test # T0 for the Linux variants
+nix run .#neusis-test -- --system x86_64-linux        # T0 for the Linux variants
+nix develop -c neusis test --changed                  # T0 of what the change since main reaches (docs/testing.md)
 nix flake check --no-build --all-systems              # T1: every machine/home/package check instantiates
 nix flake check                                       # T2: build them all (slow)
 nix build .#checks.x86_64-linux.vm-neusis-os -L       # T3: a NixOS VM test on spirit/oppy (minutes)

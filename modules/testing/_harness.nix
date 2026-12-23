@@ -20,8 +20,8 @@
 #     `flake.neusis.modules` changes nothing until it is enabled.
 #   * the context: `t` (the helpers below), one `pkgs` with the flake's overlays, `lib`,
 #     `system`, and the perSystem `config`.
-#   * `packages.neusis-test`: `nix run .#neusis-test` runs nix-unit over the groups in parallel
-#     shards (neusis-test.sh).
+#   * `packages.neusis-test`: `neusis test`, or `nix run .#neusis-test`: nix-unit over the groups in
+#     parallel shards, all or those a path or a change selects, and the checks (neusis-test/).
 #
 # `neusis` is the library's flake, `self` and `inputs` those of the flake under test: a consumer
 # that imports `flakeModules.testing` has its own cases run on its own pins, with the library's
@@ -292,9 +292,12 @@ in
           runtimeInputs = [
             pkgs.nix-unit
             pkgs.git
+            pkgs.gawk
+            neusis.packages.${system}.fleet-diff
+            (pkgs.writers.writePython3Bin "neusis-test-select" { } (lib.readFile ./neusis-test/select.py))
           ];
           runtimeEnv.NEUSIS_HOST_SYSTEM = system;
-          text = lib.readFile ./neusis-test.sh;
+          text = lib.readFile ./neusis-test/neusis-test.sh;
         };
       };
   };

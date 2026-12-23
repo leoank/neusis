@@ -14,6 +14,7 @@
           config.packages.neusis
           config.packages.neusis-machine
           config.packages.neusis-access
+          config.packages.neusis-test
           # `neusis machine bootstrap`: age decrypts the bootstrap tree,
           # nixos-rebuild switches the instance (works from Darwin).
           pkgs.age

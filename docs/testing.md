@@ -10,14 +10,24 @@ Quick start:
 
 ```bash
 nix run .#neusis-test                                 # T0, this system's test set, 3 parallel shards (~80 s)
-NEUSIS_TEST_SYSTEM=x86_64-linux nix run .#neusis-test # T0, the Linux set (from a Mac too)
-NEUSIS_TEST_JOBS=1 nix run .#neusis-test              # one nix-unit process, results as they come (~3 min)
-nix run .#neusis-test -- --help                       # extra args go to nix-unit (each shard)
+neusis test --system x86_64-linux                     # T0, the Linux set (from a Mac too); in the dev shell it is `neusis test`
+neusis test tailscale modules/builds/client.test.nix  # the groups that start so, by name or by path (seconds)
+neusis test --changed                                 # what the change since main can reach, each with its reason
+neusis test --jobs 1                                  # one nix-unit process, results as they come (~3 min)
+neusis test --checks [--kind vm] [--list]             # T1 for this system's checks; --build builds them
+neusis test --checks --changed                        # only the checks whose derivation differs from main's
 nix flake check --no-build --all-systems              # T1 (~40 s)
 nix build .#checks.aarch64-darwin.darwin-rogue        # T2, one check
 nix build .#checks.x86_64-linux.vm-neusis-os -L        # T3, one VM test (on a KVM builder)
 nix run .#fleet-diff -- HEAD WORKTREE                  # a refactor: every system, home and package the same derivation (ADR-0046)
 ```
+
+`--changed` picks eval tests by location, since a case has no derivation to compare: a changed
+test file is its group; another file of a capability is the capability's groups and those of every
+directory that mentions it; `core/`, `testing/`, `flake/`, the lock and any file no rule knows are
+everything (`modules/testing/neusis-test/select.py`). It can miss a dependency that no file names,
+so it is for the loop while working: CI, and the end of a piece of work, run everything. With
+`--checks` it is exact.
 
 ## 1. Why
 
@@ -77,7 +87,7 @@ Patterns worth copying:
 
 | Tier | Command | Runs in | Covers |
 |---|---|---|---|
-| **T0 eval unit** | `nix run .#neusis-test` (= `nix-unit` over `.#tests.<system>`, its groups dealt round-robin to `$NEUSIS_TEST_JOBS` parallel processes, default 3: EXP-20261210-139qnt) | ~80 s per test set (428 tests; ~3 min as one process) | lib, options, every module and feature at eval level, machine invariants |
+| **T0 eval unit** | `nix run .#neusis-test` (= `nix-unit` over `.#tests.<system>`, its groups dealt round-robin to `--jobs` parallel processes, default 3: EXP-20261210-139qnt) | ~80 s per test set (428 tests; ~3 min as one process) | lib, options, every module and feature at eval level, machine invariants |
 | **T1 eval flake** | `nix flake check --no-build --all-systems` (warm store); on a cold store realise `.#darwinConfigurations.rogue.pkgs.base16-schemes` first, or instantiate `checks.<system>` with `nix eval` — see §7.5 | ~40 s | every `checks.*` derivation instantiates (= today's `drvPath` ladder, automated) |
 | **T2 build** | `nix flake check` or `nix build .#checks.<sys>.<name>` | minutes–hours | systems, homes, packages really build |
 | **T3 VM** | `nix build .#checks.<linux-system>.vm-<name>` | 2–10 min each | NixOS VMs: full fixture machine, services under systemd, a two-node build cluster, home bundles, packages |
