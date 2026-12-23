@@ -276,7 +276,7 @@ func newAddUserCmd() *cobra.Command {
 			}
 			interactive := !yes && isTTY()
 			if interactive {
-				if keyPath, err = runUserForm(&u); err != nil {
+				if keyPath, err = runUserForm(&u, keyPath); err != nil {
 					return err
 				}
 				if u.Lab, err = labOf(root, u.Lab); err != nil {
@@ -315,13 +315,13 @@ func newAddUserCmd() *cobra.Command {
 	return cmd
 }
 
-// runUserForm asks for a user, and returns the path of their public key, if any.
-func runUserForm(u *tmpl.User) (string, error) {
+// runUserForm asks for a user, starting from u and the path of their public key, and returns the
+// path.
+func runUserForm(u *tmpl.User, keyPath string) (string, error) {
 	roleOpts := make([]huh.Option[string], 0, len(wizard.Roles))
 	for _, r := range wizard.Roles {
 		roleOpts = append(roleOpts, huh.NewOption(r.Role+" — "+r.Help, r.Role))
 	}
-	var keyPath string
 	form := huh.NewForm(
 		huh.NewGroup(
 			huh.NewInput().
@@ -353,7 +353,8 @@ func runUserForm(u *tmpl.User) (string, error) {
 				Value(&keyPath),
 		),
 	)
-	return keyPath, form.Run()
+	err := form.Run()
+	return keyPath, err
 }
 
 func copyUserKey(w *scaffold.Writer, u *tmpl.User, keyPath string) error {

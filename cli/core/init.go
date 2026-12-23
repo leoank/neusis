@@ -127,7 +127,7 @@ Run with no flags to be guided interactively, or pass flags (with
 			}
 			if addUser {
 				u := tmpl.User{Lab: lab, Shell: "bash", Role: "admin"}
-				key, err := runUserForm(&u)
+				key, err := runUserForm(&u, "")
 				if err != nil {
 					return err
 				}
