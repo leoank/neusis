@@ -30,3 +30,16 @@ done ones. The project page's *Progress* lists this phase on one line.
 - [ ] Left from phase 1: the `flake` kind of `neusis add feature` and its template, `schema.json` and `extract.nix` on the schema as it is, the comment in `internal/cloud/cloud.go` that names `docs/cloud-terranix-spec.md` (now `docs/history/`)
 
 ## Notes
+Left by phases 1 to 5, which may not change an installed program:
+- `cli/`: the scaffolds and `neusis add` write the old schema (registries, `mkNeusisFlake`), and
+  the `flake` kind of `neusis add feature` a file the schema refuses; the snapshot of the option
+  descriptions; `internal/schema/extract.nix` reads `modules/lib/neusis-options.nix`, now
+  `modules/core/schema.nix`; `internal/cloud/cloud.go` names the moved spec and takes bootstrap
+  keys from `modules/secrets/bootstrap`; `cli/README.md` names the old schema file.
+- The links `modules/secrets/{anklab,bootstrap}`: gone once `neusis cloud bootstrap` and
+  `neusis.tailscale.admin.secretsDir` name `fleet/secrets/`.
+- The M6 test's list of four files (`core/rules.test.nix`): `neusis-promote.sh` (its signers
+  fallback to `registry.signers.anklab` and its help), `custom.kbd`, `launcher.sh`, and
+  `hammerspoon.nix`. For the last, put the config in a directory of its own, with
+  `hammerspoon.test.nix` beside the module.
+- Old paths in comments inside installed scripts: `_follow/follow.sh`, `proot-home/_files/`.

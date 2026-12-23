@@ -8,10 +8,10 @@ harness: claude-code
 session_id: e14b3376-8f32-4dd9-9b95-762b19305847
 host: rogue
 started: 2026-12-23T00:27+00:00
-active: 2026-12-23T00:55+00:00
+active: 2026-12-23T03:48+00:00
 finished: null
-created_entities: []
-edited_entities: []
+created_entities: [EXP-20261223-10rmbz, RUN-20261223-10rnd5, REV-20261223-0gtxww, REV-20261223-0rtxzv, REV-20261223-10m2d7, REV-20261223-45ttrt, REV-20261223-45twfh, REV-20261223-45tyys]
+edited_entities: [PRJ-0001, PHS-20261223-0gtxa8, PHS-20261223-0gtyse, PHS-20261223-0gtzw8, PHS-20261223-0gtzy8, PHS-20261223-0gv02x, PHS-20261223-0gv01t]
 outcome: pending          # done | failed | aborted | pending
 created: 2026-12-23
 author: agent:claude-neusis-cleanup
@@ -34,3 +34,19 @@ derivations, one namespace, closures) are accepted.
 - The plan's phase 1 lists two `.keep` files as dead. They stay: git keeps `agent-harness/agents`
   and `commands` only through them, and those directories are the defaults of `agentsDir` and
   `commandsDir`, installed in every home.
+- Phases 1 to 5, reviews [[REV-20261223-0rtxzv]], [[REV-20261223-10m2d7]], [[REV-20261223-45ttrt]],
+  [[REV-20261223-45twfh]], [[REV-20261223-45tyys]]. Every commit was checked by itself, as an
+  exported tree: T0 for both platforms and `fleet-diff` against its parent. What each phase
+  did otherwise than the plan is in its Notes.
+- The pre-review of phase 1 found two ways `fleet-diff` could call different systems equal. Both
+  fixed before the comparisons of phases 2 to 5.
+- Asked and answered on the way: a reordered package list is accepted where it is shown to
+  change nothing (ADR-0046).
+- Checks that were blind to something: the links under `modules/secrets/` were broken at first
+  (nothing evaluates them), the example's machine was not evaluated from a Mac, and one VM check
+  did not evaluate for four commits. Each is in the phase's Notes.
+- Many Nix clients evaluating at once deadlock on the daemon now and then: all at 0% CPU, waiting
+  for one another's path. Stopping them and running fewer is the way out.
+- `gh-pages` has two commits, 3e662c4 and a958dda, not pushed. The second needs the new layout on
+  `main`, so push it right after `main`.
+- Not done, and Ank's: merging, pushing, any switch. Not run: the CI jobs added here.
