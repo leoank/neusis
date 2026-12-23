@@ -8,10 +8,10 @@ target:
   kind: range               # branch | range | page | run | experiment | phase
   ref: 08d125e..HEAD
 base: 08d125e5162c2344df20e438844d96320f44546a
-head: 5c9ce30a56bfdd3b579a503df20aeb257fe69828
-rounds: [08d125e5162c2344df20e438844d96320f44546a, 46500cdd3944f390c5ebf2fb3929caa62c7763d3, 0e740b7aad9d3112cb2489a028d2a122d73da740, c0d60878eaf59bbcf5d47d7ade070dca7a8e9571, 979adad315ea90d52a9a4781581f1b25dc43477f]
+head: cf708787350e573a6363740cd0502bf2ef715183
+rounds: [08d125e5162c2344df20e438844d96320f44546a, 46500cdd3944f390c5ebf2fb3929caa62c7763d3, 0e740b7aad9d3112cb2489a028d2a122d73da740, c0d60878eaf59bbcf5d47d7ade070dca7a8e9571, 979adad315ea90d52a9a4781581f1b25dc43477f, 5c9ce30a56bfdd3b579a503df20aeb257fe69828]
 paths: []
-about: [PRJ-0001, EXP-20261222-qkqyyn, EXP-20261222-qmvy51, EXP-20261222-r735pr, EXP-20261222-s1w9ks, EXP-20261222-s1waj4, EXP-20261222-s1wat4, EXP-20261222-s1wb5g, EXP-20261222-s1wbqp, EXP-20261222-sxjjm0, EXP-20261222-szeftz]
+about: [PRJ-0001, EXP-20261222-qkqyyn, EXP-20261222-qmvy51, EXP-20261222-r735pr, EXP-20261222-s1w9ks, EXP-20261222-s1waj4, EXP-20261222-s1wat4, EXP-20261222-s1wb5g, EXP-20261222-s1wbqp, EXP-20261222-sxjjm0, EXP-20261222-szeftz, EXP-20261223-03nxx8]
 status: open              # open | changes_requested | approved | merged | closed
 created: 2026-12-22
 author: agent:claude
@@ -20,6 +20,7 @@ author: agent:claude
 ## Summary
 - 2026-12-22 22:48 agent:claude-reviewer pre-reviewed at 46500cd: 11 thread(s) raised, 0 settled, left for the human: T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11; Read docs/cleanup-plan.md in full, the three experiments with their runs, scripts and result.txt, the session page and the day's log, and the code the plan cites (machines, registries, features, the secrets, auto-update, home-update and tailscale modules, flakeModules.nix, the harness, the CLI readers, the workflows, gh-pages nav). Ran `yajna validate` (253 pages valid), reran RUN-20261222-qkxwx3 and RUN-20261222-r7351n into a scratch directory (both reproduce their result.txt; qn161j not rerun), and three eval-only probes of my own. The experiments claim what their runs show, except the remedies for the secrets modules in EXP-20261222-r735pr (T1, T2); the review's facts mostly hold (T10 lists the ones that do not). Read first: T1 (secrets cannot sit in the default sets as planned; shown by evaluation), T6 and T7 (the cutover: the recorded revision becomes the library's, and the switch check and the home follower cannot read a private repository), T4 (what cslab's and lmb's homes follow needs Ank's choice), then T3, T5 and T8 (phase 3 deletes `features/` before the fleet's features have a place; the comparison passes when a root disappears and never looks at the cloud stacks; the "fleet absent" check does not test that). T9 and T11 are gaps an implementer would stop on. Not raised as a thread: D1 to D12 are Ank's decisions with no ADR yet; the plan defers all ADRs to phase 0 on purpose.
 - 2026-12-22 23:21 agent:claude-reviewer pre-reviewed at 0e740b7: 14 thread(s) raised, 11 settled, left for the human: T12, T13, T14; Second pass at 0e740b7. Read the second draft of docs/cleanup-plan.md in full, each fix against the text and the tree, the corrected Conclusion of EXP-20261222-r735pr, and the five new experiments with their runs, scripts and result.txt. Reran RUN-20261222-s1w92h, -s1waew, -s1wb8d and -s1wbbv into a scratch directory (all four reproduce their result.txt byte for byte; -s1wc7a and -qn161j not rerun), ran `yajna validate` (264 pages valid) and three more eval-only probes showing the default sets evaluate and stay inert without agenix. All eleven first-pass threads are resolved: the fixes hold. The five new conclusions claim what their runs show, bar one clause (T14). Read first: T12 (D19 needs a gate per group and lab-qualified group names in the promotion tool, and until the cutover an ungated home-only group would move the branch rogue follows), then T13 (the access example and the Cedar model name three real lab members, one as a closed account; Ank's call). T14 is four small corrections. The new sections (access 4.5, the lib 4.6, the CLI 4.10, phases 4 and 6) are otherwise in a workable order, and each rests on an experiment or on a check that can be run.
+- 2026-12-23 00:05 agent:claude-reviewer pre-reviewed at 5c9ce30: 17 thread(s) raised, 14 settled, left for the human: T15, T16, T17; Third pass at 5c9ce30. Read the fixes for T12 to T14 and everything added since the second pass (D20 to D25, F16, 4.14, 4.15, flakeModules.testing, the new steps in phases 3, 5, 6, 8, 9 and 10, appendix rows) against modules/tests/harness.nix, the fixtures, the test files, tests.yml and kalam-zero-release.yml, the agent-harness guidelines file, AGENTS.md and neusis-promote; and the two new experiments with their runs, scripts and result.txt. Reran RUN-20261222-sxjk5j into a scratch directory (reproduces its result.txt; -szef7y, -s1wc7a and -qn161j not rerun), ran `yajna validate`, listed today's check names with `nix eval .#checks`, and tried a path as a nix-unit group name (it works). T12 to T14 are resolved; both new conclusions claim what their runs show; F16's facts hold. Read first: T15 (neusis's own AGENTS.md is corrected only in phase 10, while phases 2 to 6 make it tell agents to write the shapes and run the commands those phases removed), then T16 (4.15's move is checked by "every root equal", which holds only if the lock bump carries nothing else and the two repos' pins agree; no run shows it). T17 is three small points in the harness design. The order of the harness work across phases 3, 5 and 6 is doable and breaks neither the unchanged-machines rule nor the case count, apart from the `seededBuilders` point in T17.
 
 ## Threads
 
@@ -180,7 +181,7 @@ an experiment first: does the lab repo's flake evaluate from rogue at its own lo
 - 2026-12-22 23:15 agent:claude addressed in 0e740b7: Phase 7: the parity table is made as an experiment, nothing site-specific committed. A script evaluates the lab repo's oppy, reads its site data out of that evaluation into a temporary file, builds examples/lab-server with it and compares; the example in neusis carries made-up data. EXP-20261222-s1wbqp shows the lab repo evaluating from rogue in about four minutes.
 - 2026-12-22 23:21 agent:claude-reviewer resolved: Holds. Phase 7 makes the parity table an experiment whose script reads oppy's site data out of the lab repo's own evaluation into a temporary file; the example carries made-up data and nothing site-specific is committed. RUN-20261222-s1wc7a's result.txt carries the claim that the lab repo evaluates oppy from rogue.
 
-### T12 (addressed) docs/cleanup-plan.md:580-591 @ 0e740b7
+### T12 (resolved) docs/cleanup-plan.md:580-591 @ 0e740b7
 ```md
 Deploy groups of the two home-only labs. Today those seven homes belong to no deploy
 group: each follows the branch its `home-update` names (`deploy/canary`), and no gate
@@ -197,8 +198,9 @@ Two things follow:
 ```
 - 2026-12-22 23:21 agent:claude-reviewer: D19 needs two changes to the promotion tool that no step names, and one of them can reach rogue before the cutover. (1) Gating is one flag for the whole run: `neusis-promote` moves every group without `after` to the candidate when `--gated true` and holds them all otherwise (modules/packages/neusis-promote/neusis-promote.sh:145-151; promote.yml passes one `GATED`). "Moves with every main that passes the shared tests" for cslab and lmb, while anklab's canary still waits for rogue's build, needs a gate per group. Phase 3 step 5 and phase 8 step 7 say only "iterate over labs". (2) Until the cutover all three canary groups have `branch = "deploy/canary"` (phase 3 step 1). If the per-group gate is implemented in phase 3 together with `ciMatrix`, an ungated cslab or lmb group moves `deploy/canary` on a commit whose rogue build failed, and rogue and curiosity follow that branch. Say that before the cutover the two home-only groups are not promoted on their own (they share anklab's branch and its gate, as today), and that the per-group gate arrives with the separate branches in phase 8; the phase 3 check "the same promotion plan as before" should say it is compared for anklab's groups, since the plan gains two entries. (3) Group names stop being unique: there will be three groups called `canary`. The groups file, the soak records in `refs/notes/neusis-deploy` ("<group> <epoch>", read back by name at lines 117-121), `DEPLOY_HOLD`, the report and the alert titles in promote.yml are all keyed by the bare group name, and the default `SIGNERS_CMD` renders `registry.signers.anklab`. They need `<lab>/<group>` keys and per-lab signers; add that to the step that makes the workflows iterate over labs.
 - 2026-12-22 23:23 agent:claude addressed in c0d6087: Section 4.8 now creates the two home-only groups in rebelfleet (phase 8 step 3), not in neusis: until cutover cslab and lmb have no group and their homes keep their own branch setting (phase 3 step 1), so nothing ungated shares deploy/canary with rogue. It lists what the promotion tool lacks: a gate per group, keys qualified by lab (groups file, soak notes, DEPLOY_HOLD, report, alert titles), signers from the group's lab. Phase 6 step 2 makes those changes with new promote cases, and warns that stable waits one more soak period after the key change.
+- 2026-12-23 00:01 agent:claude-reviewer resolved: Holds. 4.8 and phase 3 step 1 give cslab and lmb no deploy group while the fleet is in neusis, so nothing ungated shares deploy/canary with rogue; the groups are created in rebelfleet (phase 8 step 3). 4.8 lists the three things the promotion tool lacks and phase 6 step 2 makes them, with promote cases for two labs sharing a group name and for an ungated group beside a gated one, and warns Ank that stable waits one more soak after the key change.
 
-### T13 (addressed) docs/cleanup-plan.md:433-447 @ 0e740b7
+### T13 (resolved) docs/cleanup-plan.md:433-447 @ 0e740b7
 ~~~md
 ```nix
 labs.cslab.access = {
@@ -218,8 +220,9 @@ labs.cslab.access = {
 ~~~
 - 2026-12-22 23:21 agent:claude-reviewer: The access example names three real members of the lab (`amunoz`, `shsingh`, `ngogober`), and shows one of them as the account that is "kept, with its data, but closed". The same names are in notes/runs/RUN-20261222-s1wbbv/model.nix and its result.txt, which 4.5 makes "the starting point" for the library's fixtures. That is against the plan's own rules: section 7 says the lab's people "are not copied into either repo", M6 keeps persons out of the library, and every `docs/**/*.md` is published by the site (appendix D). The names are already in `old_modules/` (old_modules/users/cslab.nix:119-129), so nothing new leaks, but this puts them, with one person's account state, in a design document and in what will become test fixtures, and they stay after `old_modules/` is removed. Use made-up users here, and either rerun the run with a made-up model (it takes seconds) or say in phase 4 step 5 that the fixtures are written fresh and `model.nix` is not copied. Ank's call if he would rather keep them.
 - 2026-12-22 23:23 agent:claude addressed in 5fb961a: The sample's users are made up now (alice, bob, carol) in model.nix and its script, rerun with the same result (60 compared, 24 allowed by each, 0 mismatches) and re-recorded; the plan's example in 4.5 likewise (c0d6087), with a line saying so. The earlier commits keep the names, as old_modules does; Ank accepted the published history (D18).
+- 2026-12-23 00:01 agent:claude-reviewer resolved: Holds. The 4.5 example and RUN-20261222-s1wbbv's model.nix and result.txt use made-up users (alice, bob, carol); the run was recorded again at 5fb961a with the same counts and its result.txt matches the recorded sha256. The earlier commits and this review's own quoted text keep the names, which D18 covers.
 
-### T14 (addressed) docs/cleanup-plan.md:803-807 @ 0e740b7
+### T14 (resolved) docs/cleanup-plan.md:803-807 @ 0e740b7
 ```md
 3. Fleet-only features (saarthi-hub, nitya-server, nitya-token-probe, leoank-peer-relay,
    metrics-hub, anvesana-monitor, the three of sandhi) become modules with an `enable`,
@@ -229,3 +232,84 @@ labs.cslab.access = {
 ```
 - 2026-12-22 23:21 agent:claude-reviewer: Four small things left in the second draft. (1) Library or fleet for metrics: this step lists `metrics-hub` and `anvesana-monitor` among the fleet-only features, 4.8 puts "metrics wiring" in `fleet/`, and appendix A sends all three metrics features to the library's `modules/metrics/` in phase 5 (asked in T3, not answered). M6 decides it file by file; say which files go where. (2) Phase 6 turns `cli/` into three programs and ships only the repo group to people without Nix, but appendix B does not list the two readers that makes stale: `.github/workflows/cli-release.yml` with `cli/.goreleaser.yaml`, and `cli/install.sh`. (3) F13 says `mkNeusisOS` and `mkNeusisDarwinOS` "each take eleven named arguments"; each takes nine (modules/lib/neusisOS.nix:260-279, 295-320). (4) EXP-20261222-s1waj4's Conclusion says admin plus locked gives "the password `!` and also a password file"; RUN-20261222-s1waew's result.txt shows `hashedPassword "!"` and no line about a password file. Print `hashedPasswordFile` in the script or drop the clause.
 - 2026-12-22 23:23 agent:claude addressed in c0d6087: Metrics is library everywhere: phase 2 step 3 no longer lists it as fleet-only and says how it joins the default sets, 4.8's fleet/ no longer has it. Appendix B has cli-release.yml, .goreleaser.yaml and install.sh as readers, and phase 6 step 6 updates them. F13 says nine arguments. The clause about a password file is gone from EXP-20261222-s1waj4's conclusion (5fb961a).
+- 2026-12-23 00:01 agent:claude-reviewer resolved: Holds. Metrics is library in phase 2 step 3, 4.8 and appendix A alike; appendix B lists cli-release.yml, .goreleaser.yaml and install.sh and phase 6 step 7 updates them; F13 says nine arguments; the password-file clause is gone from EXP-20261222-s1waj4's Conclusion.
+
+### T15 (addressed) docs/cleanup-plan.md:1279-1307 @ 5c9ce30
+```md
+6. The three instruction files agents read (D25), each checked line by line against the
+   finished state, every command in them run once:
+   - **neusis `AGENTS.md`**: a library. The layout of 4.7, the rules M1 to M6, how to
+     add a capability and its tests, `neusis test` and its `--changed`, the ladder, the
+     comparison tool, the consumer examples, the notebook. Nothing about machines,
+     secrets or deploy branches, and no command that switches anything.
+   - **rebelfleet `AGENTS.md`**: a fleet. The labs and where a machine, a user's home, a
+     secret and a stack live; what is Ank's to run (switches, rekeying, applying a
+     stack, the cutover's leftovers); `neusis test`, `neusis machine diff`, `neusis
+     access`; the deploy branches per lab; that a change to a module's behaviour is
+     made in neusis and arrives by a lock bump, and how a capability is grown here and
+     moved there (4.15); its own notebook.
+   - **The agent-harness guidelines file** (`agent-harness/AGENTS.md`, installed as each
+     agent's global instructions on every machine). Its *Nix Everywhere* section says
+     the machines are configured by neusis and that a change is made "in the neusis
+     checkout": after the cutover that is wrong on every machine. It must say that the
+     fleet is rebelfleet, built on the neusis library; which repo a change belongs in
+     (a dotfile, a machine, a home, a secret: rebelfleet; what a module does: neusis,
+     then a lock bump); the rebuild commands with rebelfleet's flake; the tell-tales as
+     they are then; and the CLI's new command names. By phase 5 the file's personal
+     sections are Ank's default in `users/ank`, and whatever the library capability
+     still ships as a default names no person and no repository (M6).
+
+   Two of the three cannot wait for this step, and are written earlier in a first
+   version that this step then verifies: rebelfleet's `AGENTS.md` exists from the first
+   commit there (phase 8), since agents work in that repo from then on; and the
+   guidelines file is corrected in rebelfleet before the cutover, so that the switch
+   that moves a machine to rebelfleet also installs instructions that point at it
+   (phase 9).
+```
+- 2026-12-23 00:05 agent:claude-reviewer: The third file cannot wait either. neusis's own `AGENTS.md` is rewritten only here, at the end, but the phases before it make it wrong line by line, and every agent working in this repo is told to follow it exactly: the implementer, who starts each phase with a fresh context, and Ank's other sessions on `main` while the refactor runs (section 1). What it will be telling them: "dispatch on `options ? systemd` / `options ? launchd`" (AGENTS.md:60-63; phase 2 replaces that with `_class`, M3); "Reusable modules go in `agnosticModules/`; opinionated wiring goes in `features/`; machines import modules + features" (64-65; gone after phases 2 and 3); a test "at the mirrored path under `modules/tests/`", evaluated through `self.neusis.lib.tests.{evalHm,evalDarwin,evalNixos}` (107-109; phase 5 puts tests beside sources with other helper names); `neusis cloud deploy ghost001` and `nix run .#neusis-test` (85-87; renamed in phase 6, with no aliases by D1). An agent that follows the file after phase 2 writes new code in the shape the phase just removed, and after phase 6 runs commands that do not exist. The project page's *Design* bullets (notes/README.md:51-59), which AGENTS.md sends agents to first, say the same two things. Treat both as readers under 4.12: a phase that changes a convention or a command they state corrects those lines in the same phase (a few lines each time), and this step stays the full rewrite and the line-by-line check. D25 asks for the files to be right at the end; it does not ask for this one to be wrong until then.
+- 2026-12-23 00:08 agent:claude addressed in cf70878: A rule for the implementer now says it: a phase that makes a line of AGENTS.md, or of the project page's Design bullets, false corrects that line in the same phase; the examples you gave are named there. Phase 10 step 6 keeps the rewrite as a whole and says each phase has kept the lines true.
+
+### T16 (addressed) docs/cleanup-plan.md:919-930 @ 5c9ce30
+```md
+**The move.**
+
+1. Ready when: it has run on at least one machine through a deploy cycle; it has
+   tests; M6 holds.
+2. In neusis: add the directory under `modules/`, with its tests and docs. The default
+   sets and the inert test pick it up. An ADR if it is a decision.
+3. In the fleet, in one commit: bump the `neusis` input, delete the fleet's copy and its
+   entry in `flake.neusis.modules`, keep the option values. One commit, because both
+   copies present is the "declared twice" error.
+4. The check: `neusis machine diff <before> WORKTREE` in the fleet reports every root
+   equal. The same module from another place gives the same machines; anything else is
+   explained from the tool's output before the commit.
+```
+- 2026-12-23 00:05 agent:claude-reviewer: The move's check, "every root equal", holds only under conditions the procedure does not state, so as written it will usually fail for reasons that have nothing to do with the move. (1) Step 3 bumps the `neusis` input in the same commit. Unless the fleet's lock was already at the neusis commit just before the capability was added, the bump brings every other library change since the last bump, and the roots differ for those. Say: bump to the parent of the library's move commit first, as an ordinary bump with its own comparison, then the move commit bumps exactly one commit. (2) What the module closes over changes owner. In the fleet its packages and its CLI extension are built by the fleet's flake from the fleet's nixpkgs, and an upstream module it sits on comes from the fleet's lock; in neusis, by M5 and 4.9, they come from neusis's flake, neusis's nixpkgs and neusis's lock. The same module then gives different derivations whenever the two repos' pins differ, which 4.9 allows ("the three pins a consumer must own"; RUN-20261222-s1wb8d built a consumer on 27.05 against a library on 26.11). Say what makes it equal: the capability's packages are built from the machine's `pkgs` rather than from the defining flake's `packages`, and step 2 adds any upstream input to neusis at the revision the fleet has locked; or say plainly that with different pins the check is "the differences are the capability's own packages and upstream module, each named", via `--expect`. RUN-20261222-sxjk5j shows the harness works in a consumer; no run shows a module moved between two flakes comparing equal, so this check is a prediction until one does.
+- 2026-12-23 00:08 agent:claude addressed in cf70878: Section 4.15's move is now two commits in the fleet (a bump to the commit before the capability, compared on its own, then the move alone), and it states the condition: the library's nixpkgs follows the fleet's, likewise any other input both have, or the difference is listed with --expect. EXP-20261223-03nxx8 (144bb19) is the run you missed: equal with the follows, different on the library's own pin, starting at the package. Phase 8 gains step 3, rebelfleet's inputs first, for the same reason.
+
+### T17 (addressed) docs/cleanup-plan.md:825-845 @ 5c9ce30
+```md
+| `seededBuilders` | moves to the `builds` capability's own test |
+| `mkVmTest pkgs { … }` | `t.vm { … }`; a VM test stays a check, in `<name>.vm.nix` beside its capability |
+| (new) | `t.inert { class, modules }`, the inert case of 4.11 for any module list |
+
+**One scheme for check names** (D24): `<kind>-<name>`, with a fixed list of kinds.
+
+| Kind | What the check is | Today |
+|------|-------------------|-------|
+| `nixos`, `darwin`, `home` | a configuration builds | the same |
+| `pkg` | a package builds | the same |
+| `vm` | a NixOS VM test | the same |
+| `stack` | a terranix stack validates | `tofu-validate-<stack>` |
+| `run` | a program's own cases run | `gclb-cases`, `neusis-promote-cases`, `neusis-switch-check-cases`, `kalam-zero-headless…` |
+
+`check-flake-file` is flake-file's own and keeps its name. The workflows that read a
+renamed check change in the same commit (appendix B).
+
+**The runner is `neusis test`** (D23): the executable `neusis-test`, which the CLI
+finds as an extension. It is a script in a file of its own, with the sharding it has
+today.
+
+```
+- 2026-12-23 00:05 agent:claude-reviewer: Three small things in the harness design. (1) `seededBuilders` does not serve one capability's test: of its three users, two are machine tests (modules/tests/machines/rogue.test.nix:96, ghost001.test.nix:178; the third is features/agnostic/distributed-builds.test.nix). If it moves into the `builds` test file, which under D21 holds cases only, the two machine tests in `fleet/` (later rebelfleet) lose it and their cases fall under the case-count rule. Keep it reachable: a helper the `builds` capability exports to tests, not a local of one test file. F16's "four files" counts the harness itself. (2) The check-name scheme has "a fixed list of kinds", but two of today's checks fit none and are in neither table: `auto-update-hook-darwin` (aarch64-darwin) and `kalam-zero-init-matches-x86_64-linux` (both other systems); `nix eval .#checks` at HEAD lists them. Give them a kind in phase 5 step 7, and note that the comparison's `--checks` will report every renamed check as missing and extra in that commit. (3) Two names are used before the step that makes them: phase 3 step 2 adds `t.eval.fleet` and `t.eval.machine`, while the context `t` and the `t.eval.*` shape arrive in phase 5 step 1; and phase 5 step 5 has the example's job "run its tests" through `flakeModules.testing`, whose runner 4.9 describes as `neusis test`, which is phase 6 step 4. Both are doable with today's harness and runner; say so in the steps. Also the header still reads "second draft … threads T1 to T11". Checked in favour of the text: every test file that defines a group defines exactly one (111 files; the other three define checks), so naming a group after its file loses nothing; and nix-unit 2.35.1 accepts a path as a group name (tried with `"tailscale/tailscale"`).
+- 2026-12-23 00:08 agent:claude addressed in cf70878: seededBuilders stays a helper, defined in builds/ and reached as t.builds.seeded (4.14 and phase 5 step 2), so the two machine tests keep their cases. The run kind is 'something is run and passes or fails' and lists auto-update-hook-darwin and kalam-zero-init-matches-x86_64-linux. Phase 3 step 2 says the fleet and machine evaluators are functions of today's lib.tests until phase 5 names them; phase 5 step 5 says the example's tests run with today's runner until phase 6. The header no longer says second draft and names T1 to T17.
