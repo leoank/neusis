@@ -15,7 +15,7 @@
             "auto-update"
             "builds"
             "cache"
-            "hm-system-init"
+            "context"
             "kanata"
             "metrics"
             "nix"

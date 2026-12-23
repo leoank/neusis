@@ -30,7 +30,7 @@
       # ank's home secrets (the `secrets` bundle) decrypted with curiosity's own user key, a
       # system secret owned by ank (machines/curiosity.nix) linked as ~/.ssh/id_ed25519
       # (agenix's default identity, and the key ssh logs in to his other machines with: it is
-      # in the registry's sshKeys). Rekeyed to that key under rekeyed/hm/ank-curiosity, apart
+      # in his sshKeys). Rekeyed to that key under rekeyed/hm/ank-curiosity, apart
       # from rogue's. Decrypted into ~/.config/agenix so the paths are fixed (the default
       # lives under $XDG_RUNTIME_DIR).
       neusis.secrets.userPubkey = lib.fileContents ../../../secrets/ank/curiosityUserKey.pub;

@@ -1,5 +1,5 @@
 # Tests for the `oci-anklab` stack (modules/infra/oci-anklab.nix):
-# ghost001 bound to its registry entry, Always Free sizing, the image name
+# ghost001 bound to its lab entry, Always Free sizing, the image name
 # shared with `oci-images`, public SSH on (decision §12.8).
 { self, ... }:
 {
@@ -17,7 +17,7 @@
         test-ghost001-follows-its-machine-and-the-free-tier = {
           expr = {
             workdir = stack.workdir;
-            name = i.display_name == m.hostname;
+            name = i.display_name == m.name;
             shape = "${i.shape}:${toString i.shape_config.ocpus}:${toString i.shape_config.memory_in_gbs}";
             boot = i.source_details.boot_volume_size_in_gbs;
             data = tf.resource.oci_core_volume.ghost001-data.size_in_gbs;

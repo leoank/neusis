@@ -17,14 +17,6 @@
         enable = true;
         # ank's own key; a machine with a user key of its own sets it (hosts/curiosity.nix).
         userPubkey = lib.mkDefault "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFH40XzfXPtcTwJ8FHxHXCaEteylFOwtuw5TaY5CZ5NS ank@leoank.me";
-        storageBaseDir = ../../secrets/rekeyed;
-        masterIdentities = [
-          {
-            # STRING path → read at `agenix rekey` time, never stored.
-            identity = "/Users/ank/.ssh/id_ed25519";
-            pubkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFH40XzfXPtcTwJ8FHxHXCaEteylFOwtuw5TaY5CZ5NS ank@leoank.me";
-          }
-        ];
       };
 
       # Placeholder tokens — fill real values with

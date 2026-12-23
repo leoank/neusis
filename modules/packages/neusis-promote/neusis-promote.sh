@@ -5,7 +5,7 @@
 #                  [--report FILE] [--remote NAME] [--push]
 #
 # FILE is `{ <group>: { branch, after, soakHours, members } }`, the lab's
-# registry.deployGroups with `members` a list of `{ host, kind }` (kind
+# deploy groups with `members` a list of `{ host, kind }` (kind
 # nixos or darwin). A group without `after` moves to the candidate
 # (a commit on main whose gates ran; `--gated` says whether they passed)
 # and is left alone when there is none. A group with `after` moves to the
@@ -23,7 +23,7 @@
 #   DEPLOY_HOLD  groups to leave alone (space or comma separated)
 #   NOW          current time in epoch seconds (default: now)
 #   SIGNERS_CMD  executable printing the allowed_signers of revision $1
-#                (default: render registry.signers.anklab with nix eval)
+#                (default: render labs.anklab.signers with nix eval)
 #   ENROLLED_CMD executable printing true or false: does host $3 (kind $2)
 #                run comin on branch $4 at revision $1 (default: nix eval)
 #
@@ -74,9 +74,12 @@ signers() {
   if [ -n "${SIGNERS_CMD:-}" ]; then
     "$SIGNERS_CMD" "$1"
   else
+    # $1 is the group's current head, which was built before labs existed until each branch
+    # has moved once: such a revision keeps its signers in the registry.
     nix eval --raw --impure --expr "
       let f = builtins.getFlake \"git+file://$top?rev=$1\";
-      in f.neusis.lib.autoUpdate.allowedSigners f.neusis.registry.signers.anklab"
+      in f.neusis.lib.autoUpdate.allowedSigners
+        (f.neusis.labs.anklab.signers or f.neusis.registry.signers.anklab)"
   fi
 }
 

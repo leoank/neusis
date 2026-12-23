@@ -53,7 +53,7 @@
       common = {
         url = "https://github.com/leoank/neusis.git";
         pollPeriod = 60;
-        signers = self.neusis.registry.signers.anklab;
+        signers = self.neusis.labs.anklab.signers;
         emailFrom = "ghcibot@leoank.me";
         emailTo = [ "leoank98@gmail.com" ];
         environmentFile = null;
@@ -86,7 +86,7 @@
         test-a-host-outside-every-group-fails = {
           expr = t.failedAssertions (onNixos "stranger" { });
           expected = [
-            "auto-update: stranger is in no anklab deploy group (modules/registry/deploy-groups/anklab.nix)."
+            "auto-update: stranger is in no anklab deploy group (modules/labs/anklab.nix)."
           ];
         };
       };

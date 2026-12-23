@@ -4,6 +4,7 @@
   self,
   lib,
   inputs,
+  evalFleet,
 }:
 rec {
   # ---- Base modules: the minimum each evaluator needs to pass its own
@@ -60,19 +61,7 @@ rec {
     age.identityPaths = [ "${./vm/age_key}" ];
   };
 
-  # ---- A fake user and registry in the shape of flake.neusis.users.* /
-  # flake.neusis.registry.users.*.
-
-  alice = {
-    username = "alice";
-    fullName = "Alice Fixture";
-    shell = "zsh";
-    sshKeys = [ ];
-    homes = {
-      fixture = [ aliceBundle ];
-      fixture-darwin = [ aliceBundle ];
-    };
-  };
+  # ---- One small fleet, written through the schema as a consumer writes his.
 
   aliceBundle =
     { pkgs, ... }:
@@ -80,19 +69,81 @@ rec {
       home.packages = [ pkgs.hello ];
     };
 
-  bob = {
-    username = "bob";
-    fullName = "Bob Fixture";
-    shell = "bash";
-    sshKeys = [ ];
-    homes = { };
+  users = {
+    alice = {
+      fullName = "Alice Fixture";
+      shell = "zsh";
+      bundles.base = aliceBundle;
+      homes = {
+        fixture = [ aliceBundle ];
+        fixture-darwin = [ aliceBundle ];
+      };
+    };
+    bob.fullName = "Bob Fixture";
+    carol.fullName = "Carol Locked";
   };
 
+  # An agenix source that is only ever named, never decrypted.
+  placeholder = ./placeholder.age;
+
+  master = {
+    identity = "/Users/alice/.ssh/id_ed25519";
+    pubkey = hostPubkey;
+  };
+
+  # alice is admin, bob a regular user, carol's account is locked.
   lab = {
-    admins = [ alice ];
-    regulars = [ bob ];
-    guests = [ ];
-    locked = [ ];
+    users = {
+      admins = [ "alice" ];
+      regulars = [ "bob" ];
+      locked = [ "carol" ];
+    };
+    secrets = {
+      masterIdentities = [ master ];
+      rekeyedDir = /tmp/consumer/rekeyed;
+      initialHashedPassword = placeholder;
+    };
+    homeStateVersion = "25.11";
+    machines = {
+      fixture = {
+        inherit hostPubkey;
+        module = {
+          imports = [ nixosBase ];
+          services.openssh.enable = true;
+          programs.zsh.enable = true;
+        };
+      };
+      fixture-darwin = {
+        system = "aarch64-darwin";
+        computerName = "Fixture Mac";
+        primaryUser = "alice";
+        inherit hostPubkey;
+        module.system.stateVersion = 5;
+      };
+    };
+  };
+
+  fleet = evalFleet {
+    inherit users;
+    labs.lab = lab;
+  };
+
+  # The fixture machine as a VM test node: the test framework gives it a disk and a platform,
+  # and its password is really decrypted, with the TEST-ONLY key in ./vm: a plain agenix file
+  # rather than one rekeyed for a host key.
+  vmLab = lab // {
+    machines.fixture = {
+      inherit hostPubkey;
+      module =
+        { lib, ... }:
+        {
+          imports = [ vmNode ];
+          age.secrets.commonInitialHashedPassword = {
+            rekeyFile = lib.mkForce null;
+            file = lib.mkForce ./vm/hashedInitialPassword.age;
+          };
+        };
+    };
   };
 
   # Minimal enabled supercharged-git umbrella (home-manager). Tool tests
@@ -108,56 +159,7 @@ rec {
   # Fake host key, used for `hostPubkey` fields.
   hostPubkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA fixture";
 
-  # ---- Machines in the shape of flake.neusis.machines.* — every field
-  # the option type would default is spelled out, because
-  # `mkNeusisFlake` reads them all off the attrset directly.
-
-  machines = {
-    fixture = {
-      hostname = "fixture";
-      computerName = null;
-      system = "x86_64-linux";
-      nixpkgs = null;
-      primaryUser = null;
-      modulesSpecialArgs = { };
-      inherit hostPubkey;
-      userRegistries = [ lab ];
-      initialHashedPassword = ./placeholder.age;
-      module = nixosLogin;
-    };
-
-    # The fixture machine as a VM test node: same registry, but a real
-    # (test-only) encrypted password and the VM node base.
-    vm = {
-      hostname = "fixture";
-      computerName = null;
-      system = "x86_64-linux";
-      nixpkgs = null;
-      primaryUser = null;
-      modulesSpecialArgs = { };
-      inherit hostPubkey;
-      userRegistries = [ lab ];
-      initialHashedPassword = ./vm/hashedInitialPassword.age;
-      module = vmNode;
-    };
-
-    fixture-darwin = {
-      hostname = "fixture-darwin";
-      computerName = "Fixture Mac";
-      system = "aarch64-darwin";
-      nixpkgs = null;
-      primaryUser = "alice";
-      modulesSpecialArgs = { };
-      inherit hostPubkey;
-      userRegistries = [ lab ];
-      initialHashedPassword = null;
-      module = {
-        system.stateVersion = 5;
-      };
-    };
-  };
-
-  # ---- Remote builders in the shape of flake.neusis.registry.builders.*.
+  # ---- Remote builders as `neusis.builds.client.builders` takes them.
 
   builders = [
     {

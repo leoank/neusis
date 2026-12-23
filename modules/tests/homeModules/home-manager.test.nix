@@ -14,6 +14,7 @@
             "auto-update"
             "brave"
             "brew-cask"
+            "context"
             "default"
             "deskflow"
             "hammerspoon"

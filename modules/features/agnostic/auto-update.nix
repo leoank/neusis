@@ -2,8 +2,8 @@
 #
 # Points `neusis.auto-update` at this repo: the host follows the
 # branch of the anklab deploy group it is in
-# (`registry.deployGroups.anklab`), deploys only heads signed by an
-# anklab signer (`registry.signers.anklab`) and mails failures from
+# (`labs.anklab.deployGroups`), deploys only heads signed by an
+# anklab signer (`labs.anklab.signers`) and mails failures from
 # ghcibot@leoank.me to leoank98@gmail.com. The machine imports the module:
 #
 #   imports = [
@@ -32,7 +32,7 @@
     }:
     let
       au = self.neusis.lib.autoUpdate;
-      groups = self.neusis.registry.deployGroups.anklab;
+      groups = self.neusis.lib.labs.deployGroups "anklab";
       host = config.networking.hostName;
       group = au.groupOf groups host;
     in
@@ -45,7 +45,7 @@
           }
           {
             assertion = group != null;
-            message = "auto-update: ${host} is in no anklab deploy group (modules/registry/deploy-groups/anklab.nix).";
+            message = "auto-update: ${host} is in no anklab deploy group (modules/labs/anklab.nix).";
           }
         ];
 
@@ -57,7 +57,7 @@
         neusis.auto-update = {
           enable = true;
           url = "https://github.com/leoank/neusis.git";
-          signers = self.neusis.registry.signers.anklab;
+          signers = self.neusis.labs.anklab.signers;
           notify = {
             emailFrom = "ghcibot@leoank.me";
             emailTo = [ "leoank98@gmail.com" ];

@@ -24,9 +24,12 @@ modules/           the live flake (dendritic; one flake-parts module per file)
                      capabilities laid out as all will be (ADR-0040): module and tests together
   features/          what is left of features: the lab's wiring (agnostic/, until it becomes option
                      defaults), the fleet's own modules (nixos/, rebelfleet.*) and flake plumbing
-  machines/          one file per host (rogue, ghost001, curiosity); `_`-prefixed = shared snippets
+  labs/              the labs: anklab, cslab, lmb — groups, tailnets, builders, secrets, and the
+                     machines of which only homes are managed
+  machines/          one file per host of anklab (rogue, ghost001, curiosity); `_`-prefixed = shared snippets
+  core/              the lib in three layers (labs, modules, build), the context a module reads
+                     its lab from, and the outputs and checks made from the labs
   users/             per-user home bundles and which machine gets which (`homes`) (ank)
-  registry/          machines / users / builders registries (system, roles, keys)
   secrets/           agenix-rekey: common/, <user>/ (plaintext .age), rekeyed/<host>/,
                      bootstrap/<host>/ (pre-generated cloud host keys)
   packages/          kalam (nixvim flavours), gclb, neusis-cli, fleet-diff
@@ -37,7 +40,7 @@ modules/           the live flake (dendritic; one flake-parts module per file)
   tests/             nix-unit suite + checks glue; mirrors the live tree
                      (tests/homeModules/brave.test.nix tests homeModules/brave.nix);
                      harness.nix, _fixtures/ — see docs/testing.md
-  lib/ shells/ overlays.nix deploy.nix
+  lib/ overlays.nix
 cli/               Go `neusis` CLI: scaffolds consumer repos, `neusis cloud bootstrap|deploy` (flake.packages.<sys>.neusis)
 infra/<stack>/     OpenTofu working dirs; only the encrypted terraform.tfstate is committed
 scripts/           standalone helper scripts (reprovision-ghost001.sh, nix-file-cache-prune.py)
@@ -154,9 +157,9 @@ before touching `notes/`. `yajna` is in the dev shell.
 - **Personal boundaries**: shells, SSH agents, editors and other user tools
   live in `modules/users/<user>/` home bundles only.
 - **Cross-platform**: never hardcode a system in `flake.nix` (it's generated
-  anyway); the registries under `modules/registry/` drive per-system package
+  anyway); the machines in `flake.neusis.labs` drive per-system package
   sets.
-- **User management**: add users in `modules/users/` + `modules/registry/users/`,
+- **User management**: add users in `modules/users/` and give them access in the lab,
   never inline in a machine file.
 - **Surgical commits**: conventional-commit prefixes (`feat(scope):`,
   `fix(scope):`, `chore(...)`, `docs(decisions):`); one concern per commit; the

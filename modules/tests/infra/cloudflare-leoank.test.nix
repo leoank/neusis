@@ -15,7 +15,7 @@
           expr = {
             workdir = stack.workdir;
             zones = builtins.attrNames tf.data.cloudflare_zones;
-            tunnel = tf.resource.cloudflare_zero_trust_tunnel_cloudflared.ghost001.name == self.neusis.machines.ghost001.hostname;
+            tunnel = tf.resource.cloudflare_zero_trust_tunnel_cloudflared.ghost001.name == self.neusis.machines.ghost001.name;
             catchAll = (builtins.head (
               builtins.filter (r: !(r ? hostname)) tf.resource.cloudflare_zero_trust_tunnel_cloudflared_config.ghost001.config.ingress
             )).service;

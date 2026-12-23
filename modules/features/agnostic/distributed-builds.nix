@@ -33,7 +33,7 @@
 
       neusis.builds.client = {
         enable = true;
-        builders = self.neusis.registry.builders.anklab;
+        builders = self.neusis.lib.labs.builders "anklab";
         # private key delivered by agenix (the remoteBuildKey secret,
         # declared by the machine's secrets module from the key named here).
         sshKey = config.age.secrets.remoteBuildKey.path;

@@ -11,14 +11,8 @@
     let
       t = self.neusis.lib.tests;
       f = t.fixtures;
-      os = self.neusis.lib.neusisOS;
 
       bundle = {
-        imports = [
-          self.homeModules.supercharged-git
-          self.homeModules.supercharged-shell
-          self.homeModules.terminal-velocity
-        ];
         # zsh integrations only materialise when the shell is managed
         programs.zsh.enable = true;
         neusis.supercharged-git = {
@@ -37,14 +31,20 @@
           zoxide.enable = true;
           yazi.enable = true;
         };
+        neusis.terminal-velocity.enable = true;
         neusis.terminal-velocity.tools = {
           tmux.enable = true;
           sesh.enable = true;
         };
       };
 
-      alice = f.alice // {
-        homes.fixture = [ bundle ];
+      fleet = t.evalFleet {
+        users = f.users // {
+          alice = f.users.alice // {
+            homes.fixture = [ bundle ];
+          };
+        };
+        labs.lab = f.vmLab;
       };
     in
     {
@@ -52,12 +52,7 @@
         vm-home-bundle = t.mkVmTest pkgs {
           name = "vm-home-bundle";
 
-          nodes.fixture.imports = os.mkNeusisOSModules {
-            machineName = "fixture";
-            userModule = f.vmNode;
-            userRegistries = [ (f.lab // { admins = [ alice ]; }) ];
-            initialHashedPassword = f.machines.vm.initialHashedPassword;
-          };
+          nodes.fixture.imports = fleet.neusis.lib.modules.system fleet.neusis.machines.fixture;
 
           testScript = ''
             fixture.wait_for_unit("multi-user.target")

@@ -4,7 +4,7 @@
 # homes. update-inputs.yml and pipeline.yml call it with the commit to
 # gate (`ref`); dispatch it by hand to gate any ref.
 #
-# The members come from the registry (lib.autoUpdate.ciMatrix), so a
+# The members come from the labs (lib.labs.ciMatrix), so a
 # machine added to a group is built without editing this file. Linux
 # members build natively on the free arm64/x86_64 runners. The OCI base
 # image is not built here: make-disk-image needs KVM, which the hosted
@@ -58,10 +58,7 @@ jobs:
         run: |
           machines=$(nix eval --json --impure --expr '
             let f = builtins.getFlake (toString ./.);
-            in f.neusis.lib.autoUpdate.ciMatrix {
-              groups = f.neusis.registry.deployGroups.anklab;
-              inherit (f) checks;
-            }' | jq -c '[.[] | . + {
+            in f.neusis.lib.labs.ciMatrix f.checks' | jq -c '[.[] | . + {
               runner: {
                 "aarch64-linux": "ubuntu-24.04-arm",
                 "x86_64-linux": "ubuntu-latest",
@@ -116,7 +113,7 @@ jobs:
           determinate: false
           diagnostic-endpoint: ""
           # The hosts substitute llm-agents (qmd, gemini-cli, opencode…)
-          # from numtide's cache (features/agnostic/nix-settings.nix);
+          # from numtide's cache (modules/machines/_common.nix);
           # without it the runner builds them from source, where npm
           # fetches stall and hashes drift.
           extra-conf: |

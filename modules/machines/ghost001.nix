@@ -10,13 +10,19 @@
 # `agenix rekey` can prepare this host's secrets before it exists.
 { self, ... }:
 {
-  flake.neusis.machines.ghost001 = {
+  flake.neusis.labs.anklab.machines.ghost001 = {
     system = "aarch64-linux";
-    hostname = "ghost001";
     primaryUser = "ank";
     hostPubkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMzyOInpVSdaUDBuBYYo1xATP3MshY+cl7qa1mIhq8mM";
-    userRegistries = [ self.neusis.registry.users.anklab ];
-    initialHashedPassword = ../secrets/common/hashedInitialPassword.age;
+    deployGroup = "stable";
+    # Offered mainly to exercise the builder stack on a NixOS host (OCI A1, 4 OCPUs); low priority
+    # and two slots so real work still lands on the sparks. Reached over the tailnet.
+    builder = {
+      maxJobs = 2;
+      speedFactor = 1;
+      supportedFeatures = [ "benchmark" ];
+      order = 5;
+    };
     module =
       {
         config,
@@ -31,7 +37,6 @@
           ./_common.nix
           # agenix + neusis secrets (remoteBuildKey for distributed
           # builds, the tailscale credentials via anklab_mesh).
-          self.nixosModules.secrets
           self.neusis.features.agnostic.distributed-builds
           # anklab's tailnets (cslab default, leoank switchable): the one ank's machines
           # and their saarthi nodes use.
@@ -257,19 +262,6 @@
         };
         users.groups.victoriametrics.gid = 990;
 
-        neusis.secrets = {
-          enable = true;
-          hostPubkey = self.neusis.machines.ghost001.hostPubkey;
-          storageBaseDir = ../secrets/rekeyed;
-          masterIdentities = [
-            {
-              # STRING path → read at `agenix rekey` time, never copied
-              # into the nix store.
-              identity = "/Users/ank/.ssh/id_ed25519";
-              pubkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFH40XzfXPtcTwJ8FHxHXCaEteylFOwtuw5TaY5CZ5NS ank@leoank.me";
-            }
-          ];
-        };
 
         # Connector for the tunnel declared in modules/infra/cloudflare-leoank.nix
         # (remotely-managed ingress, so adding a public service never

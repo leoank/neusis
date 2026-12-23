@@ -21,7 +21,7 @@
               ];
               neusis.cloudflare.tunnels.ghost001 = {
                 machine = {
-                  hostname = "ghost001";
+                  name = "ghost001";
                   system = "aarch64-linux";
                 };
                 inherit services;

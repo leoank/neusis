@@ -108,7 +108,7 @@
             buildServer = true;
             branch = "deploy/canary";
             testingBranch = "testing-${name}";
-            signers = map (x: x.principal) self.neusis.registry.signers.anklab;
+            signers = map (x: x.principal) self.neusis.labs.lmb.signers;
             secretsDir = "/ssd/kumar/.neusis/agenix";
             noSession = true;
             mountChecked = true;

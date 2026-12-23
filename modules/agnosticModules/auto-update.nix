@@ -9,7 +9,7 @@
 #     enable = true;
 #     url = "https://github.com/leoank/neusis.git";
 #     branch = "deploy/canary";
-#     signers = self.neusis.registry.signers.anklab;
+#     signers = config.neusis.lab.signers;
 #   };
 #
 # comin polls `branch`, deploys a new head only when it is signed by one
@@ -238,7 +238,7 @@
           );
           default = [ ];
           description = ''
-            Trusted commit signers (`registry.signers.<lab>` entries). A
+            Trusted commit signers (a lab's `signers`). A
             head not signed by one of them is not deployed. Empty
             disables the check, which warns.
           '';

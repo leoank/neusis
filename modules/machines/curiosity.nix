@@ -17,7 +17,7 @@
 # ank's own key (the master identity) stays off this machine. curiosity has a user key of its
 # own instead (curiosityUserKey, ank's ~/.ssh/id_ed25519 here): a system secret owned by ank,
 # decrypted with the host key, that decrypts ank's home-manager secrets (users/ank:
-# hosts/curiosity.nix) and logs in to his other machines (it is in his registry sshKeys).
+# hosts/curiosity.nix) and logs in to his other machines (it is in his sshKeys).
 # Install: docs/curiosity-install.md. After changing secrets or this host's key:
 # `agenix rekey` on a machine with the master identity.
 { self, inputs, ... }:
@@ -39,13 +39,15 @@ in
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  flake.neusis.machines.curiosity = {
+  flake.neusis.labs.anklab.machines.curiosity = {
     system = "aarch64-linux";
-    hostname = "curiosity";
     primaryUser = "ank";
     hostPubkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOfYdFYTNtLtHDh6fmPghuofCp3+YlzVFasqu4ydU9lT";
-    userRegistries = [ self.neusis.registry.users.anklab ];
-    initialHashedPassword = ../secrets/common/hashedInitialPassword.age;
+    deployGroup = "canary";
+    # On rogue's branch but out of CI (ADR-0029): its build compiles the N1X kernel, which CI must
+    # not do, and a slow or failing build must not hold back canary or stable. It builds each
+    # canary commit itself.
+    ci = false;
     module =
       {
         config,
@@ -61,7 +63,6 @@ in
           inputs.anvesana.nixosModules.n1x
           inputs.anvesana.nixosModules.n1x-desktop
           ./_common.nix
-          self.nixosModules.secrets
           self.neusis.features.agnostic.distributed-builds
           self.neusis.features.agnostic.anklab_mesh
           self.neusis.features.agnostic.auto-update
@@ -193,7 +194,7 @@ in
         # GitHub's published host key, so the first `git@github.com` connection does not prompt.
         programs.ssh.knownHosts."github.com".publicKey =
           "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
-        # A builder for the others (registry/builders/anklab.nix), but its own builds stay here:
+        # A builder for the others , but its own builds stay here:
         # Nix sends a derivation to any remote with a free slot before building locally, and its
         # only aarch64-linux peer is ghost001's two slow slots.
         neusis.builds.client.enable = lib.mkForce false;
@@ -297,8 +298,8 @@ in
         age.secrets.autoUpdateNotify.rekeyFile = ../secrets/common/auto-update-notify.age;
         neusis.auto-update.notify.environmentFile = config.age.secrets.autoUpdateNotify.path;
         # comin here also deploys heads signed on curiosity (pushed to testing-curiosity); added to
-        # the registry signers, which are all every other host trusts. CI promotes only heads the
-        # registry signers signed, so deploy/canary never moves to a commit signed here.
+        # the lab's signers, which are all every other host trusts. CI promotes only heads the
+        # lab's signers signed, so deploy/canary never moves to a commit signed here.
         neusis.auto-update.signers = [
           {
             principal = "ank@leoank.me";
@@ -307,18 +308,6 @@ in
             );
           }
         ];
-        neusis.secrets = {
-          enable = true;
-          hostPubkey = self.neusis.machines.curiosity.hostPubkey;
-          storageBaseDir = ../secrets/rekeyed;
-          masterIdentities = [
-            {
-              # STRING path → read at `agenix rekey` time, never copied into the nix store.
-              identity = "/Users/ank/.ssh/id_ed25519";
-              pubkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFH40XzfXPtcTwJ8FHxHXCaEteylFOwtuw5TaY5CZ5NS ank@leoank.me";
-            }
-          ];
-        };
 
         system.stateVersion = "26.05";
       };

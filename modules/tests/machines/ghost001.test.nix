@@ -434,7 +434,7 @@
 
         # Enrolled in auto-updates in the stable group: comin polls
         # deploy/stable (a day behind rogue's canary) and testing-ghost001,
-        # trusts only the registry signers, emails failures through the
+        # trusts only the lab's signers, emails failures through the
         # notify secret, and a manual switch first runs the switch check.
         test-auto-update = {
           expr = {
@@ -447,7 +447,7 @@
             }) cfg.services.comin.remotes;
             signers =
               cfg.services.comin.sshAllowedSignersPath != null
-              && cfg.neusis.auto-update.signers == self.neusis.registry.signers.anklab;
+              && cfg.neusis.auto-update.signers == self.neusis.labs.anklab.signers;
             notify = cfg.neusis.auto-update.notify.environmentFile;
             emailTo = cfg.neusis.auto-update.notify.emailTo;
             switchCheck = cfg.system.preSwitchChecks ? neusis-auto-update;

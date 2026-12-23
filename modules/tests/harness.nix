@@ -22,7 +22,47 @@
   ...
 }:
 let
-  fixtures = import ./_fixtures { inherit self lib inputs; };
+  fixtures = import ./_fixtures {
+    inherit
+      self
+      lib
+      inputs
+      evalFleet
+      ;
+  };
+
+  # A consumer's flake, `flake.neusis` as given, evaluated through `flakeModules.default` with
+  # neusis's own pins: its outputs, `neusis` among them. Its `self` is itself, as a real
+  # flake's is.
+  evalFleet =
+    neusis:
+    let
+      flake =
+        (inputs.flake-parts.lib.evalFlakeModule
+          {
+            self = me;
+            inputs = inputs // {
+              self = me;
+            };
+          }
+          {
+            imports = [ self.flakeModules.default ];
+            systems = [
+              "x86_64-linux"
+              "aarch64-linux"
+              "aarch64-darwin"
+            ];
+            flake = { inherit neusis; };
+          }
+        ).config.flake;
+      me = flake // {
+        inherit inputs;
+        outPath = "/consumer";
+        rev = "the-consumers-commit";
+        _type = "flake";
+      };
+    in
+    me;
 in
 {
   options.perSystem = flake-parts-lib.mkPerSystemOption {
@@ -54,7 +94,11 @@ in
     transposition.tests = { };
 
     flake.neusis.lib.tests = {
-      inherit fixtures;
+      inherit fixtures evalFleet;
+
+      # The config of a machine of the fixture fleet, built as the builders do.
+      evalMachine =
+        name: (fixtures.fleet.nixosConfigurations // fixtures.fleet.darwinConfigurations).${name}.config;
 
       # home-manager config for the `alice` fixture with the given
       # modules. `pkgs` should be `testPkgs`.

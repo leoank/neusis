@@ -1,6 +1,6 @@
 # Auto-update helpers: `flake.neusis.lib.autoUpdate`
-# (docs/auto-update-spec.md). Pure functions over a lab's
-# `registry.deployGroups.<lab>` and `registry.signers.<lab>`.
+# (docs/auto-update-spec.md). Pure functions over a lab's deploy groups, as
+# `lib.labs.deployGroups <lab>` gives them (with their `machines`), and its signers.
 { lib, ... }:
 {
   flake.neusis.lib.autoUpdate = rec {
@@ -10,7 +10,7 @@
       groups: hostname:
       let
         names = lib.attrNames (
-          lib.filterAttrs (_: g: lib.any (m: m.hostname == hostname) g.machines) groups
+          lib.filterAttrs (_: g: lib.any (m: m.name == hostname) g.machines) groups
         );
       in
       if names == [ ] then null else lib.head names;
@@ -29,7 +29,7 @@
         memberships = lib.concatMap (
           n:
           map (m: {
-            host = m.hostname;
+            host = m.name;
             group = n;
           }) groups.${n}.machines
         ) names;
@@ -56,8 +56,8 @@
         outsiders = lib.concatMap (
           n:
           map (h: "deploy group `${n}`: `notInCi` names `${h}`, which is not in its machines") (
-            lib.subtractLists (map (m: m.hostname) groups.${n}.machines) (
-              map (m: m.hostname) (groups.${n}.notInCi or [ ])
+            lib.subtractLists (map (m: m.name) groups.${n}.machines) (
+              map (m: m.name) (groups.${n}.notInCi or [ ])
             )
           )
         ) names;
@@ -85,12 +85,13 @@
         map (
           m:
           let
-            host = m.hostname;
+            host = m.name;
             kind = if lib.hasSuffix "darwin" m.system then "darwin" else "nixos";
             names = lib.attrNames (checks.${m.system} or { });
           in
-          if !(lib.elem "${kind}-${host}" names) then
-            throw "ciMatrix: no check `${kind}-${host}` for ${m.system} (is ${host} in the lab's machine registry?)"
+          # a machine of which only homes are managed has no system to build
+          if (m.manage or "system") == "system" && !(lib.elem "${kind}-${host}" names) then
+            throw "ciMatrix: no check `${kind}-${host}` for ${m.system}"
           else
             {
               inherit host group;
@@ -106,21 +107,9 @@
     ciMembers =
       g:
       let
-        out = map (m: m.hostname) (g.notInCi or [ ]);
+        out = map (m: m.name) (g.notInCi or [ ]);
       in
-      lib.filter (m: !(lib.elem m.hostname out)) g.machines;
-
-    # Hostnames CI neither builds nor evaluates, across every lab: members
-    # of groups with `ci = false` and every group's `notInCi`
-    # (machines/checks glue, ciMatrix).
-    notInCi =
-      deployGroups:
-      lib.concatMap (
-        groups:
-        lib.concatMap (
-          g: map (m: m.hostname) (if g.ci or true then g.notInCi or [ ] else g.machines)
-        ) (lib.attrValues groups)
-      ) (lib.attrValues deployGroups);
+      lib.filter (m: !(lib.elem m.name out)) g.machines;
 
     # OpenSSH `allowed_signers` text for a signer list, restricted to git
     # signatures (comin accepts only key entries and `namespaces=`).

@@ -5,9 +5,10 @@
 #
 # It imports agenix and agenix-rekey for the platform itself, and agenix-rekey asserts a
 # master identity as soon as it is loaded: so the module is imported by name, where there are
-# secrets, and is not in the default sets. A machine sets
+# secrets, and is not in the default sets. The builders import and enable it for a machine whose
+# lab has `secrets`, which are the defaults here; outside a lab set
 # `neusis.secrets.{enable,hostPubkey,masterIdentities,storageBaseDir}`.
-{ inputs, ... }:
+{ self, inputs, ... }:
 {
   flake.systemModules.secrets =
     {
@@ -23,6 +24,7 @@
     in
     {
       imports = [
+        self.systemModules.context
         inputs.agenix."${_class}Modules".default
         inputs.agenix-rekey."${_class}Modules".default
       ];
@@ -32,6 +34,12 @@
 
         hostPubkey = mkOption {
           type = types.str;
+          default =
+            if config.neusis.host != null then
+              config.neusis.host.hostPubkey
+            else
+              throw "neusis.secrets.hostPubkey: not set, and this machine is in no lab";
+          defaultText = literalMD "the machine's `hostPubkey` in its lab";
           example = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOy3dC8cCbuc...";
           description = "This host's SSH public key — agenix-rekey encrypts this host's secrets to it.";
         };
@@ -56,7 +64,10 @@
           '';
         };
       }
-      // import ../lib/_secrets-options.nix { inherit lib; };
+      // import ../lib/_secrets-options.nix {
+        inherit lib;
+        inherit (config.neusis) lab;
+      };
 
       config = mkIf cfg.enable (mkMerge [
         {

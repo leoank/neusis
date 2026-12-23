@@ -15,13 +15,14 @@
       }:
       let
         cfg =
-          (inputs.nixpkgs.lib.nixosSystem {
-            modules = [
+          (self.neusis.lib.build.nixos {
+            # a machine of no lab: no accounts, homes or secrets
+            name = "oci-base";
+            inherit system;
+            module.imports = [
               "${inputs.nixpkgs}/nixos/modules/virtualisation/oci-image.nix"
               self.nixosModules.oci-guest
               {
-                nixpkgs.hostPlatform = system;
-                networking.hostName = inputs.nixpkgs.lib.mkDefault "oci-base";
                 # Enough nix for `nixos-rebuild --target-host root@…` to
                 # push the real host config; the host brings its own
                 # settings (substituters, registry, …).

@@ -1,74 +1,25 @@
-# > Note:  Only import flake part modules with file paths in this file and not with self or config
-{ ... }:
+# What a flake-parts flake imports from neusis (ADR-0048). A flakeModule is evaluated in the flake
+# that imports it, so each file here that needs the library's own modules, packages or inputs
+# takes neusis as an argument; everything else is reached as `inputs.neusis.<output>`.
+#
+# Only import files by path here, never through `self` or `config`.
+{ self, ... }:
 {
   flake.flakeModules = {
-    # Typed option declarations for `flake.neusis.{users,registry,lib}`.
-    # Import this if you want neusis's schema without the bundled
-    # builder implementation — e.g. if you want to write your own
-    # `mkNeusisOS` variant against the same options.
-    options = {
-      imports = [
-        ./lib/neusis-options.nix
-      ];
-    };
+    # The schema (`flake.neusis.{users,labs}`), the lib and the configurations and checks built
+    # from the labs. The flake brings its own nixpkgs, home-manager and nix-darwin.
+    default.imports = [
+      ./lib/neusis-options.nix
+      ./lib/auto-update.nix
+      (import ./core/_labs.nix { neusis = self; })
+      (import ./core/_modules.nix { neusis = self; })
+      (import ./core/_build.nix { neusis = self; })
+    ];
 
-    # Library implementation only. Must include the options module —
-    # without it `flake.neusis` has no declared type, and writing
-    # under it from two files fails to merge.
-    lib = {
-      imports = [
-        ./lib/neusis-options.nix
-        ./lib/neusisOS.nix
-      ];
-    };
-
-    agenix = {
-      imports = [
-        ./features/flake/agenix-rekey.nix
-      ];
-    };
+    agenix.imports = [ ./features/flake/agenix-rekey.nix ];
 
     # terranix input + flake-parts module + the neusis stack defaults
     # (OpenTofu, pinned providers, repo-root guard, secrets env file).
-    terranix = {
-      imports = [
-        ./features/flake/terranix.nix
-      ];
-    };
-
-    # Full neusis integration: option declarations, the bundled
-    # `neusisOS` lib (mkNeusisOS, mergeUserConfigs, …), and the
-    # agnostic integration modules the builders reach for via
-    # `self.{nixos,darwin}Modules.*` (hm-system-init, secrets). This is
-    # the usual import for downstream flake-parts consumers.
-    #
-    # None of these files declare `flake-file.inputs`, so this bundle
-    # works in plain flake-parts flakes as well as dendritic
-    # (flake-file) ones.
-    default = {
-      imports = [
-        ./lib/neusis-options.nix
-        ./lib/neusisOS.nix
-        ./agnosticModules/hm-system-init.nix
-        ./agnosticModules/secrets.nix
-        ./agnosticModules/re-export-all.nix
-        ./agnosticModules/default-sets.nix
-        # Cloud machines (spec §7): the terranix modules, the OCI guest
-        # profile and `lib.cloud` (base image, validate check). Pair with
-        # `flakeModules.terranix` for the stack runner itself.
-        ./terranixModules/state-encryption.nix
-        ./terranixModules/oci/provider.nix
-        ./terranixModules/oci/network.nix
-        ./terranixModules/oci/image.nix
-        ./terranixModules/oci/instance.nix
-        ./terranixModules/cloudflare/provider.nix
-        ./terranixModules/cloudflare/tunnel.nix
-        ./terranixModules/cloudflare/records.nix
-        ./terranixModules/grafana-cloud.nix
-        ./agnosticModules/cloudflare-tunnel.nix
-        ./cloud/oci-guest.nix
-        ./lib/cloud.nix
-      ];
-    };
+    terranix.imports = [ ./features/flake/terranix.nix ];
   };
 }

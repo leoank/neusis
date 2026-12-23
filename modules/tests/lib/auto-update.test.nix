@@ -11,7 +11,7 @@
       group =
         hosts: extra:
         {
-          machines = map (h: { hostname = h; }) hosts;
+          machines = map (h: { name = h; }) hosts;
           after = null;
           soakHours = 0;
           pollPeriod = 60;
@@ -109,7 +109,7 @@
               canary = group [ ] { } // {
                 machines = [
                   {
-                    hostname = "a";
+                    name = "a";
                     system = "x86_64-linux";
                   }
                 ];
@@ -117,7 +117,7 @@
               stable = group [ ] { } // {
                 machines = [
                   {
-                    hostname = "b";
+                    name = "b";
                     system = "aarch64-darwin";
                   }
                 ];
@@ -165,7 +165,7 @@
               canary = group [ ] { } // {
                 machines = [
                   {
-                    hostname = "a";
+                    name = "a";
                     system = "x86_64-linux";
                   }
                 ];
@@ -173,7 +173,7 @@
               live = group [ ] { ci = false; } // {
                 machines = [
                   {
-                    hostname = "l";
+                    name = "l";
                     system = "aarch64-linux";
                   }
                 ];
@@ -191,39 +191,21 @@
           ];
         };
 
-        test-not-in-ci-lists-hosts-of-ci-false-groups = {
-          expr = au.notInCi {
-            lab1 = {
-              canary = group [ "a" ] { };
-              live = group [ "l" ] { ci = false; };
-            };
-            lab2.other = group [
-              "m"
-              "n"
-            ] { ci = false; };
-          };
-          expected = [
-            "l"
-            "m"
-            "n"
-          ];
-        };
-
         # `notInCi` drops one member from the matrix; the group keeps the rest.
         test-ci-matrix-skips-members-not-in-ci = {
           expr = au.ciMatrix {
             groups.canary = group [ ] { } // {
               machines = [
                 {
-                  hostname = "a";
+                  name = "a";
                   system = "x86_64-linux";
                 }
                 {
-                  hostname = "l";
+                  name = "l";
                   system = "aarch64-linux";
                 }
               ];
-              notInCi = [ { hostname = "l"; } ];
+              notInCi = [ { name = "l"; } ];
             };
             checks.x86_64-linux.nixos-a = null;
           };
@@ -237,19 +219,9 @@
           ];
         };
 
-        test-not-in-ci-lists-not-in-ci-members = {
-          expr = au.notInCi {
-            lab1.canary = group [
-              "a"
-              "l"
-            ] { notInCi = [ { hostname = "l"; } ]; };
-          };
-          expected = [ "l" ];
-        };
-
         test-not-in-ci-must-name-a-member = {
           expr = au.checkGroups {
-            canary = group [ "a" ] { notInCi = [ { hostname = "x"; } ]; };
+            canary = group [ "a" ] { notInCi = [ { name = "x"; } ]; };
           };
           expected = [ "deploy group `canary`: `notInCi` names `x`, which is not in its machines" ];
         };
@@ -260,7 +232,7 @@
             groups.canary = group [ ] { } // {
               machines = [
                 {
-                  hostname = "a";
+                  name = "a";
                   system = "x86_64-linux";
                 }
               ];

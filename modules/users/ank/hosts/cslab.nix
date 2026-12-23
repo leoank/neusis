@@ -1,4 +1,4 @@
-# ank's home on the lab's servers (machines/cslab.nix): user ank in /home/ank on a NixOS
+# ank's home on the lab's servers (labs/cslab.nix): user ank in /home/ank on a NixOS
 # system the lab manages. One host bundle per server, `host-<name>`, naming the machine. The home
 # updates itself from deploy/canary or testing-<name> (homeModules/home-update.nix, ADR-0031).
 #
@@ -34,15 +34,7 @@ let
 
       neusis.secrets = {
         enable = true;
-        storageBaseDir = ../../../secrets/rekeyed;
         userPubkey = lib.fileContents ../../../secrets/ank/${name}UserKey.pub;
-        masterIdentities = [
-          {
-            # STRING path → read at `agenix rekey` time, never stored.
-            identity = "/Users/ank/.ssh/id_ed25519";
-            pubkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFH40XzfXPtcTwJ8FHxHXCaEteylFOwtuw5TaY5CZ5NS ank@leoank.me";
-          }
-        ];
       };
       age.rekey.localStorageDir = ../../../secrets/rekeyed + "/hm/ank-${name}";
       age.identityPaths = [ "${config.home.homeDirectory}/.config/neusis/id_ed25519" ];
@@ -55,7 +47,7 @@ let
         configName = "ank@${name}";
         branch = "deploy/canary";
         testingBranch = "testing-${name}";
-        signers = self.neusis.registry.signers.anklab;
+        signers = self.neusis.labs.cslab.signers;
       };
 
       age.secrets."${name}UserKey" = {

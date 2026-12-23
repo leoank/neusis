@@ -69,7 +69,7 @@
             backupPolicy = null;
             reservedIp = true;
             # Root on first boot (via instance metadata) — ank's keys from
-            # the user registry.
+            # flake.neusis.users.
             sshAuthorizedKeys = map (f: lib.removeSuffix "\n" (builtins.readFile f)) self.neusis.users.ank.sshKeys;
           };
         }

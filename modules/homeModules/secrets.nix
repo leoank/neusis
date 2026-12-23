@@ -3,7 +3,7 @@
 # `flake.homeModules.secrets`. It pulls in agenix and agenix-rekey, and agenix-rekey asserts a
 # master identity as soon as it is loaded: so the module is imported by name, where there are
 # secrets, and is not in the default set.
-{ inputs, ... }:
+{ self, inputs, ... }:
 {
   flake.homeModules.secrets =
     {
@@ -19,6 +19,7 @@
     {
       # Import agenix and agenix-rekey modules
       imports = [
+        self.homeModules.context
         inputs.agenix.homeManagerModules.default
         inputs.agenix-rekey.homeManagerModules.default
       ];
@@ -30,7 +31,10 @@
           description = "Home user public key — rekeyed secrets are encrypted to it.";
         };
       }
-      // import ../lib/_secrets-options.nix { inherit lib; };
+      // import ../lib/_secrets-options.nix {
+        inherit lib;
+        inherit (config.neusis) lab;
+      };
 
       config = mkMerge [
         (lib.mkIf cfg.enable {

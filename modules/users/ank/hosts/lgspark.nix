@@ -138,16 +138,16 @@ let
           secretKeyFile = "${config.home.homeDirectory}/.config/nix/lmb-cache-1.sec";
         };
         tick.schedule = "* * * * *";
-        # the fleet's aarch64-linux builders (registry/builders/anklab.nix), reached under their
+        # the fleet's aarch64-linux builders (labs/lmb.nix), reached under their
         # sandhi names with the fleet key, which authorized_keys forces to this wrapper
         buildServer.enable = true;
-        # canary, with rogue (registry/deploy-groups/anklab.nix); CI does not build these homes,
+        # canary, with rogue (labs/anklab.nix); CI does not build these homes,
         # each spark builds its own and pushes it to the lab cache
         autoUpdate = {
           branch = "deploy/canary";
           # its own testing branch when that is on top of canary, as comin does (ADR-0031)
           testingBranch = "testing-${name}";
-          signers = self.neusis.registry.signers.anklab;
+          signers = self.neusis.labs.lmb.signers;
         };
       };
     };

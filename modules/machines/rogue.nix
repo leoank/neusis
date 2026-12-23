@@ -17,13 +17,22 @@
     };
   };
 
-  flake.neusis.machines.rogue = {
+  flake.neusis.labs.anklab.machines.rogue = {
     system = "aarch64-darwin";
-    hostname = "rogue";
     computerName = "rogue";
     primaryUser = "ank";
     hostPubkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBtQhksag38KPkx/EIXH2d5L6yoMrLfsmpMJHtjOXjw0";
-    userRegistries = [ self.neusis.registry.users.anklab ];
+    deployGroup = "canary";
+    # offered to its peers
+    builder = {
+      maxJobs = 8;
+      speedFactor = 2;
+      supportedFeatures = [
+        "big-parallel"
+        "benchmark"
+      ];
+      order = 3;
+    };
     module =
       {
         config,
@@ -35,7 +44,6 @@
           ./_common.nix
           # agenix + neusis secrets (provides the remoteBuildKey the
           # distributed-builds feature consumes).
-          self.darwinModules.secrets
           self.neusis.features.agnostic.distributed-builds
           # tailscale mesh: the agnostic tailscale module (nix-darwin's
           # tailscaled + autoconnect) with anklab's profiles (cslab default,
@@ -144,19 +152,6 @@
         };
         programs.zsh.enable = true;
         system.stateVersion = 5;
-        neusis.secrets = {
-          enable = true;
-          hostPubkey = self.neusis.machines.rogue.hostPubkey;
-          storageBaseDir = ../secrets/rekeyed;
-          masterIdentities = [
-            {
-              # STRING path → read at `agenix rekey` time, never copied
-              # into the nix store.
-              identity = "/Users/ank/.ssh/id_ed25519";
-              pubkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFH40XzfXPtcTwJ8FHxHXCaEteylFOwtuw5TaY5CZ5NS ank@leoank.me";
-            }
-          ];
-        };
       };
   };
 }

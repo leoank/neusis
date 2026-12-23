@@ -1,13 +1,15 @@
+# The `flake.neusis` schema: users, labs, and what is derived from them.
+#
+# A flake writes it from as many files as it likes, in neusis's own tree and in a
+# consumer's alike. Values are data; `deferredModule` is used only where a value is a
+# module, since it wraps what it is given in `{ imports = [ … ]; }`.
 {
   lib,
   flake-parts-lib,
   ...
 }:
 let
-  inherit (lib)
-    mkOption
-    types
-    ;
+  inherit (lib) mkOption types;
 
   # A person, belonging to no lab: `flake.neusis.users.<name>`. Labs give access by name.
   userType = types.submodule (
@@ -57,237 +59,164 @@ let
     }
   );
 
-  # Per-lab user grouping by role.
-  #
-  # Each role list holds *user metadata attrsets* (typically references
-  # to a `flake.neusis.users.<name>` value carrying
-  # `username`, `sshKeys`, `homes`, …). The earlier
-  # `listOf deferredModule` typing here was a bug: `deferredModule`'s
-  # merge wraps each value as `{ imports = [orig]; }`, so the account
-  # builder saw `username` as missing. `listOf attrs` passes the
-  # values through verbatim.
-  userRegistryType = types.submodule {
+  # One trusted commit signer: a line of an OpenSSH `allowed_signers` file.
+  signerType = types.submodule {
     options = {
-      admins = mkOption {
-        type = types.listOf types.attrs;
-        default = [ ];
-        description = "Admin users — wheel/sudo, networkmanager, libvirtd, docker, podman.";
+      principal = mkOption {
+        type = types.str;
+        example = "ank@leoank.me";
+        description = "Committer email the key signs for (what `git verify-commit` matches).";
       };
-      regulars = mkOption {
-        type = types.listOf types.attrs;
-        default = [ ];
-        description = "Regular users — libvirtd, docker, podman (no wheel/sudo).";
-      };
-      locked = mkOption {
-        type = types.listOf types.attrs;
-        default = [ ];
-        description = ''
-          Locked users — accounts exist with data preserved but cannot login.
-          Shell is forced to nologin and password is locked.
-        '';
-      };
-      guests = mkOption {
-        type = types.listOf types.attrs;
-        default = [ ];
-        description = "Guest users — minimal privileges (input, podman, docker).";
+      key = mkOption {
+        type = types.str;
+        example = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAA…";
+        description = "SSH public key (`<type> <base64>`, no comment).";
       };
     };
   };
 
-  # Per-machine definition. Each `flake.neusis.machines.<name>` matches
-  # this shape. The attribute key defaults to `hostname`.
-  machineType = types.submodule (
-    { name, ... }:
-    {
+  # A machine that builds for others.
+  builderType =
+    name: system:
+    types.submodule {
       options = {
-        hostname = mkOption {
+        hostName = mkOption {
           type = types.str;
           default = name;
-          description = ''
-            System hostname. Maps to `networking.hostName` and defaults
-            to the parent attribute name.
-          '';
+          description = "The name its clients reach it by. Defaults to the machine's.";
         };
-
-        computerName = mkOption {
-          type = types.nullOr types.str;
-          default = null;
-          description = ''
-            Darwin-only friendly machine name shown in
-            Sharing/Finder. Maps to `networking.computerName` on
-            nix-darwin hosts and is ignored on NixOS.
-          '';
-        };
-
-        hostPubkey = mkOption {
+        sshUser = mkOption {
           type = types.str;
+          default = "nixremote";
+          description = "Who clients log in as: the build user of `neusis.builds.server` by default.";
+        };
+        systems = mkOption {
+          type = types.listOf types.str;
+          default = [ system ];
+          description = "What it builds for.";
+        };
+        maxJobs = mkOption {
+          type = types.ints.positive;
+          default = 1;
+          description = "Builds it takes at once from one client.";
+        };
+        speedFactor = mkOption {
+          type = types.ints.positive;
+          default = 1;
+          description = "How fast it is beside the other builders; Nix prefers the faster.";
+        };
+        supportedFeatures = mkOption {
+          type = types.listOf types.str;
+          default = [ ];
+          description = "Features a derivation may ask for there (`kvm`, `big-parallel`, …).";
+        };
+        mandatoryFeatures = mkOption {
+          type = types.listOf types.str;
+          default = [ ];
+          description = "Features a derivation must ask for to be built there.";
+        };
+        clients = mkOption {
+          type = types.nullOr (types.listOf types.str);
+          default = null;
+          description = "The only machines offered this builder, by name. `null` offers it to all.";
+        };
+        order = mkOption {
+          type = types.int;
+          default = 100;
           description = ''
-            SSH host public key for this machine. Used by agenix-rekey
-            to encrypt per-host secrets.
+            Its place in a client's list, lowest first: among builders equally fast and equally
+            free, Nix takes the first.
           '';
         };
+      };
+    };
 
+  machineType = types.submodule (
+    { name, config, ... }:
+    {
+      options = {
         system = mkOption {
           type = types.str;
           default = "x86_64-linux";
           example = "aarch64-darwin";
+          description = "Platform. A machine is NixOS or nix-darwin by it.";
+        };
+        manage = mkOption {
+          type = types.enum [
+            "system"
+            "homes"
+          ];
+          default = "system";
           description = ''
-            Target system architecture for this machine (e.g.
-            "x86_64-linux", "aarch64-linux", "aarch64-darwin"). Sets
-            `nixpkgs.hostPlatform` on the system build and picks the
-            `pkgs` used for this host's home-manager configurations.
+            `homes`: the machine's system is someone else's (no root, or another repository's),
+            and only users' homes are built for it.
           '';
         };
-
-        nixpkgs = mkOption {
-          type = types.nullOr types.raw;
+        hostPubkey = mkOption {
+          type = types.str;
+          description = "The machine's SSH host public key. Its secrets are encrypted to it.";
+        };
+        computerName = mkOption {
+          type = types.nullOr types.str;
           default = null;
-          example = lib.literalExpression "inputs.nixpkgs-unstable";
-          description = ''
-            Optional override of the nixpkgs flake input used to build
-            this machine. When `null`, the flake-wide `inputs.nixpkgs`
-            is used. When set, both the NixOS system build (via this
-            nixpkgs's `lib.nixosSystem`) and the host's home-manager
-            `pkgs` are sourced from the override.
-
-            Only honoured for NixOS hosts: `mkNeusisDarwinOS` asserts
-            that this is `null`. nix-darwin's nixpkgs is determined by
-            the `darwin` input's `nixpkgs.follows`, so per-machine
-            overrides on Darwin require declaring a separate `darwin`
-            input rather than a per-machine setting here.
-          '';
+          description = "Darwin only: the friendly name shown in Sharing and Finder.";
         };
-
         primaryUser = mkOption {
           type = types.nullOr types.str;
           default = null;
-          example = "ank";
+          description = "The machine's main user; `system.primaryUser` on nix-darwin.";
+        };
+        nixpkgs = mkOption {
+          type = types.nullOr types.raw;
+          default = null;
           description = ''
-            Primary user for this machine. On Darwin hosts,
-            `mkNeusisDarwinOS` wires this through to nix-darwin's
-            `system.primaryUser` (used by homebrew, user-scoped
-            activation scripts, …). On NixOS hosts the field is
-            currently ignored — declare it freely if you want a
-            consistent way to identify "the main user" on either
-            platform.
-
-            Read it from any module via `config.system.primaryUser`
-            once it has been set by the builder.
+            A nixpkgs flake input to build this NixOS machine and its homes from, instead of the
+            flake's `nixpkgs`. Not on nix-darwin, whose nixpkgs is the `darwin` input's.
           '';
         };
-
-        modulesSpecialArgs = mkOption {
-          type = types.lazyAttrsOf types.raw;
-          default = { };
+        deployGroup = mkOption {
+          type = types.nullOr types.str;
+          default = null;
+          example = "stable";
+          description = "The lab's deploy group this machine follows, if it updates itself.";
+        };
+        ci = mkOption {
+          type = types.bool;
+          default = true;
           description = ''
-            `specialArgs` for this machine's modules, for data an `imports`
-            depends on. The builders add none: a module closes over the
-            `self` and `inputs` of the flake it is defined in.
+            Whether CI builds this machine and its deploy group waits for it. `false` leaves it
+            without checks and out of the build matrix: it builds each commit itself.
           '';
         };
-
+        builder = mkOption {
+          type = types.nullOr (builderType name config.system);
+          default = null;
+          description = "What this machine offers as a remote builder. `null`: nothing.";
+        };
         module = mkOption {
           type = types.deferredModule;
           default = { };
-          description = ''
-            Root NixOS/nix-darwin module for this machine. Passed to
-            `mkNeusisOS`/`mkNeusisDarwinOS` as `userModule` (or pulled
-            in via the per-lab `registry.machines` listing).
-          '';
+          description = "The machine's own NixOS or nix-darwin module.";
         };
-
-        initialHashedPassword = mkOption {
-          type = types.nullOr types.path;
-          default = null;
-          example = lib.literalExpression "../../secrets/common/hashedInitialPassword.age";
+        specialArgs = mkOption {
+          type = types.lazyAttrsOf types.raw;
+          default = { };
           description = ''
-            Path to an agenix secret holding the hashed password seeded
-            for every non-locked account on this host (wired to each
-            account's `hashedPasswordFile`).
-
-            There is intentionally no default: a hidden default would
-            silently seed accounts from a secret the consumer cannot
-            decrypt. `mkNeusisOS` requires this to be set precisely when
-            the host has login (non-locked) users, and errors otherwise.
-
-            NixOS-only — ignored on Darwin, which manages account
-            passwords differently.
-          '';
-        };
-
-        userRegistries = mkOption {
-          type = types.listOf userRegistryType;
-          default = [ ];
-          description = ''
-            User registries to install on this machine. Each entry is
-            typically a `flake.neusis.registry.users.<lab>` value.
-            Threaded into the system builders, which use it both to
-            create system accounts and to wire up home-manager (via
-            the `hm-system-init` module).
+            `specialArgs` for this machine's modules, for data an `imports` depends on. The
+            builders add none: a module closes over the `self` and `inputs` of its own flake.
           '';
         };
       };
     }
   );
 
-  # Per-lab machine grouping by platform. Each entry is a
-  # `flake.neusis.machines.<name>` value (or any inline value matching
-  # `machineType`). The system builders consume these lists to produce
-  # the actual `nixosConfigurations` / `darwinConfigurations`.
-  machineRegistryType = types.submodule {
-    options = {
-      nixos = mkOption {
-        type = types.listOf machineType;
-        default = [ ];
-        description = ''
-          Machines in this lab built as NixOS hosts. Each entry is
-          typically a reference like `self.neusis.machines.<name>`.
-        '';
-      };
-      darwin = mkOption {
-        type = types.listOf machineType;
-        default = [ ];
-        description = ''
-          Machines in this lab built as nix-darwin hosts. Each entry is
-          typically a reference like `self.neusis.machines.<name>`.
-        '';
-      };
-      homes = mkOption {
-        type = types.listOf machineType;
-        default = [ ];
-        description = ''
-          Machines in this lab where neusis manages only users' homes:
-          no system configuration, only a standalone home-manager
-          configuration `<user>@<host>` for each user with a
-          `homes.<host>` entry (machines without root,
-          such as a shared cluster's nodes). `hostPubkey` is the
-          machine's ssh host key, for the record; nothing is encrypted
-          to it.
-        '';
-      };
-    };
-  };
-
-  # One auto-update deploy group (docs/auto-update-spec.md §4.2). Its
-  # members follow the `deploy/<group>` branch, which CI moves forward
-  # once the group's gates pass. `name` is the group's attribute key.
   deployGroupType = types.submodule (
     { name, ... }:
     {
       options = {
-        machines = mkOption {
-          type = types.listOf machineType;
-          default = [ ];
-          description = ''
-            Machines that follow this group's branch. Each entry is
-            typically a reference like `self.neusis.machines.<name>`. A
-            machine belongs to at most one group of a lab.
-          '';
-        };
         branch = mkOption {
           type = types.str;
           default = "deploy/${name}";
-          readOnly = true;
           description = "Git branch the group's machines deploy from.";
         };
         after = mkOption {
@@ -295,9 +224,8 @@ let
           default = null;
           example = "canary";
           description = ''
-            Name of the group this one trails: only commits that group
-            has run for `soakHours` are promoted here. `null` promotes
-            straight from a green `main`.
+            Name of the group this one trails: only commits that group has run for `soakHours`
+            are promoted here. `null` promotes straight from a green `main`.
           '';
         };
         soakHours = mkOption {
@@ -308,251 +236,283 @@ let
         pollPeriod = mkOption {
           type = types.ints.positive;
           default = 60;
-          description = "Seconds between polls of the group's branch on each member (comin's poller period).";
+          description = "Seconds between polls of the group's branch on each member.";
         };
         ci = mkOption {
           type = types.bool;
           default = true;
           description = ''
-            Whether CI gates this group's machines: builds them in the
-            system matrix and evaluates their checks. `false` leaves them
-            out of CI entirely (no `nixos-`/`darwin-`/`home-` checks, no
-            matrix entry), so they never hold another group back; the
-            group still moves with every green `main`, and its machines
-            build the commit themselves.
-          '';
-        };
-        notInCi = mkOption {
-          type = types.listOf machineType;
-          default = [ ];
-          description = ''
-            Members CI leaves out, as `ci = false` does for a whole group:
-            no checks and no matrix entry, so the group moves without
-            them and they build the commit themselves. Each must also be
-            in `machines`.
+            Whether CI gates this group's machines. `false` leaves them all out, as a machine's
+            own `ci = false` does; the group still moves with every green `main`.
           '';
         };
       };
     }
   );
 
-  # One trusted commit signer: a line of an OpenSSH `allowed_signers`
-  # file. `principal` is the signer's committer email (what
-  # `git verify-commit` matches); `key` the SSH public key.
-  signerType = types.submodule {
+  # A tailnet the lab's machines can join.
+  tailnetType = types.submodule {
     options = {
-      principal = mkOption {
-        type = types.str;
-        example = "ank@leoank.me";
-        description = "Committer email the key signs for.";
+      authKeyFile = mkOption {
+        type = types.path;
+        description = "agenix-rekey source of the auth key machines join with.";
       };
-      key = mkOption {
+      clientIdFile = mkOption {
+        type = types.path;
+        description = "agenix-rekey source of the id of an OAuth client that may change devices.";
+      };
+      clientSecretFile = mkOption {
+        type = types.path;
+        description = "agenix-rekey source of that client's secret, or of an API access token.";
+      };
+      org = mkOption {
         type = types.str;
-        example = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAA…";
-        description = "SSH public key (`<type> <base64>`, no comment).";
+        default = "-";
+        description = "The tailnet, for Tailscale's API. `-` is the OAuth client's own.";
+      };
+      default = mkOption {
+        type = types.bool;
+        default = false;
+        description = "The tailnet a machine is on unless it says otherwise. One per lab.";
+      };
+      acceptRoutes = mkOption {
+        type = types.bool;
+        default = false;
+        description = "Whether machines accept the subnet routes advertised on this tailnet.";
       };
     };
   };
 
-  # Per-target feature module collections. Each sub-attr is a flat map
-  # of named module fragments scoped to where they're consumable.
-  featuresType = types.submodule {
+  labType = types.submodule {
     options = {
-      nixos = mkOption {
-        type = types.lazyAttrsOf types.deferredModule;
-        default = { };
-        description = ''
-          NixOS-only feature modules (e.g. `mesh`, networking
-          features). Consumable from a NixOS host's module list.
-        '';
-      };
-      darwin = mkOption {
-        type = types.lazyAttrsOf types.deferredModule;
-        default = { };
-        description = ''
-          nix-darwin-only feature modules. Consumable from a Darwin
-          host's module list.
-        '';
-      };
-      agnostic = mkOption {
-        type = types.lazyAttrsOf types.deferredModule;
-        default = { };
-        description = ''
-          Cross-platform feature modules. Safe to import from either a NixOS or Darwin
-          host because they only touch options common to both.
-        '';
-      };
-      hm = mkOption {
-        type = types.lazyAttrsOf types.deferredModule;
-        default = { };
-        description = ''
-          home-manager feature modules. Consumable from a user's
-          home-manager configuration.
-        '';
-      };
-    };
-  };
-
-  # The top-level shape of `flake.neusis`.
-  neusisType = types.submodule {
-    options = {
-      users = mkOption {
-        type = types.lazyAttrsOf userType;
-        default = { };
-        description = ''
-          Registry of users known to this flake. Attributes merge
-          across files — one file can set
-          `flake.neusis.users.ank.fullName` while another
-          sets `flake.neusis.users.ank.sshKeys`.
-        '';
+      repo.url = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        example = "https://github.com/example/fleet.git";
+        description = "The repository this lab's machines and homes update themselves from.";
       };
 
-      registry = mkOption {
-        default = { };
+      # Who has an account on the lab's machines, by user name and role.
+      users = lib.genAttrs [ "admins" "regulars" "guests" "locked" ] (
+        role:
+        mkOption {
+          type = types.listOf types.str;
+          default = [ ];
+          description = "Users with the role ${role}, by their name in `flake.neusis.users`.";
+        }
+      );
+
+      secrets = mkOption {
+        default = null;
+        description = "How the lab's secrets are kept (agenix-rekey). `null`: it has none.";
+        type = types.nullOr (
+          types.submodule {
+            options = {
+              masterIdentities = mkOption {
+                type = types.listOf types.raw;
+                description = "The keys that decrypt the sources and re-encrypt them per host.";
+              };
+              rekeyedDir = mkOption {
+                type = types.path;
+                description = "Where each host's and home's re-encrypted secrets are kept.";
+              };
+              initialHashedPassword = mkOption {
+                type = types.nullOr types.path;
+                default = null;
+                description = ''
+                  Source of the hashed password every account that can log in starts with, on
+                  NixOS. Needed as soon as the lab has such an account.
+                '';
+              };
+            };
+          }
+        );
+      };
+
+      signers = mkOption {
+        type = types.listOf signerType;
+        default = [ ];
         description = ''
-          Lab/site groupings of users and machines. Used as the input
-          to system builders and as the merge point for cross-lab
-          aggregations.
+          Trusted commit signers. Machines and homes deploy only commits signed by one of
+          them, and CI promotes only those.
         '';
-        type = types.submodule {
-          options = {
-            users = mkOption {
-              type = types.lazyAttrsOf userRegistryType;
-              default = { };
-              description = ''
-                Per-lab user groupings (admins/regulars/locked/guests).
-                The conventional `all` key holds the merged result
-                across every lab.
-              '';
-            };
-            machines = mkOption {
-              type = types.lazyAttrsOf machineRegistryType;
-              default = { };
-              description = ''
-                Per-lab machine registries holding instantiated
-                `nixosConfigurations` and `darwinConfigurations`.
-              '';
-            };
-            builders = mkOption {
-              type = types.lazyAttrsOf (types.listOf types.attrs);
-              default = { };
-              description = ''
-                Per-lab curated lists of remote build machines for nix
-                distributed builds. Each entry describes a builder's
-                SSH target and capabilities (`hostName`, `sshUser`,
-                `systems`, `maxJobs`, `speedFactor`,
-                `supportedFeatures`, `mandatoryFeatures`,
-                `hostPubkey`). Consumed by
-                `neusis.builds.client`, which drops the local
-                host and turns the rest into `nix.buildMachines`.
-              '';
-            };
-            deployGroups = mkOption {
-              type = types.lazyAttrsOf (types.attrsOf deployGroupType);
-              default = { };
-              description = ''
-                Per-lab auto-update deploy groups, keyed by group name.
-                Consumed by `features.agnostic.auto-update` (which
-                branch a host follows) and by CI (what to build and
-                promote). Check with `lib.autoUpdate.checkGroups`.
-              '';
-            };
-            signers = mkOption {
-              type = types.lazyAttrsOf (types.listOf signerType);
-              default = { };
-              description = ''
-                Per-lab trusted commit signers. Hosts deploy only
-                commits signed by one of these keys, and CI promotes
-                only such commits. Rendered with
-                `lib.autoUpdate.allowedSigners`.
-              '';
-            };
-          };
+      };
+
+      deployGroups = mkOption {
+        type = types.attrsOf deployGroupType;
+        default = { };
+        description = "Deploy groups; a machine names the one it follows.";
+      };
+
+      notify = {
+        environmentFile = mkOption {
+          type = types.nullOr types.path;
+          default = null;
+          description = ''
+            agenix-rekey source of the credentials alerts are sent with (`POSTMARK_API_KEY`,
+            `NTFY_TOPIC`, optional `NTFY_TOKEN`).
+          '';
+        };
+        emailFrom = mkOption {
+          type = types.nullOr types.str;
+          default = null;
+          description = "Sender of alert emails.";
+        };
+        emailTo = mkOption {
+          type = types.listOf types.str;
+          default = [ ];
+          description = "Recipients of alert emails.";
+        };
+        ntfyUrl = mkOption {
+          type = types.str;
+          default = "https://ntfy.sh";
+          description = "ntfy server.";
+        };
+        onSuccess = mkOption {
+          type = types.bool;
+          default = false;
+          description = "Whether successful deployments are announced too (ntfy only).";
         };
       };
 
-      lib = mkOption {
-        type = types.lazyAttrsOf types.raw;
+      builds = {
+        keyFile = mkOption {
+          type = types.nullOr types.path;
+          default = null;
+          description = "agenix-rekey source of the SSH key the lab's machines reach builders with.";
+        };
+        publicKeyFile = mkOption {
+          type = types.nullOr types.path;
+          default = null;
+          description = "Its public half, which the lab's builders let in.";
+        };
+        from = mkOption {
+          type = types.listOf types.str;
+          default = [ ];
+          description = "The labs whose builders this lab's machines use, itself included when named.";
+        };
+      };
+
+      tailnets = mkOption {
+        type = types.attrsOf tailnetType;
         default = { };
+        description = "The tailnets the lab's machines can join, by the name of their profile.";
+      };
+
+      homeStateVersion = mkOption {
+        type = types.str;
+        example = "25.11";
         description = ''
-          Flake-level library namespaces. Each top-level key (e.g.
-          `neusisOS`, `utils`) is an independent namespace holding
-          helper functions and builders. Values are `raw` — no merging
-          across files, so each namespace must come from one file
-          (typically using `rec` for internal references).
+          `home.stateVersion` of the lab's homes that set none: the release they were created
+          under. Not to be raised with nixpkgs.
         '';
       };
 
       machines = mkOption {
         type = types.lazyAttrsOf machineType;
         default = { };
-        description = ''
-          Per-machine definitions, keyed by hostname. Each entry holds
-          identity metadata (`hostname`, `computerName`, `hostPubkey`),
-          the per-machine `modulesSpecialArgs`, and the root `module`
-          that the system builders import as `userModule`.
-        '';
+        description = "The lab's machines, by hostname.";
       };
-
-      modules = lib.genAttrs [ "nixos" "darwin" "home" ] (
-        class:
-        mkOption {
-          type = types.lazyAttrsOf types.deferredModule;
-          default = { };
-          description = ''
-            This flake's own ${class} modules, by name, which the builders import into every
-            ${if class == "home" then "home" else "${class} system"} beside neusis's: for a
-            capability kept here, under an `enable`, rather than in a machine file.
-          '';
-        }
-      );
-
-      features = mkOption {
-        type = featuresType;
-        default = { };
-        description = ''
-          Reusable feature module library. Organised by consumption
-          target (`nixos`, `darwin`, `agnostic`, `hm`); each
-          inner attr is a deferred module fragment that machine or
-          user configurations can pull in by name, e.g.
-          `self.neusis.features.agnostic.anklab_mesh`.
-        '';
-      };
-
     };
   };
+
+  # A lib namespace is raw: functions and data, no merging inside a value.
+  neusisType = types.submodule (
+    { config, ... }:
+    {
+      options = {
+        users = mkOption {
+          type = types.lazyAttrsOf userType;
+          default = { };
+          description = "People, by name.";
+        };
+
+        labs = mkOption {
+          type = types.lazyAttrsOf labType;
+          default = { };
+          description = "Labs, by name. A lab owns its machines and everything they share.";
+        };
+
+        machines = mkOption {
+          type = types.lazyAttrsOf types.raw;
+          readOnly = true;
+          description = ''
+            Every lab's machines by hostname, each with its `name` and its `lab`'s name.
+            Hostnames are unique across labs.
+          '';
+          default =
+            let
+              entries = lib.concatLists (
+                lib.mapAttrsToList (
+                  lab: l: lib.mapAttrsToList (name: m: m // { inherit name lab; }) l.machines
+                ) config.labs
+              );
+            in
+            lib.mapAttrs (
+              name: ms:
+              if lib.length ms == 1 then
+                lib.head ms
+              else
+                throw "neusis: machine `${name}` is in more than one lab: ${
+                  lib.concatMapStringsSep ", " (m: m.lab) ms
+                }"
+            ) (lib.groupBy (m: m.name) entries);
+          defaultText = lib.literalMD "the machines of every lab";
+        };
+
+        modules = lib.genAttrs [ "nixos" "darwin" "home" ] (
+          class:
+          mkOption {
+            type = types.lazyAttrsOf types.deferredModule;
+            default = { };
+            description = ''
+              This flake's own ${class} modules, by name, which the builders import into every
+              ${if class == "home" then "home" else "${class} system"} beside neusis's: for a
+              capability kept here, under an `enable`, rather than in a machine file.
+            '';
+          }
+        );
+
+        lib = mkOption {
+          type = types.lazyAttrsOf (types.lazyAttrsOf types.raw);
+          default = { };
+          description = ''
+            Library functions, by namespace. A namespace can be written from several files, so
+            a capability's helpers live with it.
+          '';
+        };
+
+        features = mkOption {
+          type = types.lazyAttrsOf (types.lazyAttrsOf types.deferredModule);
+          default = { };
+          description = "What is left of config-only features, by platform.";
+        };
+      };
+    }
+  );
 in
 {
   options.flake = flake-parts-lib.mkSubmoduleOptions {
     neusis = mkOption {
       type = neusisType;
       default = { };
-      description = ''
-        Top-level neusis namespace. Holds the typed registry of users,
-        per-lab groupings, and the neusisOS library.
-
-        Consumers in flake-parts consumers see this once they import
-        `inputs.neusis.flakeModules.default` (or `flakeModules.options`
-        for just the schema without the lib implementation).
-      '';
+      description = "Users, labs and what neusis derives from them.";
     };
 
     terranixModules = mkOption {
       type = types.lazyAttrsOf types.deferredModule;
       default = { };
       description = ''
-        Reusable terranix modules (`modules/terranixModules/`), consumed
-        from a stack's `terranix.terranixConfigurations.<stack>.modules`
-        list. Same shape as `nixosModules`, but evaluated by terranix
-        into Terraform JSON rather than by NixOS.
+        Reusable terranix modules, consumed from a stack's
+        `terranix.terranixConfigurations.<stack>.modules` list. Same shape as `nixosModules`,
+        but evaluated by terranix into Terraform JSON rather than by NixOS.
       '';
     };
 
-    # NOTE: `flake.homeModules` and `flake.darwinModules` are NOT
-    # declared here: home-manager's and nix-darwin's own flake-parts
-    # modules declare them. `flake.systemModules` is declared in
-    # agnosticModules/re-export-all.nix, which needs the flake's `self`;
-    # this file is also imported alone, by the CLI's schema extraction and
+    # NOTE: `flake.homeModules` and `flake.darwinModules` are NOT declared here:
+    # home-manager's and nix-darwin's own flake-parts modules declare them.
+    # `flake.systemModules` is declared in agnosticModules/re-export-all.nix, which needs the
+    # flake's `self`; this file is also imported alone, by the CLI's schema extraction and
     # the docs site.
   };
 }

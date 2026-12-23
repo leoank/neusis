@@ -1,4 +1,4 @@
-# Pins anklab's deploy groups (modules/registry/deploy-groups/anklab.nix):
+# Pins anklab's deploy groups (anklab.nix):
 # canary (rogue, and curiosity out of CI) leads, stable (ghost001) trails it
 # by a day, and every member is a machine the lab actually builds.
 { self, ... }:
@@ -6,13 +6,11 @@
   perSystem =
     { lib, ... }:
     let
-      groups = self.neusis.registry.deployGroups.anklab;
-      built = map (m: m.hostname) (
-        self.neusis.registry.machines.anklab.nixos ++ self.neusis.registry.machines.anklab.darwin
-      );
+      groups = self.neusis.lib.labs.deployGroups "anklab";
+      built = lib.attrNames (self.nixosConfigurations // self.darwinConfigurations);
     in
     {
-      tests.registry-deploy-groups = {
+      tests.labs-deploy-groups = {
         test-anklab-groups = {
           expr = lib.mapAttrs (_: g: {
             inherit (g)
@@ -22,8 +20,8 @@
               pollPeriod
               ci
               ;
-            machines = map (m: m.hostname) g.machines;
-            notInCi = map (m: m.hostname) g.notInCi;
+            machines = map (m: m.name) g.machines;
+            notInCi = map (m: m.name) g.notInCi;
           }) groups;
           expected = {
             canary = {
@@ -35,8 +33,8 @@
               # curiosity on rogue's branch but out of CI (ADR-0029), so CI never builds its
               # kernel and it never holds back canary or stable
               machines = [
-                "rogue"
                 "curiosity"
+                "rogue"
               ];
               notInCi = [ "curiosity" ];
             };
@@ -57,12 +55,10 @@
           expected = [ ];
         };
 
-        # What gates.yml builds before promoting each group: not curiosity (canary's notInCi).
+        # What gates.yml builds before promoting each group: not curiosity (`ci = false`), and
+        # nothing of cslab's or lmb's, which have no group.
         test-anklab-ci-matrix = {
-          expr = self.neusis.lib.autoUpdate.ciMatrix {
-            inherit groups;
-            inherit (self) checks;
-          };
+          expr = self.neusis.lib.labs.ciMatrix self.checks;
           expected = [
             {
               host = "rogue";
@@ -96,7 +92,7 @@
 
         test-every-member-is-built-by-the-lab = {
           expr = lib.filter (h: !(lib.elem h built)) (
-            lib.concatMap (g: map (m: m.hostname) g.machines) (lib.attrValues groups)
+            lib.concatMap (g: map (m: m.name) g.machines) (lib.attrValues groups)
           );
           expected = [ ];
         };

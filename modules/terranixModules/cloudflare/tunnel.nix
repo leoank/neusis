@@ -43,7 +43,7 @@
           resource = {
             cloudflare_zero_trust_tunnel_cloudflared.${name} = {
               account_id = cfg.accountId;
-              name = t.machine.hostname;
+              name = t.machine.name;
               config_src = "cloudflare";
             };
             cloudflare_zero_trust_tunnel_cloudflared_config.${name} = {

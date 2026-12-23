@@ -1,5 +1,5 @@
 # T3: the fixture NixOS machine, booted as a VM from exactly the module
-# list `mkNeusisOS` assembles (`mkNeusisOSModules`). Proves the whole
+# list the builders assemble (`lib.modules.system`). Proves the whole
 # chain works at runtime: accounts and groups per role, the agenix-seeded
 # initial password, home-manager activation from `homes`.
 { self, ... }:
@@ -9,26 +9,23 @@
     let
       t = self.neusis.lib.tests;
       f = t.fixtures;
-      os = self.neusis.lib.neusisOS;
-      m = f.machines.vm;
+      fleet = t.evalFleet {
+        inherit (f) users;
+        labs.lab = f.vmLab;
+      };
     in
     {
       checks = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
         vm-neusis-os = t.mkVmTest pkgs {
           name = "vm-neusis-os";
 
-          nodes.fixture.imports = os.mkNeusisOSModules {
-            machineName = m.hostname;
-            userModule = m.module;
-            userRegistries = m.userRegistries;
-            initialHashedPassword = m.initialHashedPassword;
-            # platform comes from the test framework
-          };
+          # the platform comes from the test framework
+          nodes.fixture.imports = fleet.neusis.lib.modules.system fleet.neusis.machines.fixture;
 
           testScript = ''
             fixture.wait_for_unit("multi-user.target")
 
-            with subtest("accounts follow the registry roles"):
+            with subtest("accounts follow the lab's roles"):
                 fixture.succeed("getent passwd alice | grep -q '/home/alice:.*/zsh$'")
                 fixture.succeed("getent passwd bob | grep -q '/home/bob:.*/bash$'")
                 assert "wheel" in fixture.succeed("id -nG alice").split(), "alice (admin) should be in wheel"

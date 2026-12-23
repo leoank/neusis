@@ -39,7 +39,7 @@
             configName = "ank@${n}";
             branch = "deploy/canary";
             testingBranch = "testing-${n}";
-            signers = map (x: x.principal) self.neusis.registry.signers.anklab;
+            signers = map (x: x.principal) self.neusis.labs.cslab.signers;
           }) servers;
         };
 

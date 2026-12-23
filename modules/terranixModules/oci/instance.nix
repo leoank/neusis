@@ -1,5 +1,5 @@
 # One compute instance per `neusis.oci.instances.<host>`, bound to a
-# neusis machine: the hostname and system come from the registry entry,
+# neusis machine: the hostname and system come from its lab entry,
 # and an assertion refuses an Arm shape for an x86 machine (or the
 # reverse). The instance boots the custom image named by `image`
 # (looked up, not hard-coded by OCID) and ignores later image or
@@ -25,7 +25,7 @@
       insts = lib.mapAttrsToList mkInstance cfg.instances;
 
       mkInstance = host: inst: rec {
-        hostname = inst.machine.hostname;
+        hostname = inst.machine.name;
 
         assertions = [
           {

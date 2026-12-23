@@ -6,7 +6,7 @@
 #   imports = [ self.darwinModules.builds ];
 #   neusis.builds.client = {
 #     enable   = true;
-#     builders = self.neusis.registry.builders.anklab;   # or any list
+#     builders = config.neusis.lab.builders;   # or any list
 #     sshKey   = config.age.secrets.remoteBuildKey.path;
 #   };
 #
@@ -42,7 +42,7 @@
       host = config.networking.hostName;
       keep =
         b:
-        !(cfg.excludeLocalhost && b.hostName == host) && (!(b ? clients) || builtins.elem host b.clients);
+        !(cfg.excludeLocalhost && b.hostName == host) && ((b.clients or null) == null || builtins.elem host b.clients);
       active = builtins.filter keep cfg.builders;
       machines = map (b: {
         inherit (b)
@@ -89,7 +89,7 @@
         builders = lib.mkOption {
           type = lib.types.listOf lib.types.attrs;
           default = [ ];
-          example = lib.literalExpression "self.neusis.registry.builders.anklab";
+          example = lib.literalExpression "config.neusis.lab.builders";
           description = ''
             Builder specs to offer as `nix.buildMachines`. Each entry:
             `{ hostName; sshUser; systems; maxJobs; speedFactor;

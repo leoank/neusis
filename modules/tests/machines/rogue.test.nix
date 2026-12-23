@@ -118,7 +118,7 @@
             linuxBuilder = false;
             kanata = true;
             buildServer = true;
-            # spirit/oppy from the registry; the linux-builder VM is no
+            # spirit/oppy from their labs; the linux-builder VM is no
             # longer imported (memory)
             buildsOffloadTo = [
               "spirit"
@@ -519,7 +519,7 @@
         };
 
         # Enrolled in auto-updates as the canary: comin polls this repo's
-        # deploy/canary every minute, trusts only the registry signers and
+        # deploy/canary every minute, trusts only the lab's signers and
         # emails failures through the notify secret.
         test-auto-update = {
           expr = {
@@ -531,7 +531,7 @@
             }) cfg.services.comin.remotes;
             signers =
               cfg.services.comin.sshAllowedSignersPath != null
-              && cfg.neusis.auto-update.signers == self.neusis.registry.signers.anklab;
+              && cfg.neusis.auto-update.signers == self.neusis.labs.anklab.signers;
             notify = cfg.neusis.auto-update.notify.environmentFile;
             emailTo = cfg.neusis.auto-update.notify.emailTo;
             # comin's daemon has no App Management permission (2026-11-01).

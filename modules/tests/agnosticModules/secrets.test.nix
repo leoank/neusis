@@ -47,7 +47,7 @@
         };
 
       darwin = darwinWith { };
-      nixos = nixosWith { rootUserPassPath = f.machines.fixture.initialHashedPassword; };
+      nixos = nixosWith { rootUserPassPath = f.placeholder; };
 
       rekeySummary = cfg: {
         hostPubkey = cfg.age.rekey.hostPubkey;
@@ -94,7 +94,7 @@
             nixosSecret = nixos.age.secrets ? neusis-root-pw-hash;
             nixosRoot = nixos.users.users.root.hashedPasswordFile;
             darwinIgnores =
-              (darwinWith { rootUserPassPath = f.machines.fixture.initialHashedPassword; }).age.secrets
+              (darwinWith { rootUserPassPath = f.placeholder; }).age.secrets
               ? neusis-root-pw-hash;
             nixosWithoutPath = (nixosWith { }).age.secrets ? neusis-root-pw-hash;
           };
@@ -109,14 +109,14 @@
         test-remote-build-key-only-when-named = {
           expr =
             let
-              key = (darwinWith { remoteBuildKeyFile = f.machines.fixture.initialHashedPassword; }).age.secrets.remoteBuildKey;
+              key = (darwinWith { remoteBuildKeyFile = f.placeholder; }).age.secrets.remoteBuildKey;
             in
             {
               rekeyFile = key.rekeyFile;
               inherit (key) path mode owner;
             };
           expected = {
-            rekeyFile = f.machines.fixture.initialHashedPassword;
+            rekeyFile = f.placeholder;
             path = "/etc/nix/remote-build-key";
             mode = "0400";
             owner = "root";

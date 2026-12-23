@@ -7,11 +7,11 @@
     { pkgs, lib, ... }:
     let
       arm = {
-        hostname = "ghost001";
+        name = "ghost001";
         system = "aarch64-linux";
       };
       x86 = {
-        hostname = "box";
+        name = "box";
         system = "x86_64-linux";
       };
 
