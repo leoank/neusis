@@ -165,7 +165,6 @@
           expr =
             let
               sys = self.inputs.nixpkgs.lib.nixosSystem {
-                inherit (t) specialArgs;
                 modules = [
                   t.fixtures.nixosBase
                   { nixpkgs.hostPlatform = "x86_64-linux"; }

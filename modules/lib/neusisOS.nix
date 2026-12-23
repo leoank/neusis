@@ -135,16 +135,6 @@ let
       }
     ];
 
-  # The specialArgs every system module sees. `inputs`/`outputs` are
-  # always provided; the caller's `specialArgs` overrides on conflict.
-  mkSpecialArgs =
-    specialArgs:
-    {
-      inherit inputs;
-      outputs = self;
-    }
-    // specialArgs;
-
   # `pkgs` for a host's standalone home-manager build. Honours the
   # machine's `nixpkgs` override when set, falling back to the
   # flake-wide `inputs.nixpkgs` otherwise.
@@ -261,7 +251,7 @@ in
         initialHashedPassword ? null,
       }:
       (chooseNixpkgs nixpkgs).lib.nixosSystem {
-        specialArgs = mkSpecialArgs specialArgs;
+        inherit specialArgs;
         modules = mkNeusisOSModules {
           inherit
             machineName
@@ -306,7 +296,7 @@ in
         machine there.'';
       inputs.darwin.lib.darwinSystem {
         inherit system;
-        specialArgs = mkSpecialArgs specialArgs;
+        inherit specialArgs;
         modules = [
           self.darwinModules.default
           { imports = lib.attrValues self.neusis.modules.darwin; }
@@ -403,7 +393,6 @@ in
                     (mkStandaloneDefaults user)
                   ]
                   ++ user.machineToBundlesMap.${machine.hostname};
-                  extraSpecialArgs = mkSpecialArgs { };
                 }
               )
             )

@@ -4,12 +4,12 @@
 # input is declared in features/nixos/nitya-token-probe.nix). The node reaches the server
 # as `nitya:7300` on anklab's leoank tailnet through a tsnet identity of its own; enroll it
 # once with a code from `nitya-admin enroll-code --account ank` on ghost001.
-{ ... }:
+{ inputs, ... }:
 {
   # The leoank key as a home secret (the `secrets` bundle), at a fixed path since launchd does
   # not expand agenix's default per-user temporary directory; `nitya-node-<host>` on leoank.
   flake.neusis.users.ank.hmBundles.nitya-node =
-    { config, inputs, ... }:
+    { config, ... }:
     {
       imports = [ inputs.nitya.homeModules.node ];
       age.secrets.nityaNodeTsAuthKey = {

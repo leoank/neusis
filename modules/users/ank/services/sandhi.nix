@@ -109,7 +109,6 @@ in
   flake.neusis.users.ank.hmBundles.sandhi =
     {
       config,
-      inputs,
       lib,
       pkgs,
       ...

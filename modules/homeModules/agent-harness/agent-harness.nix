@@ -17,7 +17,7 @@
 # only read/write its own config dir + the current working tree. On Darwin
 # the unwrapped packages are used (no jail support). claude is unwrapped on
 # both until it moves to mxc confinement (saarthi launch profiles).
-{ ... }:
+{ inputs, ... }:
 {
   flake-file.inputs = {
     jail-nix.url = "sourcehut:~alexdavid/jail.nix";
@@ -28,7 +28,6 @@
       config,
       lib,
       pkgs,
-      inputs,
       ...
     }:
     let

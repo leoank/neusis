@@ -1,7 +1,4 @@
-{
-  self,
-  ...
-}:
+{ self, inputs, ... }:
 {
 
   # Homebrew taps beside core and cask (neusis.homebrew)
@@ -26,12 +23,10 @@
     computerName = "rogue";
     primaryUser = "ank";
     hostPubkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBtQhksag38KPkx/EIXH2d5L6yoMrLfsmpMJHtjOXjw0";
-    modulesSpecialArgs = { inherit (self) inputs outputs; };
     userRegistries = [ self.neusis.registry.users.anklab ];
     module =
       {
         config,
-        inputs,
         pkgs,
         ...
       }:

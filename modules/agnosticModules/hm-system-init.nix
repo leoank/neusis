@@ -19,8 +19,6 @@
       config,
       lib,
       _class,
-      inputs,
-      outputs ? inputs.self,
       ...
     }:
     with lib;
@@ -82,7 +80,6 @@
         {
           home-manager = {
             useGlobalPkgs = mkForce false;
-            extraSpecialArgs = { inherit inputs outputs; };
             users = hmUsers;
             sharedModules = [
               self.homeModules.default

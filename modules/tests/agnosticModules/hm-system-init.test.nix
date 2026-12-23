@@ -40,8 +40,8 @@
         aliceHasHello = t.hasPkg "hello" cfg.home-manager.users.alice.home.packages;
         stateVersion = cfg.home-manager.users.alice.home.stateVersion;
         useGlobalPkgs = cfg.home-manager.useGlobalPkgs;
-        # home-manager adds its own nixosConfig/darwinConfig; neusis adds these two
-        specialArgs = lib.all (a: cfg.home-manager.extraSpecialArgs ? ${a}) [ "inputs" "outputs" ];
+        # a module closes over its own flake (ADR-0048); home-manager adds nixosConfig/darwinConfig
+        specialArgs = lib.any (a: cfg.home-manager.extraSpecialArgs ? ${a}) [ "inputs" "outputs" ];
         failed = t.failedAssertions cfg;
       };
 
@@ -51,7 +51,7 @@
         aliceHasHello = true;
         stateVersion = "25.11";
         useGlobalPkgs = false;
-        specialArgs = true;
+        specialArgs = false;
         failed = [ ];
       };
     in

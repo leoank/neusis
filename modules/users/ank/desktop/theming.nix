@@ -7,7 +7,7 @@
 #
 # Wallpaper lives in `_assets/wallpaper.jpg` — the `_` prefix
 # keeps `import-tree` from interpreting it as a flake-parts module.
-{ self, ... }:
+{ self, inputs, ... }:
 {
   flake-file.inputs.stylix = {
     url = "github:danth/stylix/release-26.11";
@@ -19,7 +19,6 @@
       config,
       lib,
       pkgs,
-      inputs,
       ...
     }:
     {

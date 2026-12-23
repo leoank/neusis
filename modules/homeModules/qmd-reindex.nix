@@ -6,7 +6,7 @@
 # nor systemd's `ExecStart` runs a shell on its own.
 #
 # Configure via `neusis.qmd-reindex.*`.
-{ ... }:
+{ inputs, ... }:
 {
   flake-file.inputs = {
     llm-agents = {
@@ -19,7 +19,6 @@
     {
       config,
       pkgs,
-      inputs,
       lib,
       ...
     }:

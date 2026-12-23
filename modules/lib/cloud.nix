@@ -16,10 +16,6 @@
       let
         cfg =
           (inputs.nixpkgs.lib.nixosSystem {
-            specialArgs = {
-              inherit inputs;
-              outputs = self;
-            };
             modules = [
               "${inputs.nixpkgs}/nixos/modules/virtualisation/oci-image.nix"
               self.nixosModules.oci-guest

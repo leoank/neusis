@@ -15,12 +15,10 @@
     hostname = "ghost001";
     primaryUser = "ank";
     hostPubkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMzyOInpVSdaUDBuBYYo1xATP3MshY+cl7qa1mIhq8mM";
-    modulesSpecialArgs = { inherit (self) inputs outputs; };
     userRegistries = [ self.neusis.registry.users.anklab ];
     initialHashedPassword = ../secrets/common/hashedInitialPassword.age;
     module =
       {
-        inputs,
         config,
         lib,
         pkgs,

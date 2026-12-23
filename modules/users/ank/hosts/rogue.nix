@@ -1,10 +1,9 @@
 # ank's home on rogue (his Mac): its name for the services (host.nix), and what
 # only rogue runs yet.
-{ self, ... }:
+{ self, inputs, ... }:
 {
   flake.neusis.users.ank.hmBundles.host-rogue =
     {
-      inputs,
       lib,
       pkgs,
       ...

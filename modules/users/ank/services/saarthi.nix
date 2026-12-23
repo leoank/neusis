@@ -9,7 +9,7 @@
 # On macOS with ank's home secrets (rogue) the node runs from a copy of saarthi-node signed with
 # ank's fixed identity, so its Local Network grant survives saarthi updates (ADR-0022,
 # docs/darwin-signing.md; EXP-20261207-spatnj checks it).
-{ self, lib, ... }:
+{ self, inputs, lib, ... }:
 let
   # The node's tokens, named after the machine: saarthi<Name>NodeToken, saarthi<Name>ClientToken.
   tokens =
@@ -26,7 +26,6 @@ in
   flake.neusis.users.ank.hmBundles.saarthi-node =
     {
       config,
-      inputs,
       lib,
       pkgs,
       ...
@@ -149,7 +148,6 @@ in
   flake.neusis.users.ank.hmBundles.saarthi-node-secrets =
     {
       config,
-      inputs,
       lib,
       pkgs,
       ...

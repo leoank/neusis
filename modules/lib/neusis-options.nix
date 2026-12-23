@@ -202,9 +202,9 @@ let
           type = types.lazyAttrsOf types.raw;
           default = { };
           description = ''
-            Extra `specialArgs` to thread into this machine's modules.
-            Merged on top of the `inputs`/`outputs` that the system
-            builders inject automatically.
+            `specialArgs` for this machine's modules, for data an `imports`
+            depends on. The builders add none: a module closes over the
+            `self` and `inputs` of the flake it is defined in.
           '';
         };
 

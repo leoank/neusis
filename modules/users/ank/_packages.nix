@@ -1,8 +1,6 @@
-{
-  pkgs,
-  inputs,
-  ...
-}:
+# The command-line tools and apps of ank's workstations.
+{ inputs }:
+{ pkgs, ... }:
 {
   home.packages =
     with pkgs;

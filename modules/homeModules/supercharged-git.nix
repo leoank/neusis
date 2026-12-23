@@ -14,7 +14,6 @@
       config,
       lib,
       pkgs,
-      outputs,
       ...
     }:
     let
@@ -82,7 +81,7 @@
             # whose home-manager bundle imports this umbrella. The
             # package itself is defined as a flake-parts perSystem
             # output under `modules/packages/gclb/`.
-            home.packages = [ outputs.packages.${pkgs.stdenv.hostPlatform.system}.gclb ];
+            home.packages = [ self.packages.${pkgs.stdenv.hostPlatform.system}.gclb ];
 
             programs.git = {
               enable = true;

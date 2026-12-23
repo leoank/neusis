@@ -20,7 +20,7 @@
 # hosts/curiosity.nix) and logs in to his other machines (it is in his registry sshKeys).
 # Install: docs/curiosity-install.md. After changing secrets or this host's key:
 # `agenix rekey` on a machine with the master identity.
-{ self, ... }:
+{ self, inputs, ... }:
 let
   sparkdata = "/dev/disk/by-label/SPARKDATA";
 in
@@ -44,12 +44,10 @@ in
     hostname = "curiosity";
     primaryUser = "ank";
     hostPubkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOfYdFYTNtLtHDh6fmPghuofCp3+YlzVFasqu4ydU9lT";
-    modulesSpecialArgs = { inherit (self) inputs outputs; };
     userRegistries = [ self.neusis.registry.users.anklab ];
     initialHashedPassword = ../secrets/common/hashedInitialPassword.age;
     module =
       {
-        inputs,
         config,
         lib,
         pkgs,

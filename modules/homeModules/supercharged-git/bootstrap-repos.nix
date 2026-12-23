@@ -6,14 +6,13 @@
 #
 # Pair with the umbrella's git setup to bootstrap a fresh dev machine
 # in two commands: `home-manager switch` + `gclb-sync`.
-{ ... }:
+{ self, ... }:
 {
   flake.homeModules.supercharged-git =
     {
       config,
       lib,
       pkgs,
-      outputs,
       ...
     }:
     let
@@ -46,7 +45,7 @@
         + " || rc=1"
       ) (map normalize cfg.repos);
 
-      gclbBin = "${outputs.packages.${pkgs.stdenv.hostPlatform.system}.gclb}/bin/gclb";
+      gclbBin = "${self.packages.${pkgs.stdenv.hostPlatform.system}.gclb}/bin/gclb";
 
       gclbSync = pkgs.writeShellApplication {
         name = "gclb-sync";

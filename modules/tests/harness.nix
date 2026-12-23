@@ -22,11 +22,6 @@
   ...
 }:
 let
-  specialArgs = {
-    inherit inputs;
-    outputs = self;
-  };
-
   fixtures = import ./_fixtures { inherit self lib inputs; };
 in
 {
@@ -59,7 +54,7 @@ in
     transposition.tests = { };
 
     flake.neusis.lib.tests = {
-      inherit specialArgs fixtures;
+      inherit fixtures;
 
       # home-manager config for the `alice` fixture with the given
       # modules. `pkgs` should be `testPkgs`.
@@ -68,7 +63,6 @@ in
         (inputs.home-manager.lib.homeManagerConfiguration {
           inherit pkgs;
           modules = [ fixtures.hmBase ] ++ modules;
-          extraSpecialArgs = specialArgs;
         }).config;
 
       # nix-darwin config with the minimal fixture base.
@@ -78,7 +72,7 @@ in
           system ? "aarch64-darwin",
         }:
         (inputs.darwin.lib.darwinSystem {
-          inherit system specialArgs;
+          inherit system;
           modules = [ fixtures.darwinBase ] ++ modules;
         }).config;
 
@@ -90,7 +84,6 @@ in
           system ? "x86_64-linux",
         }:
         (inputs.nixpkgs.lib.nixosSystem {
-          inherit specialArgs;
           modules = [
             fixtures.nixosBase
             { nixpkgs.hostPlatform = system; }
@@ -127,21 +120,10 @@ in
             )
           );
 
-      # T3: a NixOS VM test (Linux `pkgs` only). Same specialArgs as the
-      # real builders so machine/home modules work unchanged in a node.
+      # T3: a NixOS VM test (Linux `pkgs` only).
       # Everything in `args` goes to `pkgs.testers.runNixOSTest`.
       mkVmTest =
-        pkgs:
-        { name, ... }@args:
-        pkgs.testers.runNixOSTest (
-          {
-            node.specialArgs = specialArgs;
-          }
-          // args
-          // {
-            name = "neusis-${name}";
-          }
-        );
+        pkgs: { name, ... }@args: pkgs.testers.runNixOSTest (args // { name = "neusis-${name}"; });
     };
 
     perSystem =

@@ -2,7 +2,7 @@
 # gets. The bundles live beside this file, grouped by topic: shell/ (terminal, git, zsh),
 # dev/ (agents, yajna, neusis tools, cargo-sweep), services/ (saarthi, sandhi, nitya,
 # tailnet admin), desktop/, mail/, secrets.nix and server.nix; keys/ holds his ssh keys.
-{ self, lib, ... }:
+{ self, inputs, lib, ... }:
 let
   # nixpkgs with neusis's overlays, which every home of ank's makes for itself
   nix.neusis.nix.enable = true;
@@ -62,7 +62,7 @@ in
             b.mail
             b.tailnet-admin
             b.cargo-sweep
-            ./_packages.nix
+            (import ./_packages.nix { inherit inputs; })
           ];
         # Headless cloud host: no GUI, casks or home secrets (the `secrets` bundle needs ank's
         # private key; its services' keys are ghost001's own secrets), and a lean home.
@@ -84,7 +84,7 @@ in
             b.yajna
             b.theming
             b.browsers
-            ./_packages.nix
+            (import ./_packages.nix { inherit inputs; })
           ];
       }
       # The LMB sparks (hosts/lgspark.nix, ADR-0028): the shell, the editor and the agents, behind
