@@ -51,6 +51,6 @@ derivations, one namespace, closures) are accepted.
   `main`, so push it right after `main`.
 - The pre-reviews of phases 2 to 5 raised twenty threads. The equal comparison could see none of
   the code ones: they were about a second user, a second lab, a consumer, the next commit.
-- For Ank to decide: curiosity holds the lab's build key though it builds nothing remotely
-  (a line in its machine file); it did before too.
+- Decided by Ank on 2026-12-23: curiosity keeps the lab's build key though it builds nothing
+  remotely today (a line in its machine file); it is to become a daily driver.
 - Not done, and Ank's: merging, pushing, any switch. Not run: the CI jobs added here.

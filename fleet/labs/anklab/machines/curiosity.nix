@@ -194,8 +194,8 @@ in
         # Nix sends a derivation to any remote with a free slot before building locally, and its
         # only aarch64-linux peer is ghost001's two slow slots.
         neusis.builds.client.enable = lib.mkForce false;
-        # Nothing here uses the lab's build key while the client is off; it was here before it
-        # followed the client.
+        # Nothing here uses the lab's build key while the client is off. Kept on purpose: this
+        # machine is to become a daily driver, like rogue.
         neusis.secrets.remoteBuildKeyFile = config.neusis.lab.builds.keyFile;
 
         # ---------------------------------------------------------------- desktop
