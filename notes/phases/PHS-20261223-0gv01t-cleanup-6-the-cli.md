@@ -7,7 +7,7 @@ project: PRJ-0001
 status: active
 since: 51f7157aeada87740bb2f0bbd7b018997b074612
 until: null               # the commit it finished at: yajna phase done
-commits: [f4d3d437c83ec55ffc7fa302e47ff0e475c96495, f137175fda9534f14aec255db6927ff3b9d6bafe, f3f3a6b5491dda4494fa11493f82ca243f2236e7, a4e6af131da877e2752ef72b81d7d8212f533177, 5f076e4ff21c49a315a340871cb5dd9ea3399708, 9e6402402d44e6b8a74b3da4e16bcc22a294cd29]
+commits: [f4d3d437c83ec55ffc7fa302e47ff0e475c96495, f137175fda9534f14aec255db6927ff3b9d6bafe, f3f3a6b5491dda4494fa11493f82ca243f2236e7, a4e6af131da877e2752ef72b81d7d8212f533177, 5f076e4ff21c49a315a340871cb5dd9ea3399708, 9e6402402d44e6b8a74b3da4e16bcc22a294cd29, 458ab8d196006c70dbcdca19728d6d6e12541ce7]
 created: 2026-12-23
 author: agent:claude-neusis-cleanup
 tags: []
@@ -22,7 +22,7 @@ One item per piece of work, ticked when it lands; add items as the plan grows an
 done ones. The project page's *Progress* lists this phase on one line.
 - [x] The dispatcher and the three Go programs
 - [x] The shell programs as extensions; `update promote` with a gate per group and keys qualified by lab
-- [ ] `neusis access`
+- [x] `neusis access`
 - [ ] `neusis test`, with `--changed` and `--checks`; the heavy groups made lighter
 - [ ] doctor evaluates
 - [ ] Scaffolds on the new schema, evaluated in CI
@@ -98,4 +98,8 @@ For Ank before the merge:
 - `stable` waits one more soak (a day) after the first promotion, once.
 - Issue 100, "auto-update: canary held", is under the old name: no later run closes it. Close it by hand.
 - `DEPLOY_HOLD` takes `<lab>/<group>` (it is not set today).
+
+Step 3, `neusis access`: `run-neusis-access` compares it with the fixtures' labs, T0 500/500, no
+machine or home differs. It is in the dev shell, not on machines: it reads the fleet. Beyond the
+plan, it marks the machines of which only homes are managed, where the model decides nothing.
 
