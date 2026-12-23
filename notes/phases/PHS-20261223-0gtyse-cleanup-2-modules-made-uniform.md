@@ -49,6 +49,11 @@ done ones. The project page's *Progress* lists this phase on one line.
 - The check of a commit (T0 and the comparison of systems, homes and packages) does not include
   the VM tests. `checks.*.vm-home-bundle` did not evaluate from 4bd4b08 to e6f3f52: the test still
   imported three home modules by name beside the default set. c2846bf, in phase 3, fixed it.
+  T1 does include it: it was not run at this phase's end but first at the end of phase 5, for
+  phases 2 to 5 together, so this phase's end check was not met when it closed.
+- A consumer of `flakeModules.default` was broken from dfe97fd to c2846bf: the builders set
+  `neusis.nix.flakeInputs`, and the default set they imported was the consumer's own, without
+  the module that declares it. The consumer test passed, because its `self` was neusis.
 - A home module imported by name beside the default set declares its options twice, which is an
   error. System modules carry a key and count once; `homeModules` is home-manager's option, which
   adds none. The tutorials say to enable, not import.

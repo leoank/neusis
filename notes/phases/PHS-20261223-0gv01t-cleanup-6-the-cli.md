@@ -36,7 +36,8 @@ Left by phases 1 to 5, which may not change an installed program:
   descriptions; `internal/schema/extract.nix` reads `modules/lib/neusis-options.nix`, now
   `modules/core/schema.nix`; `internal/cloud/cloud.go` names the moved spec and takes bootstrap
   keys from `modules/secrets/bootstrap`; `cli/README.md` names the old schema file.
-- The links `modules/secrets/{anklab,bootstrap}`: gone once `neusis cloud bootstrap` and
+- The links `modules/secrets/{anklab,bootstrap}`. `neusis-ts-authkey rotate` works through them,
+  but ends by naming a path `git add` refuses. Gone once `neusis cloud bootstrap` and
   `neusis.tailscale.admin.secretsDir` name `fleet/secrets/`.
 - The M6 test's list of four files (`core/rules.test.nix`): `neusis-promote.sh` (its signers
   fallback to `registry.signers.anklab` and its help), `custom.kbd`, `launcher.sh`, and

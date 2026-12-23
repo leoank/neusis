@@ -7,7 +7,7 @@ project: PRJ-0001
 status: done
 since: 8cce48a1088ebc5f54d52eda2c94ce12520c1898
 until: 89c237687c370a2039d2ba4bc3f908f6384f4856
-commits: [e30f736e1857449e0be5843fd9f18c07b464d1e3, 0f7e01fafc05a3593cdcf9012b84f7ecd3a3809f, 7991412bf2978e5986a8ebd722d3349290c729c4, ad8395c78736ee8628a1276e2a8b7efa060d098f, d3ef1ef4447f5aa18de42f00f62dea652b7d56f3, 228b44155413fa050ef33e1f4915eb4ef44e2c3c, f2e475ff9b5220434e4848e88dd01e63633a9a91, d9aa341207a3705d8afde585a81a0a6d95575898, eec6d711b0416faa363baf573cb0817f345b3d90, 786258163621a675067d6ed1a18acf351028a7c8, adc169c7391a5d2ea2bb3c990fc6a8b440cf8d73, 89c237687c370a2039d2ba4bc3f908f6384f4856]
+commits: [e30f736e1857449e0be5843fd9f18c07b464d1e3, 0f7e01fafc05a3593cdcf9012b84f7ecd3a3809f, 7991412bf2978e5986a8ebd722d3349290c729c4, ad8395c78736ee8628a1276e2a8b7efa060d098f, d3ef1ef4447f5aa18de42f00f62dea652b7d56f3, 228b44155413fa050ef33e1f4915eb4ef44e2c3c, f2e475ff9b5220434e4848e88dd01e63633a9a91, d9aa341207a3705d8afde585a81a0a6d95575898, eec6d711b0416faa363baf573cb0817f345b3d90, 786258163621a675067d6ed1a18acf351028a7c8, adc169c7391a5d2ea2bb3c990fc6a8b440cf8d73, 89c237687c370a2039d2ba4bc3f908f6384f4856, 3565075ea2445766da6e4f2a7916a6b0c5e6d7fa, f37e51f9dc0a5a8d879a31ace5b7a37e6f4d2cf1]
 created: 2026-12-23
 author: agent:claude-neusis-cleanup
 tags: []
@@ -42,8 +42,10 @@ done ones. The project page's *Progress* lists this phase on one line.
   - The M6 test leaves out four files that are installed as they are, so that no machine changes:
     `neusis-promote.sh`, kanata's `custom.kbd`, the proot launcher, and `hammerspoon.nix`. Phase 6
     empties the list. Input URLs (`github:leoank/…`) are allowed: that is where the code is.
-  - M1 is tested as: an option `neusis.<name>` is declared by a file in `modules/<name>/`, and
-    `<name>` is an export.
+  - M1 is tested as: an option `neusis.<name>` is declared by a file in `modules/<name>/`, `<name>`
+    is an export, and an export has such options but for four that are listed.
+  - A VM test gets `vmTest`, a perSystem argument, not `t.vm` (ADR-0051): it is a check, written
+    in `perSystem.checks`, where the context of the cases does not reach.
 - `modules/secrets/anklab` and `modules/secrets/bootstrap` are links into `fleet/secrets/`, for the
   two programs that read those paths at run time (`neusis-ts-authkey`, `neusis cloud bootstrap`)
   and may not change before phase 6. No evaluation reads them: a first version was broken and no
@@ -62,4 +64,5 @@ done ones. The project page's *Progress* lists this phase on one line.
   packages: the machines and homes differ from `main` in reordered lists only (20 derivations),
   and the packages `neusis-promote`, `neusis-test` and `write-flake` as the commits say. T1: 30
   checks on aarch64-darwin, 42 on each Linux. T3: the seven VM tests pass on oppy and spirit.
-- Cases: 481 to 494: the harness's own, the two rules, the consumer's, and the admin programs.
+- Cases: 481 to 494: the harness's own, the two rules, the consumer's, and the admin programs;
+  498 with what the pre-reviews of all phases led to.
