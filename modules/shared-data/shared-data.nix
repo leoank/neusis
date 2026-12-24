@@ -48,6 +48,7 @@
           pkgs.coreutils
           pkgs.getent
           pkgs.procps
+          pkgs.util-linux
         ];
         runtimeEnv = {
           ROOT = cfg.root;

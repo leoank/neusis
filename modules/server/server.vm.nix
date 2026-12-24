@@ -80,6 +80,7 @@
               networking.hostName = lib.mkForce "server";
               networking.hostId = "deadbeef";
               boot.zfs.devNodes = "/dev";
+              boot.supportedFilesystems.btrfs = true;
               # what a slip of the hand in the configuration does to a pool in use
               specialisation.mistyped.configuration.neusis.zfs.pools.work.guid = lib.mkForce "42";
               # rootless podman wants a session's runtime directory
@@ -192,7 +193,8 @@
                 server.wait_for_open_port(11434)
                 assert server.succeed("stat -c '%a %U:%G' /work/tools/ollama").strip() == "750 ollama:shared"
                 server.succeed(as_user("dave", "curl -sf http://127.0.0.1:11434/api/tags"))
-                # a file system of its own there mounts as root's
+                # A file system of its own there mounts as root's. (Members cannot move a mount; a btrfs
+                # subvolume of root's they can, so that one is not taken for a mount.)
                 server.succeed(
                     "systemctl stop ollama.service",
                     "mount -t tmpfs -o mode=755 models /work/tools/ollama",
@@ -200,6 +202,21 @@
                 )
                 server.wait_for_open_port(11434)
                 assert server.succeed("stat -c '%a %U:%G' /work/tools/ollama").strip() == "750 ollama:shared"
+
+            with subtest("a btrfs subvolume a member moved into a service's place stays root's"):
+                server.succeed(
+                    "systemctl stop ollama.service && umount /work/tools/ollama",
+                    "truncate -s 200M /root/btrfs.img && mkfs.btrfs -q /root/btrfs.img",
+                    "mount -o loop /root/btrfs.img /work/tools",
+                    "systemctl restart neusis-shared-data.service",
+                    "btrfs -q subvolume create /work/tools/private",
+                    "chmod 700 /work/tools/private && echo secret > /work/tools/private/file",
+                    as_user("bob", "mv /work/tools/ollama /work/tools/old && mv /work/tools/private /work/tools/ollama"),
+                    "systemctl restart neusis-shared-data.service",
+                )
+                assert server.succeed("stat -c '%a %U' /work/tools/ollama").strip() == "700 root"
+                server.fail(as_user("bob", "cat /work/tools/ollama/file"))
+                server.succeed("umount /work/tools && systemctl restart neusis-shared-data.service ollama.service")
 
             with subtest("`containers` runs them without root, and the system's socket is for administrators"):
                 run = "podman run --rm -v /nix/store:/nix/store -v /run/current-system/sw/bin:/bin scratch id -u"

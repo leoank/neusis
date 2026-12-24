@@ -31,11 +31,11 @@ directory() {
     [ "$PWD" = "$path" ] || die "$path is a link to $PWD: left alone"
     has=$(stat -c %U .)
     # Root's is taken for the owner in two cases: just made, with nothing in it that this could give
-    # away, or the top of a file system of its own, which mounts as root's and which no member can
-    # move here.
+    # away, or mounted here, since a file system mounts as root's and no member can move a mount. (A
+    # device other than the parent's is not enough: a btrfs subvolume has one and can be moved.)
     if [ "$has" = root ]; then
       if [ "$made" = 1 ] && [ -z "$(ls -A)" ]; then has=$owner; fi
-      if [ "$(stat -c %d .)" != "$(stat -c %d ..)" ]; then has=$owner; fi
+      if mountpoint -q .; then has=$owner; fi
     fi
     [ "$has" = "$owner" ] || die "$path belongs to $has, not $owner: left alone"
     chown "$owner:$group" . && chmod "$mode" .
