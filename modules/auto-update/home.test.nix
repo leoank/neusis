@@ -56,7 +56,10 @@
           signersFile = has (
             builtins.unsafeDiscardStringContext "${pkgs.writeText "neusis-allowed-signers" "alice@example.org ssh-ed25519 AAAA\n"}"
           );
-          builds = has ''github:example/fleet"/$rev#homeConfigurations.\"alice@box1\".activationPackage"'';
+          # from what it fetched itself: nix is not asked to read the repository
+          fetches = has ''source "$state" https://github.com/example/fleet.git "$rev"'';
+          builds = has ''"$flake#homeConfigurations.\"alice@box1\".activationPackage"'';
+          noKey = !(has "GIT_SSH_COMMAND");
           activates = has ''"$g/activate"'';
           records = has ''done "$state" "$rev" ok'' && has ''done "$state" "$rev" failed'';
           state = lib.hasSuffix "/.local/state/neusis/home-update" on.neusis.auto-update.stateDir;
@@ -70,7 +73,9 @@
           wanted = [ "timers.target" ];
           picks = true;
           signersFile = true;
+          fetches = true;
           builds = true;
+          noKey = true;
           activates = true;
           records = true;
           state = true;
@@ -78,10 +83,71 @@
         };
       };
 
+      # A private repository's key is for the script's git alone. A variable in its path, as
+      # agenix's default for a home has, is left for the shell git starts ssh with.
+      test-private-repository = {
+        expr =
+          let
+            script =
+              (eval {
+                neusis.auto-update = {
+                  enable = true;
+                  configName = "alice@box1";
+                  branch = "deploy/canary";
+                  url = "git@example.com:o/r.git";
+                  deployKeyFile = "\${XDG_RUNTIME_DIR}/agenix/fleetDeployKey";
+                  inherit signers;
+                };
+              }).neusis.auto-update.script.drvAttrs.text;
+          in
+          builtins.match ".*export GIT_SSH_COMMAND='[^']*/bin/ssh -F /dev/null -i \"[$][{]XDG_RUNTIME_DIR}/agenix/fleetDeployKey\" [^']*'\n.*" (
+            builtins.unsafeDiscardStringContext script
+          ) != null;
+        expected = true;
+      };
+
       # Off by default: no unit.
       test-off-by-default = {
         expr = (eval { }).systemd.user.services ? neusis-home-update;
         expected = false;
+      };
+
+      # On a machine of a lab: the branch of its deploy group and the lab's repository.
+      test-follows-the-deploy-group = {
+        expr =
+          let
+            cfg =
+              (eval {
+                neusis.host = {
+                  name = "box1";
+                  deployGroup = "canary";
+                };
+                neusis.lab = {
+                  repo = {
+                    url = "https://github.com/example/fleet.git";
+                    deployKeyFile = null;
+                    knownHosts = "";
+                  };
+                  inherit signers;
+                  deployGroups.canary.branch = "deploy/home/canary";
+                };
+                neusis.auto-update.enable = true;
+              }).neusis.auto-update;
+          in
+          {
+            inherit (cfg)
+              branch
+              url
+              configName
+              deployKeyFile
+              ;
+          };
+        expected = {
+          branch = "deploy/home/canary";
+          url = "https://github.com/example/fleet.git";
+          configName = "alice@box1";
+          deployKeyFile = null;
+        };
       };
 
       test-needs-signers = {

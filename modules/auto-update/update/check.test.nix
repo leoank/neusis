@@ -1,116 +1,74 @@
-# T2: neusis-update check (check.sh) against a
-# stub of GitHub's compare API on 127.0.0.1, in the build sandbox (Linux
-# only: the darwin sandbox has no loopback server). The stub answers
-# `compare/<branch>...<rev>` from a table; branches it doesn't know are 404.
+# T2: neusis-update check (check.sh) against a local repository (file://), in the build sandbox:
 #
-#   aaa identical on deploy/canary          → allowed
-#   bbb behind deploy/canary                → allowed
-#   ccc ahead, no testing branch            → refused
-#   ddd ahead on canary, in testing-mac1   → allowed
-#   eee-dirty / empty revision              → allowed, warns
-#   GitHub unreachable, or HTTP 500         → allowed, warns
-#   ccc with force-switch                   → allowed once, flag removed
+#   canary's head                           → allowed
+#   an older commit of canary               → allowed
+#   ahead of canary, in no other branch     → refused, and so is a commit never pushed
+#   ahead of canary, in testing-mac1        → allowed
+#   a dirty tree, or an empty revision      → allowed, warns
+#   the repository out of reach             → allowed, warns
+#   refused, with force-switch              → allowed once, flag removed
 { ... }:
 {
   perSystem =
+    { pkgs, config, ... }:
     {
-      pkgs,
-      lib,
-      config,
-      ...
-    }:
-    {
-      checks = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-        run-neusis-update-check =
-          pkgs.runCommand "run-neusis-update-check"
-            {
-              nativeBuildInputs = [
-                config.packages.neusis-update
-                pkgs.python3
-              ];
-              stub = pkgs.writeText "compare-stub.py" ''
-                import http.server
-                import json
-                import sys
+      checks.run-neusis-update-check =
+        pkgs.runCommand "run-neusis-update-check"
+          {
+            nativeBuildInputs = [
+              config.packages.neusis-update
+              pkgs.git
+            ];
+          }
+          ''
+            set -euo pipefail
+            export HOME=$PWD GIT_AUTHOR_NAME=a GIT_AUTHOR_EMAIL=alice@example.org \
+              GIT_COMMITTER_NAME=a GIT_COMMITTER_EMAIL=alice@example.org
+            export NEUSIS_STATE_DIR=$PWD/state
+            mkdir -p "$NEUSIS_STATE_DIR"
 
-                TABLE = {
-                    "deploy/canary...aaa": "identical",
-                    "deploy/canary...bbb": "behind",
-                    "deploy/canary...ccc": "ahead",
-                    "deploy/canary...ddd": "ahead",
-                    "testing-mac1...ddd": "behind",
-                }
+            git init -q -b main repo
+            git -C repo config uploadpack.allowFilter true
+            commit() { git -C repo commit -q --allow-empty -m "$1"; git -C repo rev-parse HEAD; }
+            old=$(commit old)
+            canary=$(commit canary); git -C repo branch deploy/canary
+            testing=$(commit testing); git -C repo branch testing-mac1
+            ahead=$(commit ahead)
+            url=file://$PWD/repo
 
-
-                class Handler(http.server.BaseHTTPRequestHandler):
-                    def do_GET(self):
-                        key = self.path.split("/compare/", 1)[-1]
-                        if key.startswith("broken/"):
-                            self.send_response(500)
-                            self.end_headers()
-                            return
-                        branch = key.split("...")[0]
-                        if key in TABLE:
-                            self.send_response(200)
-                            self.end_headers()
-                            self.wfile.write(json.dumps({"status": TABLE[key]}).encode())
-                        elif any(k.startswith(branch + "...") for k in TABLE):
-                            self.send_response(200)
-                            self.end_headers()
-                            self.wfile.write(json.dumps({"status": "diverged"}).encode())
-                        else:
-                            self.send_response(404)
-                            self.end_headers()
-
-                    def log_message(self, *args):
-                        pass
-
-
-                http.server.HTTPServer(("127.0.0.1", int(sys.argv[1])), Handler).serve_forever()
-              '';
+            check() { neusis-update check "$1" "$url" deploy/canary testing-mac1 2>err; }
+            allowed() { # name rev
+              check "$2" || { echo "FAIL: $1 was refused" >&2; cat err >&2; exit 1; }
+              ! grep . err || { echo "FAIL: $1 warned" >&2; exit 1; }
+              echo "ok: $1"
             }
-            ''
-              set -euo pipefail
-              python3 $stub 18321 &
-              for _ in $(seq 50); do
-                (exec 3<>/dev/tcp/127.0.0.1/18321) 2>/dev/null && break
-                sleep 0.1
-              done
-              export GITHUB_API=http://127.0.0.1:18321
-              export NEUSIS_STATE_DIR=$TMPDIR/state
-              mkdir -p $NEUSIS_STATE_DIR
+            warned() { # name rev
+              check "$2" || { echo "FAIL: $1 was refused" >&2; exit 1; }
+              grep -q warning err || { echo "FAIL: $1 did not warn" >&2; exit 1; }
+              echo "ok: $1 warns"
+            }
+            refused() { # name rev
+              if check "$2"; then echo "FAIL: $1 was allowed" >&2; exit 1; fi
+              grep -q "refusing to activate $2" err
+              echo "ok: $1"
+            }
 
-              check() { neusis-update check "$1" example/fleet deploy/canary testing-mac1; }
-              allowed() { # name rev
-                if check "$2" 2>$TMPDIR/err; then echo "ok: $1"; else
-                  echo "FAIL: $1 was refused" >&2; cat $TMPDIR/err >&2; exit 1; fi
-              }
-              refused() { # name rev
-                if check "$2" 2>$TMPDIR/err; then
-                  echo "FAIL: $1 was allowed" >&2; exit 1; fi
-                grep -q "refusing to activate $2" $TMPDIR/err
-                echo "ok: $1"
-              }
-              warned() { # name
-                grep -q "warning" $TMPDIR/err || { echo "FAIL: $1 did not warn" >&2; exit 1; }
-                echo "ok: $1 warns"
-              }
+            allowed "canary's head" "$canary"
+            allowed "an older commit" "$old"
+            allowed "testing" "$testing"
+            refused "ahead" "$ahead"
+            refused "never pushed" 0123456789012345678901234567890123456789
+            warned "a dirty tree" "$ahead-dirty"
+            warned "an unknown revision" ""
+            url=file://$PWD/nowhere warned "out of reach" "$ahead"
+            touch "$NEUSIS_STATE_DIR/force-switch"
+            warned "force-switch" "$ahead"
+            [ ! -e "$NEUSIS_STATE_DIR/force-switch" ]
+            refused "ahead again" "$ahead"
 
-              allowed identical aaa
-              allowed behind bbb
-              refused ahead ccc
-              allowed testing ddd
-              allowed dirty eee-dirty; warned dirty
-              allowed unknown ""; warned unknown
-              GITHUB_API=http://127.0.0.1:1 allowed unreachable ccc; warned unreachable
-              neusis-update check ccc example/fleet broken/x 2>$TMPDIR/err && echo "ok: http 500"; warned "http 500"
-              touch $NEUSIS_STATE_DIR/force-switch
-              allowed forced ccc; warned forced
-              [ ! -e $NEUSIS_STATE_DIR/force-switch ] && echo "ok: force-switch consumed"
-              refused "ahead again" ccc
-
-              touch $out
-            '';
-      };
+            # a testing branch that does not exist is no reason to warn or to refuse
+            neusis-update check "$canary" "$url" deploy/canary testing-none
+            touch $out
+          '';
     };
 }

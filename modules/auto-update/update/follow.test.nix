@@ -58,6 +58,12 @@
             expect "$(pick s5 deploy/canary "")" "$base" "before failing"
             neusis-update follow done s5 "$base" failed 2>/dev/null
             expect "$(pick s5 deploy/canary "")" "" "failed, within the hour"
+
+            # the files of one commit, by its id and by a branch, over what an earlier one left
+            source() { neusis-update follow source s1 "$url" "$1"; }
+            expect "$(source "$ahead")" "git+file://$PWD/s1/source.git?rev=$ahead&shallow=1" "source of a commit"
+            expect "$(source refs/heads/deploy/canary)" "git+file://$PWD/s1/source.git?rev=$base&shallow=1" "source of a branch"
+            expect "$(git -C s1/source.git rev-list --all HEAD)" "$base" "one commit"
             echo "all cases passed"
             touch $out
           '';

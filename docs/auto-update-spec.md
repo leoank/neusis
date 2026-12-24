@@ -529,20 +529,21 @@ enrolled: the config it switches to has no comin. Two guards stop that
   group first; it is then no longer a member.
 - **Manual switch (host):** `neusis update check` runs before
   activation: a NixOS pre-switch check, and the first `preActivation`
-  step on darwin. It asks GitHub's compare API whether the branches comin
-  follows (`deploy/<group>`, then `testing-<host>`) already contain the
-  commit being switched to (`system.configurationRevision`, which the
-  builders set from the flake). If not, it refuses: comin would
+  step on darwin. It fetches the commits, without their files, of the
+  branches comin follows (`deploy/<group>`, then `testing-<host>`) and
+  looks whether they already contain the commit being switched to
+  (`system.configurationRevision`, which the builders set from the
+  flake). If not, it refuses: comin would
   deploy the branch head over the switch, and on a first enrollment that
   head may not run comin at all. It points the system profile back at the
   running system, because the rebuild tools have already moved it and a
   reboot would otherwise activate the refused generation. A dirty tree,
-  an unknown revision or an unreachable GitHub only warn.
+  an unknown revision or a repository out of reach only warn.
   `sudo touch /var/lib/neusis-auto-update/force-switch` skips it once.
 
 comin's own deploys pass the check, since they deploy a branch head. The
-cost is one GitHub API call per switch (unauthenticated: 60 an hour), and
-setting `configurationRevision` gives every commit its own generation,
+cost is one fetch per switch (under a second for neusis's 1600 commits),
+and setting `configurationRevision` gives every commit its own generation,
 even a docs-only one.
 
 ## 10. GitHub App or a token? An App

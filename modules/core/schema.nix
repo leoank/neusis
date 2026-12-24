@@ -306,6 +306,26 @@ let
           example = "https://github.com/example/fleet.git";
           description = "The repository this lab's machines and homes update themselves from.";
         };
+        repo.deployKeyFile = mkOption {
+          type = types.nullOr types.path;
+          default = null;
+          example = lib.literalExpression "./secrets/deployKey.age";
+          description = ''
+            For a private repository, with an ssh `url`: the agenix source of an ssh private key
+            that may read it and nothing else (on GitHub a deploy key without write access). What
+            updates itself from the repository gets it as a secret.
+          '';
+        };
+        repo.knownHosts = mkOption {
+          type = types.lines;
+          # api.github.com/meta, `ssh_keys`
+          default = ''
+            github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
+            github.com ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBEmKSENjQEezOmxkZMy7opKgwFB9nkt5YRrYMjNuG5N87uRgg6CLrbo5wAdT/y6v0mKV0U2w0WZ2YB/++Tpockg=
+          '';
+          defaultText = lib.literalMD "GitHub's host keys";
+          description = "The host keys of `url`'s server, as in ssh's `known_hosts`, checked when it is reached with `deployKeyFile`.";
+        };
 
         access = {
           roles = mkOption {

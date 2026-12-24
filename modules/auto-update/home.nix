@@ -3,19 +3,26 @@
 # servers, say). A user timer runs `neusis update follow` (update/), the step a proot home's cron tick also
 # uses: it picks `branch`'s new head, or `testingBranch`'s
 # when that is on top of it, once an allowed signer signed it; the service then builds this
-# home's `homeConfigurations.<configName>` at that commit and activates it. A head is tried once,
-# a failed one again after an hour. With lingering, the timer runs without a login.
+# home's `homeConfigurations.<configName>` from that commit, as it fetched it, and activates it.
+# A head is tried once, a failed one again after an hour. With lingering, the timer runs without a login.
 { self, ... }:
 {
   flake.homeModules.auto-update =
     {
       config,
+      options,
       lib,
       pkgs,
       ...
     }:
     let
       cfg = config.neusis.auto-update;
+      deployKey = import ./_deploy-key.nix {
+        inherit lib pkgs cfg;
+        inherit (config.neusis) lab;
+        age = config.age or null;
+        prefix = "neusis.auto-update";
+      };
       neusisUpdate = self.packages.${pkgs.stdenv.hostPlatform.system}.neusis-update;
       follow = lib.getExe neusisUpdate.follow;
       allowedSigners = pkgs.writeText "neusis-allowed-signers" (
@@ -23,18 +30,19 @@
       );
       update = pkgs.writeShellScript "neusis-home-update" ''
         set -u
-        state=${lib.escapeShellArg cfg.stateDir}
+        ${deployKey.gitEnvironment}state=${lib.escapeShellArg cfg.stateDir}
         rev=$(${follow} pick "$state" ${
           lib.escapeShellArgs [
             cfg.url
-            cfg.branch
+            (toString cfg.branch)
             (if cfg.testingBranch == null then "" else cfg.testingBranch)
             "${allowedSigners}"
           ]
         }) || exit 0
         [ -n "$rev" ] || exit 0
-        if g=$(nix build --no-link --print-out-paths \
-          ${lib.escapeShellArg cfg.flake}"/$rev#homeConfigurations.\"${cfg.configName}\".activationPackage") &&
+        if flake=$(${follow} source "$state" ${lib.escapeShellArg cfg.url} "$rev") &&
+          g=$(nix build --no-link --print-out-paths \
+            "$flake#homeConfigurations.\"${cfg.configName}\".activationPackage") &&
           "$g/activate"; then
           ${follow} done "$state" "$rev" ok
         else
@@ -60,11 +68,6 @@
           defaultText = lib.literalMD "`<user>@<machine>`";
           example = "alice@box1";
           description = "The flake's `homeConfigurations` entry to build and activate.";
-        };
-        branch = lib.mkOption {
-          type = lib.types.str;
-          example = "deploy/canary";
-          description = "The deploy branch to follow.";
         };
         testingBranch = lib.mkOption {
           type = lib.types.nullOr lib.types.str;
@@ -92,47 +95,56 @@
           description = "`update.seen`, the last head handled, and the commits it fetched.";
         };
       }
+      // deployKey.options
       // import ./_home-options.nix {
         inherit lib;
-        inherit (config.neusis) lab;
+        inherit (config.neusis) lab host;
         inherit cfg;
         prefix = "neusis.auto-update";
       };
 
-      config = lib.mkIf cfg.enable {
-        neusis.auto-update.script = update;
-        neusis.cli.enable = true;
-        home.packages = [ neusisUpdate ];
-        assertions = [
-          {
-            assertion = cfg.signers != [ ];
-            message = "neusis.auto-update: needs at least one signer.";
-          }
-        ];
+      config = lib.mkMerge [
+        # the key to a private repository
+        (lib.optionalAttrs (options ? age) { age.secrets = lib.mkIf cfg.enable deployKey.secrets; })
+        (lib.mkIf cfg.enable {
+          neusis.auto-update.script = update;
+          neusis.cli.enable = true;
+          home.packages = [ neusisUpdate ];
+          assertions = [
+            {
+              assertion = cfg.signers != [ ];
+              message = "neusis.auto-update: needs at least one signer.";
+            }
+            {
+              assertion = cfg.branch != null;
+              message = "neusis.auto-update: needs a branch: the machine is in no deploy group, so set `branch`.";
+            }
+          ];
 
-        systemd.user.services.neusis-home-update = {
-          Unit = {
-            Description = "Follow ${cfg.branch} and switch this home to its signed head (ADR-0031)";
-            # its own activation reloads the user units; restarting this one would kill it
-            X-RestartIfChanged = false;
+          systemd.user.services.neusis-home-update = {
+            Unit = {
+              Description = "Follow ${toString cfg.branch} and switch this home to its signed head (ADR-0031)";
+              # its own activation reloads the user units; restarting this one would kill it
+              X-RestartIfChanged = false;
+            };
+            Service = {
+              Type = "oneshot";
+              ExecStart = "${cfg.script}";
+              # nix and the system's tools, as a login shell has them
+              Environment = [
+                "PATH=${config.home.homeDirectory}/.nix-profile/bin:/etc/profiles/per-user/${config.home.username}/bin:/run/current-system/sw/bin:/nix/var/nix/profiles/default/bin:/usr/bin:/bin"
+              ];
+            };
           };
-          Service = {
-            Type = "oneshot";
-            ExecStart = "${cfg.script}";
-            # nix and the system's tools, as a login shell has them
-            Environment = [
-              "PATH=${config.home.homeDirectory}/.nix-profile/bin:/etc/profiles/per-user/${config.home.username}/bin:/run/current-system/sw/bin:/nix/var/nix/profiles/default/bin:/usr/bin:/bin"
-            ];
+          systemd.user.timers.neusis-home-update = {
+            Unit.Description = "Check ${toString cfg.branch} for this home";
+            Timer = {
+              OnStartupSec = "1min";
+              OnUnitInactiveSec = cfg.interval;
+            };
+            Install.WantedBy = [ "timers.target" ];
           };
-        };
-        systemd.user.timers.neusis-home-update = {
-          Unit.Description = "Check ${cfg.branch} for this home";
-          Timer = {
-            OnStartupSec = "1min";
-            OnUnitInactiveSec = cfg.interval;
-          };
-          Install.WantedBy = [ "timers.target" ];
-        };
-      };
+        })
+      ];
     };
 }

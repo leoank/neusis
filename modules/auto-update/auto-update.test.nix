@@ -251,9 +251,7 @@
           let
             pre = darwinBase.system.activationScripts.preActivation.text;
             post = darwinBase.system.activationScripts.postActivation.text;
-            withCheck =
-              (darwin { neusis.auto-update.url = lib.mkForce "https://github.com/o/r.git"; })
-              .system.activationScripts.preActivation.text;
+            withCheck = darwinBase.system.activationScripts.preActivation.text;
           in
           {
             sets = lib.hasInfix ''nix-env -p /nix/var/nix/profiles/system --set "$neusisActivating"'' pre;
@@ -322,29 +320,49 @@
         };
       };
 
-      # A GitHub url gets the switch check: a pre-switch check on NixOS,
-      # the first preActivation step on darwin. Other remotes get none.
-      test-switch-check-on-github = {
+      # The switch check: a pre-switch check on NixOS, the first preActivation step on darwin.
+      test-switch-check = {
         expr =
           let
-            github.neusis.auto-update.url = lib.mkForce "https://github.com/o/r.git";
-            n = nixos github;
-            d = darwin github;
             check = lib.hasInfix "neusis-auto-update-switch-check";
+            pre = darwinBase.system.activationScripts.preActivation.text;
           in
           {
-            nixos = check (n.system.preSwitchChecks.neusis-auto-update or "");
-            darwin =
-              lib.hasPrefix "/nix/store/" d.system.activationScripts.preActivation.text
-              && check (lib.head (lib.splitString "\n" d.system.activationScripts.preActivation.text));
-            nixosOtherRemote = nixosBase.system.preSwitchChecks ? neusis-auto-update;
-            darwinOtherRemote = check darwinBase.system.activationScripts.preActivation.text;
+            nixos = check nixosBase.system.preSwitchChecks.neusis-auto-update;
+            darwin = lib.hasPrefix "/nix/store/" pre && check (lib.head (lib.splitString "\n" pre));
           };
         expected = {
           nixos = true;
           darwin = true;
-          nixosOtherRemote = false;
-          darwinOtherRemote = false;
+        };
+      };
+
+      # A private repository is read by comin with an ssh key and the host keys it is given; a
+      # public one with neither.
+      test-private-repository = {
+        expr =
+          let
+            auth = cfg: (lib.head cfg.services.comin.remotes).auth;
+            private = auth (nixos {
+              neusis.auto-update = {
+                url = lib.mkForce "git@example.com:o/r.git";
+                deployKeyFile = "/run/agenix/fleetDeployKey";
+                knownHosts = "example.com ssh-ed25519 AAAA";
+              };
+            });
+          in
+          {
+            key = private.ssh_deploy_key_path;
+            # comin's own default is `comin`, whatever the url says
+            user = private.username;
+            hosts = lib.hasSuffix "-neusis-known-hosts" private.ssh_known_hosts_path;
+            public = (auth nixosBase).ssh_deploy_key_path;
+          };
+        expected = {
+          key = "/run/agenix/fleetDeployKey";
+          user = "git";
+          hosts = true;
+          public = "";
         };
       };
 

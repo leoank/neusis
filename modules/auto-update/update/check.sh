@@ -1,29 +1,32 @@
 # neusis update check — refuse to activate a commit comin would replace
 # (docs/auto-update-spec.md §9.5).
 #
-#   neusis update check REV OWNER/REPO BRANCH [BRANCH…]
+#   neusis update check REV URL BRANCH [BRANCH…]
 #
-# Succeeds when one of the BRANCHes on GitHub already contains REV, the
-# commit the new system was built from; those are the branches comin
-# deploys (the deploy group's, then the host's testing branch). Fails
-# otherwise: comin would deploy the branch head over this system, and on
-# a first enrollment that head may not run comin at all, which removes
-# comin. It only warns, and succeeds, when it can't tell: REV unknown or
-# built from a dirty tree, or GitHub unreachable.
+# Succeeds when one of the BRANCHes of the git repository at URL already
+# contains REV, the commit the new system was built from; those are the
+# branches comin deploys (the deploy group's, then the host's testing
+# branch). Fails otherwise: comin would deploy the branch head over this
+# system, and on a first enrollment that head may not run comin at all,
+# which removes comin. It only warns, and succeeds, when it can't tell: REV
+# unknown or built from a dirty tree, or the repository out of reach.
+#
+# It fetches the branch's commits, without their files. A private
+# repository is read with what GIT_SSH_COMMAND says; before the first
+# switch that brings the key it is out of reach, and the check warns.
 #
 # `$NEUSIS_STATE_DIR/force-switch` (default /var/lib/neusis-auto-update)
-# skips the check once; the file is removed. GITHUB_API overrides
-# https://api.github.com (tests).
+# skips the check once; the file is removed.
 
 [ $# -ge 3 ] || {
-  echo "usage: neusis update check REV OWNER/REPO BRANCH [BRANCH…]" >&2
+  echo "usage: neusis update check REV URL BRANCH [BRANCH…]" >&2
   exit 2
 }
 rev=$1
-repo=$2
+url=$2
 shift 2
-api=${GITHUB_API:-https://api.github.com}
 force=${NEUSIS_STATE_DIR:-/var/lib/neusis-auto-update}/force-switch
+export GIT_TERMINAL_PROMPT=0
 
 warn() { echo "neusis update check: warning: $*" >&2; }
 
@@ -43,24 +46,20 @@ case "$rev" in
     ;;
 esac
 
-body=$(mktemp)
-trap 'rm -f "$body"' EXIT
+repo=$(mktemp -d)
+trap 'rm -rf "$repo"' EXIT
+unknown() {
+  warn "could not read $url to see whether $1 contains $rev; switching anyway"
+  exit 0
+}
+heads=$(timeout 30 git ls-remote "$url" "${@/#/refs/heads/}") || unknown "$1"
+git init -q --bare "$repo"
 for branch in "$@"; do
-  code=$(curl -sS --max-time 15 -o "$body" -w '%{http_code}' \
-    -H "Accept: application/vnd.github+json" \
-    "$api/repos/$repo/compare/$branch...$rev" 2>/dev/null) || code=000
-  case "$code" in
-    200)
-      case "$(jq -r .status "$body")" in
-        identical | behind) exit 0 ;;
-      esac
-      ;;
-    404) ;;
-    *)
-      warn "could not ask GitHub whether $branch contains $rev (HTTP $code); switching anyway"
-      exit 0
-      ;;
-  esac
+  head=$(awk -v r="refs/heads/$branch" '$2 == r { print $1 }' <<<"$heads")
+  [ -n "$head" ] || continue
+  [ "$head" != "$rev" ] || exit 0
+  timeout 120 git -C "$repo" fetch -q --filter=tree:0 "$url" "refs/heads/$branch" || unknown "$branch"
+  if git -C "$repo" merge-base --is-ancestor "$rev" FETCH_HEAD 2>/dev/null; then exit 0; fi
 done
 
 cat >&2 <<EOF

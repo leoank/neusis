@@ -19,8 +19,9 @@
       programs = {
         check = program "check" [
           pkgs.coreutils
-          pkgs.curl
-          pkgs.jq
+          pkgs.gawk
+          pkgs.git
+          pkgs.openssh
         ];
         follow = program "follow" [
           pkgs.git

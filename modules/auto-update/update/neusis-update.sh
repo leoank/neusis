@@ -6,11 +6,11 @@ Follow, check and promote the commits this fleet's machines update to.
 
   neusis update watch
       comin's builds on this machine, live
-  neusis update check REV OWNER/REPO BRANCH [BRANCH…]
+  neusis update check REV URL BRANCH [BRANCH…]
       whether a branch that comin follows has the commit yet
   neusis update promote --groups FILE [--candidate SHA --gated true|false] [--push]
       move the deploy branches (CI's promote workflow)
-  neusis update follow pick|done …
+  neusis update follow pick|source|done …
       the step of a home that updates itself
 EOF
 }

@@ -1,33 +1,38 @@
 # Where a standalone home that updates itself pulls from: what `neusis.auto-update` and
 # `neusis.proot-home.autoUpdate` both declare. `lab` is the machine's lab (`config.neusis.lab`)
-# or null, `cfg` the config of these options and `prefix` their path, for the messages.
+# or null, `host` its entry there (`config.neusis.host`) or null, `cfg` the config of these
+# options and `prefix` their path, for the messages. The key to a private repository is beside
+# them, in _deploy-key.nix.
 {
   lib,
   lab,
   cfg,
   prefix,
+  host,
 }:
 let
   unset = option: throw "${prefix}.${option}: not set, and there is no lab to take it from";
   url = if lab != null && lab.repo.url != null then lab.repo.url else unset "url";
+  groupBranch =
+    if lab == null || host == null || host.deployGroup or null == null then
+      null
+    else
+      lab.deployGroups.${host.deployGroup}.branch;
 in
 {
   url = lib.mkOption {
     type = lib.types.str;
     default = url;
     defaultText = lib.literalMD "the lab's `repo.url`";
-    description = "The git remote `flake` comes from, for the branches' heads and their signatures.";
+    description = "The git remote holding the flake.";
   };
 
-  flake = lib.mkOption {
-    type = lib.types.str;
-    default =
-      let
-        github = builtins.match "https://github.com/(.+)" (lib.removeSuffix ".git" cfg.url);
-      in
-      if github != null then "github:${lib.head github}" else unset "flake";
-    defaultText = lib.literalMD "`url` as a `github:` reference";
-    description = "The flake to build from, given a revision as `<flake>/<rev>` (as `github:` takes one).";
+  branch = lib.mkOption {
+    type = lib.types.nullOr lib.types.str;
+    default = groupBranch;
+    defaultText = lib.literalMD "the branch of the machine's deploy group, or `null`";
+    example = "deploy/canary";
+    description = "The deploy branch to follow.";
   };
 
   signers = lib.mkOption {
