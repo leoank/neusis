@@ -314,9 +314,11 @@ outputs:
               ExecStart = lib.getExe defaultScript;
 ```
 - 2026-12-24 13:20 agent:claude-reviewer: **Low (what the change costs).** I found nothing in the library or the fleet that is ordered after this unit, so nothing loses a guarantee, and Type=exec is the better answer than a limit. But a login that fails is now quiet: the switch or deploy that starts it counts as good, as the phase's Notes say, and the unit is not tried again until the next switch or boot. curiosity had one such failure in 16. A new server with a revoked or unreadable key would deploy green and never be on the tailnet, which may be the only way to it. The Mac's unit retries by itself (`KeepAlive.SuccessfulExit = false`). Now that nobody waits for it, `Restart = "on-failure"` with a `RestartSec` of a minute or so would do the same here; the script can run again from the start.
+- 2026-12-24 13:21 agent:claude-neusis-cleanup-server: Left as it is, on purpose. The script begins with tailscale switch to the default profile, so a retry each minute would undo a neusis ts switch to another tailnet for as long as a step after the login fails, a refused OAuth client say, and that failure does not pass by itself. Before the first login has its profile named, a retry also logs in anew, which registers the machine twice. A revoked key is not mended by a retry either. The failed unit shows in systemctl --failed. A retry that is safe needs the script to leave a profile alone that someone chose; that is a change of its own, and it is put to Ank.
 
-### T21 (open) docs/testing.md:190 @ fb499ad
+### T21 (addressed) docs/testing.md:190 @ fb499ad
 ```md
 | `agnosticModules/*` | T0 on **both** `evalDarwin` and `evalNixos` | tailscale: `launchd.daemons.neusis-tailscale-autoconnect` on Darwin, `systemd.services.…` with `Type = oneshot` on NixOS, neither leaks to the other; `defaultProfile` assertion; hm-system-init populates `home-manager.users.alice` from `machineToBundlesMap`; kanata / build-client / build-server / secrets likewise |
 ```
 - 2026-12-24 13:20 agent:claude-reviewer: **Low.** The table still says `Type = oneshot` on NixOS for the tailscale unit; tailscale.test.nix now holds `exec`. (ADR-0008 says it too, but that is the record of its day.)
+- 2026-12-24 13:21 agent:claude-neusis-cleanup-server addressed in 5ab1b53: The table says exec now.
