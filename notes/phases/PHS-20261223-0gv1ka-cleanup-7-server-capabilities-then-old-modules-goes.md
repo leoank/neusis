@@ -7,7 +7,7 @@ project: PRJ-0001
 status: active
 since: 1f7c42ced4ffe6eadab79f41d60b29eae97539ad
 until: null               # the commit it finished at: yajna phase done
-commits: []               # its work besides commits that change this page: yajna phase claim
+commits: [ad14f83e7fea26d7c7ac192c4040ebd7da339cd5, b685a9c9d02e2e37a7f645f6662bf2122321a312, 35e688d23ed246a6db36d945a58b9ed84de085de, ab8e80124b16a4a87c30a43913081866e50daa56, 292f7e4a4d3429016942fab4458160528b499465, 2e0a975a5b69883d7082f7ebd6fa82e32700c831, f597dddabeeda808891bb983bc13cf37ac8956c0, 3b7b9fc94b68c53a7ed0b67adf86415fd361e0a8, 6116495a4b4a73e33593c7040aed7319d44a2400, a8d21a1b7030c4ffe952861d04597e5d5a8b076b, bc94fa48444c49f783b6927f2d5aafb051625f39, 43bfa0deaa4267a0c0e83130ce82a277ad2380e8, a6dfe55a01694da88684041c746ef91bd3860934, d17a2dd77deaf69445bfdee5d0f82fc6f4b8d6ce, fddec5ac6e4ae4df1ab1c34f2bd36b755e060817, 2a6a343edddaa69a0b6a231a5963bd03d7dcc0f1, bd4036c8c871025f0ac9dc5e0952ef8dfc7d667c]
 created: 2026-12-23
 author: agent:claude-neusis-cleanup
 tags: []
@@ -20,9 +20,9 @@ Check: T0, T1, the VM tests; `fleet-diff` equal; the parity table reviewed by An
 ## Progress
 One item per piece of work, ticked when it lands; add items as the plan grows and keep the
 done ones. The project page's *Progress* lists this phase on one line.
-- [ ] The seventeen capabilities of appendix C, each with its decision from Ank where it is marked
-- [ ] `examples/lab-server`, evaluated by a check
-- [ ] The parity table against the lab's oppy, as an experiment
+- [x] The seventeen capabilities of appendix C, each with its decision from Ank where it is marked
+- [x] `examples/lab-server`, evaluated by a check
+- [x] The parity table against the lab's oppy, as an experiment
 - [ ] `old_modules/` and `.gitmodules` removed, with Ank's go-ahead
 
 ## Notes
@@ -42,3 +42,40 @@ Ank's decisions on the items marked in appendix C (2026-12-24, asked with what t
 Settled by the lab's present state (D11), without asking: the firewall on, ssh by key only and no
 root login, the driver named by its branch, `amd_iommu=on iommu=pt`, ollama on loopback; images by
 nixpkgs' `system.build.images` rather than nixos-generators; time zone and locale stay a machine's.
+
+The port list, by where each went:
+
+| Appendix C | Here |
+|---|---|
+| server-base, admin-sudo | `server`; the commands without a password are an option of it, off unless asked |
+| gpu-nvidia | `nvidia` |
+| containers-virt | `containers` and `libvirt`, two capabilities with a permission each |
+| zfs-storage, disko-layouts | `zfs`, `disk-layout` |
+| lab-data-layout, the offboarding script | `shared-data`, with `neusis data check` and `archive` |
+| lab-users | the access block and the home bundle of `examples/lab-server` |
+| lab-policy | the audit is the access model's; large homes are named weekly by `disk-alert` |
+| server-metrics | `metrics`: `exporters`, `journal`, and on the hub `servers` and `logs` |
+| ipmi, nfs-exports, ollama | `ipmi`, `nfs`, `ollama` |
+| server-networking | `static-network` |
+| installer-images | `install-image` |
+| desktop-on-server | `server-desktop` |
+| server VM test | `vm-server`, `vm-server-metrics`, `vm-install-image` |
+
+- The layout of the shared data was a way to root, in the lab's too: `scratch` can be written by the
+  whole group, so a member could put a link in place of a directory and root's `chown` followed it.
+  `neusis data` changes only the directory it stands in, and `scratch` has the sticky bit. The lab's
+  servers still have it: `cslab-setup-directories` in `modules/nixos/cslab-infrastructure.nix`.
+- An install image has none of the machine's secrets, where v1's and the lab's had its agenix files,
+  which the installer could not open. It joins the tailnet with a key from a disk, or by hand.
+- [[EXP-20261224-435dk3]] is the parity table: 24 of 44 groups of values equal, a reason for each
+  other. Its first pass found five that were missed.
+- Not seen by any test: the GPU driver, InfiniBand and IPMI on real hardware, a disk laid out by
+  `disk-layout` (disko's own part), and Sunshine.
+- Not ported, being newer than the list and one machine's: the limits for one user, the check that a
+  switch is for this host (`safe-switch`), the mitigation of a kernel hole.
+
+For Ank:
+- v1's and the lab's tailscale give the login at boot 30 seconds; ours has no limit, and a login that
+  hangs holds up whoever waits for it. It would change ghost001 and curiosity, so it is not in this
+  phase.
+- `old_modules/` and `.gitmodules` go when the parity table is good and Ank says so.

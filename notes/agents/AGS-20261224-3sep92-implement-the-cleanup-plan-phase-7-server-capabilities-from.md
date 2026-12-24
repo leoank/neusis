@@ -8,10 +8,10 @@ harness: claude-code
 session_id: e14b3376-8f32-4dd9-9b95-762b19305847
 host: rogue
 started: 2026-12-24T03:27+00:00
-active: 2026-12-24T03:33+00:00
+active: 2026-12-24T03:54+00:00
 finished: null
-created_entities: []
-edited_entities: []
+created_entities: [REV-20261224-3seyax, EXP-20261224-435dk3, RUN-20261224-4361rb]
+edited_entities: [PHS-20261223-0gv1ka]
 outcome: pending          # done | failed | aborted | pending
 created: 2026-12-24
 author: agent:claude-neusis-cleanup-server
@@ -23,3 +23,11 @@ ran: port the server capabilities, `examples/lab-server`, the parity table, and 
 go-ahead remove `old_modules/`. By the rules of the other phases: commits here, no merge or push.
 
 ## What happened
+- Ank decided the marked items of appendix C first, asked with what the lab runs today; the answers
+  are in the phase's Notes.
+- Thirteen new capabilities and four new parts of `metrics` and `disk-alert`, each with its tests;
+  three VM tests; `examples/lab-server`; the parity table as an experiment.
+- Found on the way: a member of the lab's shared group can become root through the directory setup
+  (in the phase's Notes). Told Ank, since the lab's servers have it.
+- Decided without asking: images by nixpkgs' builders and without secrets; NFS 4 alone; ssh forwards
+  X11 as the lab's does; large homes are named by `disk-alert`, not by a script of their own.
