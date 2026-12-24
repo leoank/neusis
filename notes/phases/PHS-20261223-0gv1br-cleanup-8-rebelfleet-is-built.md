@@ -24,10 +24,10 @@ done ones. The project page's *Progress* lists this phase on one line.
 - [ ] The experiments of plan §6 this phase names
 - [x] The repository scaffolded by `neusis repo init`, with its inputs and neusis's following them
 - [x] `fleet/` copied, the deploy branches per lab, the `canary` groups of cslab and lmb
-- [ ] Its notebook, runbooks, ADRs and `AGENTS.md`
+- [x] Its notebook, runbooks, ADRs and `AGENTS.md`
 - [ ] Secrets, cloud stacks and their state
 - [ ] CI on self-hosted runners
-- [ ] The four readers of a private repository
+- [x] The four readers of a private repository
 
 ## Notes
 

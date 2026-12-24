@@ -8,3 +8,9 @@
 51642345042 success 45 s on spirit-3: T0 the tests, for aarch64-darwin
 51642349256 failure 42 s on lgspark1: ghost001 (stable)
 51642349256 failure 3 s on spirit-2: which were built
+51644415305 success 5 s on spirit-2: which systems to build
+51644415305 success 50 s on spirit: T0 the tests, for x86_64-linux
+51644415305 success 80 s on spirit-3: T1 every Linux system, home and stack evaluates
+51644415305 success 47 s on spirit-2: T0 the tests, for aarch64-darwin
+51644419213 success 37 s on lgspark1: ghost001 (stable)
+51644419213 success 5 s on spirit: which were built
