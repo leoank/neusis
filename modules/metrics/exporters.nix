@@ -49,17 +49,25 @@
             assertion = config.networking.firewall.enable;
             message = "neusis.metrics.exporters: without the firewall they answer every network, not only the tailnet";
           }
+          {
+            assertion = cfg.ipmi.enable -> config.users.groups ? ipmiusers;
+            message = "neusis.metrics.exporters.ipmi: it reads the board as a member of `ipmiusers`; set `neusis.ipmi.enable`";
+          }
         ];
 
-        services.prometheus.exporters = lib.mapAttrs' (
-          _: name: lib.nameValuePair name { enable = true; }
-        ) running;
+        services.prometheus.exporters = lib.mkMerge [
+          (lib.mapAttrs' (_: name: lib.nameValuePair name { enable = true; }) running)
+          (lib.mkIf cfg.ipmi.enable {
+            # It asks the board through /dev/ipmi0 by itself, as a member of the group it belongs to.
+            # FreeIPMI's programs, which it would run, do nothing for who is not root.
+            ipmi.extraFlags = [ "--native-ipmi" ];
+          })
+        ];
 
         networking.firewall.interfaces.tailscale0.allowedTCPPorts = map (name: exporters.${name}.port) (
           lib.attrValues running
         );
 
-        # it asks the board through /dev/ipmi0, which is the group's
         systemd.services.prometheus-ipmi-exporter = lib.mkIf cfg.ipmi.enable {
           serviceConfig.SupplementaryGroups = [ "ipmiusers" ];
           serviceConfig.PrivateDevices = false;
