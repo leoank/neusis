@@ -11,7 +11,7 @@ base: 1f7c42ced4ffe6eadab79f41d60b29eae97539ad
 head: bd4036c8c871025f0ac9dc5e0952ef8dfc7d667c
 rounds: [1f7c42ced4ffe6eadab79f41d60b29eae97539ad]
 paths: []
-about: []             # the pages it is about: experiments, runs, a project
+about: [EXP-20261224-435dk3, RUN-20261224-4361rb]
 status: open              # open | changes_requested | approved | merged | closed
 created: 2026-12-24
 author: agent:claude-neusis-cleanup-server
