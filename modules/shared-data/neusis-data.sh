@@ -30,13 +30,15 @@ directory() {
     cd -P -- "$path" || exit 1
     [ "$PWD" = "$path" ] || die "$path is a link to $PWD: left alone"
     has=$(stat -c %U .)
-    if [ "$has" != "$owner" ]; then
-      # just made: still root's, and with nothing in it that this could give away
-      [ "$made" = 1 ] && [ "$has" = root ] && [ -z "$(ls -A)" ] ||
-        die "$path belongs to $has, not $owner: left alone"
+    # Root's is taken for the owner in two cases: just made, with nothing in it that this could give
+    # away, or the top of a file system of its own, which mounts as root's and which no member can
+    # move here.
+    if [ "$has" = root ]; then
+      if [ "$made" = 1 ] && [ -z "$(ls -A)" ]; then has=$owner; fi
+      if [ "$(stat -c %d .)" != "$(stat -c %d ..)" ]; then has=$owner; fi
     fi
-    chown "$owner:$group" .
-    chmod "$mode" .
+    [ "$has" = "$owner" ] || die "$path belongs to $has, not $owner: left alone"
+    chown "$owner:$group" . && chmod "$mode" .
   )
 }
 

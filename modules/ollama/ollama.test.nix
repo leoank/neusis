@@ -59,6 +59,14 @@
         };
       };
 
+      # nothing would make the directory above it, and ollama would not start
+      test-models-too-deep-in-the-shared-data-are-an-error = {
+        expr = t.failedAssertions (eval "/work/tools/ai/ollama");
+        expected = [
+          "neusis.shared-data.services: `/work/tools/ai/ollama` is not directly in datasets, tools, scratch or users under /work, so nothing would make it"
+        ];
+      };
+
       test-works-without-the-shared-data-module = {
         expr =
           (t.eval.nixos {

@@ -192,6 +192,14 @@
                 server.wait_for_open_port(11434)
                 assert server.succeed("stat -c '%a %U:%G' /work/tools/ollama").strip() == "750 ollama:shared"
                 server.succeed(as_user("dave", "curl -sf http://127.0.0.1:11434/api/tags"))
+                # a file system of its own there mounts as root's
+                server.succeed(
+                    "systemctl stop ollama.service",
+                    "mount -t tmpfs -o mode=755 models /work/tools/ollama",
+                    "systemctl restart neusis-shared-data.service ollama.service",
+                )
+                server.wait_for_open_port(11434)
+                assert server.succeed("stat -c '%a %U:%G' /work/tools/ollama").strip() == "750 ollama:shared"
 
             with subtest("`containers` runs them without root, and the system's socket is for administrators"):
                 run = "podman run --rm -v /nix/store:/nix/store -v /run/current-system/sw/bin:/bin scratch id -u"

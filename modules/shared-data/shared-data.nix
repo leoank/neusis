@@ -107,7 +107,7 @@
           };
           description = ''
             Directories in the layout that belong to a service, each with the user it runs as. The
-            group may read them. The directory above has to be one of the layout's.
+            group may read them. Each is directly in one of the layout's own.
           '';
         };
       };
@@ -123,6 +123,18 @@
         (lib.mkIf cfg.enable {
           neusis.cli.enable = true;
           environment.systemPackages = [ program ];
+
+          assertions = lib.mapAttrsToList (path: _: {
+            assertion = lib.elem (dirOf path) (
+              map (d: "${cfg.root}/${d}") [
+                "datasets"
+                "tools"
+                "scratch"
+                "users"
+              ]
+            );
+            message = "neusis.shared-data.services: `${path}` is not directly in datasets, tools, scratch or users under ${cfg.root}, so nothing would make it";
+          }) cfg.services;
 
           users.groups.${cfg.group.name}.gid = cfg.group.gid;
 
