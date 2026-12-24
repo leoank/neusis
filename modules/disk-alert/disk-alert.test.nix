@@ -91,6 +91,23 @@
         };
       };
 
+      test-homes-are-measured-weekly-when-there-is-a-limit = {
+        expr =
+          let
+            with' = nixosWith { homes.limitGB = 100; };
+          in
+          {
+            limit = with'.systemd.services.neusis-home-alert.environment.HOME_LIMIT_GB;
+            when = with'.systemd.timers.neusis-home-alert.timerConfig.OnCalendar;
+            without = nixos.systemd.services ? neusis-home-alert;
+          };
+        expected = {
+          limit = "100";
+          when = "Mon 09:00";
+          without = false;
+        };
+      };
+
       test-disabled-defines-no-unit = {
         expr =
           let
