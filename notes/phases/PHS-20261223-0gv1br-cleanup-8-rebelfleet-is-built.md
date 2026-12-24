@@ -7,7 +7,7 @@ project: PRJ-0001
 status: active
 since: 4a1b35db7a1498ff34655b2bbb52498c04cfa205
 until: null               # the commit it finished at: yajna phase done
-commits: [444fe3b2aa097b81176559102843fae5a60e7ee1, 9c5f21de24af6dee612945bf03ad20b8949101b4, ebd49013e283dd5b39ad990265f2e431c0acbe41, 46f3e5eb6994d8042bcba6c1d57a6ea0ee232c48, 08417d9dd7b9b9fbdeb5ba683f4253f054b4616d, f00aeb3ac7ffb8f83fb885d7d601bfd9cefee27d, e96c2abf217a4513d703e44988931b283f0597ac, 1163ab5f6861336c3feac9a58c77137d776246ee]
+commits: [444fe3b2aa097b81176559102843fae5a60e7ee1, 9c5f21de24af6dee612945bf03ad20b8949101b4, ebd49013e283dd5b39ad990265f2e431c0acbe41, 46f3e5eb6994d8042bcba6c1d57a6ea0ee232c48, 08417d9dd7b9b9fbdeb5ba683f4253f054b4616d, f00aeb3ac7ffb8f83fb885d7d601bfd9cefee27d, e96c2abf217a4513d703e44988931b283f0597ac, 1163ab5f6861336c3feac9a58c77137d776246ee, 21c996e3582717db401470ae4d27fa1a67405298]
 created: 2026-12-23
 author: agent:claude-neusis-cleanup
 tags: []
@@ -70,3 +70,8 @@ done ones. The project page's *Progress* lists this phase on one line.
 - The bot's signing key exists only as neusis's secret and cannot be copied, so rebelfleet needs one of
   its own, among the signers before the first machine moves.
 - `move-pins` has not been brought over yet.
+- The trial ([[RUN-20261224-m5qekj]]): spirit runs rebelfleet's tests in 76 s, and lgspark1 built
+  ghost001's system. On GitHub's runners the same gates took half an hour, when a Mac was free.
+- Documents (appendix D): the runbooks and the twenty decisions about machines are copied by
+  `port-fleet.sh`. The decisions keep their numbers, so there is no table of old and new ones, against
+  the plan: new ones in rebelfleet start at 0101, and a reference to one that stayed says neusis.
