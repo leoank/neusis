@@ -186,6 +186,7 @@
             nativeBuildInputs = [
               pkgs.git
               pkgs.openssh
+              pkgs.unixtools.ps
             ];
           }
           ''
@@ -203,10 +204,17 @@
             other=$(commit -c user.signingkey="$PWD/stranger" commit -q -S)
             unsigned=$(commit commit -q)
             export URL=file://$PWD/repo SIGNERS=$PWD/signers
-            started() { GITHUB_SHA=$1 GITHUB_WORKFLOW_SHA=$2 bash ${./job-started.sh}; }
-            started "$signed" "$signed"
+            export REFUSE_WAIT=0
+            # below a process with the name of the runner's, which goes on after the hook as that does
+            started() {
+              rm -f went-on
+              GITHUB_SHA=$1 GITHUB_WORKFLOW_SHA=$2 ${pkgs.runtimeShell} -c \
+                '${pkgs.runtimeShell} ${./job-started.sh}; touch went-on' Runner.Worker || true
+              [ -e went-on ]
+            }
+            started "$signed" "$signed" || { echo "FAIL: a signed commit was refused" >&2; exit 1; }
             for pair in "$unsigned $unsigned" "$other $other" "$signed $unsigned" "0123456789012345678901234567890123456789 $signed"; do
-              if started $pair; then echo "FAIL: $pair was let in" >&2; exit 1; fi
+              if started $pair; then echo "FAIL: the job went on after $pair" >&2; exit 1; fi
             done
             touch $out
           '';

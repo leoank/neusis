@@ -21,7 +21,8 @@ runs there, while a machine deploys only what a signer signed.
 - Registration is a step by hand, `neusis runner register`, with a token good for an hour that comes on
   stdin from whoever administers the repository. The machine keeps only the runner's own credentials.
 - For the lab's repository a job runs only if one of the lab's signers signed its commit. The runner
-  looks before the first step, by signers the machine has; the workflow has no say in it.
+  looks before the first step, by signers the machine has, and ends the job's process if not: a job
+  whose hook only fails goes on to its steps with `if: always()`.
 - A switch never ends a job. A runner whose version or settings changed starts again between jobs.
 
 ## Consequences
@@ -29,7 +30,8 @@ runs there, while a machine deploys only what a signer signed.
   deploy anything. Jobs that hold a secret of the repository (the bot's keys) stay on hosted runners,
   since on a shared machine its administrators could read them.
 - A step may fetch and run another commit than the one that was signed, as the gates of the bot's
-  update do. What is signed is the workflow that says so.
+  update do. What is signed is the workflow that says so, which must not take the commit from whoever
+  starts it.
 - A machine is registered again by hand when GitHub has forgotten it, after two weeks out of sight.
 - GitHub gives no jobs to a runner more than 30 days behind its latest release. The fleet's nixpkgs has
   to have a newer one by then, or `neusis.runner.package` has to be set to one.

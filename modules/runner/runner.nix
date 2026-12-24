@@ -69,6 +69,7 @@
             pkgs.coreutils
             pkgs.git
             pkgs.openssh
+            pkgs.unixtools.ps
           ]
         }
         export URL=${lib.escapeShellArg (if ofLab then lab.repo.url else cfg.url)}
