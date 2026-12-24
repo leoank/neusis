@@ -18,5 +18,206 @@ author: agent:claude-neusis-cleanup-server
 ---
 
 ## Summary
+- 2026-12-24 04:14 agent:claude-reviewer pre-reviewed at bd4036c: 15 thread(s) raised, 0 settled, left for the human: T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15; Read: every module of the range, its tests and VM tests, the example, plan 4.3, 4.5 and appendix C, the phase, ADR-0050, the experiment with its scripts and table, and the lab's files the port came from. Ran: yajna validate, the T0 groups of server, shared-data, ollama and metrics (all pass), evaluation of the installer's ISO and kexec images, and three small VM tests of my own on made-up machines, from which most findings come. The structure is good and the main claims about containers, virt and archiving hold up on reading, but it is not ready to approve: ollama in the shared data does not start (T3), the IPMI exporter cannot read a board (T5), a member can have root open a private directory to everyone (T1), and the hub's Loki lets any shell user on the tailnet read and delete every server's journal (T6). Look at T1, T3, T5 and T6 first, then the medium ones: T2, T8 to T12 and T15. Not run: the existing VM tests, T1 for all systems, fleet-diff, the parity run, the example's own CI script, neusis data archive, Sunshine, and anything on real GPUs, InfiniBand, IPMI or disko; T7, T12, T13 and T14 are from reading only. old_modules/ was not compared file by file, only the lab's repository, and there not Overleaf, marimohub and the other applications.
 
 ## Threads
+
+### T1 (open) modules/shared-data/neusis-data.sh:43-45 @ bd4036c
+```sh
+  for path in "$ROOT"/{datasets,tools,scratch,users,users/_archive}; do
+    directory "$path/.Trash" 1777 root root || bad=1
+  done
+```
+- 2026-12-24 04:14 agent:claude-reviewer: **High (privilege).** `lay-out` opens any root-owned directory of `datasets` or `tools` to everyone. Both are 0770 without the sticky bit, so a member can rename what is in them, and `directory` accepts whatever root-owned directory stands at `.Trash`. Seen in a VM: root makes `/work/datasets/embargoed` (0700); a member, refused by `cat`, runs `mv .Trash old && mv embargoed .Trash`; the next `neusis-shared-data` (boot or switch) makes it 1777 root:root and the member reads the file. The check of link and owner cannot tell this from the real one. Only set the mode of a `.Trash` that this run made (mkdir), and leave an existing one alone unless it is already 1777.
+
+### T2 (open) modules/shared-data/neusis-data.sh:38-46 @ bd4036c
+```sh
+  # a dataset mounts with its own owner and mode, so they are set whether or not it was there
+  while read -r path mode owner; do
+    directory "$path" "$mode" "$owner" "$GROUP" || bad=1
+  done <<<"$DIRECTORIES"
+  # file managers put deleted files in a .Trash at the top of the file system they were on
+  for path in "$ROOT"/{datasets,tools,scratch,users,users/_archive}; do
+    directory "$path/.Trash" 1777 root root || bad=1
+  done
+  return "$bad"
+```
+- 2026-12-24 04:14 agent:claude-reviewer: **Medium (denial by any member).** One `left alone` makes the unit fail, and what hangs on it fails too. Seen in a VM: a member replaces `/work/datasets/.Trash` by a link to /etc; `neusis-shared-data` is `failed`, `ollama` (which `requires` it) does not start, and every later `switch-to-configuration`, of an unrelated change, exits 4. So one member decides whether the server's deploys count as failed, and whether everyone has ollama. A problem in a directory a member controls should be reported (`neusis data check`, the journal), not be the unit's exit code; keep the failure for the directories only root can change.
+
+### T3 (open) modules/ollama/ollama.nix:45-51 @ bd4036c
+```nix
+        // lib.optionalAttrs (cfg.modelsDir != null) { inherit (cfg) modelsDir; };
+
+        users.users.ollama.extraGroups = lib.mkIf inShared [ shared.group.name ];
+        systemd.services.ollama = lib.mkIf inShared {
+          requires = [ "neusis-shared-data.service" ];
+          after = [ "neusis-shared-data.service" ];
+        };
+```
+- 2026-12-24 04:14 agent:claude-reviewer: **High (does not start).** With `modelsDir` in the shared data ollama never starts on a new server, the example included. nixpkgs puts `modelsDir` in `ReadWritePaths`, and nothing makes `/work/tools/ollama`. Seen in a VM: `Failed to set up mount namespacing: /work/tools/ollama: No such file or directory`, status=226/NAMESPACE. On karkinos somebody made the directory by hand. After `install -d -o ollama` it ran. The tests compare options only, and the parity table's `ollama` row compares enable, host and port, so it says `equal` while oppy keeps its models in /var/lib/ollama. Make the directory (in the shared-data unit or a step of its own, as root and with the care neusis-data takes, since `tools` is writable by members) and start ollama in a VM test.
+- 2026-12-24 04:14 agent:claude-reviewer: A correction to my own text: that the directory on karkinos was made by hand is my inference; what I know is that nothing in the lab's repository makes it.
+
+### T4 (open) modules/ollama/ollama.nix:4-5 @ bd4036c
+```nix
+# With `modelsDir` in the shared data (`neusis.shared-data`) the models are where everyone can
+# read them, and it waits until that is mounted and laid out.
+```
+- 2026-12-24 04:14 agent:claude-reviewer: **Low.** "the models are where everyone can read them" is not so: nixpkgs runs ollama with `UMask=0077`, and in the VM `blobs` came out as 0700 ollama:ollama. Nobody but ollama reads the models there. Set the umask, or say what the shared location is for (the big disk).
+
+### T5 (open) modules/metrics/exporters.nix:62-66 @ bd4036c
+```nix
+        # it asks the board through /dev/ipmi0, which is the group's
+        systemd.services.prometheus-ipmi-exporter = lib.mkIf cfg.ipmi.enable {
+          serviceConfig.SupplementaryGroups = [ "ipmiusers" ];
+          serviceConfig.PrivateDevices = false;
+        };
+```
+- 2026-12-24 04:14 agent:claude-reviewer: **High (never works).** The IPMI exporter gives no reading, on any board. It runs FreeIPMI's programs, which refuse whoever is not root before they open the device (`if (!ipmi_is_root ())`, common/toolcommon/tool-common.c:152 in 1.6.20), so the group `ipmiusers` does not help. The lab's module has `extraFlags = [ "--native-ipmi" ]` for this (modules/nixos/monitoring.nix), which opens /dev/ipmi0 itself; it was lost in the port without a note. Every scrape would be `ipmi_up 0`. In a VM, with a stand-in for the device, all four collectors ran the FreeIPMI programs and failed (there for want of a real board). Second: `exporters.ipmi.enable = true` without `neusis.ipmi.enable` names a group that does not exist, and the unit cannot start; assert it or declare the group.
+- 2026-12-24 04:14 agent:claude-reviewer: To be exact about what was run: the refusal of a non-root user is from FreeIPMI's source, since the VM's stand-in device failed with `could not find inband device` before or without it; that a unit with a missing `SupplementaryGroups` group does not start is systemd's documented behaviour, not run.
+
+### T6 (open) modules/metrics/hub-logs.nix:36-75 @ bd4036c
+```nix
+            auth_enabled = false;
+            analytics.reporting_enabled = false;
+            server = {
+              http_listen_port = port;
+              # its own parts talk to each other over grpc
+              grpc_listen_address = "127.0.0.1";
+            };
+            common = {
+              path_prefix = dir;
+              replication_factor = 1;
+              instance_addr = "127.0.0.1";
+              ring.kvstore.store = "inmemory";
+              storage.filesystem = {
+                chunks_directory = "${dir}/chunks";
+                rules_directory = "${dir}/rules";
+              };
+            };
+            schema_config.configs = [
+              {
+                # the day before anything could have been stored; a later change of schema is a
+                # second entry, never an edit of this one
+                from = "2026-12-01";
+                store = "tsdb";
+                object_store = "filesystem";
+                schema = "v13";
+                index = {
+                  prefix = "index_";
+                  period = "24h";
+                };
+              }
+            ];
+            limits_config.retention_period = cfg.retention;
+            compactor = {
+              working_directory = "${dir}/compactor";
+              retention_enabled = true;
+              delete_request_store = "filesystem";
+            };
+          };
+        };
+        networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ port ];
+```
+- 2026-12-24 04:14 agent:claude-reviewer: **High (exposure).** This Loki lets anyone with a shell on any server of the tailnet read every server's journal, and delete it. The tailnet rule is per machine, not per user. Seen in a VM: a member without `wheel`, whom `journalctl` refuses, reads the same line with `curl http://hub:3100/loki/api/v1/query_range`; and `POST /loki/api/v1/delete?query={machine="server"}&start=…` answers 204 and lists the request as received (`delete_request_store` with retention turns that API on). The lab's Loki was on loopback, for one machine. So a guest reads sudo, sshd and service logs of all servers, and whoever breaks into one can erase the trail. Let the tailnet reach the push path only (a proxy, or a listener with a credential per server), keep queries to Grafana on loopback, and set `limits_config.deletion_mode = "disabled"`. The comment at the top speaks only of writing.
+
+### T7 (open) modules/metrics/journal.nix:2-3 @ bd4036c
+```nix
+# `neusis.metrics.journal`, NixOS. Each line has the labels `machine` and `unit`. While the hub is
+# away Alloy waits, and then sends on from where it was.
+```
+- 2026-12-24 04:14 agent:claude-reviewer: **Low (from Alloy's documentation, not run).** "While the hub is away Alloy waits, and then sends on from where it was" does not hold for a long outage: `loki.write` has `max_backoff_retries = 10` by default (0.5 s doubling up to 5 min, about eight minutes), and then drops the batch. In an evening without the hub one batch after another is lost. `max_backoff_retries = 0` in the endpoint retries for ever, as the comment promises.
+
+### T8 (open) modules/libvirt/libvirt.nix:64-69 @ bd4036c
+```nix
+          virtualisation.libvirtd = {
+            enable = true;
+            qemu.runAsRoot = false;
+            onBoot = "ignore";
+            onShutdown = "shutdown";
+          };
+```
+- 2026-12-24 04:14 agent:claude-reviewer: **Medium (guests have no network).** With `neusis.server`, which turns on the firewall and nftables, a guest on libvirt's default network gets no address. libvirt's own nftables table accepts, but an accept in one table does not undo the drop of `nixos-fw`. Seen in a VM: a client on virbr0 gets `no lease, failing`; after `nft insert rule inet nixos-fw input iifname virbr0 accept` it has its lease at once. DNS on virbr0 goes the same way. Podman's module opens port 53 on its bridges, libvirt's opens nothing. Open UDP 53 and 67 and TCP 53 on virbr0 here, and test it.
+
+### T9 (open) modules/nfs/nfs.nix:142-154 @ bd4036c
+```nix
+        fileSystems = lib.mapAttrs (_: device: {
+          inherit device;
+          fsType = "nfs";
+          # `hard`, the default, on purpose: with `soft` a write can be lost without an error
+          options = [
+            "nfsvers=4.2"
+            "noauto"
+            "nofail"
+            "_netdev"
+            "x-systemd.automount"
+            "x-systemd.idle-timeout=10min"
+            "x-systemd.mount-timeout=30s"
+          ];
+```
+- 2026-12-24 04:14 agent:claude-reviewer: **Medium (privilege on the client).** The mounts have neither `nosuid` nor `nodev`. Seen in a VM, with the squashed export the option is meant for: bob (1501 on the server) leaves a setuid copy of bash in the export; on the client, where 1501 is `admin`, bob runs it and `id -un` says `admin`. Machines that number people differently are the very case `squashTo` is there for, and squashing does not help, since the file is made on the server. Root on the server is likewise root on the client. The lab's mount has the same hole. Add `nosuid` and `nodev`.
+
+### T10 (open) modules/nfs/nfs.nix:93-101 @ bd4036c
+```nix
+
+        idmapDomain = lib.mkOption {
+          type = lib.types.nullOr lib.types.str;
+          default = null;
+          example = "example.org";
+          description = ''
+            Match users and groups by name rather than number, in this domain. The same on both
+            sides.
+          '';
+```
+- 2026-12-24 04:14 agent:claude-reviewer: **Medium (the option does not do what it says).** `idmapDomain` maps the names that are shown, not who is allowed: with `sec=sys` the server still goes by the number the client sends. Seen in a VM with the domain set on both sides and no `squashTo`: bob (1501 on the server, 1777 on the client) is refused his own file, and another user of the client, whose number is 1501, reads bob's 0600 file. Someone who reads "Match users and groups by name rather than number" and leaves `squashTo` out gives people each other's files. Say that it only affects how owners are shown and set, and that differing numbers need `squashTo`; perhaps warn when a read-write export has the domain and no `squashTo`.
+
+### T11 (open) modules/zfs/zfs.nix:94-103 @ bd4036c
+```nix
+            lib.mkIf (pool.guid != null) {
+              postStart = ''
+                guid=$(${zpool} get -H -o value guid ${lib.escapeShellArg name})
+                if [ "$guid" != ${lib.escapeShellArg pool.guid} ]; then
+                  echo "the pool ${name} here is $guid, not ${pool.guid}: exporting it" >&2
+                  ${zpool} export ${lib.escapeShellArg name}
+                  exit 1
+                fi
+              '';
+            }
+```
+- 2026-12-24 04:14 agent:claude-reviewer: **Medium (takes the data from a running server).** The description says "the boot goes on without it", but the check also runs on a switch, against the pool in use. Seen in a VM: a running server with `pools.work` gets a mistyped `guid` and is switched; the unit starts again, finds the pool imported, and runs `zpool export work`: `/work/tools` was unmounted, `/work/datasets` stayed only because it was busy, and the switch exited 4. With nothing busy the whole pool goes. Export only what this start imported (look before the import whether the pool is there already), and otherwise fail with the message.
+
+### T12 (open) modules/server-desktop/server-desktop.nix:46-52 @ bd4036c
+```nix
+
+        services.sunshine = lib.mkIf cfg.streaming.enable {
+          enable = true;
+          # to capture a screen under Wayland
+          capSysAdmin = true;
+          openFirewall = false;
+        };
+```
+- 2026-12-24 04:14 agent:claude-reviewer: **Medium (read, not run).** `capSysAdmin` makes /run/wrappers/bin/sunshine with `cap_sys_admin`, executable by everyone (evaluated: permissions `u+rx,g+x,o+x`, group root). On a shared machine any user, over ssh too, can start their own Sunshine with their own password and stream what the graphics card shows: the desktop of whoever is logged in there. This Sunshine keeps the capability in one capture thread and drops it elsewhere, so I do not claim more than the screen. v1 and the lab warned of the risk with a `warnings` entry, which was dropped without a note. Give the wrapper a group (`wheel`, or a permission of its own) and mode 0750.
+
+### T13 (open) docs/architecture.md:77-78 @ bd4036c
+```md
+  `containers`, `virt`, `ipmi`). None of them makes a user root who is not an administrator:
+  `containers` is without root, and `virt` goes only with `sudo`.
+```
+- 2026-12-24 04:14 agent:claude-reviewer: **Low to medium.** "None of them makes a user root who is not an administrator" is not true of `ipmi`: who can write to the management controller can add an administrator to it, open its remote console and boot the machine into a root shell. ipmi.nix says half of it ("change the controller's users"). Unlike `virt`, nothing asks for `sudo` beside it. Assert it as libvirt.nix does, or take `ipmi` out of this sentence and say so in the permission's description. The sentence also has to follow what becomes of the threads on neusis-data.sh, nfs.nix and server-desktop.nix.
+
+### T14 (open) modules/server/server.nix:104-110 @ bd4036c
+```nix
+                        "zpool status *"
+                        "zpool list *"
+                        "zpool get *"
+                        "zpool iostat *"
+                        "zfs list *"
+                        "zfs get *"
+                      ]
+```
+- 2026-12-24 04:14 agent:claude-reviewer: **Low.** A rule `zpool status *` needs an argument after `status`: sudo matches the arguments as one string, so plain `sudo -n zpool status`, `zpool list` and `zfs list`, the commonest calls, still ask for a password (sudoers' matching rules; not run). The lab has the same. The VM test only tries `zpool status work`. List the bare form too. Also lost without a note from the lab's sudo.nix: `timestamp_type=global`, which its unattended use relied on.
+
+### T15 (open) notes/experiments/EXP-20261224-435dk3-does-a-server-built-from-the-library-s-capabilities-alone-wi.md#Conclusion @ ba2c960
+```md
+## Conclusion
+```
+- 2026-12-24 04:14 agent:claude-reviewer: **Medium (the evidence is narrower than the conclusion).** "a server like oppy can be configured from the library alone" and "`old_modules/` is no longer needed for that" rest on evaluated values of a chosen list. Two capabilities of the example do not work when run: `ollama` is among the equal rows because `values.nix` leaves out `modelsDir`, which differs, and with the example's the service does not start (T3); and the row `exporters` compares names only, so it does not show that the `--native-ipmi` flag of the lab's module was lost (T5). Compare `modelsDir` and the exporters' flags, say in the conclusion that it is evaluation only, and settle T3 and T5 before `old_modules/` goes on the strength of it.
