@@ -101,10 +101,15 @@
                         "mdadm --examine *"
                       ]
                       ++ lib.optionals config.boot.zfs.enabled [
+                        # without arguments and with any: `*` asks for one
+                        "zpool status"
                         "zpool status *"
+                        "zpool list"
                         "zpool list *"
                         "zpool get *"
+                        "zpool iostat"
                         "zpool iostat *"
+                        "zfs list"
                         "zfs list *"
                         "zfs get *"
                       ]
