@@ -29,11 +29,6 @@ in
     url = "github:nix-community/disko";
     inputs.nixpkgs.follows = "nixpkgs";
   };
-  # bootvine: a live tree of the systemd jobs on the boot console, in place of scrolling logs.
-  flake-file.inputs.bootvine = {
-    url = "git+https://codeberg.org/wvhulle/bootvine";
-    inputs.nixpkgs.follows = "nixpkgs";
-  };
 
   flake.neusis.labs.anklab.machines.curiosity = {
     system = "aarch64-linux";
@@ -59,7 +54,6 @@ in
           inputs.anvesana.nixosModules.n1x
           inputs.anvesana.nixosModules.n1x-desktop
           ./_common.nix
-          inputs.bootvine.nixosModules.default
         ];
 
         # ---------------------------------------------------------------- boot
@@ -138,8 +132,13 @@ in
         ];
         boot.supportedFilesystems = [ "exfat" ];
 
-        # Boot screen: bootvine (systemd initrd, so it starts there) instead of kernel messages.
-        services.bootvine.enable = true;
+        # Boot screen: bootvine, a live tree of the systemd jobs (systemd initrd, so it starts there),
+        # instead of kernel messages. nixpkgs' module and package, not upstream's flake: that is on
+        # Codeberg, and an outage there failed the evaluation of the whole fleet.
+        services.bootvine = {
+          enable = true;
+          package = pkgs.unstable.bootvine; # 0.2.0; 26.11 has 0.1.5
+        };
 
         # Keys only: ank comes in with `ssh -A` over the tailnet, and port 22 is open on whatever
         # network the laptop joins.
