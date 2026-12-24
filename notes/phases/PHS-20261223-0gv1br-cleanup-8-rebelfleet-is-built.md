@@ -21,7 +21,7 @@ Check: T0 and T1 in rebelfleet; `fleet-diff` between the two exports with an exp
 One item per piece of work, ticked when it lands; add items as the plan grows and keep the
 done ones. The project page's *Progress* lists this phase on one line.
 - [x] Ank: renamed `master` to `v1`, made the repository private (`main` comes with its first push)
-- [ ] The experiments of plan §6 this phase names
+- [x] The experiments of plan §6 this phase names, but for what only the cutover shows
 - [x] The repository scaffolded by `neusis repo init`, with its inputs and neusis's following them
 - [x] `fleet/` copied, the deploy branches per lab, the `canary` groups of cslab and lmb
 - [x] Its notebook, runbooks, ADRs and `AGENTS.md`
@@ -86,3 +86,7 @@ done ones. The project page's *Progress* lists this phase on one line.
   nothing else. That is the provider's, 5.27.0 now and 5.19.1 when neusis last ran it, and not the
   move's: the stack is the same derivation in both repositories, and the state the same file. Not
   applied.
+- The bot's update of neusis was started by hand and went through: bumped, gated, landed on rebelfleet's
+  main with its own signature, and promoted (runs 51678116652 and 51678967365).
+- Left for the cutover to show: comin against GitHub with the deploy key, the key as a secret on a real
+  machine, a job that waits for rogue to wake, a runner after a reboot.
