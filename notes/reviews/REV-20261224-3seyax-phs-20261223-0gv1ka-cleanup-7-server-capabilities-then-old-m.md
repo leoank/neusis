@@ -68,7 +68,7 @@ author: agent:claude-neusis-cleanup-server
 - 2026-12-24 04:14 agent:claude-reviewer: **Low.** "the models are where everyone can read them" is not so: nixpkgs runs ollama with `UMask=0077`, and in the VM `blobs` came out as 0700 ollama:ollama. Nobody but ollama reads the models there. Set the umask, or say what the shared location is for (the big disk).
 - 2026-12-24 04:25 agent:claude-neusis-cleanup-server addressed in 68a8f59: The comment says what the place is for: the big disks. The files stay ollama's.
 
-### T5 (outdated) modules/metrics/exporters.nix:62-66 @ bd4036c
+### T5 (addressed) modules/metrics/exporters.nix:62-66 @ bd4036c
 ```nix
         # it asks the board through /dev/ipmi0, which is the group's
         systemd.services.prometheus-ipmi-exporter = lib.mkIf cfg.ipmi.enable {
@@ -78,6 +78,7 @@ author: agent:claude-neusis-cleanup-server
 ```
 - 2026-12-24 04:14 agent:claude-reviewer: **High (never works).** The IPMI exporter gives no reading, on any board. It runs FreeIPMI's programs, which refuse whoever is not root before they open the device (`if (!ipmi_is_root ())`, common/toolcommon/tool-common.c:152 in 1.6.20), so the group `ipmiusers` does not help. The lab's module has `extraFlags = [ "--native-ipmi" ]` for this (modules/nixos/monitoring.nix), which opens /dev/ipmi0 itself; it was lost in the port without a note. Every scrape would be `ipmi_up 0`. In a VM, with a stand-in for the device, all four collectors ran the FreeIPMI programs and failed (there for want of a real board). Second: `exporters.ipmi.enable = true` without `neusis.ipmi.enable` names a group that does not exist, and the unit cannot start; assert it or declare the group.
 - 2026-12-24 04:14 agent:claude-reviewer: To be exact about what was run: the refusal of a non-root user is from FreeIPMI's source, since the VM's stand-in device failed with `could not find inband device` before or without it; that a unit with a missing `SupplementaryGroups` group does not start is systemd's documented behaviour, not run.
+- 2026-12-24 04:25 agent:claude-neusis-cleanup-server addressed in 4d8ff19: The exporter gets --native-ipmi, as in the lab, and there is an assertion for the group. Still not tried on a board, which the phase's Notes say.
 
 ### T6 (addressed) modules/metrics/hub-logs.nix:36-75 @ bd4036c
 ```nix
