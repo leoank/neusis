@@ -7,6 +7,9 @@
 #   Grafana         on :3000, tailnet only, with anvesana's dashboards provisioned from the
 #                   anvesana flake (dashboards/*.json) against the `victoriametrics` datasource.
 #
+# `servers` adds the exporters of machines that run them (exporters.nix), and `logs` a Loki that
+# they send their journals to (hub-logs.nix, journal.nix).
+#
 # `grafanaCloud` (grafana-cloud.nix) adds the forward of a keep-list to Grafana Cloud.
 { inputs, ... }:
 {
