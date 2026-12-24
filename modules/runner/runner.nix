@@ -1,0 +1,235 @@
+# GitHub Actions runners that belong to an account rather than to a system, so that a machine
+# somebody else administers can run a repository's jobs too (EXP-20261224-g96vxj): a systemd user
+# service on Linux, a launchd agent on a Mac, and on a machine without systemd whatever starts the
+# home's services (`neusis.proot-home.services`).
+#
+#   neusis.runner = {
+#     enable = true;                          # for the lab's repository, named after the machine
+#     labels = [ "aarch64-linux" "kvm" ];     # what a workflow's `runs-on` asks for
+#     count = 4;                              # jobs at a time
+#   };
+#
+# Nothing is registered by a switch. `neusis runner register`, once on each machine, takes a token
+# that is good for an hour; after that the runner has credentials of its own, for taking jobs and
+# nothing else. So no machine holds a key to the repository's settings.
+#
+# A job runs as this account, and can read and do whatever the account can. Give a runner only to a
+# repository whose every pusher may have that, and never to a public one, where a pull request from
+# anyone runs jobs. A job has a home of its own, but that keeps settings apart, it is no protection.
+#
+# GitHub gives no jobs to a runner more than a month behind its latest release, and one from nix
+# does not update itself: a machine has to be switched to a newer nixpkgs at least that often.
+{ self, ... }:
+{
+  perSystem =
+    { pkgs, ... }:
+    {
+      packages.neusis-runner = pkgs.writeShellApplication {
+        name = "neusis-runner";
+        runtimeInputs = [ pkgs.coreutils ];
+        text = builtins.readFile ./neusis-runner.sh;
+        meta.description = "Register, list and run an account's GitHub Actions runners";
+      };
+    };
+
+  flake.homeModules.runner =
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    let
+      cfg = config.neusis.runner;
+      inherit (config.neusis) lab host;
+      inherit (pkgs.stdenv.hostPlatform) isDarwin system;
+      program = self.packages.${system}.neusis-runner;
+
+      settings = pkgs.writeText "neusis-runner" (
+        lib.concatStrings (
+          lib.mapAttrsToList (n: v: "${n}=${lib.escapeShellArg (toString v)}\n") {
+            URL = cfg.url;
+            NAME = cfg.name;
+            LABELS = lib.concatStringsSep "," cfg.labels;
+            COUNT = cfg.count;
+            STATE = cfg.stateDir;
+            LISTENER = "${cfg.package}/bin/Runner.Listener";
+          }
+        )
+      );
+
+      # `owner/repository` on GitHub, from any way of writing its url
+      github =
+        url:
+        let
+          m = builtins.match "(https://|ssh://git@|git@)github.com[/:]([^/]+/[^/]+)" (
+            lib.removeSuffix ".git" url
+          );
+        in
+        if m == null then null else lib.elemAt m 1;
+
+      runners = map (n: {
+        inherit n;
+        unit = "neusis-runner" + lib.optionalString (n > 1) "-${toString n}";
+      }) (lib.range 1 cfg.count);
+
+      # the machine's nix, wherever it is, after what a job may count on
+      path = lib.concatStringsSep ":" [
+        (lib.makeBinPath cfg.packages)
+        "${config.home.homeDirectory}/.nix-profile/bin"
+        "/etc/profiles/per-user/${config.home.username}/bin"
+        "/run/current-system/sw/bin"
+        "/nix/var/nix/profiles/default/bin"
+        "/usr/bin"
+        "/bin"
+        "/usr/sbin"
+        "/sbin"
+      ];
+    in
+    {
+      imports = [
+        self.homeModules.context
+        self.homeModules.cli
+      ];
+
+      options.neusis.runner = {
+        enable = lib.mkEnableOption "GitHub Actions runners that run jobs as this account";
+        url = lib.mkOption {
+          type = lib.types.str;
+          default =
+            let
+              repo = if lab == null || lab.repo.url == null then null else github lab.repo.url;
+            in
+            if repo == null then
+              throw "neusis.runner.url: not set, and there is no lab with a repository on GitHub to take it from"
+            else
+              "https://github.com/${repo}";
+          defaultText = lib.literalMD "the lab's `repo.url`, as its page on GitHub";
+          example = "https://github.com/example/fleet";
+          description = "The repository (or organization) whose jobs are run.";
+        };
+        name = lib.mkOption {
+          type = lib.types.str;
+          default =
+            if host != null then
+              host.name
+            else
+              throw "neusis.runner.name: not set, and this home is on no machine of a lab";
+          defaultText = lib.literalMD "the machine's name";
+          description = "What the first runner is called; the others are `<name>-2` and so on.";
+        };
+        labels = lib.mkOption {
+          type = lib.types.listOf lib.types.str;
+          default = [ system ];
+          defaultText = lib.literalMD "the platform, as nix names it";
+          example = [
+            "x86_64-linux"
+            "kvm"
+          ];
+          description = ''
+            What a workflow chooses the runner by, besides GitHub's own (`self-hosted`, `Linux`…).
+            They are given at registration: after a change, `neusis runner remove` and `register`.
+          '';
+        };
+        count = lib.mkOption {
+          type = lib.types.ints.positive;
+          default = 1;
+          description = "How many runners, each taking one job at a time.";
+        };
+        package = lib.mkPackageOption pkgs "github-runner" { };
+        packages = lib.mkOption {
+          type = lib.types.listOf lib.types.package;
+          default = [
+            pkgs.bashInteractive
+            pkgs.coreutils
+            pkgs.curl
+            pkgs.findutils
+            pkgs.gawk
+            pkgs.gh
+            pkgs.git
+            pkgs.gnugrep
+            pkgs.gnused
+            pkgs.gnutar
+            pkgs.gzip
+            pkgs.jq
+            pkgs.openssh
+          ];
+          defaultText = lib.literalMD "bash, the usual text and file tools, git, gh, jq, curl, ssh";
+          description = "What is on a job's PATH, before the machine's own programs, nix among them.";
+        };
+        stateDir = lib.mkOption {
+          type = lib.types.str;
+          default = "${config.xdg.stateHome}/neusis/runner";
+          defaultText = lib.literalExpression ''"''${config.xdg.stateHome}/neusis/runner"'';
+          description = "The runners' registrations, and where their jobs run.";
+        };
+        services = lib.mkOption {
+          type = lib.types.listOf lib.types.str;
+          readOnly = true;
+          default = map (r: r.unit) runners;
+          defaultText = lib.literalMD "`neusis-runner`, `neusis-runner-2`…";
+          description = "The runners' services, for `neusis.proot-home.services`.";
+        };
+      };
+
+      config = lib.mkIf cfg.enable {
+        neusis.cli.enable = true;
+        home.packages = [ program ];
+        xdg.configFile."neusis/runner".source = settings;
+
+        systemd.user.services = lib.mkIf (!isDarwin) (
+          lib.listToAttrs (
+            map (
+              r:
+              lib.nameValuePair r.unit {
+                Unit = {
+                  Description = "GitHub Actions runner ${toString r.n} for ${cfg.url}";
+                  # a switch would end the job it is running; the new one starts with the next start
+                  X-RestartIfChanged = false;
+                };
+                Service = {
+                  ExecStart = "${lib.getExe program} serve ${toString r.n}";
+                  Environment = [
+                    "PATH=${path}"
+                    "NEUSIS_RUNNER_CONFIG=${settings}"
+                  ];
+                  Restart = "always";
+                  RestartSec = 30;
+                };
+                Install.WantedBy = [ "default.target" ];
+              }
+            ) runners
+          )
+        );
+
+        launchd.agents = lib.mkIf isDarwin (
+          lib.listToAttrs (
+            map (
+              r:
+              lib.nameValuePair r.unit {
+                enable = true;
+                config = {
+                  ProgramArguments = [
+                    (lib.getExe program)
+                    "serve"
+                    (toString r.n)
+                  ];
+                  EnvironmentVariables = {
+                    PATH = path;
+                    NEUSIS_RUNNER_CONFIG = "${settings}";
+                  };
+                  RunAtLoad = true;
+                  KeepAlive = true;
+                  ThrottleInterval = 30;
+                  # a stopped runner ends its job first
+                  ExitTimeOut = 60;
+                  StandardOutPath = "${config.home.homeDirectory}/Library/Logs/${r.unit}.log";
+                  StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/${r.unit}.log";
+                };
+              }
+            ) runners
+          )
+        );
+      };
+    };
+}

@@ -110,6 +110,8 @@ flowchart LR
   servers' homes from a systemd user timer, also their `testing-<host>` branch, through the
   same step, `neusis update follow` (ADR-0031). A fleet in a private repository gives them all
   one read-only deploy key (ADR-0053).
+- A fleet's CI can run on its own machines, other people's among them: `neusis.runner` runs GitHub's
+  runner as a service of an account (ADR-0054).
 - darwin programs that hold a privacy grant run from copies signed with self-signed keys
   kept in agenix (ADR-0022), registered in `neusis.signing.programs` and signed by one
   launchd job per scope, the system's and a home's (ADR-0033).

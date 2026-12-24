@@ -25,6 +25,7 @@
           "proot-home"
           "qmd-reindex"
           "rmpc"
+          "runner"
           "secrets"
           "signing"
           "supercharged-git"
