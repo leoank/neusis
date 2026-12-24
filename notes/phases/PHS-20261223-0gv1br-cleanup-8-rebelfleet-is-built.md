@@ -4,9 +4,9 @@ type: phase
 schema_version: 1
 title: "Cleanup 8: rebelfleet is built"
 project: PRJ-0001
-status: active
+status: done
 since: 4a1b35db7a1498ff34655b2bbb52498c04cfa205
-until: null               # the commit it finished at: yajna phase done
+until: c419910976f44f82287f59c3be5eefaf59442050
 commits: [444fe3b2aa097b81176559102843fae5a60e7ee1, 9c5f21de24af6dee612945bf03ad20b8949101b4, ebd49013e283dd5b39ad990265f2e431c0acbe41, 46f3e5eb6994d8042bcba6c1d57a6ea0ee232c48, 08417d9dd7b9b9fbdeb5ba683f4253f054b4616d, f00aeb3ac7ffb8f83fb885d7d601bfd9cefee27d, e96c2abf217a4513d703e44988931b283f0597ac, 1163ab5f6861336c3feac9a58c77137d776246ee, 21c996e3582717db401470ae4d27fa1a67405298, 956716dfb821107f9d969bae2da9068e797f08ba, 9d1d6aab9491def1323ed14a16ec71853277c25b]
 created: 2026-12-23
 author: agent:claude-neusis-cleanup
