@@ -4,16 +4,17 @@ type: experiment
 schema_version: 1
 title: "Can one read-only ssh deploy key serve everything on a machine that reads a private fleet repository: comin, a home that updates itself, its build, and the switch check?"
 asks: "Can one read-only ssh deploy key serve everything on a machine that reads a private fleet repository: comin, a home that updates itself, its build, and the switch check?"                # what it asks; with found:, its line in lists
-found: null               # what came of it, written when it is concluded
+found: "Yes: one read-only deploy key serves the follower, its build and the switch check against GitHub, and comin against a server in a VM"               # what came of it, written when it is concluded
 project: PRJ-0001
-status: active            # planned | active | paused | concluded | abandoned
-outcome: null             # null | positive | negative | inconclusive | infra
+status: concluded            # planned | active | paused | concluded | abandoned
+outcome: positive             # null | positive | negative | inconclusive | infra
 influenced_by: []
 created: 2026-12-24
 author: agent:claude-neusis-cleanup-rebelfleet
 protocols: []
 materials: []
 tags: []
+review: pending
 ---
 
 ## Question
@@ -54,4 +55,16 @@ Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
 results.tsv. Notes on the runs as a whole go here.
 
 ## Conclusion
-Written when status becomes `concluded`; an agent's draft waits for a human to approve it.
+Draft by agent:claude, 2026-12-24, resting on [[RUN-20261224-fmgxdz]] (an sshd of the run's own),
+[[RUN-20261224-j8xt3e]] (GitHub) and `vm-auto-update` (comin).
+
+H1 holds. With nothing but a read-only deploy key, against GitHub: the follower's branch heads, commits
+and signature check work; a home from a shallow fetch of one commit is the same derivation as from a
+full clone; the switch check allows what a branch has and refuses a commit never pushed; and GitHub
+refuses a push. A fetch takes one to three seconds. comin deploys signed heads and refuses unsigned
+ones over ssh with such a key, once it is told the user to log in as.
+
+Not shown: comin against GitHub itself, only against a server in a VM, so it is watched on the first
+machine at the cutover; and the key as a secret on a real machine.
+
+For the project: ADR-0053 can stand as proposed, and rebelfleet can stay private with one key.

@@ -35,4 +35,4 @@ same outputs. Note here what it cannot control.
 
 ## Checklist
 - [x] against an sshd of the run's own
-- [ ] against GitHub, with a deploy key of rebelfleet's (a run of its own)
+- [x] against GitHub: [[RUN-20261224-j8xt3e]]

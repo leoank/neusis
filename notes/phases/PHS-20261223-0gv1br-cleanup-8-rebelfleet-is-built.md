@@ -31,7 +31,7 @@ done ones. The project page's *Progress* lists this phase on one line.
 
 ## Notes
 
-- rebelfleet is built in `~/workspace/hub/leoank/rebelfleet` and is on no server yet. What comes from
+- rebelfleet is built in `~/workspace/hub/leoank/rebelfleet` and has been on GitHub since 2026-12-24, private, its main the default branch; no machine follows it. What comes from
   neusis's `fleet/` is copied by `scripts/port-fleet.sh` to its branch `ported`, which its main merges,
   so that what changes in `fleet/` until the cutover can be brought over again.
 - Before its address and branches changed it was the same fleet: all homes but rogue's and all four
@@ -39,10 +39,8 @@ done ones. The project page's *Progress* lists this phase on one line.
   rogue's home by the path of `secrets/` in `neusis-ts-authkey`. The one thing found wrong was
   nitya's `neusis.follows = ""`, which meant this repository. What may differ since is in
   rebelfleet's `docs/cutover-expected.txt`.
-- Its lock names neusis's main, which does not have what this branch adds; it is locked anew once
-  this branch is on GitHub.
 - [[EXP-20261224-fmgs09]]: the four readers of a private repository with one read-only ssh deploy key.
-  Shown against a server of our own, GitHub is still to be asked. ADR-0053, proposed.
+  Shown against GitHub; comin only against a server in a VM. ADR-0053, proposed.
 - Fixed in neusis on the way: a fleet's tests lacked the helpers of the library's capabilities; two
   VM tests of phase 7, one that failed on a fast machine and held canary, one that did not evaluate
   in a fresh checkout.
