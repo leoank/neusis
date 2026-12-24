@@ -1,6 +1,7 @@
 # T3: auto-updates end to end. One node runs comin through
 # nixosModules.auto-update against a local bare repo on `deploy/canary`,
-# trusting the TEST-ONLY signing key. Local stub servers stand in for ntfy
+# trusting the TEST-ONLY signing key, and reads it as a private one: over ssh, with a
+# TEST-ONLY deploy key that may run git-upload-pack on it and nothing else. Local stub servers stand in for ntfy
 # and Postmark. The repo flake (_auto-update-repo/) has a fake toplevel
 # whose switch writes a marker, so each deploy is visible and cheap:
 #
@@ -60,9 +61,14 @@
               self.nixosModules.auto-update
             ];
 
+            # a commit nobody pushed, for the switch check
+            system.configurationRevision = "0123456789012345678901234567890123456789";
+
             neusis.auto-update = {
               enable = true;
-              url = "/var/lib/neusis-repo";
+              url = "ssh://git@localhost/var/lib/neusis-repo";
+              deployKeyFile = "/etc/neusis-test/deploy_key";
+              knownHosts = "localhost ${lib.fileContents (vm + "/server_host_key.pub")}";
               branch = "deploy/canary";
               pollPeriod = 2;
               signers = [
@@ -90,6 +96,34 @@
               source = vm + "/signing_key";
               mode = "0600";
             };
+            environment.etc."neusis-test/deploy_key" = {
+              source = vm + "/build_key";
+              mode = "0600";
+            };
+            environment.etc."neusis-test/host_key" = {
+              source = vm + "/server_host_key";
+              mode = "0600";
+            };
+            services.openssh = {
+              enable = true;
+              hostKeys = [
+                {
+                  type = "ed25519";
+                  path = "/etc/neusis-test/host_key";
+                }
+              ];
+            };
+            users.groups.git = { };
+            users.users.git = {
+              isSystemUser = true;
+              group = "git";
+              shell = pkgs.bashInteractive;
+              openssh.authorizedKeys.keys = [
+                ''restrict,command="${pkgs.git}/bin/git -c safe.directory=* upload-pack /var/lib/neusis-repo" ${
+                  lib.fileContents (vm + "/build_key.pub")
+                }''
+              ];
+            };
             # git signs with `ssh-keygen -Y sign`
             environment.systemPackages = [
               pkgs.git
@@ -111,123 +145,130 @@
             };
           };
 
-          testScript = ''
-            import json
+          testScript =
+            { nodes, ... }:
+            ''
+              import json
 
-            repo = "/var/lib/neusis-repo"
-            work = "/root/work"
-
-
-            def git(args):
-                return machine.succeed(f"cd {work} && git {args}").strip()
+              repo = "/var/lib/neusis-repo"
+              work = "/root/work"
 
 
-            def push(state, signed=True):
-                machine.succeed(f"cat > {work}/state.nix <<'EOF'\n{state}\nEOF")
-                git("add -A")
-                git(f"commit -q {'-S' if signed else '--no-gpg-sign'} -m 'state: {state}'")
-                git(f"push -q {repo} HEAD:refs/heads/deploy/canary")
-                return git("rev-parse HEAD")
+              def git(args):
+                  return machine.succeed(f"cd {work} && git {args}").strip()
 
 
-            def jsonl(path):
-                out = machine.succeed(f"cat {path} 2>/dev/null || true")
-                return [json.loads(line) for line in out.splitlines() if line.strip()]
+              def push(state, signed=True):
+                  machine.succeed(f"cat > {work}/state.nix <<'EOF'\n{state}\nEOF")
+                  git("add -A")
+                  git(f"commit -q {'-S' if signed else '--no-gpg-sign'} -m 'state: {state}'")
+                  git(f"push -q {repo} HEAD:refs/heads/deploy/canary")
+                  return git("rev-parse HEAD")
 
 
-            def deploys():
-                return jsonl("/var/log/neusis/auto-update.jsonl")
+              def jsonl(path):
+                  out = machine.succeed(f"cat {path} 2>/dev/null || true")
+                  return [json.loads(line) for line in out.splitlines() if line.strip()]
 
 
-            def notifications():
-                return jsonl("/var/log/notify-stub.jsonl")
+              def deploys():
+                  return jsonl("/var/log/neusis/auto-update.jsonl")
 
 
-            def marker():
-                return machine.succeed("cat /run/neusis-marker 2>/dev/null || true").strip()
+              def notifications():
+                  return jsonl("/var/log/notify-stub.jsonl")
 
 
-            def wait_for_deploy(sha, count):
-                machine.wait_until_succeeds(
-                    f"[ $(grep -c . /var/log/neusis/auto-update.jsonl) -ge {count} ]", timeout=240
-                )
-                last = deploys()[-1]
-                assert last["sha"] == sha, f"expected a deploy of {sha}, got {last}"
-                return last
+              def marker():
+                  return machine.succeed("cat /run/neusis-marker 2>/dev/null || true").strip()
 
 
-            def wait_until_seen(sha):
-                machine.wait_until_succeeds(f"journalctl -u comin | grep -q {sha}", timeout=240)
+              def wait_for_deploy(sha, count):
+                  machine.wait_until_succeeds(
+                      f"[ $(grep -c . /var/log/neusis/auto-update.jsonl) -ge {count} ]", timeout=240
+                  )
+                  last = deploys()[-1]
+                  assert last["sha"] == sha, f"expected a deploy of {sha}, got {last}"
+                  return last
 
 
-            start_all()
-            machine.wait_for_unit("notify-stub.service")
-            machine.wait_for_unit("comin.service")
+              def wait_until_seen(sha):
+                  machine.wait_until_succeeds(f"journalctl -u comin | grep -q {sha}", timeout=240)
 
-            machine.succeed(
-                f"git init -q --bare {repo}",
-                f"mkdir -p {work}",
-                f"cd {work} && git init -q -b main",
-                f"cd {work} && git config user.email ci@example.com",
-                f"cd {work} && git config user.name CI",
-                f"cd {work} && git config gpg.format ssh",
-                f"cd {work} && git config user.signingkey /etc/neusis-test/signing_key",
-                f"cp ${repoFlake} {work}/flake.nix",
-                f"echo '{{ marker = \"v0\"; switch = true; }}' > {work}/state.nix",
-                f"cd {work} && git add -A && nix flake lock",
-            )
 
-            with subtest("a signed commit is deployed, logged and announced"):
-                v1 = push('{ marker = "v1"; switch = true; }')
-                d = wait_for_deploy(v1, 1)
-                assert d["status"] == "done", d
-                assert d["ref"] == "origin/deploy/canary", d
-                assert d["brew"] is None, d
-                assert marker() == "v1"
-                machine.wait_until_succeeds("grep -q /deploys /var/log/notify-stub.jsonl", timeout=60)
-                ping = notifications()[-1]
-                assert ping["headers"]["Priority"] == "min", ping
-                assert not any(n["path"] == "/email" for n in notifications()), "a success must not email"
+              start_all()
+              machine.wait_for_unit("notify-stub.service")
+              machine.wait_for_unit("comin.service")
 
-            with subtest("an unsigned head is refused"):
-                v2 = push('{ marker = "v2"; switch = true; }', signed=False)
-                machine.wait_until_succeeds(
-                    f"journalctl -u comin | grep -q 'commit {v2} is not evaluated because it is not signed'",
-                    timeout=240,
-                )
-                machine.sleep(6)
-                assert marker() == "v1"
-                assert len(deploys()) == 1
+              machine.succeed(
+                  f"git init -q --bare {repo}",
+                  f"mkdir -p {work}",
+                  f"cd {work} && git init -q -b main",
+                  f"cd {work} && git config user.email ci@example.com",
+                  f"cd {work} && git config user.name CI",
+                  f"cd {work} && git config gpg.format ssh",
+                  f"cd {work} && git config user.signingkey /etc/neusis-test/signing_key",
+                  f"cp ${repoFlake} {work}/flake.nix",
+                  f"echo '{{ marker = \"v0\"; switch = true; }}' > {work}/state.nix",
+                  f"cd {work} && git add -A && nix flake lock",
+              )
 
-            with subtest("a commit that fails to evaluate changes nothing"):
-                broken = push('throw "broken on purpose"')
-                wait_until_seen(broken)
-                machine.sleep(10)
-                assert marker() == "v1"
-                assert len(deploys()) == 1
+              with subtest("a signed commit is deployed, logged and announced"):
+                  v1 = push('{ marker = "v1"; switch = true; }')
+                  d = wait_for_deploy(v1, 1)
+                  assert d["status"] == "done", d
+                  assert d["ref"] == "origin/deploy/canary", d
+                  assert d["brew"] is None, d
+                  assert marker() == "v1"
+                  machine.wait_until_succeeds("grep -q /deploys /var/log/notify-stub.jsonl", timeout=60)
+                  ping = notifications()[-1]
+                  assert ping["headers"]["Priority"] == "min", ping
+                  assert not any(n["path"] == "/email" for n in notifications()), "a success must not email"
 
-            with subtest("a failing switch is logged and alerted by ntfy and email"):
-                v4 = push('{ marker = "v4"; switch = false; }')
-                d = wait_for_deploy(v4, 2)
-                assert d["status"] == "failed", d
-                assert marker() == "v1"
-                machine.wait_until_succeeds("grep -q '\"/email\"' /var/log/notify-stub.jsonl", timeout=60)
-                sent = notifications()
-                mail = [n for n in sent if n["path"] == "/email"][-1]
-                assert mail["headers"]["X-Postmark-Server-Token"] == "fake-key", mail
-                body = json.loads(mail["body"])
-                assert body["From"] == "neusis <bot@example.com>", body
-                assert body["To"] == "alice@example.com", body
-                assert body["MessageStream"] == "outbound", body
-                assert "failed" in body["Subject"], body
-                assert any(n["path"] == "/deploys" and n["headers"]["Priority"] == "high" for n in sent), sent
+              with subtest("the switch check reads the repository with the same key, and that key alone"):
+                  check = "${nodes.machine.system.preSwitchChecks.neusis-auto-update}"
+                  assert "refusing to activate" in machine.fail(f"{check} 2>&1")
+                  machine.fail("GIT_SSH_COMMAND='ssh -o BatchMode=yes -o StrictHostKeyChecking=no' git ls-remote ssh://git@localhost/var/lib/neusis-repo")
 
-            with subtest("the next signed commit deploys again"):
-                v5 = push('{ marker = "v5"; switch = true; }')
-                d = wait_for_deploy(v5, 3)
-                assert d["status"] == "done", d
-                assert marker() == "v5"
-          '';
+              with subtest("an unsigned head is refused"):
+                  v2 = push('{ marker = "v2"; switch = true; }', signed=False)
+                  machine.wait_until_succeeds(
+                      f"journalctl -u comin | grep -q 'commit {v2} is not evaluated because it is not signed'",
+                      timeout=240,
+                  )
+                  machine.sleep(6)
+                  assert marker() == "v1"
+                  assert len(deploys()) == 1
+
+              with subtest("a commit that fails to evaluate changes nothing"):
+                  broken = push('throw "broken on purpose"')
+                  wait_until_seen(broken)
+                  machine.sleep(10)
+                  assert marker() == "v1"
+                  assert len(deploys()) == 1
+
+              with subtest("a failing switch is logged and alerted by ntfy and email"):
+                  v4 = push('{ marker = "v4"; switch = false; }')
+                  d = wait_for_deploy(v4, 2)
+                  assert d["status"] == "failed", d
+                  assert marker() == "v1"
+                  machine.wait_until_succeeds("grep -q '\"/email\"' /var/log/notify-stub.jsonl", timeout=60)
+                  sent = notifications()
+                  mail = [n for n in sent if n["path"] == "/email"][-1]
+                  assert mail["headers"]["X-Postmark-Server-Token"] == "fake-key", mail
+                  body = json.loads(mail["body"])
+                  assert body["From"] == "neusis <bot@example.com>", body
+                  assert body["To"] == "alice@example.com", body
+                  assert body["MessageStream"] == "outbound", body
+                  assert "failed" in body["Subject"], body
+                  assert any(n["path"] == "/deploys" and n["headers"]["Priority"] == "high" for n in sent), sent
+
+              with subtest("the next signed commit deploys again"):
+                  v5 = push('{ marker = "v5"; switch = true; }')
+                  d = wait_for_deploy(v5, 3)
+                  assert d["status"] == "done", d
+                  assert marker() == "v5"
+            '';
         };
       };
     };

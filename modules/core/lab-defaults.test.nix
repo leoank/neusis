@@ -36,8 +36,9 @@
           };
         };
 
-      fleetWith =
-        machines:
+      fleetWith = fleetFrom { url = "https://github.com/example/fleet.git"; };
+      fleetFrom =
+        repo: machines:
         t.eval.fleet {
           users.alice = f.users.alice // {
             homes = f.users.alice.homes // {
@@ -71,8 +72,7 @@
                 }
               )
               {
-                repo.url = "https://github.com/example/fleet.git";
-                inherit signers;
+                inherit repo signers;
                 deployGroups = {
                   canary = { };
                   stable = {
@@ -377,17 +377,41 @@
         expr = {
           inherit (fleet.homeConfigurations."alice@server".config.neusis.auto-update)
             configName
-            flake
             url
             signers
             ;
         };
         expected = {
           configName = "alice@server";
-          flake = "github:example/fleet";
           url = "https://github.com/example/fleet.git";
           inherit signers;
         };
+      };
+
+      # A private repository: the lab's key is a secret of every machine that updates itself, and
+      # both comin and the switch check read with it. (A standalone home's: auto-update/home.test.nix.)
+      test-a-private-repository-is-read-with-the-labs-key = {
+        expr =
+          let
+            private = fleetFrom {
+              url = "ssh://git@github.com/example/fleet.git";
+              deployKeyFile = /secrets/fleet-read.age;
+            } { };
+            of = cfg: {
+              secret = (secretFiles cfg).fleetDeployKey;
+              key = (lib.head cfg.services.comin.remotes).auth.ssh_deploy_key_path;
+              hosts = lib.hasInfix "github.com ssh-ed25519 " cfg.neusis.auto-update.knownHosts;
+            };
+          in
+          {
+            nixos = of private.nixosConfigurations.fixture.config;
+            darwin = of private.darwinConfigurations.fixture-darwin.config;
+          };
+        expected = lib.genAttrs [ "nixos" "darwin" ] (_: {
+          secret = "fleet-read.age";
+          key = "/run/agenix/fleetDeployKey";
+          hosts = true;
+        });
       };
     };
 }

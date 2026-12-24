@@ -43,8 +43,12 @@
 # check, a darwin preActivation step): it refuses a commit that no branch
 # comin follows contains yet, since comin would deploy that branch's head
 # over it, which on a first enrollment can remove comin. It needs
-# `system.configurationRevision` and a GitHub `url`; otherwise it only
-# warns.
+# `system.configurationRevision`; without it, or when it cannot reach the
+# repository, it only warns.
+#
+# A private repository is read with an ssh key that may read it and nothing
+# else (`deployKeyFile`, the lab's `repo.deployKeyFile`), by comin and by the
+# switch check alike (EXP-20261224-fmgs09).
 { self, inputs, ... }:
 {
   flake-file.inputs.comin = {
@@ -79,18 +83,22 @@
       # run as root, and comin (and so the hook) runs as root.
       brewUser = if options ? homebrew && config.homebrew.enable then config.system.primaryUser else null;
 
-      # owner/repo when `url` is a GitHub https remote, for the switch check.
-      githubRepo =
-        let
-          m = builtins.match "https://github.com/([^/]+/[^/]+)" cfg.url;
-        in
-        if m == null then null else lib.removeSuffix ".git" (lib.head m);
+      deployKey = import ./_deploy-key.nix {
+        inherit
+          lib
+          pkgs
+          lab
+          cfg
+          ;
+        age = config.age or null;
+        prefix = "neusis.auto-update";
+      };
 
       switchCheck = pkgs.writeShellScript "neusis-auto-update-switch-check" ''
-        if ! ${lib.getExe self.packages.${system}.neusis-update.check} ${
+        ${deployKey.gitEnvironment}if ! ${lib.getExe self.packages.${system}.neusis-update.check} ${
           lib.escapeShellArgs [
             (toString config.system.configurationRevision)
-            githubRepo
+            cfg.url
             cfg.branch
             (lib.head config.services.comin.remotes).branches.testing.name
           ]
@@ -221,6 +229,8 @@
           description = "Git remote holding the flake with this host's configuration.";
         };
 
+        inherit (deployKey.options) deployKeyFile knownHosts;
+
         branch = lib.mkOption {
           type = lib.types.str;
           default =
@@ -343,6 +353,9 @@
           }
         ))
 
+        # the key to a private repository
+        (lib.optionalAttrs (options ? age) { age.secrets = lib.mkIf cfg.enable deployKey.secrets; })
+
         (lib.mkIf (cfg.enable && lab != null) { neusis.auto-update.signers = lab.signers; })
 
         (lib.mkIf cfg.enable {
@@ -377,22 +390,36 @@
               # the config schema even once nixpkgs carries an older comin.
               package = cominPackage;
               remotes = [
-                {
-                  name = "origin";
-                  inherit (cfg) url;
-                  branches = {
-                    main.name = cfg.branch;
+                (
+                  {
+                    name = "origin";
+                    inherit (cfg) url;
+                    branches = {
+                      main.name = cfg.branch;
+                    }
+                    # Darwin has no `test`: there is no boot entry to leave alone, and
+                    # nix-darwin's activate-system daemon, reloaded during activation,
+                    # re-applies the system profile, so a test deployment put the old
+                    # /etc and user profile back (2026-11-19). The testing branch
+                    # deploys with `switch` there.
+                    // lib.optionalAttrs (_class == "darwin") {
+                      testing.operation = "switch";
+                    };
+                    poller.period = cfg.pollPeriod;
                   }
-                  # Darwin has no `test`: there is no boot entry to leave alone, and
-                  # nix-darwin's activate-system daemon, reloaded during activation,
-                  # re-applies the system profile, so a test deployment put the old
-                  # /etc and user profile back (2026-11-19). The testing branch
-                  # deploys with `switch` there.
-                  // lib.optionalAttrs (_class == "darwin") {
-                    testing.operation = "switch";
-                  };
-                  poller.period = cfg.pollPeriod;
-                }
+                  // lib.optionalAttrs (cfg.deployKeyFile != null) {
+                    auth = {
+                      # comin logs in as this and not as the user the url names
+                      username =
+                        let
+                          named = builtins.match "(ssh://)?([^@/:]+)@.*" cfg.url;
+                        in
+                        if named == null then "git" else lib.elemAt named 1;
+                      ssh_deploy_key_path = cfg.deployKeyFile;
+                      ssh_known_hosts_path = "${deployKey.knownHostsFile}";
+                    };
+                  }
+                )
               ];
               inherit (cfg) buildTimeout;
               sshAllowedSignersPath = lib.mkIf (cfg.signers != [ ]) "${allowedSignersFile}";
@@ -405,11 +432,11 @@
             };
           }
           // lib.optionalAttrs (_class == "nixos") {
-            system.preSwitchChecks.neusis-auto-update = lib.mkIf (githubRepo != null) "${switchCheck}";
+            system.preSwitchChecks.neusis-auto-update = "${switchCheck}";
           }
           // lib.optionalAttrs (_class == "darwin") {
             system.activationScripts.preActivation.text = lib.mkMerge [
-              (lib.mkIf (githubRepo != null) (lib.mkBefore "${switchCheck}\n"))
+              (lib.mkBefore "${switchCheck}\n")
               # The boot profile follows what is activated (see the header): before the
               # launchd step can reload activate-system, after the switch check. An activation
               # that fails points it back, so only one that got through everything keeps it;

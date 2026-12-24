@@ -17,6 +17,7 @@
   flake.homeModules.proot-home =
     {
       config,
+      options,
       lib,
       pkgs,
       ...
@@ -25,8 +26,15 @@
       cfg = config.neusis.proot-home;
       updates = import ../auto-update/_home-options.nix {
         inherit lib;
+        inherit (config.neusis) lab host;
+        cfg = cfg.autoUpdate;
+        prefix = "neusis.proot-home.autoUpdate";
+      };
+      deployKey = import ../auto-update/_deploy-key.nix {
+        inherit lib pkgs;
         inherit (config.neusis) lab;
         cfg = cfg.autoUpdate;
+        age = config.age or null;
         prefix = "neusis.proot-home.autoUpdate";
       };
       home = config.home.homeDirectory;
@@ -66,6 +74,7 @@
             "@nixConfig@"
             "@trustedPublicKeyFiles@"
             "@flake@"
+            "@flakeText@"
             "@configName@"
             "@secretsDir@"
             "@secretsNeedSession@"
@@ -76,6 +85,7 @@
             "@updateTesting@"
             "@allowedSigners@"
             "@follow@"
+            "@gitEnvironment@"
           ]
           [
             cfg.host
@@ -92,6 +102,7 @@
             cfg.nixConfig
             (lib.concatMapStringsSep " " q cfg.trustedPublicKeyFiles)
             cfg.flake
+            (if cfg.flake != "" then cfg.flake else "the head of ${toString cfg.autoUpdate.branch}")
             cfg.configName
             secretsDir
             (if lib.hasInfix "XDG_RUNTIME_DIR" secretsDir then "1" else "")
@@ -107,6 +118,7 @@
               else
                 ""
             )
+            (if update then lib.removeSuffix "\n" deployKey.gitEnvironment else "")
           ]
           text;
       dir = "${cfg.root}/hosts/${cfg.host}";
@@ -128,8 +140,16 @@
         };
         flake = lib.mkOption {
           type = lib.types.str;
-          inherit (updates.flake) default defaultText;
-          description = "The flake `launcher switch` builds from when given none.";
+          default =
+            let
+              github = builtins.match "https://github.com/(.+)" (lib.removeSuffix ".git" cfg.autoUpdate.url);
+            in
+            if github == null then "" else "github:${lib.head github}";
+          defaultText = lib.literalMD "`autoUpdate.url` as a `github:` reference, or empty";
+          description = ''
+            The flake `launcher switch` builds from when given none. Empty, for a repository nix
+            cannot read by itself: the head of `autoUpdate.branch`, fetched as an update is.
+          '';
         };
         root = lib.mkOption {
           type = lib.types.str;
@@ -257,15 +277,17 @@
         };
         autoUpdate = {
           branch = lib.mkOption {
-            type = lib.types.nullOr lib.types.str;
-            default = null;
-            example = "deploy/canary";
+            inherit (updates.branch)
+              type
+              default
+              defaultText
+              example
+              ;
             description = ''
               Follow this branch of `url` like comin: each tick, when its head moved and a
-              `signers` key signed it, `launcher switch` to `<flake>/<rev>` (so `flake` must
-              take a revision that way, as `github:` does). A head is tried once, a failed
-              switch again after an hour; a manual switch stays until the branch moves.
-              Needs `tick.schedule`.
+              `signers` key signed it, `launcher switch` to that commit, as fetched. A head is
+              tried once, a failed switch again after an hour; a manual switch stays until the
+              branch moves. Needs `tick.schedule`; `null` follows nothing.
             '';
           };
           testingBranch = lib.mkOption {
@@ -278,6 +300,7 @@
             '';
           };
           inherit (updates) url signers;
+          inherit (deployKey.options) deployKeyFile knownHosts;
         };
         buildServer.enable = lib.mkEnableOption ''
           this machine as a nix builder for the fleet: activation writes
@@ -308,118 +331,124 @@
         };
       };
 
-      config = lib.mkIf cfg.enable {
-        neusis.proot-home = {
-          launcherText = fill (builtins.readFile ./_files/launcher.sh);
-          stubText = fill (builtins.readFile ./_files/bashrc.sh);
-          launcher = pkgs.writeScript "neusis-launcher-${cfg.host}" cfg.launcherText;
-          dinitServices = if hasServices then dinit.texts else { };
-        };
+      config = lib.mkMerge [
+        # the key to a private repository
+        (lib.optionalAttrs (options ? age) {
+          age.secrets = lib.mkIf (cfg.enable && update) deployKey.secrets;
+        })
+        (lib.mkIf cfg.enable {
+          neusis.proot-home = {
+            launcherText = fill (builtins.readFile ./_files/launcher.sh);
+            stubText = fill (builtins.readFile ./_files/bashrc.sh);
+            launcher = pkgs.writeScript "neusis-launcher-${cfg.host}" cfg.launcherText;
+            dinitServices = if hasServices then dinit.texts else { };
+          };
 
-        # direnv's layouts per machine (`direnvLayoutDir`): <project dir's name>-<sha1 of its path>
-        programs.direnv.stdlib = lib.mkIf (cfg.direnvLayoutDir != null) ''
-          # neusis proot-home: this machine's own layouts, never .direnv/ in a shared project
-          direnv_layout_dir() {
-            echo ${q cfg.direnvLayoutDir}/"''${PWD##*/}-$(printf %s "$PWD" | ${pkgs.coreutils}/bin/sha1sum | ${pkgs.coreutils}/bin/cut -c1-40)"
-          }
-        '';
+          # direnv's layouts per machine (`direnvLayoutDir`): <project dir's name>-<sha1 of its path>
+          programs.direnv.stdlib = lib.mkIf (cfg.direnvLayoutDir != null) ''
+            # neusis proot-home: this machine's own layouts, never .direnv/ in a shared project
+            direnv_layout_dir() {
+              echo ${q cfg.direnvLayoutDir}/"''${PWD##*/}-$(printf %s "$PWD" | ${pkgs.coreutils}/bin/sha1sum | ${pkgs.coreutils}/bin/cut -c1-40)"
+            }
+          '';
 
-        home.packages = [
-          # the launcher, as `launcher switch` from inside the home (it lives outside the store)
-          (pkgs.writeShellScriptBin "launcher" ''
-            exec ${q "${dir}/bin/launcher"} "$@"
-          '')
-        ]
-        ++ lib.optional (cfg.cache.url != null) (
-          pkgs.writeShellScriptBin "neusis-cache-push" ''
-            # neusis-cache-push <store path | ./result link | flake installable>…: push each one's
-            # whole closure to ${cfg.cache.url}, signed, and mark the given paths as just
-            # pushed; the cache's prune keeps everything a recent path depends on
-            # (neusis, modules/proot-home, EXP-20261209-ep4v62). The first push from a machine
-            # takes minutes: nix asks the cache about every path once, then remembers.
-            set -euo pipefail
-            if [ $# -eq 0 ] || [ "$1" = -h ] || [ "$1" = --help ]; then
-              echo "usage: neusis-cache-push <store path | ./result link | flake installable>..." >&2
-              echo "  e.g. neusis-cache-push .#default    neusis-cache-push ./result" >&2
-              exit 2
-            fi
-            paths=()
-            for a in "$@"; do
-              if [ -e "$a" ] && p=$(readlink -f "$a") && [ "''${p#/nix/store/}" != "$p" ]; then
-                paths+=("$p")
-              else
-                while IFS= read -r p; do paths+=("$p"); done < <(nix build --no-link --print-out-paths "$a")
+          home.packages = [
+            # the launcher, as `launcher switch` from inside the home (it lives outside the store)
+            (pkgs.writeShellScriptBin "launcher" ''
+              exec ${q "${dir}/bin/launcher"} "$@"
+            '')
+          ]
+          ++ lib.optional (cfg.cache.url != null) (
+            pkgs.writeShellScriptBin "neusis-cache-push" ''
+              # neusis-cache-push <store path | ./result link | flake installable>…: push each one's
+              # whole closure to ${cfg.cache.url}, signed, and mark the given paths as just
+              # pushed; the cache's prune keeps everything a recent path depends on
+              # (neusis, modules/proot-home, EXP-20261209-ep4v62). The first push from a machine
+              # takes minutes: nix asks the cache about every path once, then remembers.
+              set -euo pipefail
+              if [ $# -eq 0 ] || [ "$1" = -h ] || [ "$1" = --help ]; then
+                echo "usage: neusis-cache-push <store path | ./result link | flake installable>..." >&2
+                echo "  e.g. neusis-cache-push .#default    neusis-cache-push ./result" >&2
+                exit 2
               fi
-            done
-            echo "neusis: pushing ''${#paths[@]} closure(s) to ${cfg.cache.url}" >&2
-            nix copy --to ${q "${cfg.cache.url}?compression=zstd&secret-key=${cfg.cache.secretKeyFile}"} "''${paths[@]}"
-            ${lib.optionalString (lib.hasPrefix "file://" cfg.cache.url) ''
-              for p in "''${paths[@]}"; do
-                h=''${p#/nix/store/}
-                touch ${q (lib.removePrefix "file://" cfg.cache.url)}/"''${h%%-*}.narinfo"
+              paths=()
+              for a in "$@"; do
+                if [ -e "$a" ] && p=$(readlink -f "$a") && [ "''${p#/nix/store/}" != "$p" ]; then
+                  paths+=("$p")
+                else
+                  while IFS= read -r p; do paths+=("$p"); done < <(nix build --no-link --print-out-paths "$a")
+                fi
               done
-            ''}
-            echo "neusis: pushed" >&2
-          ''
-        )
-        ++ lib.optional hasServices (
-          pkgs.writeShellScriptBin "neusis-services" ''
-            # this home's services under dinit (neusis, modules/proot-home), e.g. `neusis-services list`
-            exec ${pkgs.dinit}/bin/dinitctl -u -p ${q "${cfg.stateDir}/dinit.sock"} "$@"
-          ''
-        );
-
-        assertions = [
-          {
-            assertion = !update || (cfg.tick.schedule != null && cfg.autoUpdate.signers != [ ]);
-            message = "neusis.proot-home.autoUpdate: needs tick.schedule and at least one signer.";
-          }
-          {
-            assertion = lib.all (p: p != "" && !(lib.hasPrefix "/" p) && !(lib.hasInfix ".." p)) cfg.bindBack;
-            message = "neusis.proot-home.bindBack: paths are relative to the home directory.";
-          }
-        ]
-        ++ lib.mapAttrsToList (name: problems: {
-          assertion = false;
-          message = "neusis.proot-home.services: ${name}: ${lib.concatStringsSep "; " problems}.";
-        }) dinit.problems;
-
-        # Activation inside proot still reaches the machine's real user systemd over the session
-        # bus (EXP-20261204-fb3e1p): never reload or start units there. The launcher mounts
-        # agenix itself.
-        home.activation.reloadSystemd = lib.mkForce (lib.hm.dag.entryAfter [ "linkGeneration" ] "");
-
-        # Outside the launcher, $HOME is the real shared home: activating there would link this
-        # machine's files into it for every machine to see. (activate's preamble, which runs
-        # before any entry, may still make ~/.nix-defexpr and the profile directory there.)
-        home.activation.neusisProotHomeGuard =
-          lib.hm.dag.entryBefore
-            [
-              "checkFilesChanged"
-              "checkLinkTargets"
-              "writeBoundary"
-            ]
+              echo "neusis: pushing ''${#paths[@]} closure(s) to ${cfg.cache.url}" >&2
+              nix copy --to ${q "${cfg.cache.url}?compression=zstd&secret-key=${cfg.cache.secretKeyFile}"} "''${paths[@]}"
+              ${lib.optionalString (lib.hasPrefix "file://" cfg.cache.url) ''
+                for p in "''${paths[@]}"; do
+                  h=''${p#/nix/store/}
+                  touch ${q (lib.removePrefix "file://" cfg.cache.url)}/"''${h%%-*}.narinfo"
+                done
+              ''}
+              echo "neusis: pushed" >&2
             ''
-              if [ "''${NEUSIS_PROOT_HOME-}" != ${q dir} ]; then
-                errorEcho "neusis: activate this home through ${dir}/bin/launcher switch, not directly"
-                exit 1
-              fi
-            '';
+          )
+          ++ lib.optional hasServices (
+            pkgs.writeShellScriptBin "neusis-services" ''
+              # this home's services under dinit (neusis, modules/proot-home), e.g. `neusis-services list`
+              exec ${pkgs.dinit}/bin/dinitctl -u -p ${q "${cfg.stateDir}/dinit.sock"} "$@"
+            ''
+          );
 
-        # The launcher and the stub as plain files on the real home (bound back into the swap).
-        home.activation.neusisProotHomeLauncher = lib.hm.dag.entryAfter [ "linkGeneration" ] (
-          ''
-            run install -D -m 0755 ${cfg.launcher} ${q "${dir}/bin/launcher"}
-            run install -D -m 0644 ${pkgs.writeText "bashrc" cfg.stubText} ${q "${cfg.root}/bashrc"}
-          ''
-          + lib.optionalString cfg.buildServer.enable ''
-            run install -D -m 0755 ${pkgs.writeText "nix-daemon-build" ''
-              #!/bin/sh
-              # neusis: the fleet build key's forced command on ${cfg.host} (neusis, modules/proot-home)
-              exec ${q "${dir}/bin/launcher"} daemon
-            ''} ${q "${cfg.stateDir}/bin/nix-daemon-build"}
-          ''
-        );
-      };
+          assertions = [
+            {
+              assertion = !update || (cfg.tick.schedule != null && cfg.autoUpdate.signers != [ ]);
+              message = "neusis.proot-home.autoUpdate: needs tick.schedule and at least one signer.";
+            }
+            {
+              assertion = lib.all (p: p != "" && !(lib.hasPrefix "/" p) && !(lib.hasInfix ".." p)) cfg.bindBack;
+              message = "neusis.proot-home.bindBack: paths are relative to the home directory.";
+            }
+          ]
+          ++ lib.mapAttrsToList (name: problems: {
+            assertion = false;
+            message = "neusis.proot-home.services: ${name}: ${lib.concatStringsSep "; " problems}.";
+          }) dinit.problems;
+
+          # Activation inside proot still reaches the machine's real user systemd over the session
+          # bus (EXP-20261204-fb3e1p): never reload or start units there. The launcher mounts
+          # agenix itself.
+          home.activation.reloadSystemd = lib.mkForce (lib.hm.dag.entryAfter [ "linkGeneration" ] "");
+
+          # Outside the launcher, $HOME is the real shared home: activating there would link this
+          # machine's files into it for every machine to see. (activate's preamble, which runs
+          # before any entry, may still make ~/.nix-defexpr and the profile directory there.)
+          home.activation.neusisProotHomeGuard =
+            lib.hm.dag.entryBefore
+              [
+                "checkFilesChanged"
+                "checkLinkTargets"
+                "writeBoundary"
+              ]
+              ''
+                if [ "''${NEUSIS_PROOT_HOME-}" != ${q dir} ]; then
+                  errorEcho "neusis: activate this home through ${dir}/bin/launcher switch, not directly"
+                  exit 1
+                fi
+              '';
+
+          # The launcher and the stub as plain files on the real home (bound back into the swap).
+          home.activation.neusisProotHomeLauncher = lib.hm.dag.entryAfter [ "linkGeneration" ] (
+            ''
+              run install -D -m 0755 ${cfg.launcher} ${q "${dir}/bin/launcher"}
+              run install -D -m 0644 ${pkgs.writeText "bashrc" cfg.stubText} ${q "${cfg.root}/bashrc"}
+            ''
+            + lib.optionalString cfg.buildServer.enable ''
+              run install -D -m 0755 ${pkgs.writeText "nix-daemon-build" ''
+                #!/bin/sh
+                # neusis: the fleet build key's forced command on ${cfg.host} (neusis, modules/proot-home)
+                exec ${q "${dir}/bin/launcher"} daemon
+              ''} ${q "${cfg.stateDir}/bin/nix-daemon-build"}
+            ''
+          );
+        })
+      ];
     };
 }

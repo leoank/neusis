@@ -7,7 +7,7 @@
 #                             @root@/hosts/@host@/home; the real home's non-dot entries and
 #                             @bindBackText@ are bound back in
 #   launcher switch [flake]   build homeConfigurations."@configName@" of the flake (default
-#                             @flake@), activate it inside the swap, push it to the shared
+#                             @flakeText@), activate it inside the swap, push it to the shared
 #                             cache if the home has one, then remount the secrets and
 #                             (re)start the services with the new launcher
 #   launcher services         mount the secrets again and (re)start the home's services
@@ -39,7 +39,7 @@ neusis launcher for @host@: its own home-manager home, behind a swapped $HOME in
   launcher                  a login zsh in @host@'s home (an ssh login opens it for you)
   launcher -c '<cmd>'       run one command there (any other arguments go to zsh too)
   launcher switch [flake]   build and activate homeConfigurations."@configName@" of the flake
-                            (default @flake@; path:<checkout> for an unpushed tree), push it
+                            (default @flakeText@; path:<checkout> for an unpushed tree), push it
                             to the shared cache if there is one, then remount the secrets;
                             changed services restart now from outside the home, at your
                             next login from inside it
@@ -160,21 +160,30 @@ services() {
   echo "$DI/bin/dinit" >"$S/dinit.bin"
 }
 
+# `neusis update follow` inside the swap. A private repository's key is for these calls alone, not
+# for the git of whoever logs in.
+follow() (
+  :
+  @gitEnvironment@
+  swap @follow@ "$@"
+)
+
 # like comin (EXP-20261209-jygrnc, ADR-0031): `neusis update follow`, inside the swap, picks
 # @updateBranch@'s new head, or @updateTesting@'s when that is on top of it, once a trusted signer
 # signed it; this switches to it. A head is tried once; a failed switch again after an hour. A
 # manual `launcher switch` stays until the branch moves.
 update() {
-  local head
-  head=$(swap @follow@ pick "$S" "@updateUrl@" "@updateBranch@" "@updateTesting@" "@allowedSigners@") || return 0
+  local head flake
+  head=$(follow pick "$S" "@updateUrl@" "@updateBranch@" "@updateTesting@" "@allowedSigners@") || return 0
   [ -n "$head" ] || return 0
   # the new launcher's switch, from outside (this process set NEUSIS_PROOT_HOME); it restarts
   # what changed itself
-  if NEUSIS_PROOT_HOME= "$H/bin/launcher" switch "@flake@/$head"; then
-    swap @follow@ done "$S" "$head" ok
+  if flake=$(follow source "$S" "@updateUrl@" "$head") &&
+    NEUSIS_PROOT_HOME= "$H/bin/launcher" switch "$flake"; then
+    follow done "$S" "$head" ok
     exit 0
   fi
-  swap @follow@ done "$S" "$head" failed
+  follow done "$S" "$head" failed
 }
 
 case ${1-} in
@@ -199,6 +208,11 @@ extra-experimental-features = daemon-trust-override"
     exit 0
     ;;
   switch)
+    flake=${2:-@flake@}
+    if [ -z "$flake" ]; then
+      [ -n "@updateBranch@" ] || fail "switch: give the flake to build from"
+      flake=$(follow source "$S" "@updateUrl@" "refs/heads/@updateBranch@") || exit
+    fi
     swap /bin/sh -c '
       g=$(nix build --no-link --print-out-paths "$1#homeConfigurations.\"$2\".activationPackage") &&
         "$g/activate" || exit
@@ -206,7 +220,7 @@ extra-experimental-features = daemon-trust-override"
       # on this commit fetches what this one built; a failed push leaves the switch done
       c=$g/home-path/bin/neusis-cache-push
       [ ! -x "$c" ] || "$c" "$g" || echo "neusis: the generation was not pushed to the cache" >&2
-      ' sh "${2:-@flake@}" "@configName@" || exit
+      ' sh "$flake" "@configName@" || exit
     # the new launcher's own `services`, inside only if this switch was (the setup above set
     # NEUSIS_PROOT_HOME either way)
     [ -n "$inside" ] || unset NEUSIS_PROOT_HOME

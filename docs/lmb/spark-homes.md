@@ -217,7 +217,7 @@ sets (EXP-20261209-jygrnc).
      null on the sparks). A new head's commits are fetched into `/ssd/kumar/.neusis/follow.git`
      and checked with `git verify-commit` against the anklab signers
      (the lab's `signers`), as comin does. Signed, the tick runs
-     `launcher switch github:leoank/neusis/<rev>`; not signed, it logs that and never tries that
+     `launcher switch` on that commit, fetched whole into `source.git` beside it (ADR-0053); not signed, it logs that and never tries that
      head again. A failed switch is tried again after an hour.
   2. remounts missing secrets and starts dinit if it is down, or restarts it if the services
      or secrets changed (a switch from inside the home left them for this).

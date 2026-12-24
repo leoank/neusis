@@ -7,11 +7,15 @@
 #     none) when that branch is on top of BRANCH, as comin's testing branch; and only once it
 #     moved, and only if a key in SIGNERS (an ssh allowed-signers file) signed it. A head is
 #     tried once, a failed one again after an hour; one that is not signed is not tried again.
+#   neusis update follow source STATE URL REV
+#     Fetch that commit's (or refs/heads/<branch>'s) files and print the flake reference to build it from, so nix needs no
+#     access to URL of its own (a private repository is read with what GIT_SSH_COMMAND says).
 #   neusis update follow done STATE REV ok|failed
 #     Record how the switch to REV went.
 #
-# STATE holds `update.seen`, the last head handled (or "<rev> failed"), and `follow.git`, a bare
-# repository with the commits only (no trees or blobs), for the ancestry and the signature.
+# STATE holds `update.seen`, the last head handled (or "<rev> failed"); `follow.git`, a bare
+# repository with the commits only (no trees or blobs), for the ancestry and the signature; and
+# `source.git`, one with the files of the last commit built.
 set -euo pipefail
 
 cmd=${1-}
@@ -53,6 +57,18 @@ case $cmd in
     fi
     echo "$want"
     ;;
+  source)
+    state=$1 url=$2 want=$3
+    mkdir -p "$state"
+    # made anew each time: it is one commit, and nix has copied what it built from
+    repo=$(cd "$state" && pwd -P)/source.git
+    rm -rf "$repo"
+    # on a branch, which HEAD names, since nix warns of a repository without one
+    git init -q --bare --initial-branch=source "$repo"
+    git -C "$repo" fetch -q --depth 1 "$url" "$want:refs/heads/source"
+    rev=$(git -C "$repo" rev-parse HEAD)
+    echo "git+file://$repo?rev=$rev&shallow=1"
+    ;;
   done)
     state=$1 rev=$2 result=$3
     if [ "$result" = ok ]; then
@@ -64,7 +80,7 @@ case $cmd in
     fi
     ;;
   *)
-    echo "usage: neusis update follow pick STATE URL BRANCH TESTING SIGNERS | done STATE REV ok|failed" >&2
+    echo "usage: neusis update follow pick STATE URL BRANCH TESTING SIGNERS | source STATE URL REV | done STATE REV ok|failed" >&2
     exit 2
     ;;
 esac

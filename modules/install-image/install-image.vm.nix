@@ -17,7 +17,7 @@
       machine = t.eval.inLab {
         module.neusis.install-image = {
           enable = true;
-          sshKeys = [ "${keys}/signing_key.pub" ];
+          sshKeys = [ (keys + "/signing_key.pub") ];
         };
       };
     in

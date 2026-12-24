@@ -4,10 +4,10 @@ type: phase
 schema_version: 1
 title: "Cleanup 8: rebelfleet is built"
 project: PRJ-0001
-status: planned           # planned | active | done | abandoned
-since: null               # the commit it started at: yajna phase start
+status: active
+since: 4a1b35db7a1498ff34655b2bbb52498c04cfa205
 until: null               # the commit it finished at: yajna phase done
-commits: []               # its work besides commits that change this page: yajna phase claim
+commits: [444fe3b2aa097b81176559102843fae5a60e7ee1, 9c5f21de24af6dee612945bf03ad20b8949101b4, ebd49013e283dd5b39ad990265f2e431c0acbe41, 46f3e5eb6994d8042bcba6c1d57a6ea0ee232c48, 08417d9dd7b9b9fbdeb5ba683f4253f054b4616d, f00aeb3ac7ffb8f83fb885d7d601bfd9cefee27d]
 created: 2026-12-23
 author: agent:claude-neusis-cleanup
 tags: []
@@ -20,13 +20,38 @@ Check: T0 and T1 in rebelfleet; `fleet-diff` between the two exports with an exp
 ## Progress
 One item per piece of work, ticked when it lands; add items as the plan grows and keep the
 done ones. The project page's *Progress* lists this phase on one line.
-- [ ] Ank: rename `master` to `v1`, make the repository private, create an empty `main`
+- [x] Ank: renamed `master` to `v1`, made the repository private (`main` comes with its first push)
 - [ ] The experiments of plan §6 this phase names
-- [ ] The repository scaffolded by `neusis repo init`, with its inputs and neusis's following them
-- [ ] `fleet/` copied, the deploy branches per lab, the `canary` groups of cslab and lmb
+- [x] The repository scaffolded by `neusis repo init`, with its inputs and neusis's following them
+- [x] `fleet/` copied, the deploy branches per lab, the `canary` groups of cslab and lmb
 - [ ] Its notebook, runbooks, ADRs and `AGENTS.md`
 - [ ] Secrets, cloud stacks and their state
 - [ ] CI on self-hosted runners
 - [ ] The four readers of a private repository
 
 ## Notes
+
+- rebelfleet is built in `~/workspace/hub/leoank/rebelfleet` and is on no server yet. What comes from
+  neusis's `fleet/` is copied by `scripts/port-fleet.sh` to its branch `ported`, which its main merges,
+  so that what changes in `fleet/` until the cutover can be brought over again.
+- Before its address and branches changed it was the same fleet: all homes but rogue's and all four
+  stacks equal, the three systems different by the list of the flake's inputs in the registry, and
+  rogue's home by the path of `secrets/` in `neusis-ts-authkey`. The one thing found wrong was
+  nitya's `neusis.follows = ""`, which meant this repository. What may differ since is in
+  rebelfleet's `docs/cutover-expected.txt`.
+- Its lock names neusis's main, which does not have what this branch adds; it is locked anew once
+  this branch is on GitHub.
+- [[EXP-20261224-fmgs09]]: the four readers of a private repository with one read-only ssh deploy key.
+  Shown against a server of our own, GitHub is still to be asked. ADR-0053, proposed.
+- Fixed in neusis on the way: a fleet's tests lacked the helpers of the library's capabilities; two
+  VM tests of phase 7, one that failed on a fast machine and held canary, one that did not evaluate
+  in a fresh checkout.
+- GitHub's Free plan has no rulesets and no environments on a private repository: neither the rule
+  that only the bot moves `deploy/*`, nor the environment that keeps the bot's signing key to jobs
+  on `main`. Ank stays on Free (2026-12-24), so the key
+  is a secret of the repository, and the machines' check of signatures is what guards the branches. Hosted macOS runners were short all day (two pipelines lost rogue's
+  build to it), which speaks for D12.
+- CI, by Ank (2026-12-24): on spirit, the sparks and curiosity, not on ghost001, and on rogue while it is
+  awake. [[EXP-20261224-g96vxj]]: the runner starts on all of them without root. Two things follow for
+  the workflows: cslab's and lmb's groups are promoted once the shared tests pass, without waiting for
+  rogue; and a group whose machine has not been built yet is waiting, which is no alert.

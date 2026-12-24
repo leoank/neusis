@@ -275,7 +275,9 @@ in
         ...
       }:
       let
-        tests = self.neusis.lib.tests;
+        # with what the library's capabilities add to `t` (`t.builds.seeded`), which only its own
+        # flake has
+        tests = neusis.neusis.lib.tests // self.neusis.lib.tests;
         context = {
           inherit lib system config;
           pkgs = pkgsFor.${system};
