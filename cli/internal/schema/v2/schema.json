@@ -1,0 +1,23 @@
+{
+    "machine": {
+        "builder": "What this machine offers as a remote builder. `null`: nothing.",
+        "ci": "Whether CI builds this machine and its deploy group waits for it. `false` leaves it without checks and out of the build matrix: it builds each commit itself.",
+        "computerName": "Darwin only: the friendly name shown in Sharing and Finder.",
+        "deployGroup": "The lab's deploy group this machine follows, if it updates itself.",
+        "hostPubkey": "The machine's SSH host public key. Its secrets are encrypted to it.",
+        "manage": "`homes`: the machine's system is someone else's (no root, or another repository's), and only users' homes are built for it.",
+        "module": "The machine's own NixOS or nix-darwin module.",
+        "nixpkgs": "A nixpkgs flake input to build this NixOS machine and its homes from, instead of the flake's `nixpkgs`. Not on nix-darwin, whose nixpkgs is the `darwin` input's.",
+        "primaryUser": "The machine's main user; `system.primaryUser` on nix-darwin.",
+        "specialArgs": "`specialArgs` for this machine's modules, for data an `imports` depends on. The builders add none: a module closes over the `self` and `inputs` of its own flake.",
+        "system": "Platform. A machine is NixOS or nix-darwin by it."
+    },
+    "user": {
+        "bundles": "Home-manager modules of this user, by any name, to pick from in `homes`.",
+        "fullName": "Human-readable full name.",
+        "homes": "The home-manager modules this user's home has on each machine, by the machine's name. Usually the user's own `bundles`, but any module works.",
+        "shell": "Login shell (e.g. bash, zsh, fish).",
+        "sshKeys": "Public SSH key files authorized for this user.",
+        "username": "System username. Defaults to the attribute name."
+    }
+}

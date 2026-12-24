@@ -1,13 +1,13 @@
-// Package cloud bootstraps and deploys neusis cloud machines
-// (docs/cloud-terranix-spec.md §5.4, §5.6).
+// Package cloud bootstraps and deploys NixOS machines that a terranix stack made
+// (docs/cloud/tutorial.md).
 //
 // Bootstrap takes a freshly provisioned instance that booted the shared
 // base image (root reachable by key) to the host's real configuration:
 // it reads the instance IP from the stack's OpenTofu outputs, pushes the
-// pre-generated host key from modules/secrets/bootstrap/<host>/ (decrypted
+// pre-generated host key from <keys>/<host>/ (decrypted
 // with the operator's master identity, the same root-shaped tree the
 // anywhere package handles), verifies the host now presents the key the
-// registry pins, and runs nixos-rebuild switch against it. Deploy is the
+// fleet pins, and runs nixos-rebuild switch against it. Deploy is the
 // day-2 subset: nixos-rebuild switch over the tailnet.
 package cloud
 
@@ -32,6 +32,7 @@ type Options struct {
 	Stack     string // terranix stack holding the instance outputs
 	IP        string // skip the tofu output lookup when set
 	FlakeDir  string // repo root (the flake)
+	KeysDir   string // the per-host, root-shaped trees of encrypted files, relative to FlakeDir
 	KeyPath   string // master identity that decrypts the bootstrap tree
 	SSHUser   string // user on the fresh instance (root on the base image)
 	Timeout   time.Duration
@@ -39,10 +40,6 @@ type Options struct {
 
 	Out, ErrOut io.Writer
 }
-
-// BootstrapDir is where the per-host root-shaped secret trees live,
-// relative to the flake root.
-const BootstrapDir = "modules/secrets/bootstrap"
 
 // instanceOutputs mirrors the `instances` output of the oci-instance
 // terranix module: { "<host>": { "public_ip": …, "ocid": …, … } }.
@@ -79,7 +76,7 @@ func KeyFields(pub string) string {
 	return f[0] + " " + f[1]
 }
 
-// KnownHostsLine pins ip to the registry's host key for StrictHostKeyChecking.
+// KnownHostsLine pins ip to the fleet's host key for StrictHostKeyChecking.
 func KnownHostsLine(ip, hostPubkey string) string {
 	return ip + " " + KeyFields(hostPubkey) + "\n"
 }
@@ -110,8 +107,16 @@ func Run(ctx context.Context, opts Options) error {
 		opts.Timeout = 10 * time.Minute
 	}
 
+	tree := filepath.Join(flakeDir, opts.KeysDir, opts.Host)
+	if _, err := os.Stat(tree); err != nil {
+		return fmt.Errorf("no host key for %s: %s is not there (--host-keys)", opts.Host, tree)
+	}
+
 	// 1. Where is it?
 	ip := opts.IP
+	if ip == "" && opts.Stack == "" {
+		return errors.New("where is it? --ip, or --stack with the terranix stack that made it")
+	}
 	if ip == "" {
 		fmt.Fprintf(out, "Reading %s outputs of stack %s…\n", opts.Host, opts.Stack)
 		raw, err := tofuOutput(ctx, flakeDir, opts.Stack, errOut)
@@ -125,7 +130,7 @@ func Run(ctx context.Context, opts Options) error {
 	target := opts.SSHUser + "@" + ip
 	fmt.Fprintf(out, "Target: %s\n", target)
 
-	// 2. Expected identity, from the registry.
+	// 2. Expected identity, from the fleet.
 	hostPubkey, err := nixEvalRaw(ctx, flakeDir, "neusis.machines."+opts.Host+".hostPubkey")
 	if err != nil {
 		return err
@@ -138,10 +143,6 @@ func Run(ctx context.Context, opts Options) error {
 	}
 
 	// 4. Decrypt the bootstrap tree with the master identity.
-	tree := filepath.Join(flakeDir, BootstrapDir, opts.Host)
-	if _, err := os.Stat(tree); err != nil {
-		return fmt.Errorf("no bootstrap tree for %s at %s", opts.Host, tree)
-	}
 	tmp, err := os.MkdirTemp("", "neusis-cloud-"+opts.Host+"-")
 	if err != nil {
 		return err
@@ -165,7 +166,7 @@ func Run(ctx context.Context, opts Options) error {
 		return err
 	}
 	sshOpts := "-o UserKnownHostsFile=" + knownHosts + " -o StrictHostKeyChecking=yes"
-	fmt.Fprintf(out, "Verifying the host key matches the registry…\n")
+	fmt.Fprintf(out, "Verifying the host key is the one in the fleet…\n")
 	if err := sshRun(ctx, target, strings.Fields(sshOpts), "true", errOut); err != nil {
 		return fmt.Errorf("host key verification failed after push (%w): the instance does not present %s", err, KeyFields(hostPubkey))
 	}
@@ -211,7 +212,7 @@ func nixosRebuild(ctx context.Context, dir string, args []string, extraEnv ...st
 }
 
 func tofuOutput(ctx context.Context, flakeDir, stack string, errOut io.Writer) ([]byte, error) {
-	// The stack wrapper (features/flake/_terranix-defaults.nix) must run
+	// The stack wrapper (modules/cloud/_terranix.nix) must run
 	// from the repo root and sources the operator's env file itself.
 	cmd := exec.CommandContext(ctx, "nix", "run", flakeDir+"#"+stack+".terraform", "--", "output", "-json")
 	cmd.Dir = flakeDir

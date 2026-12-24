@@ -33,12 +33,16 @@ let
     )
   );
 
+  # Nothing is built from data that contradicts itself (_doctor.nix).
   checked =
+    let
+      errors = lib.filter (i: i.severity == "error") cfg.doctor;
+    in
     value:
-    if self.neusis.lib.labs.problems == [ ] then
+    if errors == [ ] then
       value
     else
-      throw "neusis:\n${lib.concatMapStringsSep "\n" (p: "- ${p}") self.neusis.lib.labs.problems}";
+      throw "neusis:\n${lib.concatMapStringsSep "\n" (i: "- ${i.where}: ${i.message}") errors}";
 in
 {
   # declares `flake.homeConfigurations` and, where there is one, `flake.darwinConfigurations`

@@ -69,7 +69,7 @@ in
 
     # M6: no lab, host, person or repository of a fleet's. The names are those of the fleet this
     # library grew in. An input's own URL (`url = "github:leoank/…"`) is where its code is, and
-    # core/cli.nix has the CLI's Go module path.
+    # cli/cli.nix how to run the CLI from it.
     test-the-library-names-no-fleet =
       let
         names = [
@@ -98,18 +98,9 @@ in
           [
             "url = \"github:leoank/"
           ]
-          ++ lib.optionals (f == "core/cli.nix") [
+          ++ lib.optionals (f == "cli/cli.nix") [
             "`nix run github:leoank/neusis#neusis`"
-            "github.com/leoank/neusis/cli/cmd.version"
           ];
-        # Files installed as they are, whose text is part of the machines: phase 6 of the cleanup,
-        # which changes the programs, empties this list.
-        later = [
-          "auto-update/promote/neusis-promote.sh"
-          "hammerspoon/hammerspoon.nix"
-          "kanata/custom.kbd"
-          "proot-home/_files/launcher.sh"
-        ];
         isText =
           f:
           lib.any (e: lib.hasSuffix e f) [
@@ -122,7 +113,7 @@ in
             ".json"
           ];
         root = "${self}/modules/";
-        files = lib.filter (f: isText f && f != "core/rules.test.nix" && !(lib.elem f later)) (
+        files = lib.filter (f: isText f && f != "core/rules.test.nix") (
           map (f: lib.removePrefix root (toString f)) (lib.filesystem.listFilesRecursive "${self}/modules")
         );
         # replaceStrings, not a regex: some of the files are too long for one

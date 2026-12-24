@@ -42,7 +42,7 @@ items with the rest.
 - [x] [[PHS-20261223-0gtzw8]] Cleanup 3: labs, and the lib in layers
 - [x] [[PHS-20261223-0gtzy8]] Cleanup 4: access
 - [x] [[PHS-20261223-0gv02x]] Cleanup 5: layout, and the fleet staged apart
-- [ ] [[PHS-20261223-0gv01t]] Cleanup 6: the CLI
+- [x] [[PHS-20261223-0gv01t]] Cleanup 6: the CLI
 - [ ] [[PHS-20261223-0gv1ka]] Cleanup 7: server capabilities, then old_modules goes
 - [ ] [[PHS-20261223-0gv1br]] Cleanup 8: rebelfleet is built
 - [ ] [[PHS-20261223-0gv2y7]] Cleanup 9: cutover

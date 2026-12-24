@@ -13,6 +13,7 @@
       ../auto-update/lib.nix
       (import ./_labs.nix { neusis = self; })
       (import ./_access.nix { neusis = self; })
+      (import ./_doctor.nix { neusis = self; })
       (import ./_modules.nix { neusis = self; })
       (import ./_build.nix { neusis = self; })
     ];

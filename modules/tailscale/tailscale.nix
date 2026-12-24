@@ -152,7 +152,7 @@ let
       };
     };
 
-  # `neusis-ts-<name>`: make `<name>` the active system profile — creating it
+  # `neusis ts switch <name>`: make `<name>` the active system profile — creating it
   # from its auth key on first use — then apply its preferences and any OAuth
   # post-connect steps. Reused verbatim as the boot autoconnect for the
   # default profile.
@@ -272,7 +272,10 @@ in
           cfg.profiles.${cfg.defaultProfile};
     in
     {
-      imports = [ self.systemModules.context ];
+      imports = [
+        self.systemModules.context
+        self.systemModules.cli
+      ];
 
       options.neusis.tailscale = {
         enable = lib.mkEnableOption "neusis-managed system tailscale (single active tailnet, switchable profiles)";
@@ -289,8 +292,8 @@ in
           default = { };
           description = ''
             Named tailnet profiles. Each is a distinct login (its own
-            account/tailnet); only one is active system-wide at a time. Each
-            profile gets a `neusis-ts-<name>` command on PATH to switch to it.
+            account/tailnet); only one is active system-wide at a time, and each
+            is switched to with `neusis ts switch <name>`.
           '';
         };
 
@@ -298,7 +301,7 @@ in
           type = lib.types.str;
           description = ''
             Name of the profile brought up automatically at boot (must be a key
-            of `profiles`). Switch away at runtime with `neusis-ts-<other>` /
+            of `profiles`). Switch away at runtime with `neusis ts switch <other>` /
             `tailscale switch <other>`.
           '';
         };
@@ -388,7 +391,15 @@ in
                 message = "neusis.tailscale.defaultProfile '${cfg.defaultProfile}' is not defined in profiles.";
               }
             ];
-          environment.systemPackages = [ cfg.package ] ++ lib.mapAttrsToList scriptFor cfg.profiles;
+          neusis.cli.enable = true;
+          environment.systemPackages = [
+            cfg.package
+            self.packages.${pkgs.stdenv.hostPlatform.system}.neusis-ts
+          ];
+          # where neusis-ts finds them (cli.nix)
+          environment.etc = lib.mapAttrs' (
+            name: profile: lib.nameValuePair "neusis/ts/${name}" { source = scriptFor name profile; }
+          ) cfg.profiles;
 
           services.tailscale = {
             enable = true;

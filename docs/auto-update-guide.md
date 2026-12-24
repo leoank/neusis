@@ -105,7 +105,7 @@ darwin-rebuild switch --flake github:leoank/neusis/deploy/canary#rogue
 | Scope | How | Undo |
 |---|---|---|
 | one machine, for now | `sudo comin suspend` | `sudo comin resume` |
-| a whole group | add its name to the repo variable `DEPLOY_HOLD` (space or comma separated) | remove it; the next run promotes |
+| a whole group | add `<lab>/<group>` to the repo variable `DEPLOY_HOLD` (space or comma separated) | remove it; the next run promotes |
 | the daily bump | repo variable `UPDATE_INPUTS_PAUSED=true` | unset it |
 | only some inputs | repo variable `UPDATE_INPUTS="nixpkgs home-manager"` | unset it (all inputs) |
 | moves to a new release or tag | repo variable `MOVE_PINS_PAUSED=true` | unset it |

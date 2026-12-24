@@ -1,33 +1,26 @@
-# Extracts option descriptions from neusis-options.nix into a flat
-# { machine = {...}; user = {...}; } map, for the CLI wizard's help text.
+# The descriptions of a machine's and a user's options, as { machine = { <option> = <text>; };
+# user = …; }: what the wizard shows. v2/schema.json is this, and a test of modules/cli holds the
+# two together. After changing modules/core/schema.nix:
 #
-# Regenerate the embedded snapshot with:
-#   NEUSIS_ROOT=<path-to-neusis-repo> \
-#     nix eval --impure --json -f extract.nix > files/schema.json
+#   nix eval --json .#neusis.lib.cli.schema > cli/internal/schema/v2/schema.json
+{ lib, flake-parts-lib }:
 let
-  root = builtins.getEnv "NEUSIS_ROOT";
-  flake = builtins.getFlake ("path:" + root);
-  lib = flake.inputs.nixpkgs.lib;
-  fpLib = flake.inputs.flake-parts.lib;
+  options =
+    (lib.evalModules {
+      modules = [ (import ../../../modules/core/schema.nix { inherit lib flake-parts-lib; }) ];
+    }).options;
+  under = o: o.type.nestedTypes.elemType.getSubOptions [ ];
+  neusis = (options.flake.type.getSubOptions [ ]).neusis.type.getSubOptions [ ];
 
-  optMod = import (root + "/modules/lib/neusis-options.nix") {
-    inherit lib;
-    flake-parts-lib = fpLib;
-  };
-  evaluated = lib.evalModules { modules = [ optMod ]; };
-
-  flakeOpts = evaluated.options.flake.type.getSubOptions [ ];
-  neusisOpts = flakeOpts.neusis.type.getSubOptions [ ];
-  machineOpts = neusisOpts.machines.type.nestedTypes.elemType.getSubOptions [ ];
-  userOpts =
-    (neusisOpts.users.type.nestedTypes.elemType.getSubOptions [ ]).neusisOS.type.getSubOptions [ ];
-
-  # Collapse the multi-line option description into a single line.
+  # one line
   clean = s: lib.concatStringsSep " " (lib.filter (x: x != "") (lib.splitString "\n" s));
-  fields =
-    opts: lib.mapAttrs (_: o: clean (o.description or "")) (lib.filterAttrs (n: _: n != "_module") opts);
+  texts =
+    opts:
+    lib.mapAttrs (_: o: clean (o.description or "")) (
+      lib.filterAttrs (n: o: n != "_module" && lib.isOption o) opts
+    );
 in
 {
-  machine = fields machineOpts;
-  user = fields userOpts;
+  machine = texts (under (under neusis.labs).machines);
+  user = texts (under neusis.users);
 }

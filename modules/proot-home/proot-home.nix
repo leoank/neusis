@@ -101,7 +101,12 @@
             cfg.autoUpdate.url
             (if update && cfg.autoUpdate.testingBranch != null then cfg.autoUpdate.testingBranch else "")
             (if update then "${allowedSigners}" else "")
-            (if update then lib.getExe (pkgs.callPackage ../auto-update/_follow { }) else "")
+            (
+              if update then
+                lib.getExe self.packages.${pkgs.stdenv.hostPlatform.system}.neusis-update.follow
+              else
+                ""
+            )
           ]
           text;
       dir = "${cfg.root}/hosts/${cfg.host}";
@@ -330,7 +335,7 @@
             # neusis-cache-push <store path | ./result link | flake installable>…: push each one's
             # whole closure to ${cfg.cache.url}, signed, and mark the given paths as just
             # pushed; the cache's prune keeps everything a recent path depends on
-            # (homeModules/proot-home.nix, EXP-20261209-ep4v62). The first push from a machine
+            # (neusis, modules/proot-home, EXP-20261209-ep4v62). The first push from a machine
             # takes minutes: nix asks the cache about every path once, then remembers.
             set -euo pipefail
             if [ $# -eq 0 ] || [ "$1" = -h ] || [ "$1" = --help ]; then
@@ -359,7 +364,7 @@
         )
         ++ lib.optional hasServices (
           pkgs.writeShellScriptBin "neusis-services" ''
-            # this home's services under dinit (homeModules/proot-home.nix), e.g. `neusis-services list`
+            # this home's services under dinit (neusis, modules/proot-home), e.g. `neusis-services list`
             exec ${pkgs.dinit}/bin/dinitctl -u -p ${q "${cfg.stateDir}/dinit.sock"} "$@"
           ''
         );
@@ -410,7 +415,7 @@
           + lib.optionalString cfg.buildServer.enable ''
             run install -D -m 0755 ${pkgs.writeText "nix-daemon-build" ''
               #!/bin/sh
-              # neusis: the fleet build key's forced command on ${cfg.host} (homeModules/proot-home.nix)
+              # neusis: the fleet build key's forced command on ${cfg.host} (neusis, modules/proot-home)
               exec ${q "${dir}/bin/launcher"} daemon
             ''} ${q "${cfg.stateDir}/bin/nix-daemon-build"}
           ''

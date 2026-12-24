@@ -1,4 +1,4 @@
-# neusis's own tools in ank's homes: kalam (the editor), the CLI and comin-watch.
+# neusis's own tools in ank's homes: kalam (the editor), and the CLI.
 { self, ... }:
 {
   # Creating home manager feature bundles
@@ -10,14 +10,7 @@
         self.packages.${pkgs.stdenv.hostPlatform.system}.kalam
       ];
     };
-  # neusis CLI — this flake's own package; added here (not in
-  # _packages.nix) because `self` is only in scope at the flake-parts level.
-  flake.neusis.users.ank.bundles.neusis-cli =
-    { pkgs, ... }:
-    {
-      neusis.auto-update.watch.enable = true;
-      home.packages = [
-        self.packages.${pkgs.stdenv.hostPlatform.system}.neusis
-      ];
-    };
+  flake.neusis.users.ank.bundles.neusis-cli = {
+    neusis.cli.enable = true;
+  };
 }

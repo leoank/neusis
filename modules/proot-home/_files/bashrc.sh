@@ -1,5 +1,5 @@
 # neusis: the ~/.bashrc stub for machines with a proot home (ADR-0028), written by
-# home-manager's activation (homeModules/proot-home.nix); edit it there. ~/.bashrc sources it:
+# home-manager's activation (neusis, modules/proot-home); edit it there. ~/.bashrc sources it:
 #   [ -r @root@/bashrc ] && . @root@/bashrc
 # On a machine with a launcher (@root@/hosts/<host>/bin/launcher), an interactive bash becomes
 # that machine's home-manager zsh inside proot. Everywhere else, in non-interactive shells,

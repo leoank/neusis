@@ -32,29 +32,40 @@
           }
         ];
       };
-      program = name: lib.findFirst (p: lib.getName p == name) null home.home.packages;
+      program = name: home.xdg.configFile."neusis/ts/${name}".source;
       has = name: s: lib.hasInfix s (builtins.unsafeDiscardStringContext (program name).text);
     in
     {
       test-the-programs-know-the-profiles-and-the-files = {
         expr = {
-          usage = lib.genAttrs [ "neusis-ts-authkey" "neusis-ts-routes" "neusis-ts-devices" ] (
-            name: has name "usage: ${name} <work|home>"
+          usage = lib.genAttrs [ "authkey" "routes" "devices" ] (
+            name: has name "usage: neusis ts ${name} <work|home>"
           );
-          clients = has "neusis-ts-devices" "/.config/tailscale-admin/\${profile}TsClientId";
-          key = has "neusis-ts-authkey" "$root/secrets/lab/\${profile}TsAuthKey.age";
-          encryptedTo = has "neusis-ts-authkey" t.fixtures.hostPubkey;
+          clients = has "devices" "/.config/tailscale-admin/\${profile}TsClientId";
+          key = has "authkey" "$root/secrets/lab/\${profile}TsAuthKey.age";
+          encryptedTo = has "authkey" t.fixtures.hostPubkey;
+          # the block the live policies have, whatever the command is called
+          marker = has "routes" "// neusis-ts-routes $router begin";
+          onPath = map (n: t.hasPkg n home.home.packages) [
+            "neusis"
+            "neusis-ts"
+          ];
           failed = t.failedAssertions home;
         };
         expected = {
           usage = {
-            neusis-ts-authkey = true;
-            neusis-ts-routes = true;
-            neusis-ts-devices = true;
+            authkey = true;
+            routes = true;
+            devices = true;
           };
           clients = true;
           key = true;
           encryptedTo = true;
+          marker = true;
+          onPath = [
+            true
+            true
+          ];
           failed = [ ];
         };
       };

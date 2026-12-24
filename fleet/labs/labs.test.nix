@@ -14,7 +14,7 @@
           homesOnly = lib.attrNames (lib.filterAttrs (_: m: m.manage == "homes") self.neusis.machines);
           darwin = builtins.attrNames self.darwinConfigurations;
           nixos = builtins.attrNames self.nixosConfigurations;
-          problems = self.neusis.lib.labs.problems;
+          problems = self.neusis.doctor;
         };
         expected = {
           labs = {

@@ -1,0 +1,47 @@
+{
+  description = {{ .Name | nixStr }};
+
+  # The pins this fleet owns. Everything else neusis's modules need, it brings with it.
+  inputs = {
+{{- if .IncludeDarwin }}
+    darwin = {
+      url = {{ .DarwinRef | nixStr }};
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+{{- end }}
+    flake-parts = {
+      url = "github:hercules-ci/flake-parts";
+      inputs.nixpkgs-lib.follows = "nixpkgs";
+    };
+    home-manager = {
+      url = {{ .HMRef | nixStr }};
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    import-tree.url = "github:vic/import-tree";
+    # neusis on this fleet's pins, so that what is tested there runs on the same packages here
+    neusis = {
+      url = {{ .NeusisRef | nixStr }};
+      inputs = {
+{{- if .IncludeDarwin }}
+        darwin.follows = "darwin";
+{{- end }}
+        home-manager.follows = "home-manager";
+        nixpkgs.follows = "nixpkgs";
+      };
+    };
+    nixpkgs.url = {{ .NixpkgsRef | nixStr }};
+  };
+
+  outputs =
+    inputs:
+    inputs.flake-parts.lib.mkFlake { inherit inputs; } {
+      imports = [
+        # `flake.neusis.{users,labs,modules}`, and the configurations and checks built from them
+        inputs.neusis.flakeModules.default
+        # the tests beside the modules, run by `neusis test`
+        inputs.neusis.flakeModules.testing
+        # every .nix file under modules/, but for names that start with _
+        (inputs.import-tree ./modules)
+      ];
+    };
+}

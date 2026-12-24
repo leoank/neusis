@@ -22,8 +22,8 @@
 ;;   (gaming, or an app that fights the mod-taps). Space still opens nav.
 ;; - Caps Lock is Esc in every layer (on macOS nix-darwin's hidutil remap does
 ;;   the same, for when kanata is not running).
-;; - The F row is the media row on macOS (rogue's Apple keyboard sends F1-F12)
-;;   and left alone elsewhere: curiosity's MSI board does media, Fn and its Fn
+;; - The F row is the media row on macOS (an Apple keyboard sends F1-F12)
+;;   and left alone elsewhere: a PC board may do media, Fn and its Fn
 ;;   lock (Fn+Esc) in firmware (neusis EXP-20261203-hsfh03).
 
 (defcfg

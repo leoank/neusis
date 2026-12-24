@@ -14,7 +14,7 @@ here was run for real against `ghost001` (2026-10-24).
 | reusable terranix modules | `modules/cloud/terranix/` (`state-encryption`, `oci-provider`, `oci-network`, `oci-image`, `oci-instance`) | the OCI resources, typed by `neusis.oci.*` options |
 | base image | `packages.<linux>.oci-base-image` (`modules/cloud/oci-base-image.nix`, `lib.cloud.mkOciBaseImage`) | one qcow2 per architecture, no host-specific content |
 | guest profile | `nixosModules.oci-guest` | imported by the image *and* every host, so a switch keeps disk layout + bootloader |
-| CLI | `neusis cloud bootstrap <host>`, `neusis cloud deploy <host>` | first switch (pushes the pre-generated host key) and day-2 switches |
+| CLI | `neusis machine bootstrap <host>`, `neusis machine deploy <host>` | first switch (pushes the pre-generated host key) and day-2 switches |
 | state | `infra/<stack>/terraform.tfstate`, encrypted client-side, committed | the only copy; the passphrase is a secret |
 | operator secrets | `~/.oci/config`, `~/.oci/neusis_api_key.pem`, `~/.config/neusis/tf.env` (ank's `secrets` home bundle) | OCI API key + `TF_VAR_region`, `TF_VAR_compartment_ocid`, `TF_VAR_state_passphrase` |
 
@@ -144,7 +144,8 @@ M3 Max; the result is a 2.6 GB qcow2 with an 8 GiB virtual disk.
 ## 5. Bootstrap (first switch)
 
 ```bash
-nix develop -c neusis cloud bootstrap <host>          # from the repo root
+nix develop -c neusis machine bootstrap <host> \
+  --stack oci-anklab --host-keys fleet/secrets/bootstrap   # from the repo root
 ```
 
 Reads the IP from the stack output, waits for SSH, pushes the host key
@@ -162,7 +163,7 @@ name, `/run/agenix/` holds its secrets, `systemctl --failed` is empty,
 ## 6. Day 2
 
 - **OS change** (the common case): edit, then
-  `nix develop -c neusis cloud deploy <host>` (over the tailnet; `--target
+  `nix develop -c neusis machine deploy <host>` (over the tailnet; `--target
   root@<public-ip>` works too). No terranix involved.
 - **Infra change** (rules, volumes, shape): `plan` → review → `apply`,
   commit the state.
@@ -259,7 +260,7 @@ hostname outside every zone fails an assertion at eval).
    nix run .#cloudflare-leoank.terraform -- output -raw tunnel_token_ghost001 > /tmp/t \
      && agenix edit -i /tmp/t fleet/secrets/ank/cfTunnelGhost001.age && rm -f /tmp/t
    agenix rekey && git add fleet/secrets/rekeyed
-   nix develop -c neusis cloud deploy ghost001
+   nix develop -c neusis machine deploy ghost001
    ```
    (`cfTunnelGhost001.age` holds a placeholder until then, so the config
    evaluates; the `cloudflared-tunnel` unit just restarts until the real

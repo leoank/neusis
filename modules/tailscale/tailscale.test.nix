@@ -81,9 +81,14 @@
         ];
       };
 
-      # Per-profile switch scripts land on PATH as `neusis-ts-<name>`.
+      # What `neusis ts switch` finds, once `neusis ts` is there: none of it on PATH itself.
       scriptNames =
-        cfg: lib.filter (lib.hasPrefix "neusis-ts-") (t.pkgNames cfg.environment.systemPackages);
+        cfg:
+        assert t.hasPkg "neusis-ts" cfg.environment.systemPackages;
+        assert !(lib.any (lib.hasPrefix "neusis-ts-") (t.pkgNames cfg.environment.systemPackages));
+        map (n: cfg.environment.etc.${n}.source.name) (
+          lib.filter (lib.hasPrefix "neusis/ts/") (lib.attrNames cfg.environment.etc)
+        );
     in
     {
       test-darwin-enables-daemon-and-launchd-autoconnect = {
@@ -225,9 +230,7 @@
                     }
                   ];
                 };
-                script = builtins.head (
-                  builtins.filter (p: (p.name or "") == "neusis-ts-work") cfg.environment.systemPackages
-                );
+                script = cfg.environment.etc."neusis/ts/work".source;
               in
               builtins.unsafeDiscardStringContext script.text;
           in
@@ -266,9 +269,7 @@
                     { neusis.tailscale.profiles.work = extra; }
                   ];
                 };
-                script = builtins.head (
-                  builtins.filter (p: (p.name or "") == "neusis-ts-work") cfg.environment.systemPackages
-                );
+                script = cfg.environment.etc."neusis/ts/work".source;
               in
               lib.findFirst (lib.hasPrefix "tailscale up ") null (
                 lib.splitString "\n" (builtins.unsafeDiscardStringContext script.text)

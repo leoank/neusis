@@ -154,5 +154,5 @@ func writeAtomic(dst string, data []byte) error {
 }
 
 // Location reports the effective repo and ref used for refresh, for
-// display in `neusis update`.
+// display in `neusis repo update`.
 func Location() (repoName, refName string) { return repo(), ref() }

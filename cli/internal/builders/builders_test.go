@@ -6,33 +6,33 @@ import (
 	"testing"
 )
 
-const spiritKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJUYYQCN1rhnyZ8HIIy4SgF3wvoapeqiCJRhfusTDFiK"
+const bigKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJUYYQCN1rhnyZ8HIIy4SgF3wvoapeqiCJRhfusTDFiK"
 
 // What build-client seeds: no host key column (the keys are in known_hosts).
-const seeded = `ssh-ng://ank@spirit x86_64-linux /etc/nix/remote-build-key 12 10 big-parallel,benchmark,kvm,nixos-test - -
-ssh-ng://nixremote@ghost001 aarch64-linux /etc/nix/remote-build-key 2 1 benchmark - -
+const seeded = `ssh-ng://al@big1 x86_64-linux /etc/nix/remote-build-key 12 10 big-parallel,benchmark,kvm,nixos-test - -
+ssh-ng://nixremote@cloud1 aarch64-linux /etc/nix/remote-build-key 2 1 benchmark - -
 `
 
 func TestParseLine(t *testing.T) {
-	m, err := ParseLine("ssh-ng://ank@spirit x86_64-linux,i686-linux /k 12 10 kvm,nixos-test big-parallel " +
-		base64.StdEncoding.EncodeToString([]byte(spiritKey)))
+	m, err := ParseLine("ssh-ng://al@big1 x86_64-linux,i686-linux /k 12 10 kvm,nixos-test big-parallel " +
+		base64.StdEncoding.EncodeToString([]byte(bigKey)))
 	if err != nil {
 		t.Fatal(err)
 	}
 	want := Machine{
-		URI:               "ssh-ng://ank@spirit",
+		URI:               "ssh-ng://al@big1",
 		Systems:           []string{"x86_64-linux", "i686-linux"},
 		SSHKey:            "/k",
 		MaxJobs:           12,
 		SpeedFactor:       10,
 		SupportedFeatures: []string{"kvm", "nixos-test"},
 		MandatoryFeatures: []string{"big-parallel"},
-		HostKey:           spiritKey,
+		HostKey:           bigKey,
 	}
 	if !reflect.DeepEqual(m, want) {
 		t.Fatalf("got %+v\nwant %+v", m, want)
 	}
-	if m.Host() != "spirit" || m.User() != "ank" {
+	if m.Host() != "big1" || m.User() != "al" {
 		t.Errorf("host %q user %q", m.Host(), m.User())
 	}
 }
@@ -93,32 +93,32 @@ func TestParseEmpty(t *testing.T) {
 
 func TestUpsertReplacesInPlaceOrAppends(t *testing.T) {
 	f, _ := Parse("# top\n" + seeded)
-	oppy := Machine{URI: "ssh-ng://ank@oppy", Systems: []string{"x86_64-linux"}, SSHKey: "/k", MaxJobs: 4, SpeedFactor: 2, HostKey: spiritKey}
-	if f.Upsert(oppy) {
-		t.Error("oppy reported as replaced")
+	box1 := Machine{URI: "ssh-ng://al@box1", Systems: []string{"x86_64-linux"}, SSHKey: "/k", MaxJobs: 4, SpeedFactor: 2, HostKey: bigKey}
+	if f.Upsert(box1) {
+		t.Error("box1 reported as replaced")
 	}
-	spirit := Machine{URI: "ssh-ng://nixremote@spirit", Systems: []string{"x86_64-linux"}, SSHKey: "/k", MaxJobs: 2, SpeedFactor: 1}
-	if !f.Upsert(spirit) {
-		t.Error("spirit not reported as replaced")
+	big1 := Machine{URI: "ssh-ng://nixremote@big1", Systems: []string{"x86_64-linux"}, SSHKey: "/k", MaxJobs: 2, SpeedFactor: 1}
+	if !f.Upsert(big1) {
+		t.Error("big1 not reported as replaced")
 	}
 	want := "# top\n" +
-		"ssh-ng://nixremote@spirit x86_64-linux /k 2 1 - - -\n" +
-		"ssh-ng://nixremote@ghost001 aarch64-linux /etc/nix/remote-build-key 2 1 benchmark - -\n" +
-		"ssh-ng://ank@oppy x86_64-linux /k 4 2 - - " + base64.StdEncoding.EncodeToString([]byte(spiritKey)) + "\n"
+		"ssh-ng://nixremote@big1 x86_64-linux /k 2 1 - - -\n" +
+		"ssh-ng://nixremote@cloud1 aarch64-linux /etc/nix/remote-build-key 2 1 benchmark - -\n" +
+		"ssh-ng://al@box1 x86_64-linux /k 4 2 - - " + base64.StdEncoding.EncodeToString([]byte(bigKey)) + "\n"
 	if got := f.String(); got != want {
 		t.Fatalf("got\n%s\nwant\n%s", got, want)
 	}
 }
 
 func TestRemove(t *testing.T) {
-	f, _ := Parse(seeded + "ssh://root@spirit x86_64-linux\n")
-	if n := f.Remove("spirit"); n != 2 {
+	f, _ := Parse(seeded + "ssh://root@big1 x86_64-linux\n")
+	if n := f.Remove("big1"); n != 2 {
 		t.Errorf("removed %d", n)
 	}
 	if n := f.Remove("nowhere"); n != 0 {
 		t.Errorf("removed %d", n)
 	}
-	if got := f.String(); got != "ssh-ng://nixremote@ghost001 aarch64-linux /etc/nix/remote-build-key 2 1 benchmark - -\n" {
+	if got := f.String(); got != "ssh-ng://nixremote@cloud1 aarch64-linux /etc/nix/remote-build-key 2 1 benchmark - -\n" {
 		t.Errorf("left %q", got)
 	}
 }

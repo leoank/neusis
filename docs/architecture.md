@@ -62,6 +62,8 @@ flowchart LR
 - `modules/core/`: the lib in three layers (ADR-0043). `_labs.nix` and `_access.nix` answer
   questions about the declared data, `_modules.nix` gives the module list of a machine or a
   home, `_build.nix` evaluates them and makes the flake's configurations and checks.
+  `_doctor.nix` is what is wrong with the data, `flake.neusis.doctor`: its errors stop the
+  configurations from being built, and `neusis repo doctor` shows the warnings too.
 - `modules/testing/`: the test harness (ADR-0051) and `fleet-diff`, which proves by
   derivation that a refactor changed nothing (ADR-0046). Tests sit beside what they test.
 - `flakeModules.{default,testing,agenix,terranix}`: what a consumer imports. Each takes the
@@ -76,9 +78,10 @@ flowchart LR
   `kalam-zero` release after its headless test passes (ADR-0016).
 - `fleet/infra/` + `modules/cloud/terranix/`: OpenTofu stacks for the OCI base image,
   the hosts, and Cloudflare tunnels (`cloud/tutorial.md`).
-- `cli/`: the Go `neusis` CLI (scaffolding, `cloud bootstrap`, `cloud deploy`).
+- `cli/`: the Go `neusis` CLI (ADR-0049): the core (`core/`: the repo group, and `neusis <name>` as the
+  executable `neusis-<name>` on PATH) and the extensions `machine/` and `builders/`.
 - Packages live with their capability: kalam (nixvim flavours, including kalam-zero for
-  machines without Nix), gclb, `neusis-notify`, `neusis-promote`; the CLI's is in `core/`.
+  machines without Nix), gclb, `neusis-notify`, `neusis-update`; the CLI's core and `neusis-machine` are in `cli/`.
 
 ## Stack
 - Nix flakes with flake-parts, the dendritic pattern via import-tree, and flake-file for
@@ -97,7 +100,7 @@ flowchart LR
   ADR-0036; all of it in [cache.md](cache.md)). The spark homes, which have no root
   for comin, follow `deploy/canary` the same way from a cron tick (ADR-0030); the lab
   servers' homes from a systemd user timer, also their `testing-<host>` branch, through the
-  same step, `neusis-follow` (ADR-0031).
+  same step, `neusis update follow` (ADR-0031).
 - darwin programs that hold a privacy grant run from copies signed with self-signed keys
   kept in agenix (ADR-0022), registered in `neusis.signing.programs` and signed by one
   launchd job per scope, the system's and a home's (ADR-0033).

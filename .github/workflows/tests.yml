@@ -53,9 +53,7 @@ jobs:
           extra-conf: |
             access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
       - name: nix-unit
-        env:
-          NEUSIS_TEST_SYSTEM: ${{ matrix.tests }}
-        run: nix run .#neusis-test
+        run: nix run .#neusis-test -- --system ${{ matrix.tests }}
 
   flake-check:
     name: T1 eval Linux checks
@@ -85,7 +83,7 @@ jobs:
           done
 
   # The library is a repository of its own without this fleet (docs/cleanup-plan.md, 4.11): T0
-  # and T1 on the tree less fleet/ and the links into it. When the fleet has left, the jobs
+  # and T1 on the tree less fleet/. When the fleet has left, the jobs
   # above are this one.
   library-alone:
     name: T0, T1 the library alone
@@ -101,7 +99,7 @@ jobs:
           extra-conf: |
             access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
       - name: remove the fleet
-        run: git rm -rq fleet modules/secrets/anklab modules/secrets/bootstrap
+        run: git rm -rq fleet
       - name: T0 nix-unit
         run: nix run .#neusis-test
       - name: T1 instantiate checks for the Linux systems
@@ -128,6 +126,26 @@ jobs:
       - name: evaluate it on this commit's library and run its tests
         run: .github/scripts/example.sh minimal
 
+  scaffold:
+    name: What neusis repo writes (${{ matrix.style }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        style: [dendritic, plain]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: DeterminateSystems/nix-installer-action@v23
+        with:
+          determinate: false
+          diagnostic-endpoint: ""
+          extra-conf: |
+            access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
+      - name: scaffold a fleet with every add, evaluate it and run its tests
+        run: .github/scripts/scaffold.sh ${{ matrix.style }}
+
   darwin:
     name: Darwin runner — T0, T1, T2 packages
     runs-on: macos-latest
@@ -153,7 +171,7 @@ jobs:
           nix eval --raw .#checks.aarch64-darwin --apply \
             'cs: builtins.concatStringsSep "\n" (map (n: "${n}  ${cs.${n}.drvPath}") (builtins.attrNames cs)) + "\n"'
       - name: T2 package checks
-        run: nix build --no-link .#checks.aarch64-darwin.pkg-neusis .#checks.aarch64-darwin.pkg-gclb
+        run: nix build --no-link .#checks.aarch64-darwin.pkg-neusis .#checks.aarch64-darwin.pkg-neusis-builders .#checks.aarch64-darwin.pkg-neusis-machine .#checks.aarch64-darwin.pkg-gclb
 
   build-packages:
     name: T2 package checks
@@ -168,7 +186,7 @@ jobs:
           diagnostic-endpoint: ""
           extra-conf: |
             access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
-      - run: nix build --no-link .#checks.x86_64-linux.pkg-neusis .#checks.x86_64-linux.pkg-gclb .#checks.x86_64-linux.run-access-cedar .#checks.x86_64-linux.run-fleet-diff .#checks.x86_64-linux.run-neusis-promote .#checks.x86_64-linux.run-neusis-switch-check
+      - run: nix build --no-link .#checks.x86_64-linux.pkg-neusis .#checks.x86_64-linux.pkg-neusis-builders .#checks.x86_64-linux.pkg-neusis-machine .#checks.x86_64-linux.pkg-gclb .#checks.x86_64-linux.run-access-cedar .#checks.x86_64-linux.run-neusis-access .#checks.x86_64-linux.run-neusis-test-select .#checks.x86_64-linux.run-fleet-diff .#checks.x86_64-linux.run-neusis-extensions .#checks.x86_64-linux.run-neusis-ts .#checks.x86_64-linux.run-neusis-update-promote .#checks.x86_64-linux.run-neusis-update-check .#checks.x86_64-linux.run-neusis-update-follow
       - name: kalam-zero on Neovim 0.8, 0.9, 0.10, 0.11 and 0.12
         run: >-
           nix build --no-link -L

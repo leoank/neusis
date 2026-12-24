@@ -212,7 +212,7 @@ sets (EXP-20261209-jygrnc).
   spark's crontab, marked `# neusis-tick`, at the next login, switch or `launcher services`,
   and leaves the rest of the crontab alone. Null removes it.
 - **`launcher tick`** (under `flock`, so ticks never overlap):
-  1. with `autoUpdate.branch` (`deploy/canary` on the sparks, rogue's group): `neusis-follow`
+  1. with `autoUpdate.branch` (`deploy/canary` on the sparks, rogue's group): `neusis update follow`
      (ADR-0031), run inside the swap, `git ls-remote`s for the head (and `autoUpdate.testingBranch`'s,
      null on the sparks). A new head's commits are fetched into `/ssd/kumar/.neusis/follow.git`
      and checked with `git verify-commit` against the anklab signers

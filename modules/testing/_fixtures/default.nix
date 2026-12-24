@@ -156,7 +156,8 @@ rec {
   # Two labs whose access uses everything the model has: a union of two bindings, a user on one
   # machine and not another, a forbid on a lab and one that takes all a user had.
   accessFleet = evalFleet {
-    inherit users;
+    # their homes are on the other fleet's machines
+    users = lib.mapAttrs (_: u: removeAttrs u [ "homes" ]) users;
     labs =
       let
         machine = module: {

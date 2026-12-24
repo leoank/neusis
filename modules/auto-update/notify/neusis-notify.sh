@@ -1,6 +1,6 @@
-# neusis-notify — send one alert to ntfy and by email (Postmark).
+# neusis-notify, `neusis notify` — send one alert to ntfy and by email (Postmark).
 #
-#   neusis-notify [--env-file FILE] [--title T] [--priority P] [--tags a,b]
+#   neusis notify [--env-file FILE] [--title T] [--priority P] [--tags a,b]
 #                 [--no-email] MESSAGE
 #
 # Channels are configured from the environment (or a dotenv FILE):
@@ -12,11 +12,16 @@
 # A channel whose settings are missing is skipped. Exits non-zero when
 # no channel is configured or every configured channel failed.
 
-usage() {
-  cat >&2 <<'EOF'
-usage: neusis-notify [--env-file FILE] [--title T] [--priority P] [--tags a,b]
+help() {
+  cat <<'EOF'
+Send one alert to ntfy and by email.
+
+usage: neusis notify [--env-file FILE] [--title T] [--priority P] [--tags a,b]
                      [--no-email] MESSAGE
 EOF
+}
+usage() {
+  help >&2
   exit 2
 }
 
@@ -37,9 +42,9 @@ while [ $# -gt 0 ]; do
     --priority) priority="$2"; shift 2 ;;
     --tags) tags="$2"; shift 2 ;;
     --no-email) email=0; shift ;;
-    -h | --help) usage ;;
+    -h | --help) help; exit 0 ;;
     --) shift; break ;;
-    -*) echo "neusis-notify: unknown option $1" >&2; usage ;;
+    -*) echo "neusis notify: unknown option $1" >&2; usage ;;
     *) break ;;
   esac
 done
@@ -48,7 +53,7 @@ message="$1"
 
 case "$priority" in
   min | low | default | high | urgent) ;;
-  *) echo "neusis-notify: --priority must be min, low, default, high or urgent" >&2; exit 2 ;;
+  *) echo "neusis notify: --priority must be min, low, default, high or urgent" >&2; exit 2 ;;
 esac
 
 tried=0
@@ -66,7 +71,7 @@ if [ -n "${NTFY_TOPIC:-}" ]; then
     "${NTFY_URL:-https://ntfy.sh}/$NTFY_TOPIC"; then
     sent=$((sent + 1))
   else
-    echo "neusis-notify: ntfy failed" >&2
+    echo "neusis notify: ntfy failed" >&2
   fi
 fi
 
@@ -88,12 +93,12 @@ if [ "$email" = 1 ] && [ -n "${POSTMARK_API_KEY:-}" ] && [ -n "${ALERT_FROM:-}" 
     --data-binary "$body" "${POSTMARK_URL:-https://api.postmarkapp.com/email}"; then
     sent=$((sent + 1))
   else
-    echo "neusis-notify: email failed" >&2
+    echo "neusis notify: email failed" >&2
   fi
 fi
 
 if [ "$tried" = 0 ]; then
-  echo "neusis-notify: no channel configured (NTFY_TOPIC, or POSTMARK_API_KEY + ALERT_FROM + ALERT_TO)" >&2
+  echo "neusis notify: no channel configured (NTFY_TOPIC, or POSTMARK_API_KEY + ALERT_FROM + ALERT_TO)" >&2
   exit 1
 fi
 [ "$sent" -gt 0 ]

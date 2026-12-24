@@ -30,7 +30,7 @@ fleet/             ank's fleet, a second import root in the layout of the reposi
   infra/             the terranix stacks: oci-images, oci-anklab, cloudflare-leoank, grafana-cloud-leoank
   secrets/           agenix-rekey: common/, <user>/ (.age sources), rekeyed/<host>/,
                      bootstrap/<host>/ (pre-generated cloud host keys)
-cli/               Go `neusis` CLI: scaffolds consumer repos, `neusis cloud bootstrap|deploy` (flake.packages.<sys>.neusis)
+cli/               the Go programs of `neusis` (ADR-0049): core/ (`neusis repo …`, and `neusis <name>` runs neusis-<name> on PATH), machine/, builders/
 infra/<stack>/     OpenTofu working dirs; only the encrypted terraform.tfstate is committed
 scripts/           standalone helper scripts (reprovision-ghost001.sh, nix-file-cache-prune.py)
 examples/minimal/  a fleet on the library: one machine, a capability of its own with its test; CI
@@ -91,13 +91,14 @@ home-manager switch --flake .#ank@rogue               # standalone HM
 nix build .#darwinConfigurations.rogue.system          # build-only check
 nix run .#write-flake                                 # regenerate flake.nix after input changes
 nix build .#kalam .#kalam-full .#neusis               # packages
-nix run .#fleet-diff -- <base> WORKTREE               # a refactor changed nothing: every system, home and package compared by derivation (ADR-0046)
+nix develop -c neusis machine diff <base> WORKTREE    # a refactor changed nothing: every system, home and package compared by derivation (ADR-0046)
 agenix rekey                                          # after editing secrets or adding hosts
 cd cli && go test ./...                               # neusis CLI
 nix run .#oci-anklab.plan -- -detailed-exitcode        # cloud: drift check (0 clean, 2 changes); .apply/.destroy/.terraform likewise
-nix develop -c neusis cloud deploy ghost001           # cloud: day-2 switch over the tailnet (bootstrap for a fresh instance)
+nix develop -c neusis machine deploy ghost001         # cloud: day-2 switch over the tailnet (bootstrap for a fresh instance)
 nix run .#neusis-test                                 # T0: nix-unit eval tests, 3 parallel shards (~80 s)
-NEUSIS_TEST_SYSTEM=x86_64-linux nix run .#neusis-test # T0 for the Linux variants
+nix run .#neusis-test -- --system x86_64-linux        # T0 for the Linux variants
+nix develop -c neusis test --changed                  # T0 of what the change since main reaches (docs/testing.md)
 nix flake check --no-build --all-systems              # T1: every machine/home/package check instantiates
 nix flake check                                       # T2: build them all (slow)
 nix build .#checks.x86_64-linux.vm-neusis-os -L       # T3: a NixOS VM test on spirit/oppy (minutes)

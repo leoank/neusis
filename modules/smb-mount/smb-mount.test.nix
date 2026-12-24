@@ -1,6 +1,6 @@
 # Tests for nixosModules/darwinModules.smb-mount (smb-mount/smb-mount.nix): on NixOS a
 # cifs automount fed by a credentials unit; on Darwin a per-user agent that mounts through
-# macOS's mounter and links the mount point (or, on demand, the same script on PATH),
+# macOS's mounter and links the mount point (or, on demand, the same script by `neusis smb`),
 # plus a root daemon for the link's parent.
 { self, ... }:
 {
@@ -91,7 +91,7 @@
 
       test-darwin-agent-mounts-and-a-daemon-makes-the-links-parent = {
         expr = {
-          runs = lib.hasSuffix "/bin/smb-lab" (builtins.head agent.ProgramArguments);
+          runs = lib.hasSuffix "/bin/neusis-smb-lab" (builtins.head agent.ProgramArguments);
           inherit (agent) RunAtLoad StartInterval;
           daemon = darwin.launchd.daemons.neusis-smb-mount-dir-lab.serviceConfig.ProgramArguments;
           failed = t.failedAssertions darwin;
@@ -109,7 +109,7 @@
         };
       };
 
-      test-darwin-on-demand-puts-the-script-on-path-instead-of-an-agent = {
+      test-darwin-on-demand-has-the-command-instead-of-an-agent = {
         expr =
           let
             d = t.eval.darwin {
@@ -126,13 +126,17 @@
           in
           {
             agent = d.launchd.user.agents ? neusis-smb-mount-lab;
-            onPath = t.hasPkg "smb-lab" d.environment.systemPackages;
+            command = lib.any (
+              p:
+              lib.getName p == "neusis-smb"
+              && lib.hasInfix "lab) exec /nix/store/" (builtins.unsafeDiscardStringContext p.text)
+            ) d.environment.systemPackages;
             daemon = d.launchd.daemons ? neusis-smb-mount-dir-lab;
             failed = t.failedAssertions d;
           };
         expected = {
           agent = false;
-          onPath = true;
+          command = true;
           daemon = true;
           failed = [ ];
         };

@@ -1,0 +1,43 @@
+# {{ .Name }}{{ if .Description }}: {{ .Description }}{{ end }}
+#
+# In `flake.neusis.modules` it is imported by every {{ .Where }} of this flake, and does
+# nothing until one sets `neusis.{{ .Name }}.enable`.
+{{ if eq .Type "system" -}}
+let
+  module =
+    { config, lib, ... }:
+    let
+      cfg = config.neusis.{{ .Name }};
+    in
+    {
+      options.neusis.{{ .Name }}.enable = lib.mkEnableOption {{ .Summary | nixStr }};
+
+      config = lib.mkIf cfg.enable {
+        # what NixOS and nix-darwin both have
+      };
+    };
+in
+{
+  flake.neusis.modules.nixos.{{ .Name }} = module;
+  flake.neusis.modules.darwin.{{ .Name }} = module;
+}
+{{- else -}}
+{
+  flake.neusis.modules.{{ .Type }}.{{ .Name }} =
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    let
+      cfg = config.neusis.{{ .Name }};
+    in
+    {
+      options.neusis.{{ .Name }}.enable = lib.mkEnableOption {{ .Summary | nixStr }};
+
+      config = lib.mkIf cfg.enable {
+      };
+    };
+}
+{{- end }}

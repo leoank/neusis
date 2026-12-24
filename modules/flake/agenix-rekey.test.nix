@@ -22,7 +22,7 @@
         expr = {
           name = shell.name;
           agenix = shellTools "agenix";
-          # neusis cloud bootstrap needs these on PATH
+          # neusis machine bootstrap needs these on PATH
           age = shellTools "age";
           nixosRebuild = shellTools "nixos-rebuild";
           # notes/ is a yajna notebook (docs/decisions/ADR-0001)

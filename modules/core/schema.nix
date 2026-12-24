@@ -517,6 +517,15 @@ let
           defaultText = lib.literalMD "the machines of every lab";
         };
 
+        doctor = mkOption {
+          type = types.listOf types.raw;
+          readOnly = true;
+          description = ''
+            What is wrong with the above, each `{ severity; where; message; }`. An `error` stops
+            the configurations from being built; a `warning` is shown by `neusis repo doctor`.
+          '';
+        };
+
         modules = lib.genAttrs [ "nixos" "darwin" "home" ] (
           class:
           mkOption {

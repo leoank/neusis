@@ -1,6 +1,7 @@
 # Tests for flake.neusis.lib.cloud.mkOciBaseImage: a host-independent
 # qcow2 (no users, secrets or mesh) that still carries the oci-guest
-# layout and enough nix to be rebuilt into a real host.
+# layout and enough nix to be rebuilt into a real host. The path of the qcow2 is
+# oci-base-image.test.nix's: it needs the whole system evaluated, which is once enough.
 { self, ... }:
 {
   tests =
@@ -20,7 +21,6 @@
           extension = cfg.image.extension;
           tags = cfg.system.nixos.tags;
           efi = cfg.oci.efi;
-          qcow2 = lib.hasSuffix "-aarch64-linux.qcow2" image.qcow2;
           isDerivation = lib.isDerivation image;
           stateVersion = cfg.system.stateVersion;
           # or every commit would be another image to bake and upload
@@ -31,7 +31,6 @@
           extension = "qcow2";
           tags = [ "oci" ];
           efi = true;
-          qcow2 = true;
           isDerivation = true;
           stateVersion = "26.05";
           revision = null;

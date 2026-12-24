@@ -1,11 +1,11 @@
 # Move the deploy/<group> branches (docs/auto-update-spec.md §4.3) with
-# neusis-promote, as the bot. pipeline.yml calls it with each gated main
+# `neusis update promote`, as the bot. pipeline.yml calls it with each gated main
 # head; the hourly run has no candidate and only moves the groups that
 # follow another group, once their soak time has passed.
 #
-# Each held group keeps the issue "auto-update: <group> held" open (one
+# Each held group keeps the issue "auto-update: <lab>/<group> held" open (one
 # email when it opens); a later promotion closes it. DEPLOY_HOLD (repo
-# variable, group names) leaves groups where they are without alerting.
+# variable, `<lab>/<group>` names) leaves groups where they are without alerting.
 name: promote
 
 on:
@@ -19,9 +19,13 @@ on:
         type: string
         default: ""
       gated:
-        description: Whether the candidate passed its gates.
+        description: Whether the candidate passed the shared tests.
         type: boolean
         default: false
+      built:
+        description: The hosts built at the candidate, space-separated.
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -60,13 +64,14 @@ jobs:
         env:
           CANDIDATE: ${{ inputs.candidate }}
           GATED: ${{ inputs.gated }}
+          BUILT: ${{ inputs.built }}
           DEPLOY_HOLD: ${{ vars.DEPLOY_HOLD }}
         run: |
           nix eval --json --impure --expr '
             (builtins.getFlake (toString ./.)).neusis.lib.labs.promotionPlan' > "$RUNNER_TEMP/groups.json"
           git fetch -q origin "${CANDIDATE:-main}"
-          nix run .#neusis-promote -- --groups "$RUNNER_TEMP/groups.json" \
-            ${CANDIDATE:+--candidate "$CANDIDATE" --gated "$GATED"} \
+          nix run .#neusis-update -- promote --groups "$RUNNER_TEMP/groups.json" \
+            ${CANDIDATE:+--candidate "$CANDIDATE" --gated "$GATED" --built "$BUILT"} \
             --report report.json --push
           {
             echo "| group | action | from | to | reason |"

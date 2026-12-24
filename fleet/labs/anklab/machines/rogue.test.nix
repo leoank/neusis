@@ -9,6 +9,14 @@
       cfg = self.darwinConfigurations.rogue.config;
       home = self.homeConfigurations."ank@rogue".config;
       m = self.neusis.machines.rogue;
+      # `neusis smb` knows the share
+      hasShare =
+        name:
+        lib.any (
+          p:
+          lib.getName p == "neusis-smb"
+          && lib.hasInfix "/bin/neusis-smb-${name} " (builtins.unsafeDiscardStringContext p.text)
+        ) cfg.environment.systemPackages;
     in
     {
       test-identity = {
@@ -56,8 +64,8 @@
           kalam =
             t.hasPkg "nixvim" home.home.packages && t.hasPkg "nixvim" cfg.home-manager.users.ank.home.packages;
           neusisCli = t.hasPkg "neusis" home.home.packages;
-          # comin's builds live in nom, on every machine with the neusis-cli bundle
-          cominWatch = t.hasPkg "comin-watch" home.home.packages;
+          # comin's builds live in nom: `neusis update watch`
+          cominWatch = t.hasPkg "neusis-update" cfg.environment.systemPackages;
           yajnaConfig = home.xdg.configFile."yajna/config.toml".text;
           # yajna's zsh completion is sourced in ank's zsh
           yajnaCompletion = lib.hasInfix "yajna-zsh-completion" home.programs.zsh.initContent;
@@ -100,9 +108,9 @@
             profiles = builtins.attrNames cfg.neusis.tailscale.profiles;
             # the all-permission clients, ank's home secrets here only (ghost001's and
             # curiosity's tests check their absence), with the auth-key tool
-            authkeyTool = t.hasPkg "neusis-ts-authkey" home.home.packages;
-            routesTool = t.hasPkg "neusis-ts-routes" home.home.packages;
-            devicesTool = t.hasPkg "neusis-ts-devices" home.home.packages;
+            authkeyTool = home.xdg.configFile ? "neusis/ts/authkey";
+            routesTool = home.xdg.configFile ? "neusis/ts/routes";
+            devicesTool = home.xdg.configFile ? "neusis/ts/devices";
             adminClients = builtins.filter (n: builtins.hasAttr n home.age.secrets) [
               "runxiTsClientId"
               "runxiTsClientSecret"
@@ -841,13 +849,13 @@
         };
       };
 
-      # The lab's Ceph share is mounted by hand (`smb-lmb-cephfs mount|umount`), not kept
+      # The lab's Ceph share is mounted by hand (`neusis smb lmb-cephfs mount|umount`), not kept
       # mounted by an agent: a kept mount raised a notification on every network change.
       test-lmb-cephfs-on-demand = {
         expr = {
           inherit (cfg.neusis.smb-mount.mounts.lmb-cephfs) onDemand mountPoint;
           agent = cfg.launchd.user.agents ? neusis-smb-mount-lmb-cephfs;
-          onPath = t.hasPkg "smb-lmb-cephfs" cfg.environment.systemPackages;
+          onPath = hasShare "lmb-cephfs";
         };
         expected = {
           onDemand = true;
@@ -862,7 +870,7 @@
         expr = {
           inherit (cfg.neusis.smb-mount.mounts.lmb-cephfs2) onDemand mountPoint url;
           agent = cfg.launchd.user.agents ? neusis-smb-mount-lmb-cephfs2;
-          onPath = t.hasPkg "smb-lmb-cephfs2" cfg.environment.systemPackages;
+          onPath = hasShare "lmb-cephfs2";
         };
         expected = {
           onDemand = true;
@@ -878,7 +886,7 @@
         expr = {
           inherit (cfg.neusis.smb-mount.mounts.lmb-teraraid) onDemand mountPoint url;
           agent = cfg.launchd.user.agents ? neusis-smb-mount-lmb-teraraid;
-          onPath = t.hasPkg "smb-lmb-teraraid" cfg.environment.systemPackages;
+          onPath = hasShare "lmb-teraraid";
         };
         expected = {
           onDemand = true;
@@ -894,7 +902,7 @@
         expr = {
           inherit (cfg.neusis.smb-mount.mounts.lmb-istore) onDemand mountPoint url;
           agent = cfg.launchd.user.agents ? neusis-smb-mount-lmb-istore;
-          onPath = t.hasPkg "smb-lmb-istore" cfg.environment.systemPackages;
+          onPath = hasShare "lmb-istore";
         };
         expected = {
           onDemand = true;

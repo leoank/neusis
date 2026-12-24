@@ -1,0 +1,17 @@
+# The lab {{ .Name | nixStr }}: its machines and what they share. Each machine has a file under
+# machines/, and a user's file says what they may do here.
+{
+  flake.neusis.labs.{{ .Name }} = {
+    # The release the lab's homes were created under. Not to be raised with nixpkgs.
+    homeStateVersion = {{ .StateVersion | nixStr }};
+
+    # A role is a list of permissions; `access.bindings` gives users one.
+    access.roles = {
+      admin = [
+        "login"
+        "sudo"
+      ];
+      member = [ "login" ];
+    };
+  };
+}

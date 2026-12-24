@@ -1,5 +1,5 @@
 # Tests for flake.homeModules.auto-update (ADR-0031): a standalone home that follows a deploy
-# branch like comin, from a systemd user timer; and neusis-follow (_follow/),
+# branch like comin, from a systemd user timer; and `neusis update follow` (update/),
 # the step it shares with a proot home's tick, run against a local repository with signed and
 # unsigned commits.
 { self, ... }:
@@ -43,7 +43,7 @@
     in
     {
       # A oneshot user service on a timer, not restarted by its own activation; the script
-      # asks neusis-follow for the head (deploy branch, its testing branch, the signers),
+      # asks `neusis update follow` for the head (deploy branch, its testing branch, the signers),
       # builds this home at that commit, activates it and records how it went.
       test-timer-follows-and-switches = {
         expr = {
@@ -97,19 +97,6 @@
           type = "ThrownError";
           msg = "neusis.auto-update: needs at least one signer";
         };
-      };
-
-      # comin-watch, for homes on machines comin updates, whether or not the home updates itself
-      test-watch-installs-comin-watch = {
-        expr =
-          t.hasPkg "comin-watch"
-            (t.eval.home {
-              modules = [
-                self.homeModules.auto-update
-                { neusis.auto-update.watch.enable = true; }
-              ];
-            }).home.packages;
-        expected = true;
       };
     };
 }

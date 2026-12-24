@@ -19,9 +19,9 @@
 # link to it, which the agent keeps current. It runs at login and every `interval` seconds,
 # and remounts when the share is gone or stops answering (a tailnet drop). A root launchd
 # daemon recreates the link's parent at boot, owned by `owner`. With `onDemand` there is no
-# agent: the same script is on PATH as `smb-<name> mount|umount|status`, so the share is
+# agent: `neusis smb <name> mount|umount|status` runs the same script, so the share is
 # mounted only while needed (macOS notifies on every network change that drops a mount).
-{ ... }:
+{ self, ... }:
 {
   flake.systemModules.smb-mount =
     {
@@ -89,8 +89,8 @@
               type = lib.types.bool;
               default = false;
               description = ''
-                Darwin: no agent keeping the share mounted; `smb-<name> mount|umount|status` on
-                PATH mounts and unmounts it by hand.
+                Darwin: no agent keeping the share mounted; `neusis smb <name> mount|umount|status`
+                mounts and unmounts it by hand.
               '';
             };
             url = lib.mkOption {
@@ -116,7 +116,7 @@
       darwinMount =
         name: m:
         pkgs.writeShellApplication {
-          name = "smb-${name}";
+          name = "neusis-smb-${name}";
           runtimeInputs = [
             pkgs.coreutils
             pkgs.gnused
@@ -154,7 +154,7 @@
                 exit 0
                 ;;
               *)
-                echo "usage: smb-${name} [mount|umount|status]" >&2
+                echo "usage: neusis smb ${name} [mount|umount|status]" >&2
                 exit 2
                 ;;
             esac
@@ -188,8 +188,37 @@
             fi
           '';
         };
+
+      # `neusis smb`: the script of each mount, by its name
+      command = pkgs.writeShellApplication {
+        name = "neusis-smb";
+        text = ''
+          usage() {
+            echo "Mount and unmount this machine's SMB shares."
+            echo
+            echo "  neusis smb <${lib.concatStringsSep "|" (lib.attrNames cfg.mounts)}> [mount|umount|status]"
+          }
+          name=''${1:-}
+          shift || true
+          case "$name" in
+            "" | -h | --help | help) usage ;;
+          ${lib.concatStrings (
+            lib.mapAttrsToList (
+              n: m: "  ${lib.escapeShellArg n}) exec ${lib.getExe (darwinMount n m)} \"$@\" ;;\n"
+            ) cfg.mounts
+          )}
+            *)
+              echo "neusis smb: no share $name" >&2
+              usage >&2
+              exit 2
+              ;;
+          esac
+        '';
+      };
     in
     {
+      imports = [ self.systemModules.cli ];
+
       options.neusis.smb-mount.mounts = lib.mkOption {
         type = lib.types.attrsOf mountType;
         default = { };
@@ -253,9 +282,8 @@
           ) cfg.mounts;
         }
         // lib.optionalAttrs isDarwin {
-          environment.systemPackages = lib.mapAttrsToList darwinMount (
-            lib.filterAttrs (_: m: m.onDemand) cfg.mounts
-          );
+          neusis.cli.enable = true;
+          environment.systemPackages = [ command ];
 
           launchd.user.agents = lib.mapAttrs' (
             n: m:

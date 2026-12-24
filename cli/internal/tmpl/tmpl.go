@@ -12,7 +12,13 @@ import (
 	"github.com/leoank/neusis/cli/internal/source"
 )
 
-//go:embed files
+// generation names the templates' directory, here, on neusis's main and in the cache. A binary
+// takes newer templates from main and fills them with its own data, so when what a template is
+// given or where its result goes changes, the directory gets a new name, and a binary of before
+// keeps its own templates. v1 (`files`) wrote registries.
+const generation = "v2"
+
+//go:embed v2
 var files embed.FS
 
 // Repo describes a whole generated fleet repository (used by `init`).
@@ -24,8 +30,6 @@ type Repo struct {
 	HMRef         string
 	DarwinRef     string
 	IncludeDarwin bool // pull in the nix-darwin input
-	Secrets       bool // set up agenix-rekey secrets infrastructure
-	Systems       []string
 }
 
 // MasterIdentity is an agenix-rekey operator identity.
@@ -34,70 +38,72 @@ type MasterIdentity struct {
 	Pubkey       string // its public key
 }
 
-// Registry describes a registry grouping (machine, user, and builders registries).
-type Registry struct {
-	Name string
+// Lab is a lab: its machines and what they share.
+type Lab struct {
+	Name         string
+	StateVersion string // home.stateVersion of its homes, e.g. "26.11"
 }
 
-// Lab is an alias for Registry for backwards compatibility.
-type Lab = Registry
-
-// Machine is one host atom.
+// Machine is one machine of a lab.
 type Machine struct {
-	Name         string // attribute key (defaults to Hostname)
-	Hostname     string
+	Name         string // also its hostname
 	System       string // e.g. "x86_64-linux", "aarch64-darwin"
-	Platform     string // "nixos" | "darwin" (derived from System)
 	ComputerName string // darwin only, optional
 	HostPubkey   string
 	PrimaryUser  string // optional
-	Lab          string // machine registry this host joins
-	StateVersion string // NixOS state version, e.g. "26.05"
-	Secrets      bool   // wire the agenix-rekey secrets block for this host
+	Lab          string
+	StateVersion string // system.stateVersion on NixOS, e.g. "26.11"
 }
 
-// User is one person atom.
+// User is one person, and their role in a lab.
 type User struct {
-	Name     string // attribute key
+	Name     string
 	Username string
 	FullName string
 	Shell    string
-	Role     string // "admin" | "regular" | "guest" | "locked"
-	Lab      string // user registry this person joins
-	KeyFile  string // relative nix path to a copied pubkey, or "" if none
+	Role     string // a role of the lab
+	Lab      string
+	KeyFile  string // relative nix path to a copied public key, or "" if none
 }
 
-// Module describes a reusable module atom.
+// Module is a module of the fleet's own.
 type Module struct {
-	Name        string // attribute key
-	Type        string // "agnostic" | "home" | "nixos" | "darwin"
-	Description string // option description
+	Name        string
+	Type        string // "system" (NixOS and nix-darwin) | "nixos" | "darwin" | "home"
+	Description string
 }
 
-// Package describes a flake package atom.
-type Package struct {
-	Name        string // package attribute key
-	Description string // package description
+// Where says what imports the module.
+func (m Module) Where() string {
+	return map[string]string{
+		"system": "NixOS and nix-darwin machine", "nixos": "NixOS machine",
+		"darwin": "nix-darwin machine", "home": "home",
+	}[m.Type]
 }
 
-// Feature describes an opt-in configuration bundle atom.
-type Feature struct {
-	Name        string // feature attribute key
-	Type        string // "agnostic" | "darwin" | "nixos" | "hm" | "flake"
-	Description string // feature description
-}
-
-// RolePlural maps a role to its registry list key (the userRegistryType
-// option name). "locked" is irregular — its option is `locked`, not
-// `lockeds`.
-func (u User) RolePlural() string {
-	if u.Role == "locked" {
-		return "locked"
+// Summary is what mkEnableOption is given.
+func (m Module) Summary() string {
+	if m.Description != "" {
+		return m.Description
 	}
-	return u.Role + "s"
+	return m.Name
 }
 
-// IsDarwin reports whether the machine targets a Darwin system.
+// Class is the list in flake.neusis.modules its test takes it from.
+func (m Module) Class() string {
+	if m.Type == "system" {
+		return "nixos"
+	}
+	return m.Type
+}
+
+// Package is a package of the flake.
+type Package struct {
+	Name        string
+	Description string
+}
+
+// IsDarwin reports whether the machine is a Mac.
 func (m Machine) IsDarwin() bool { return strings.HasSuffix(m.System, "darwin") }
 
 var funcs = template.FuncMap{
@@ -112,15 +118,15 @@ var (
 	parsed  = map[string]*template.Template{}
 )
 
-// Files returns every template key (path relative to files/).
+// Files returns every template key (path relative to the generation's directory).
 func Files() []string {
-	names, err := allFiles("files")
+	names, err := allFiles(generation)
 	if err != nil {
 		return nil
 	}
 	out := make([]string, 0, len(names))
 	for _, n := range names {
-		out = append(out, strings.TrimPrefix(n, "files/"))
+		out = append(out, strings.TrimPrefix(n, generation+"/"))
 	}
 	return out
 }
@@ -146,7 +152,7 @@ func allFiles(dir string) ([]string, error) {
 	return out, nil
 }
 
-// Get returns the parsed template for key (path relative to files/),
+// Get returns the parsed template for key (path relative to the generation's directory),
 // preferring a cached remote copy over the embedded one, or nil if the
 // key is unknown. A malformed remote override falls back to embedded.
 func Get(key string) *template.Template {
@@ -155,11 +161,11 @@ func Get(key string) *template.Template {
 	if t, ok := parsed[key]; ok {
 		return t
 	}
-	embedded, err := files.ReadFile("files/" + key)
+	embedded, err := files.ReadFile(generation + "/" + key)
 	if err != nil {
 		return nil
 	}
-	b := source.Resolve("tmpl", key, embedded)
+	b := source.Resolve("tmpl-"+generation, key, embedded)
 	t, err := template.New(key).Funcs(funcs).Parse(string(b))
 	if err != nil {
 		t = template.Must(template.New(key).Funcs(funcs).Parse(string(embedded)))
@@ -174,9 +180,9 @@ func Specs() []source.Spec {
 	out := make([]source.Spec, 0, len(keys))
 	for _, k := range keys {
 		out = append(out, source.Spec{
-			Subdir:     "tmpl",
+			Subdir:     "tmpl-" + generation,
 			Rel:        k,
-			RemotePath: "cli/internal/tmpl/files/" + k,
+			RemotePath: "cli/internal/tmpl/" + generation + "/" + k,
 		})
 	}
 	return out

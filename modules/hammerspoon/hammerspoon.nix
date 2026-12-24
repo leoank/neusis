@@ -1,13 +1,8 @@
 # Neusis hammerspoon home-manager module (Darwin-only).
 #
-# Ports `homes/ank/configs/hammerspoon/` — an init.lua wiring up the
-# PaperWM, ActiveSpace, and SpoonInstall spoons for tiling-window
-# management on macOS — into an opt-in home-manager module.
-#
-# The bundled config + spoons ship next to this file (`./init.lua`
-# and `./Spoons/`). Enabling the module symlinks them into
-# `~/.hammerspoon/` (hammerspoon's canonical config location). Point
-# `configDir` at your own directory to swap the whole config.
+# The bundled config (`./config`: an init.lua wiring up the PaperWM, ActiveSpace and SpoonInstall
+# spoons, for tiling-window management) is linked into `~/.config/hammerspoon/`. Point `configDir`
+# at your own directory to swap the whole config.
 #
 # This module does NOT install hammerspoon itself — hammerspoon is a
 # macOS GUI app. Install it once via `homebrew.casks = [ "hammerspoon" ]`
@@ -33,11 +28,11 @@
 
         configDir = lib.mkOption {
           type = lib.types.path;
-          default = ./.;
-          defaultText = lib.literalExpression "./.";
+          default = ./config;
+          defaultText = lib.literalExpression "./config";
           description = ''
             Directory containing `init.lua` (and optionally a `Spoons/`
-            subdirectory) to link into `~/.hammerspoon/`. Defaults to
+            subdirectory) to link into `~/.config/hammerspoon/`. Defaults to
             the bundled config next to this module. Override to point
             at your own scaffold.
           '';

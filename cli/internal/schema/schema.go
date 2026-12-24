@@ -1,7 +1,5 @@
-// Package schema exposes an embedded snapshot of neusis's option
-// descriptions (from modules/lib/neusis-options.nix), used as the
-// source of truth for wizard help text. Regenerate files/schema.json
-// with extract.nix — see that file's header.
+// Package schema has the descriptions of the options of a machine and a user, which the wizard
+// shows. v2/schema.json is taken from modules/core/schema.nix by extract.nix, whose header says how.
 package schema
 
 import (
@@ -12,7 +10,7 @@ import (
 	"github.com/leoank/neusis/cli/internal/source"
 )
 
-//go:embed files/schema.json
+//go:embed v2/schema.json
 var embedded []byte
 
 type snapshot struct {
@@ -29,7 +27,7 @@ var (
 // embedded one, and falling back to embedded on a malformed override.
 // Lazy so a same-run refresh (before first use) is picked up.
 func load() {
-	raw := source.Resolve("schema", "schema.json", embedded)
+	raw := source.Resolve("schema-v2", "schema.json", embedded)
 	if json.Unmarshal(raw, &data) != nil {
 		_ = json.Unmarshal(embedded, &data)
 	}
@@ -38,9 +36,9 @@ func load() {
 // Spec is the source refresh spec for the schema snapshot.
 func Spec() source.Spec {
 	return source.Spec{
-		Subdir:     "schema",
+		Subdir:     "schema-v2",
 		Rel:        "schema.json",
-		RemotePath: "cli/internal/schema/files/schema.json",
+		RemotePath: "cli/internal/schema/v2/schema.json",
 	}
 }
 

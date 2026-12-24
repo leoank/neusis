@@ -1,4 +1,4 @@
-# fleet-diff: the systems, homes and packages of two trees of a flake, compared by
+# `neusis machine diff`: the systems, homes and packages of two trees of a flake, compared by
 # derivation. The proof that a refactor changes nothing (docs/cleanup-plan.md §4.11).
 #
 # Flake-parts module that exposes `flake.packages.<system>.fleet-diff`. What is compared
@@ -6,7 +6,7 @@
 # derivations must go into the store of the machine it runs on.
 #
 # Usage:
-#   nix run .#fleet-diff -- <base commit> WORKTREE
+#   neusis machine diff <base commit> WORKTREE     (or nix run .#fleet-diff -- …)
 { ... }:
 {
   perSystem =
