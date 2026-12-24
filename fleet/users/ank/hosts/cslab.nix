@@ -26,10 +26,14 @@ let
       imports = [
         self.neusis.users.ank.bundles.host
         self.homeModules.secrets
-      ];
+      ]
+      ++ lib.optional (name == "spirit") self.neusis.users.ank.bundles.ci-runner;
       ank.host.saarthiCtl = false;
       # anklab-iroh, the iroh backend (services/sandhi.nix)
       ank.host.sandhiIroh = true;
+
+      # the fleet's tests, three jobs at a time (services/ci-runner.nix)
+      neusis.runner = lib.mkIf (name == "spirit") { count = 3; };
 
       neusis.secrets = {
         enable = true;
