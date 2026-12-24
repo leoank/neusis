@@ -11,7 +11,7 @@ set -euo pipefail
 
 # A function, because the checkouts below replace this file while bash reads it.
 main() {
-  local kind=$1 branch here moves base
+  local kind=$1 branch here moves base signers commit
   branch=auto/pins-$kind
   here=$(cd "$(dirname "$0")" && pwd)
 
@@ -25,6 +25,18 @@ main() {
   base=$(git rev-parse HEAD)
   git checkout -q --detach
   if git fetch -q origin "$branch" 2>/dev/null; then
+    # What is merged and signed here may land and be deployed, so each commit on the branch has to be
+    # signed by someone the machines trust.
+    signers=$(mktemp)
+    nix eval --raw --impure --expr "
+      let f = builtins.getFlake (toString ./.);
+      in f.neusis.lib.autoUpdate.allowedSigners f.neusis.labs.anklab.signers" >"$signers"
+    while read -r commit; do
+      git -c gpg.format=ssh -c gpg.ssh.allowedSignersFile="$signers" verify-commit "$commit" 2>/dev/null || {
+        echo "::error::$commit on $branch is not signed by one of the lab's signers"
+        exit 1
+      }
+    done < <(git rev-list "$base..FETCH_HEAD")
     git checkout -q --detach FETCH_HEAD
     if ! git merge -q --no-ff --no-commit "$base"; then
       git checkout -q "$base" -- flake.nix flake.lock
