@@ -144,6 +144,12 @@ services() {
   cron
   if [ -n "$running" ]; then
     [ -n "$DD" ] && [ "$(cat "$S/dinit.dir" 2>/dev/null)" = "$want" ] && return 0
+    # all of them stop together, so while one is at something that must not be cut off (a CI job) they
+    # stay as they are; the next tick, or login, tries again
+    if [ -n "@busy@" ] && swap /bin/sh -c "@busy@" >/dev/null 2>&1; then
+      echo "neusis: the services changed, and restart once the job on @host@ is done" >&2
+      return 0
+    fi
     "$P" -b "$R:/nix" "$(dirname "$(cat "$S/dinit.bin" 2>/dev/null || echo "$DI/bin/dinit")")/dinitctl" \
       -u -p "$S/dinit.sock" shutdown >/dev/null 2>&1
     for _ in 1 2 3 4 5 6 7 8 9 10; do kill -0 "$pid" 2>/dev/null || break; sleep 0.5; done

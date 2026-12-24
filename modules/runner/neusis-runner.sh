@@ -2,7 +2,8 @@
 #
 # What they are called and where they keep themselves is in the file NEUSIS_RUNNER_CONFIG names
 # (default ~/.config/neusis/runner), which the module writes: URL, NAME, LABELS, COUNT, STATE and
-# LISTENER, the runner's program. Runner N lives in $STATE/N: its registration, `work/`, where jobs
+# LISTENER, the runner's program. Its service runs `serve N` through the file `runner-serve` beside
+# it, which stays where it is while what it runs changes with a switch. Runner N lives in $STATE/N: its registration, `work/`, where jobs
 # run, and `home/`, a home of its own, so that a job neither reads nor writes the account's settings.
 usage() {
   cat <<'EOF'
@@ -11,6 +12,7 @@ This account's GitHub Actions runners.
   neusis runner status      each runner, whether it is registered and whether it runs
   neusis runner register    register them with the repository; a registration token on stdin
   neusis runner remove      take them off the repository; a removal token on stdin
+  neusis runner busy        whether a job is running (its exit status)
   neusis runner serve N     run runner N, as its service does
 
 A token is for one hour, and comes from who administers the repository:
@@ -29,7 +31,7 @@ die() {
 cmd=${1:-}
 case "$cmd" in
   "" | -h | --help | help) usage; exit 0 ;;
-  status | register | remove | serve) shift ;;
+  status | register | remove | busy | serve) shift ;;
   *) echo "neusis runner: no command $cmd" >&2; usage >&2; exit 2 ;;
 esac
 
@@ -44,6 +46,17 @@ registered() { [ -e "$STATE/$1/.runner" ] && [ -e "$STATE/$1/.credentials" ]; }
 running() {
   local pid
   pid=$(cat "$STATE/$1/pid" 2>/dev/null) && kill -0 "$pid" 2>/dev/null
+}
+# whether runner N, or any, has a job: the runner starts a Runner.Worker below itself for each
+busy() {
+  local n pid
+  for n in $(if [ $# -gt 0 ]; then echo "$1"; else seq "$COUNT"; fi); do
+    pid=$(cat "$STATE/$n/pid" 2>/dev/null) || continue
+    if ps -A -o ppid=,command= | awk -v p="$pid" '$1 == p && /Runner[.]Worker/ { f = 1 } END { exit !f }'; then
+      return 0
+    fi
+  done
+  return 1
 }
 # the runner's program for runner N, in a home of its own
 listener() {
@@ -100,6 +113,7 @@ case "$cmd" in
       echo "$(name "$n"): removed"
     done
     ;;
+  busy) busy || exit 1 ;;
   serve)
     n=${1:-1}
     mkdir -p "$STATE/$n"
@@ -110,6 +124,21 @@ case "$cmd" in
     pid=$!
     echo "$pid" >"$STATE/$n/pid"
     trap 'kill -INT "$pid" 2>/dev/null || true' TERM INT
+    # A switch brings a newer runner, or other settings, and leaves this one running, perhaps in the
+    # middle of a job. Between jobs it ends itself then, and its service starts what is there now.
+    # (GitHub gives no more jobs to a runner a month behind its latest release.)
+    if [ -n "${NEUSIS_RUNNER_SERVED:-}" ]; then
+      was=$(readlink -f "$NEUSIS_RUNNER_SERVED")
+      (
+        while sleep "${NEUSIS_RUNNER_CHECK:-60}" && kill -0 "$pid" 2>/dev/null; do
+          if [ "$(readlink -f "$NEUSIS_RUNNER_SERVED")" != "$was" ] && ! busy "$n"; then
+            echo "a switch has changed the runner: starting it again" >&2
+            kill -INT "$pid"
+            break
+          fi
+        done
+      ) &
+    fi
     while :; do
       code=0
       wait "$pid" || code=$?
