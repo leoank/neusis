@@ -30,6 +30,12 @@
       settings =
         builtins.unsafeDiscardStringContext
           on.xdg.configFile."neusis/runner".source.drvAttrs.text;
+      # the machine's nix first, and one of the module's own for a machine without
+      nixOn =
+        path:
+        builtins.match ".*:/run/current-system/sw/bin:.*:/nix/store/[^:]*-nix-[^:]*/bin:/usr/bin:.*" (
+          builtins.unsafeDiscardStringContext path
+        ) != null;
       urlOf =
         url:
         (eval {
@@ -47,14 +53,14 @@
               inherit (a) enable;
               serves = lib.drop 1 a.config.ProgramArguments;
               keptUp = a.config.KeepAlive && a.config.RunAtLoad;
-              nix = lib.hasInfix "/run/current-system/sw/bin" a.config.EnvironmentVariables.PATH;
+              nix = nixOn a.config.EnvironmentVariables.PATH;
             }) (lib.filterAttrs (n: _: lib.hasPrefix "neusis-runner" n) on.launchd.agents)
           else
             lib.mapAttrs (_: u: {
               enable = u.Install.WantedBy == [ "default.target" ] && u.Unit.X-RestartIfChanged == false;
               serves = lib.drop 1 (lib.splitString " " (toString u.Service.ExecStart));
               keptUp = u.Service.Restart == "always";
-              nix = lib.any (lib.hasInfix "/run/current-system/sw/bin") u.Service.Environment;
+              nix = lib.any nixOn u.Service.Environment;
             }) (lib.filterAttrs (n: _: lib.hasPrefix "neusis-runner" n) on.systemd.user.services);
         expected =
           lib.mapAttrs
