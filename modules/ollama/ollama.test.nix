@@ -30,6 +30,7 @@
         open = cfg.networking.firewall.allowedTCPPorts;
         models = cfg.services.ollama.modelsDir;
         groups = cfg.users.users.ollama.extraGroups;
+        owns = cfg.neusis.shared-data.services;
         waits = lib.elem "neusis-shared-data.service" cfg.systemd.services.ollama.after;
       };
     in
@@ -41,6 +42,7 @@
           open = [ ];
           models = "/var/lib/ollama/models";
           groups = [ ];
+          owns = { };
           waits = false;
         };
       };
@@ -52,6 +54,7 @@
           open = [ ];
           models = "/work/tools/ollama";
           groups = [ "shared" ];
+          owns."/work/tools/ollama" = "ollama";
           waits = true;
         };
       };
