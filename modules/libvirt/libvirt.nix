@@ -68,6 +68,16 @@
             onShutdown = "shutdown";
           };
 
+          # The guests of libvirt's own network ask the host for their address and for names. libvirt
+          # accepts that in a table of its own, which does not undo what the firewall's drops.
+          networking.firewall.interfaces.virbr0 = {
+            allowedTCPPorts = [ 53 ];
+            allowedUDPPorts = [
+              53
+              67
+            ];
+          };
+
           # libvirt-guests may stop for ever: with libvirtd down, its virsh starts libvirtd by
           # socket, and that start waits for the very stop it was asked from. It held up a whole
           # switch once. A host with many or slow guests can raise it.
