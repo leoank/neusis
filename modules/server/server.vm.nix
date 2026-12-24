@@ -205,6 +205,8 @@
 
             with subtest("a btrfs subvolume a member moved into a service's place stays root's"):
                 server.succeed(
+                    # the restarts of these subtests are more than systemd takes in ten seconds
+                    "systemctl reset-failed neusis-shared-data.service",
                     "systemctl stop ollama.service && umount /work/tools/ollama",
                     "truncate -s 200M /root/btrfs.img && mkfs.btrfs -q /root/btrfs.img",
                     "mount -o loop /root/btrfs.img /work/tools",
@@ -216,7 +218,10 @@
                 )
                 assert server.succeed("stat -c '%a %U' /work/tools/ollama").strip() == "700 root"
                 server.fail(as_user("bob", "cat /work/tools/ollama/file"))
-                server.succeed("umount /work/tools && systemctl restart neusis-shared-data.service ollama.service")
+                server.succeed(
+                    "umount /work/tools && systemctl reset-failed neusis-shared-data.service",
+                    "systemctl restart neusis-shared-data.service ollama.service",
+                )
 
             with subtest("`containers` runs them without root, and the system's socket is for administrators"):
                 run = "podman run --rm -v /nix/store:/nix/store -v /run/current-system/sw/bin:/bin scratch id -u"
