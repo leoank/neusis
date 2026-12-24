@@ -85,7 +85,11 @@
               (add-pkg-deps commonPkgs)
               (add-pkg-deps extraPkgs)
             ]
-          );
+          )
+          # home-manager decides by the version, and the jail is named after the program alone
+          // {
+            version = lib.getVersion agentPkg;
+          };
 
       # --- per-agent wrapped packages ---
 
