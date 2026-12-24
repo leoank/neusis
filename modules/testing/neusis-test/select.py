@@ -31,7 +31,7 @@ FLEET = {"labs", "users"}
 ALWAYS = ["core/default-sets", "core/rules", "neusis-modules"]
 # read by no test
 IGNORED = re.compile(
-    r"^(docs|notes|examples|scripts|old_modules|infra)/"
+    r"^(docs|notes|examples|scripts|infra)/"
     r"|^\.(github|claude|yajna)/|\.md$"
     r"|^(LICENSE|\.envrc|\.gitignore|\.gitattributes|yajna\.toml)$"
 )

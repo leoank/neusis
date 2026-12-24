@@ -40,7 +40,7 @@
 # it leaves the foreign key out (ADR-0044). nix-darwin `services.tailscale`
 # only runs `tailscaled` (no auth), so the Darwin branch adds a launchd
 # bring-up; NixOS `services.tailscale` supplies the daemon + firewall and gets
-# a systemd oneshot (kept uniform with Darwin rather than using nixpkgs'
+# a systemd unit (kept uniform with Darwin rather than using nixpkgs'
 # `authKeyFile` autoconnect, so the nickname / force-claim sequencing matches).
 { self, ... }:
 let
@@ -414,7 +414,7 @@ in
           };
         })
 
-        # NixOS autoconnect: systemd oneshot after tailscaled. `optionalAttrs
+        # NixOS autoconnect: a systemd unit after tailscaled. `optionalAttrs
         # isLinux` omits `systemd` entirely on Darwin.
         (lib.optionalAttrs isLinux {
           systemd.services.neusis-tailscale-autoconnect = lib.mkIf (cfg.enable && cfg.autoConnect) {
@@ -429,7 +429,10 @@ in
             ];
             wantedBy = [ "multi-user.target" ];
             serviceConfig = {
-              Type = "oneshot";
+              # Started once the script runs, not once it is done: a login waits as long as
+              # there is no network, and a oneshot held up the boot and every switch with it.
+              # Not a time limit, which would cut off a login that is only slow.
+              Type = "exec";
               RemainAfterExit = true;
               ExecStart = lib.getExe defaultScript;
             };

@@ -33,15 +33,15 @@ fleet/             ank's fleet, a second import root in the layout of the reposi
 cli/               the Go programs of `neusis` (ADR-0049): core/ (`neusis repo …`, and `neusis <name>` runs neusis-<name> on PATH), machine/, builders/
 infra/<stack>/     OpenTofu working dirs; only the encrypted terraform.tfstate is committed
 scripts/           standalone helper scripts (reprovision-ghost001.sh, nix-file-cache-prune.py)
-examples/minimal/  a fleet on the library: one machine, a capability of its own with its test; CI
-                   evaluates it and runs its tests (.github/scripts/example.sh)
+examples/          fleets on the library, each evaluated and its tests run by CI
+                   (.github/scripts/example.sh): minimal/, one machine and a capability of its own;
+                   lab-server/, a lab's GPU server from the library's capabilities alone
 docs/              overview, architecture.md, decisions/ (ADRs), per-module tutorials, specs,
                    history/ (finished specs, the frozen porting.md); cloud/tutorial.md is the OCI runbook; lmb/compute.md is how to
                    run Nix on the LMB sparks and SLURM cluster (read it before working there);
                    lmb/spark-homes.md is ank's homes on the sparks: history, design, open work
 notes/             the yajna notebook (yajna.toml at the root): project page README.md (PRJ-0001),
                    log/, agents/, experiments and runs
-old_modules/       the complete pre-refactor (v1) tree, archived verbatim — see its README
 ```
 
 Conventions that matter:
@@ -79,8 +79,8 @@ Conventions that matter:
   then `agenix rekey`; commit the rekeyed files under `fleet/secrets/rekeyed/`.
 - **stateVersion** (`home.stateVersion`, `system.stateVersion`) records the
   release a host/home was created under. Do not bump it when bumping nixpkgs.
-- `old_modules/` is not evaluated by the flake. Don't port from it silently —
-  log what moved with `yajna log`.
+- The tree before the refactor is the `v1` branch and tag (ADR-0050). Don't port from it
+  silently: log what moved with `yajna log`.
 
 ## Commands
 

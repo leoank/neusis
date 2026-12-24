@@ -1,4 +1,0 @@
-{
-  autoshare = false;
-  autoupdate = false;
-}

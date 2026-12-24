@@ -203,6 +203,31 @@ in
         machine =
           name: (fixtures.fleet.nixosConfigurations // fixtures.fleet.darwinConfigurations).${name}.config;
 
+        # The config of a NixOS machine, `fixture`, that is all its lab has, with this `access`
+        # and with `module` beside its own: for what a capability makes of the permissions.
+        inLab =
+          {
+            module,
+            access ? fixtures.lab.access,
+            users ? fixtures.users,
+          }:
+          let
+            fixture = fixtures.lab.machines.fixture;
+          in
+          (evalFleet {
+            # their homes are on the other fleet's machines
+            users = lib.mapAttrs (_: u: removeAttrs u [ "homes" ]) users;
+            labs.lab = fixtures.lab // {
+              inherit access;
+              machines.fixture = fixture // {
+                module.imports = [
+                  fixture.module
+                  module
+                ];
+              };
+            };
+          }).nixosConfigurations.fixture.config;
+
         # { labs; users; } through the schema: a consumer's whole flake.
         fleet = evalFleet;
       };
