@@ -39,7 +39,8 @@
       ++ lib.concatMap (u: [
         "${cfg.root}/users/${u} 0750 ${u}"
         "${cfg.root}/scratch/${u} 0750 ${u}"
-      ]) users;
+      ]) users
+      ++ lib.mapAttrsToList (path: user: "${path} 0750 ${user}") cfg.services;
 
       program = pkgs.writeShellApplication {
         name = "neusis-data";
@@ -95,6 +96,18 @@
           description = ''
             Directories of the layout that are file systems of their own. While one is not mounted
             nothing is made, so that the layout does not end up on the disk below it.
+          '';
+        };
+
+        services = lib.mkOption {
+          type = lib.types.attrsOf lib.types.str;
+          default = { };
+          example = {
+            "/work/tools/models" = "ollama";
+          };
+          description = ''
+            Directories in the layout that belong to a service, each with the user it runs as. The
+            group may read them. The directory above has to be one of the layout's.
           '';
         };
       };

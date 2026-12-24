@@ -16,17 +16,25 @@ die() {
 }
 root_only() { [ "$(id -u)" = 0 ] || die "$1 needs root"; }
 
-# Set the owner and mode of a directory, made if need be. Members can write to several of the
-# directories above, so what is at <path> may be a link of theirs to anywhere: go into it, and only
-# if it is the directory itself, and root's or already its owner's, change what we are standing in.
+# Make a directory with its owner and mode, or set the mode of one that is there and already its
+# owner's. Members can write to some of the directories these are in, so what is at <path> may be a
+# link to anywhere, or a directory of someone else's moved there to have it opened: go into it, and
+# change only what we are standing in, and only if it is at <path> itself and was the owner's.
 directory() {
-  local path=$1 mode=$2 owner=$3 group=$4 has
-  [ -e "$path" ] || [ -L "$path" ] || mkdir "$path"
+  local path=$1 mode=$2 owner=$3 group=$4 made=0 has
+  if [ ! -e "$path" ] && [ ! -L "$path" ]; then
+    mkdir -m 0700 "$path"
+    made=1
+  fi
   (
     cd -P -- "$path" || exit 1
     [ "$PWD" = "$path" ] || die "$path is a link to $PWD: left alone"
     has=$(stat -c %U .)
-    [ "$has" = root ] || [ "$has" = "$owner" ] || die "$path belongs to $has: left alone"
+    if [ "$has" != "$owner" ]; then
+      # just made: still root's, and with nothing in it that this could give away
+      [ "$made" = 1 ] && [ "$has" = root ] && [ -z "$(ls -A)" ] ||
+        die "$path belongs to $has, not $owner: left alone"
+    fi
     chown "$owner:$group" .
     chmod "$mode" .
   )
@@ -35,14 +43,15 @@ directory() {
 lay_out() {
   root_only lay-out
   local path mode owner bad=0
-  # a dataset mounts with its own owner and mode, so they are set whether or not it was there
   while read -r path mode owner; do
-    directory "$path" "$mode" "$owner" "$GROUP" || bad=1
+    # What a member did to a directory of their own is told, here and by `check`, and fails nothing:
+    # other services wait for this one, and one member must not stop them.
+    directory "$path" "$mode" "$owner" "$GROUP" || [ "$owner" != root ] || bad=1
   done <<<"$DIRECTORIES"
-  # file managers put deleted files in a .Trash at the top of the file system they were on
-  for path in "$ROOT"/{datasets,tools,scratch,users,users/_archive}; do
-    directory "$path/.Trash" 1777 root root || bad=1
-  done
+  # File managers put deleted files in a .Trash at the top of a file system, or make one for the
+  # user if they can write there. Here they cannot; nor can anyone put another directory in its
+  # place, which would be opened to everyone.
+  directory "$ROOT/users/.Trash" 1777 root root || bad=1
   return "$bad"
 }
 
