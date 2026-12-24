@@ -26,5 +26,13 @@ Ank approved phase 6 (REV-20261223-emmvjs) and asked for the rest: fix `move-pin
   did. Against GitHub's lists of today it does not fail; with a stubbed `git ls-remote` that is slow
   to finish, it waited for a branch that was there. Now grep reads the whole list; a branch that is
   not there is still waited for.
-- The merge, the pushes and the tag `v0.2.0` (the version `modules/cli/_package.nix` has) come after
-  this commit, so their results are not here.
+- Merged as af32941 and pushed with `gh-pages`; the tag `v0.2.0` published the CLI's first release,
+  and `cli/install.sh` installs it.
+- The gates' outputs do reach the caller when one of their jobs failed, which nobody had seen yet:
+  the promotion had `BUILT: rogue` and held canary for the tests that failed.
+- Those failed on Codeberg's 504s: the bootvine input, in every evaluation of the fleet, and in
+  `vm-packages` leap.nvim. At Ank's word curiosity takes bootvine from nixpkgs (unstable, 0.2.0) and
+  the input is gone. Checked in VMs: nixpkgs' own test, and one made for this that types a LUKS
+  passphrase at bootvine's prompt, wrong and then right.
+- Open: leap.nvim and nvim-dap-python are still cloned from Codeberg in CI. nixpkgs' cache has
+  neither the plugins nor their sources.
