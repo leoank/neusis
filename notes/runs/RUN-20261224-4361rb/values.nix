@@ -177,6 +177,16 @@ in
       "hybrid-sleep"
     ];
     "user manager restarts" = c.systemd.services."user@".serviceConfig.Restart or "no";
+    "exporters' flags" = builtins.mapAttrs (_: e: e.extraFlags) {
+      inherit (c.services.prometheus.exporters)
+        node
+        nvidia-gpu
+        zfs
+        ipmi
+        ;
+    };
+    # its name in 26.05, which the lab is on, is `models`
+    "ollama.modelsDir" = c.services.ollama.modelsDir or c.services.ollama.models;
     "ollama" = { inherit (c.services.ollama) enable host port; };
     "infiniband" = c.hardware.infiniband.enable;
     "bond" = mapAttrs (_: n: n.bondConfig) c.systemd.network.netdevs;

@@ -53,7 +53,7 @@ results.tsv. Notes on the runs as a whole go here.
 ## Conclusion
 Draft by agent:claude-neusis-cleanup-server, 2026-12-24, resting on [[RUN-20261224-4361rb]].
 
-H1 holds. 24 of 44 groups of values are equal: the pool, its options and datasets, the snapshots
+H1 holds, of the configuration as it is evaluated. 24 of 46 groups of values are equal: the pool, its options and datasets, the snapshots
 kept, the shared group's id, the NFS exports, the bond, the GPU driver, podman, libvirt, ssh, the
 kernel's parameters, ollama, and that ssh alone answers on every network. The others, each with its
 reason:
@@ -65,7 +65,8 @@ reason:
 | Prometheus, Grafana, Loki, nginx on the server | chosen: a hub has them |
 | the limits for one user | chosen: not ported |
 | firewall rules and interfaces | each capability opens its own port, on the cable or the tailnet; NFS 4 needs one port instead of three; 443, 8888 and the rest are the lab's applications |
-| the IPMI exporter | the lab scrapes it but does not run it |
+| the IPMI exporter, and its flag `--native-ipmi` | the lab scrapes it but does not run it; the flag is in the lab's module too, for a host that does |
+| where ollama keeps its models | the example uses the shared disks, as the lab's karkinos does |
 | an option for the NFS client's module | names are matched on both sides, not only on the server's |
 | pool and dataset properties | `dedup=off` and `lz4` are what they are anyway; the snapshot property per period says again what the timers do |
 | sudo without a password | the example has no secrets to give a first password with; a lab with `secrets` does |
@@ -73,9 +74,15 @@ reason:
 | kernel modules `ctr` and `tls`, NetworkManager, `mandb` | the lab's NetworkManager, web server and fish; the example has fixed addresses alone |
 | services | Overleaf, marimohub, the people's homes, and tailscale's parts under other names |
 
+This compares what is configured, not what runs: that a service with these values starts is for the
+VM tests (`vm-server`, `vm-server-metrics`), and the pre-review found two that did not, ollama and the
+IPMI exporter, behind rows that said "equal" or compared a name. Both are fixed; ollama's start is
+tested, the exporter's needs a board.
+
 Not compared, and not in the example: the modes under `/work`, where scratch is 1770 instead of 0770
 so that members cannot move each other's directories (server.vm.nix has the case), and anything that
 only the real GPUs, InfiniBand and IPMI would show.
 
-What it means for the project: a server like oppy can be configured from the library alone (D10), so
-`old_modules/` is no longer needed for that.
+What it means for the project: a server like oppy can be configured from the library alone (D10), as far as evaluation
+and VMs can show, and `old_modules/` holds nothing more for that. The GPU driver, InfiniBand, IPMI and a
+disk laid out by disko wait for a real machine.

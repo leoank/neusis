@@ -63,14 +63,23 @@ The port list, by where each went:
 
 - The layout of the shared data was a way to root, in the lab's too: `scratch` can be written by the
   whole group, so a member could put a link in place of a directory and root's `chown` followed it.
-  `neusis data` changes only the directory it stands in, and `scratch` has the sticky bit. The lab's
+  `neusis data` changes only a directory that is already its owner's, or that it just made, and
+  `scratch` has the sticky bit. The lab's
   servers still have it: `cslab-setup-directories` in `modules/nixos/cslab-infrastructure.nix`.
 - An install image has none of the machine's secrets, where v1's and the lab's had its agenix files,
   which the installer could not open. It joins the tailnet with a key from a disk, or by hand.
-- [[EXP-20261224-435dk3]] is the parity table: 24 of 44 groups of values equal, a reason for each
+- [[EXP-20261224-435dk3]] is the parity table: 24 of 46 groups of values equal, a reason for each
   other. Its first pass found five that were missed.
 - Not seen by any test: the GPU driver, InfiniBand and IPMI on real hardware, a disk laid out by
   `disk-layout` (disko's own part), and Sunshine.
+- The pre-review raised fifteen threads, most from VM tests of its own: ways for a member to have a
+  private directory opened or to stop other services, ollama and the IPMI exporter that did not work,
+  journals that everyone on the tailnet could read, guests without a network, setuid programs over NFS,
+  a pool in use exported for a slip in its id. Each is fixed, and what a VM can show is in
+  `vm-server` or `vm-server-metrics`.
+- `ipmi` goes only with `sudo`, as `virt` does: it is as good as root.
+- Not taken from the lab's sudo rules: `timestamp_type=global`, by which one password opens sudo for
+  every program of that user for a quarter of an hour.
 - Not ported, being newer than the list and one machine's: the limits for one user, the check that a
   switch is for this host (`safe-switch`), the mitigation of a kernel hole.
 
