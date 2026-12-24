@@ -49,6 +49,8 @@
           loki.write "hub" {
             endpoint {
               url = ${string "${cfg.hub}/loki/api/v1/push"}
+              // for ever: after the default ten tries the lines are dropped
+              max_backoff_retries = 0
             }
           }
         '';

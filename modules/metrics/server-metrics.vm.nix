@@ -56,8 +56,15 @@
 
             with subtest("a line of the server's journal is in the hub's Loki"):
                 server.succeed("systemd-run --unit=marked --wait echo a-line-to-find")
-                query = "curl -sf --data-urlencode 'query={machine=\"server\",unit=\"marked.service\"} |= \"a-line-to-find\"' http://127.0.0.1:3100/loki/api/v1/query_range"
+                query = "curl -sf --data-urlencode 'query={machine=\"server\",unit=\"marked.service\"} |= \"a-line-to-find\"' http://127.0.0.1:3110/loki/api/v1/query_range"
                 hub.wait_until_succeeds(f"{query} | grep -q a-line-to-find", timeout=120)
+
+            with subtest("from the tailnet lines are only added, not read and not deleted"):
+                server.succeed("curl -s http://hub:3100/ >/dev/null")
+                for path in ["query_range?query=%7Bmachine%3D%22server%22%7D", "labels", "delete", "push"]:
+                    code = server.succeed(f"curl -s -o /dev/null -w '%{{http_code}}' 'http://hub:3100/loki/api/v1/{path}'")
+                    assert code == "403", f"{path}: {code}"
+                server.fail("curl -s --max-time 3 http://hub:3110/ready")
 
             with subtest("Grafana shows both"):
                 api = "curl -sf -u admin:test-only http://127.0.0.1:3000/api"
