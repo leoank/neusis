@@ -63,7 +63,8 @@ The site's source lives on the [`gh-pages`](https://github.com/leoank/neusis/tre
 ```
 
 See [Using neusis without the CLI](https://leoank.github.io/neusis/guide/library.html)
-and the consumer flake in [`examples/minimal`](examples/minimal).
+and the consumer flakes in [`examples/minimal`](examples/minimal) and
+[`examples/lab-server`](examples/lab-server), a lab's shared GPU server.
 
 ## Repository layout
 

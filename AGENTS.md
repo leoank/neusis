@@ -33,8 +33,9 @@ fleet/             ank's fleet, a second import root in the layout of the reposi
 cli/               the Go programs of `neusis` (ADR-0049): core/ (`neusis repo …`, and `neusis <name>` runs neusis-<name> on PATH), machine/, builders/
 infra/<stack>/     OpenTofu working dirs; only the encrypted terraform.tfstate is committed
 scripts/           standalone helper scripts (reprovision-ghost001.sh, nix-file-cache-prune.py)
-examples/minimal/  a fleet on the library: one machine, a capability of its own with its test; CI
-                   evaluates it and runs its tests (.github/scripts/example.sh)
+examples/          fleets on the library, each evaluated and its tests run by CI
+                   (.github/scripts/example.sh): minimal/, one machine and a capability of its own;
+                   lab-server/, a lab's GPU server from the library's capabilities alone
 docs/              overview, architecture.md, decisions/ (ADRs), per-module tutorials, specs,
                    history/ (finished specs, the frozen porting.md); cloud/tutorial.md is the OCI runbook; lmb/compute.md is how to
                    run Nix on the LMB sparks and SLURM cluster (read it before working there);

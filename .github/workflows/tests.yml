@@ -111,8 +111,12 @@ jobs:
           done
 
   example:
-    name: A consumer, examples/minimal
+    name: A consumer, examples/${{ matrix.example }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        example: [minimal, lab-server]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -124,7 +128,7 @@ jobs:
           extra-conf: |
             access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
       - name: evaluate it on this commit's library and run its tests
-        run: .github/scripts/example.sh minimal
+        run: .github/scripts/example.sh ${{ matrix.example }}
 
   scaffold:
     name: What neusis repo writes (${{ matrix.style }})
@@ -204,7 +208,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [neusis-os, tailscale, kanata, build-cluster, home-bundle, packages, auto-update]
+        test: [neusis-os, tailscale, kanata, build-cluster, home-bundle, packages, auto-update, server, server-metrics, install-image]
     steps:
       - uses: actions/checkout@v4
         with:
