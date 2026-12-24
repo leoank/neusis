@@ -15,7 +15,7 @@
     {
       options.neusis.server-desktop = {
         enable = lib.mkEnableOption "GNOME and sound on a server, without suspending it";
-        streaming.enable = lib.mkEnableOption "Sunshine, which streams the desktop, on the tailnet only";
+        streaming.enable = lib.mkEnableOption "Sunshine, which streams an administrator's desktop, on the tailnet only";
       };
 
       config = lib.mkIf cfg.enable {
@@ -49,6 +49,12 @@
           # to capture a screen under Wayland
           capSysAdmin = true;
           openFirewall = false;
+        };
+        # The program that may capture the screen, whoever is sitting at it: on a machine with other
+        # users it is not for everyone who can run a program.
+        security.wrappers.sunshine = lib.mkIf cfg.streaming.enable {
+          group = lib.mkForce "wheel";
+          permissions = "u+rx,g+x";
         };
         # Sunshine's ports, from its default base port
         networking.firewall.interfaces.tailscale0 = lib.mkIf cfg.streaming.enable {

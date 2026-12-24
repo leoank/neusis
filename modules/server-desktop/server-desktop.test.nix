@@ -34,11 +34,16 @@
       test-streams-to-the-tailnet-only = {
         expr = {
           sunshine = cfg.services.sunshine.enable;
+          who = { inherit (cfg.security.wrappers.sunshine) group permissions; };
           everywhere = lib.elem 47989 cfg.networking.firewall.allowedTCPPorts;
           tailnet = lib.elem 47989 cfg.networking.firewall.interfaces.tailscale0.allowedTCPPorts;
         };
         expected = {
           sunshine = true;
+          who = {
+            group = "wheel";
+            permissions = "u+rx,g+x";
+          };
           everywhere = false;
           tailnet = true;
         };
