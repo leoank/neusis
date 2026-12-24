@@ -22,6 +22,10 @@ refuse() {
   done
   exit 1
 }
+# A job that was started by hand to run a commit it is told: whoever may start one could name any.
+# (Also of a workflow in an older signed commit, whatever the newest one takes.)
+told=$(jq -r '.inputs.ref // empty' "${GITHUB_EVENT_PATH:-/dev/null}" 2>/dev/null) || told=unreadable
+[ -z "$told" ] || refuse "it was started by hand for $told, whose signature is not looked at"
 repo=$(mktemp -d) || refuse "there is no room to see who signed this commit"
 trap 'rm -rf "$repo"' EXIT
 git init -q --bare "$repo" || refuse "git does not work here"

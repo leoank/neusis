@@ -30,8 +30,8 @@ runs there, while a machine deploys only what a signer signed.
   deploy anything. Jobs that hold a secret of the repository (the bot's keys) stay on hosted runners,
   since on a shared machine its administrators could read them.
 - A step may fetch and run another commit than the one that was signed, as the gates of the bot's
-  update do. What is signed is the workflow that says so, which must not take the commit from whoever
-  starts it.
+  update do. What is signed is the workflow that says so. One that takes the commit from whoever starts
+  it by hand, in an input called `ref`, is refused.
 - A machine is registered again by hand when GitHub has forgotten it, after two weeks out of sight.
 - GitHub gives no jobs to a runner more than 30 days behind its latest release. The fleet's nixpkgs has
   to have a newer one by then, or `neusis.runner.package` has to be set to one.

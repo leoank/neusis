@@ -185,6 +185,7 @@
           {
             nativeBuildInputs = [
               pkgs.git
+              pkgs.jq
               pkgs.openssh
               pkgs.unixtools.ps
             ];
@@ -212,10 +213,16 @@
                 '${pkgs.runtimeShell} ${./job-started.sh}; touch went-on' Runner.Worker || true
               [ -e went-on ]
             }
+            export GITHUB_EVENT_PATH=$PWD/event.json
+            echo '{ "inputs": null }' > event.json
             started "$signed" "$signed" || { echo "FAIL: a signed commit was refused" >&2; exit 1; }
             for pair in "$unsigned $unsigned" "$other $other" "$signed $unsigned" "0123456789012345678901234567890123456789 $signed"; do
               if started $pair; then echo "FAIL: the job went on after $pair" >&2; exit 1; fi
             done
+            echo '{ "inputs": { "inputs": "nixpkgs" } }' > event.json
+            started "$signed" "$signed" || { echo "FAIL: a job started by hand was refused" >&2; exit 1; }
+            echo '{ "inputs": { "ref": "main" } }' > event.json
+            if started "$signed" "$signed"; then echo "FAIL: started by hand for a commit" >&2; exit 1; fi
             touch $out
           '';
 
@@ -266,6 +273,11 @@
             trap 'kill "$serve" 2>/dev/null || true' EXIT
             sleep 0.5; kill -0 "$serve" || fail "serve did not wait"
             [ ! -s "$CALLS" ] || fail "called unregistered"
+
+            # nor does it wait on as what a switch has replaced
+            ln -sfn /newer served
+            wait "$serve" || fail "a waiting serve ended with $?"
+            neusis-runner serve 1 2>/dev/null & serve=$!
 
             if neusis-runner register </dev/null 2>/dev/null; then fail "registered without a token"; fi
             if echo wrong | neusis-runner register 2>/dev/null >&2; then fail "a refused registration passed"; fi

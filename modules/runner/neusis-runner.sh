@@ -69,6 +69,7 @@ listener() {
   # background by a shell, or below one that was, is deaf to it
   HOME=$dir/home RUNNER_ROOT=$dir exec env --default-signal=INT "$LISTENER" "$@"
 }
+served() { readlink -f "${NEUSIS_RUNNER_SERVED:-/}"; }
 token() {
   local t
   [ ! -t 0 ] || echo "neusis runner: the token, then return:" >&2
@@ -118,7 +119,12 @@ case "$cmd" in
     n=${1:-1}
     mkdir -p "$STATE/$n"
     registered "$n" || echo "$(name "$n") is not registered: neusis runner register" >&2
-    until registered "$n"; do sleep "${NEUSIS_RUNNER_WAIT:-20}"; done
+    # what its service runs now, and whether a switch has changed that since this began
+    was=$(served)
+    until registered "$n"; do
+      sleep "${NEUSIS_RUNNER_WAIT:-20}"
+      [ "$(served)" = "$was" ] || exit 0
+    done
     # services are stopped with SIGTERM
     (listener "$n" run --startuptype service) &
     pid=$!
@@ -128,10 +134,9 @@ case "$cmd" in
     # middle of a job. Between jobs it ends itself then, and its service starts what is there now.
     # (GitHub gives no more jobs to a runner a month behind its latest release.)
     if [ -n "${NEUSIS_RUNNER_SERVED:-}" ]; then
-      was=$(readlink -f "$NEUSIS_RUNNER_SERVED")
       (
         while sleep "${NEUSIS_RUNNER_CHECK:-60}" && kill -0 "$pid" 2>/dev/null; do
-          if [ "$(readlink -f "$NEUSIS_RUNNER_SERVED")" != "$was" ] && ! busy "$n"; then
+          if [ "$(served)" != "$was" ] && ! busy "$n"; then
             echo "a switch has changed the runner: starting it again" >&2
             kill -INT "$pid"
             break

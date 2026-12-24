@@ -68,6 +68,7 @@
           lib.makeBinPath [
             pkgs.coreutils
             pkgs.git
+            pkgs.jq
             pkgs.openssh
             pkgs.unixtools.ps
           ]
