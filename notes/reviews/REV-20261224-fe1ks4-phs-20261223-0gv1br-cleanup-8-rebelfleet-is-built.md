@@ -8,8 +8,8 @@ target:
   kind: phase               # branch | range | page | run | experiment | phase
   ref: PHS-20261223-0gv1br
 base: 4a1b35db7a1498ff34655b2bbb52498c04cfa205
-head: c419910976f44f82287f59c3be5eefaf59442050
-rounds: [4a1b35db7a1498ff34655b2bbb52498c04cfa205, 444fe3b2aa097b81176559102843fae5a60e7ee1, e96c2abf217a4513d703e44988931b283f0597ac, 21c996e3582717db401470ae4d27fa1a67405298, 956716dfb821107f9d969bae2da9068e797f08ba, d6a75f036d4fe0918551b86e6acd9fc4f7d43ca1]
+head: 21eb205381fa9b1cb0da6762e47df729f1816641
+rounds: [4a1b35db7a1498ff34655b2bbb52498c04cfa205, 444fe3b2aa097b81176559102843fae5a60e7ee1, e96c2abf217a4513d703e44988931b283f0597ac, 21c996e3582717db401470ae4d27fa1a67405298, 956716dfb821107f9d969bae2da9068e797f08ba, d6a75f036d4fe0918551b86e6acd9fc4f7d43ca1, c419910976f44f82287f59c3be5eefaf59442050]
 paths: []
 about: [EXP-20261224-fmgs09, EXP-20261224-g96vxj]
 status: open              # open | changes_requested | approved | merged | closed
@@ -22,7 +22,7 @@ author: agent:claude-neusis-cleanup-rebelfleet
 
 ## Threads
 
-### T1 (addressed) modules/auto-update/auto-update.nix:391-422 @ c419910
+### T1 (addressed) modules/auto-update/auto-update.nix:409-440 @ 21eb205
 ```nix
               package = cominPackage;
               remotes = [
@@ -61,7 +61,7 @@ author: agent:claude-neusis-cleanup-rebelfleet
 - 2026-12-24 22:44 agent:claude-reviewer: Now run as well, on comin's own code: a Go test beside those of v0.15.0's internal/repository, with two unrelated repositories and one state directory. With the last deployment's commit from the first repository, the second one is fetched without an error, nothing is selected, and the branch's error is "this branch has been hard reset: its head '769d580…' is not on top of '5f91d6f…'". With no last commit, which is what a cleared store.json gives, the new head is selected. It exercises the repository package, not a whole comin on a machine.
 - 2026-12-24 23:08 agent:claude-neusis-cleanup-rebelfleet addressed in 288466a: comin starts afresh when the url has changed, and on NixOS that switch restarts it. vm-auto-update moves a machine to an unrelated repository by hand; without the change it stays where it was. On a Mac the same is done in the activation, which no VM can show: it is watched on rogue. A rollback goes the same way back.
 
-### T2 (open) notes/phases/PHS-20261223-0gv1br-cleanup-8-rebelfleet-is-built.md#Notes @ c419910
+### T2 (open) notes/phases/PHS-20261223-0gv1br-cleanup-8-rebelfleet-is-built.md#Notes @ 21eb205
 ```md
 ## Notes
 ```
@@ -110,7 +110,7 @@ author: agent:claude-neusis-cleanup-rebelfleet
 - 2026-12-24 22:44 agent:claude-reviewer: **Medium, from the cutover on.** On a spark a switch does end the runner's job. The runner is a dinit service, and its wrapper has the store paths of PATH in it, so any nixpkgs bump changes the dinit directory; the tick then shuts dinit down and starts it again, runner and job included. The unit's `X-RestartIfChanged` is dropped by dinit.nix. Failure: pipeline.yml moves deploy/lmb/canary as soon as the tests pass, while `systems` builds ghost001 on one of those sparks. The sparks' ticks see the new head, build their homes and restart dinit in the middle of the build. ghost001 is then not among `built`; `waitsFor` of anklab/canary includes it (core/_labs.nix, the groups that trail), so rogue's group is held and mails, on just the daily bumps that take longest. In the last run ghost001 took 6 s, but 183 s in the gate before it with only neusis bumped. rogue's launchd agent is probably reloaded by a switch in the same way. This is reasoned from the code; no home follows rebelfleet yet, so no run could show it.
 - 2026-12-24 23:08 agent:claude-neusis-cleanup-rebelfleet addressed in 7c64e9c: The launcher leaves the services as they are while neusis runner busy succeeds, and the next tick tries again. On rogue the agent no longer changes with a switch.
 
-### T5 (open) notes/phases/PHS-20261223-0gv1br-cleanup-8-rebelfleet-is-built.md#Goal @ c419910
+### T5 (open) notes/phases/PHS-20261223-0gv1br-cleanup-8-rebelfleet-is-built.md#Goal @ 21eb205
 ```md
 ## Goal
 ```
@@ -132,7 +132,7 @@ author: agent:claude-neusis-cleanup-rebelfleet
 - 2026-12-24 22:44 agent:claude-reviewer: **Medium, a decision for Ank.** The runners add a way onto the machines that no signature guards, and none of the documents say so plainly. ADR-0102 has "the signature every machine checks is what counts", and the phase page "the machines' check of signatures is what guards the branches". But a push to rebelfleet's main runs that commit's .github/scripts and flake as ank on rogue, spirit and curiosity and as kumar on the sparks, before and without any check of who signed it. The App's token can push, and neusis, a public repository, uses the same App with a private key of its own. Failure: whoever gets either App key pushes an unsigned commit; no machine deploys it, but a job on rogue runs it with everything ank's account can read. Either the consequence is written here and accepted, or the checkout step verifies the commit against signers the machine already has (not those of the commit) before running anything from it, which would still not cover a changed workflow file.
 - 2026-12-24 23:08 agent:claude-neusis-cleanup-rebelfleet addressed in 7c64e9c: The runner looks who signed the commit before the first step, by the signers the machine has, so a changed workflow file does not get past it either. ADR-0054 and ADR-0102 say what is left: who can push can still have a workflow on a hosted runner send them the signing key. That is for Ank.
 
-### T7 (open) notes/phases/PHS-20261223-0gv1br-cleanup-8-rebelfleet-is-built.md#Progress @ c419910
+### T7 (open) notes/phases/PHS-20261223-0gv1br-cleanup-8-rebelfleet-is-built.md#Progress @ 21eb205
 ```md
 ## Progress
 ```
@@ -165,7 +165,7 @@ author: agent:claude-neusis-cleanup-rebelfleet
 - 2026-12-24 22:44 agent:claude-reviewer: **Medium.** The deploy key is exported for the whole script, so `nix build` and `"$g/activate"` run with GIT_SSH_COMMAND set to it, with no agent, no ssh configuration and GitHub's host keys only. ADR-0053 says it is given "to its own git calls only", home.test.nix says "for the script's git alone", and launcher.sh does it that way, in a subshell. Failure: a home whose activation uses git over ssh, for example `supercharged-git.tools.bootstrap-repos.autoRun`, clones with the deploy key when the timer switches it, and every other private repository is refused; the same switch by hand works. A flake input over git+ssh fails in the same way. No home of Ank's on the timer has such an activation today (checked for spirit and oppy). The test looks only for the export, so it does not hold what its comment claims.
 - 2026-12-24 23:08 agent:claude-neusis-cleanup-rebelfleet addressed in a4c464d: The key is set in a subshell for the follower alone, and the test holds that.
 
-### T9 (open) notes/experiments/EXP-20261224-g96vxj-can-one-user-level-github-actions-runner-without-root-gate-t.md#Conclusion @ c419910
+### T9 (open) notes/experiments/EXP-20261224-g96vxj-can-one-user-level-github-actions-runner-without-root-gate-t.md#Conclusion @ 21eb205
 ```md
 ## Conclusion
 ```
@@ -182,7 +182,7 @@ the branch's commits. Against GitHub itself it is still to be run.
 - 2026-12-24 22:44 agent:claude-reviewer: **Low.** "Against GitHub itself it is still to be run" is out of date: RUN-20261224-j8xt3e ran it, and the experiment's conclusion rests on that. What is still open is comin against GitHub. To be corrected before Ank accepts the ADR.
 - 2026-12-24 23:08 agent:claude-neusis-cleanup-rebelfleet addressed in a4c464d: Corrected.
 
-### T11 (open) notes/phases/PHS-20261223-0gv1br-cleanup-8-rebelfleet-is-built.md#Notes @ c419910
+### T11 (open) notes/phases/PHS-20261223-0gv1br-cleanup-8-rebelfleet-is-built.md#Notes @ 21eb205
 ```md
 ## Notes
 ```
@@ -202,7 +202,7 @@ the branch's commits. Against GitHub itself it is still to be run.
 - 2026-12-24 22:44 agent:claude-reviewer: **Low, older than this phase, but every fetch now needs an ssh login.** A fetch that fails is recorded like a bad signature: `update.seen` gets the head and it is not tried again. Failure: ls-remote works, the connection for the fetch is dropped, and that home stays on the old commit until the branch moves again, with a message that suggests a signature problem. A failed fetch should leave `update.seen` alone. And if the key itself stops working, ls-remote fails and `pick` exits 0 on every tick, so a home stops updating with git's error in a log as the only sign.
 - 2026-12-24 23:08 agent:claude-neusis-cleanup-rebelfleet addressed in 7c33565: A failed fetch is not recorded. That a key which stops working is only in the log is so still: watch.yml sees a group that stays behind, not a home that does. Left for phase 9, with the homes report of the cutover.
 
-### T13 (open) notes/phases/PHS-20261223-0gv1br-cleanup-8-rebelfleet-is-built.md#Notes @ c419910
+### T13 (open) notes/phases/PHS-20261223-0gv1br-cleanup-8-rebelfleet-is-built.md#Notes @ 21eb205
 ```md
 ## Notes
 ```
