@@ -283,6 +283,12 @@
         };
       };
 
+      # The activation goes on when it restarts the comin that runs it (run-neusis-outlive-comin).
+      test-darwin-activation-outlives-comin = {
+        expr = lib.hasInfix "NEUSIS_COMIN_LOG=/var/log/comin.log\n" darwinBase.system.activationScripts.preActivation.text;
+        expected = true;
+      };
+
       # On a Mac the switch that changes the repository is noticed before launchd starts the new comin
       # and acted on after; NixOS's is in vm-auto-update.
       test-darwin-starts-afresh-in-another-repository = {
@@ -444,6 +450,35 @@
             test -x ${cfg.services.comin.postDeploymentCommand}
             touch $out
           '';
+
+        # T2: outlive-comin.sh below a process called as comin is, which goes away while the script
+        # still has something to say, as launchd ends comin in the middle of an activation
+        run-neusis-outlive-comin =
+          pkgs.runCommand "run-neusis-outlive-comin" { script = ./outlive-comin.sh; }
+            ''
+              export NEUSIS_COMIN_LOG=$PWD/comin.log NEUSIS_PS=${pkgs.unixtools.ps}/bin/ps
+              touch comin.log
+              {
+                echo 'set -e -o pipefail'
+                cat $script
+                echo 'echo before; touch started; until [ -e gone ]; do sleep 0.1; done'
+                echo 'echo after; touch finished'
+              } >with
+              grep -v 'exec >>' with >without
+              for s in with without; do
+                rm -f started gone finished
+                # its output is read until it has started; then its reader and what ran it are gone
+                ${pkgs.runtimeShell} -c "${pkgs.runtimeShell} $s 2>&1 | (until [ -e started ]; do sleep 0.1; done) &
+                  until [ -e started ]; do sleep 0.1; done; sleep 0.5" "/bin/comin run --config x"
+                touch gone
+                sleep 1
+                if [ -e finished ]; then echo "$s: finished"; else echo "$s: cut off"; fi
+              done | tee result
+              grep -q '^with: finished' result
+              grep -q '^without: cut off' result
+              grep -q '^after' comin.log
+              touch $out
+            '';
       };
     };
 }

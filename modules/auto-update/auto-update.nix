@@ -478,6 +478,10 @@
           // lib.optionalAttrs (_class == "darwin") {
             system.activationScripts.preActivation.text = lib.mkMerge [
               (lib.mkBefore "${switchCheck}\n")
+              (lib.mkBefore ''
+                NEUSIS_COMIN_LOG=${config.launchd.daemons.comin.serviceConfig.StandardOutPath}
+                ${builtins.readFile ./outlive-comin.sh}
+              '')
               # before launchd starts the new comin, which rewrites what this reads
               ''
                 if [ -z "''${DRY_RUN:-}" ] && ${cominMoved} moved ${cominMovedArgs}; then
