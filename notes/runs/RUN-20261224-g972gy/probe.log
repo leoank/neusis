@@ -1,0 +1,24 @@
+curiosity: github    Http response code: NotFound from 'POST https://api.github.com/actions/runner-registration'
+curiosity: listener  2.338.2
+curiosity: node      node24 v24.22.3
+curiosity: user      1000 root: no
+lgspark1: github    Http response code: NotFound from 'POST https://api.github.com/actions/runner-registration'
+lgspark1: listener  2.338.2
+lgspark1: node      node24 v24.22.3
+lgspark1: user      27937 root: no
+lgspark4: github    Http response code: NotFound from 'POST https://api.github.com/actions/runner-registration'
+lgspark4: listener  2.338.2
+lgspark4: node      node24 v24.22.3
+lgspark4: user      27937 root: no
+lgspark5: github    Http response code: NotFound from 'POST https://api.github.com/actions/runner-registration'
+lgspark5: listener  2.338.2
+lgspark5: node      node24 v24.22.3
+lgspark5: user      27937 root: no
+rogue: github    Http response code: NotFound from 'POST https://api.github.com/actions/runner-registration'
+rogue: listener  2.338.2
+rogue: node      node24 v24.22.3
+rogue: user      501 root: no
+spirit: github    Http response code: NotFound from 'POST https://api.github.com/actions/runner-registration'
+spirit: listener  2.338.2
+spirit: node      node24 v24.22.3
+spirit: user      1001 root: no

@@ -20,7 +20,7 @@ Check: T0 and T1 in rebelfleet; `fleet-diff` between the two exports with an exp
 ## Progress
 One item per piece of work, ticked when it lands; add items as the plan grows and keep the
 done ones. The project page's *Progress* lists this phase on one line.
-- [ ] Ank: rename `master` to `v1`, make the repository private, create an empty `main`
+- [x] Ank: renamed `master` to `v1`, made the repository private (`main` comes with its first push)
 - [ ] The experiments of plan §6 this phase names
 - [x] The repository scaffolded by `neusis repo init`, with its inputs and neusis's following them
 - [x] `fleet/` copied, the deploy branches per lab, the `canary` groups of cslab and lmb
@@ -48,5 +48,10 @@ done ones. The project page's *Progress* lists this phase on one line.
   in a fresh checkout.
 - GitHub's Free plan has no rulesets and no environments on a private repository: neither the rule
   that only the bot moves `deploy/*`, nor the environment that keeps the bot's signing key to jobs
-  on `main`. Ank's to decide. Hosted macOS runners were short all day (two pipelines lost rogue's
+  on `main`. Ank stays on Free (2026-12-24), so the key
+  is a secret of the repository, and the machines' check of signatures is what guards the branches. Hosted macOS runners were short all day (two pipelines lost rogue's
   build to it), which speaks for D12.
+- CI, by Ank (2026-12-24): on spirit, the sparks and curiosity, not on ghost001, and on rogue while it is
+  awake. [[EXP-20261224-g96vxj]]: the runner starts on all of them without root. Two things follow for
+  the workflows: cslab's and lmb's groups are promoted once the shared tests pass, without waiting for
+  rogue; and a group whose machine has not been built yet is waiting, which is no alert.
