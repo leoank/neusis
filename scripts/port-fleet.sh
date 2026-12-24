@@ -67,7 +67,7 @@ done
 # (the rest of the numbers below 100 are neusis'"'"'s, and a decision made in rebelfleet starts at 0101).
 decisions='0008|0011|0012|0013|0014|0019|002[01345678]|0029|003[01267]'
 mkdir -p out/docs/{decisions,cloud}
-mv docs/{auto-update-guide,github-bot-setup,curiosity-install}.md docs/lmb docs/mail out/docs/
+mv docs/{auto-update-guide,curiosity-install}.md docs/lmb docs/mail out/docs/
 mv docs/cloud/tutorial.md out/docs/cloud/
 for f in docs/decisions/ADR-*.md; do
   if [[ $f =~ /ADR-($decisions)- ]]; then mv "$f" out/docs/decisions/; fi
