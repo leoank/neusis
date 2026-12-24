@@ -29,7 +29,7 @@
       url = {{ .HMRef | nixStr }};
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    import-tree.url = "github:vic/import-tree";
+    import-tree.url = "github:denful/import-tree";
     # neusis on this fleet's pins, so that what is tested there runs on the same packages here
     neusis = {
       url = {{ .NeusisRef | nixStr }};
