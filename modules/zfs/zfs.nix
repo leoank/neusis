@@ -21,6 +21,8 @@
         "monthly"
       ];
       zpool = lib.getExe' config.boot.zfs.package "zpool";
+      # there while a pool was imported before its unit started
+      there = name: lib.escapeShellArg "/run/neusis-zpool-${name}-was-there";
     in
     {
       options.neusis.zfs = {
@@ -38,8 +40,9 @@
                 type = lib.types.nullOr lib.types.str;
                 default = null;
                 description = ''
-                  The pool's id (`zpool get guid <pool>`). An imported pool with another id is
-                  exported again, and the boot goes on without it.
+                  The pool's id (`zpool get guid <pool>`). A pool with another id that was imported
+                  for this name is exported again, and the boot goes on without it. One that was
+                  there already stays, whoever uses it, and the switch says that the id is wrong.
                 '';
               };
             }
@@ -92,11 +95,19 @@
           name: pool:
           lib.nameValuePair "zfs-import-${name}" (
             lib.mkIf (pool.guid != null) {
+              preStart = ''
+                rm -f ${there name}
+                if ${zpool} list -H ${lib.escapeShellArg name} >/dev/null 2>&1; then touch ${there name}; fi
+              '';
               postStart = ''
                 guid=$(${zpool} get -H -o value guid ${lib.escapeShellArg name})
                 if [ "$guid" != ${lib.escapeShellArg pool.guid} ]; then
-                  echo "the pool ${name} here is $guid, not ${pool.guid}: exporting it" >&2
-                  ${zpool} export ${lib.escapeShellArg name}
+                  if [ -e ${there name} ]; then
+                    echo "the pool ${name} in use is $guid, not ${pool.guid}: left as it is" >&2
+                  else
+                    echo "the pool ${name} here is $guid, not ${pool.guid}: exporting it" >&2
+                    ${zpool} export ${lib.escapeShellArg name}
+                  fi
                   exit 1
                 fi
               '';
