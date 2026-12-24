@@ -7,7 +7,7 @@ project: PRJ-0001
 status: active
 since: 4a1b35db7a1498ff34655b2bbb52498c04cfa205
 until: null               # the commit it finished at: yajna phase done
-commits: [444fe3b2aa097b81176559102843fae5a60e7ee1, 9c5f21de24af6dee612945bf03ad20b8949101b4, ebd49013e283dd5b39ad990265f2e431c0acbe41, 46f3e5eb6994d8042bcba6c1d57a6ea0ee232c48, 08417d9dd7b9b9fbdeb5ba683f4253f054b4616d, f00aeb3ac7ffb8f83fb885d7d601bfd9cefee27d, e96c2abf217a4513d703e44988931b283f0597ac, 1163ab5f6861336c3feac9a58c77137d776246ee, 21c996e3582717db401470ae4d27fa1a67405298]
+commits: [444fe3b2aa097b81176559102843fae5a60e7ee1, 9c5f21de24af6dee612945bf03ad20b8949101b4, ebd49013e283dd5b39ad990265f2e431c0acbe41, 46f3e5eb6994d8042bcba6c1d57a6ea0ee232c48, 08417d9dd7b9b9fbdeb5ba683f4253f054b4616d, f00aeb3ac7ffb8f83fb885d7d601bfd9cefee27d, e96c2abf217a4513d703e44988931b283f0597ac, 1163ab5f6861336c3feac9a58c77137d776246ee, 21c996e3582717db401470ae4d27fa1a67405298, 956716dfb821107f9d969bae2da9068e797f08ba, 9d1d6aab9491def1323ed14a16ec71853277c25b]
 created: 2026-12-23
 author: agent:claude-neusis-cleanup
 tags: []
@@ -24,10 +24,10 @@ done ones. The project page's *Progress* lists this phase on one line.
 - [ ] The experiments of plan §6 this phase names
 - [x] The repository scaffolded by `neusis repo init`, with its inputs and neusis's following them
 - [x] `fleet/` copied, the deploy branches per lab, the `canary` groups of cslab and lmb
-- [ ] Its notebook, runbooks, ADRs and `AGENTS.md`
-- [ ] Secrets, cloud stacks and their state
-- [ ] CI on self-hosted runners
-- [ ] The four readers of a private repository
+- [x] Its notebook, runbooks, ADRs and `AGENTS.md`
+- [x] Secrets, cloud stacks and their state
+- [x] CI on self-hosted runners
+- [x] The four readers of a private repository
 
 ## Notes
 
@@ -69,9 +69,20 @@ done ones. The project page's *Progress* lists this phase on one line.
   root. So the scheduled promotion runs every six hours in place of every hour, for the free minutes.
 - The bot's signing key exists only as neusis's secret and cannot be copied, so rebelfleet needs one of
   its own, among the signers before the first machine moves.
-- `move-pins` has not been brought over yet.
+- `move-pins` is there for releases only: rebelfleet pins no tag. comin's is neusis's.
 - The trial ([[RUN-20261224-m5qekj]]): spirit runs rebelfleet's tests in 76 s, and lgspark1 built
   ghost001's system. On GitHub's runners the same gates took half an hour, when a Mac was free.
 - Documents (appendix D): the runbooks and the twenty decisions about machines are copied by
   `port-fleet.sh`. The decisions keep their numbers, so there is no table of old and new ones, against
   the plan: new ones in rebelfleet start at 0101, and a reference to one that stayed says neusis.
+- CI is on in rebelfleet since 2026-12-24, and its first whole pipeline passed at the second attempt
+  ([[RUN-20261224-m5qekj]]). The bot has a signing key of its own there, in place of neusis's among the
+  signers. Not seen yet: a job that waits for rogue to wake, the daily input update, a runner after a
+  reboot.
+- Ank read `cutover-expected.txt` (2026-12-24): fine. Of the stacks, `oci-images` is left out of the live
+  plan: it would build the image first, and `fleet-diff` has all four stacks equal to neusis's.
+- The live plans from rebelfleet (Ank, 2026-12-24): `oci-anklab` and `grafana-cloud-leoank` without
+  changes; `cloudflare-leoank` would set `include_shadow_metadata = false` on its two DNS records and
+  nothing else. That is the provider's, 5.27.0 now and 5.19.1 when neusis last ran it, and not the
+  move's: the stack is the same derivation in both repositories, and the state the same file. Not
+  applied.

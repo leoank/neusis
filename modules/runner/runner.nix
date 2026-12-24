@@ -73,13 +73,15 @@
         unit = "neusis-runner" + lib.optionalString (n > 1) "-${toString n}";
       }) (lib.range 1 cfg.count);
 
-      # the machine's nix, wherever it is, after what a job may count on
+      # the machine's nix, wherever it is, after what a job may count on; and one of ours where it
+      # has none, as in a proot home, before whatever its distribution calls nix
       path = lib.concatStringsSep ":" [
         (lib.makeBinPath cfg.packages)
         "${config.home.homeDirectory}/.nix-profile/bin"
         "/etc/profiles/per-user/${config.home.username}/bin"
         "/run/current-system/sw/bin"
         "/nix/var/nix/profiles/default/bin"
+        (lib.makeBinPath [ pkgs.nix ])
         "/usr/bin"
         "/bin"
         "/usr/sbin"
