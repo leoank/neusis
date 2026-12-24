@@ -25,7 +25,7 @@ done ones. The project page's *Progress* lists this phase on one line.
 - [x] The repository scaffolded by `neusis repo init`, with its inputs and neusis's following them
 - [x] `fleet/` copied, the deploy branches per lab, the `canary` groups of cslab and lmb
 - [x] Its notebook, runbooks, ADRs and `AGENTS.md`
-- [ ] Secrets, cloud stacks and their state
+- [x] Secrets, cloud stacks and their state
 - [x] CI on self-hosted runners
 - [x] The four readers of a private repository
 
@@ -81,3 +81,8 @@ done ones. The project page's *Progress* lists this phase on one line.
   reboot.
 - Ank read `cutover-expected.txt` (2026-12-24): fine. Of the stacks, `oci-images` is left out of the live
   plan: it would build the image first, and `fleet-diff` has all four stacks equal to neusis's.
+- The live plans from rebelfleet (Ank, 2026-12-24): `oci-anklab` and `grafana-cloud-leoank` without
+  changes; `cloudflare-leoank` would set `include_shadow_metadata = false` on its two DNS records and
+  nothing else. That is the provider's, 5.27.0 now and 5.19.1 when neusis last ran it, and not the
+  move's: the stack is the same derivation in both repositories, and the state the same file. Not
+  applied.
