@@ -96,8 +96,9 @@
           default = null;
           example = "example.org";
           description = ''
-            Match users and groups by name rather than number, in this domain. The same on both
-            sides.
+            Show and set the owners of files by name rather than number, in this domain, the same on
+            both sides. Who may read a file still goes by number: where the two machines number their
+            users differently, export with `squashTo`, or people get each other's files.
           '';
         };
       };
@@ -148,6 +149,9 @@
             "noauto"
             "nofail"
             "_netdev"
+            # who may leave a program or a device there is someone else on this machine
+            "nosuid"
+            "nodev"
             "x-systemd.automount"
             "x-systemd.idle-timeout=10min"
             "x-systemd.mount-timeout=30s"
