@@ -53,3 +53,10 @@ done ones. The project page's *Progress* lists this phase on one line.
   awake. [[EXP-20261224-g96vxj]]: the runner starts on all of them without root. Two things follow for
   the workflows: cslab's and lmb's groups are promoted once the shared tests pass, without waiting for
   rogue; and a group whose machine has not been built yet is waiting, which is no alert.
+- The deploy key is in rebelfleet since 2026-12-24 (Ank made it and rekeyed), as `fleetDeployKey` of the
+  three systems and the seven homes that follow the repository. That answers the question of plan §6
+  before step 6: `agenix rekey` in rebelfleet added those ten files and left every other rekeyed file
+  as it was, new paths and all.
+- The rekey showed a warning that was neusis's own: an agent in a jail (Linux) had no version, so
+  home-manager took curiosity's OpenCode 2 for OpenCode 1. It decides only its warnings by that; the
+  files it writes were right.
