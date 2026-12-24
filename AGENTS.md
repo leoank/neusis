@@ -42,7 +42,6 @@ docs/              overview, architecture.md, decisions/ (ADRs), per-module tuto
                    lmb/spark-homes.md is ank's homes on the sparks: history, design, open work
 notes/             the yajna notebook (yajna.toml at the root): project page README.md (PRJ-0001),
                    log/, agents/, experiments and runs
-old_modules/       the complete pre-refactor (v1) tree, archived verbatim — see its README
 ```
 
 Conventions that matter:
@@ -80,8 +79,8 @@ Conventions that matter:
   then `agenix rekey`; commit the rekeyed files under `fleet/secrets/rekeyed/`.
 - **stateVersion** (`home.stateVersion`, `system.stateVersion`) records the
   release a host/home was created under. Do not bump it when bumping nixpkgs.
-- `old_modules/` is not evaluated by the flake. Don't port from it silently —
-  log what moved with `yajna log`.
+- The tree before the refactor is the `v1` branch and tag (ADR-0050). Don't port from it
+  silently: log what moved with `yajna log`.
 
 ## Commands
 

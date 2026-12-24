@@ -1,9 +1,0 @@
-sudo nix run --experimental-features 'nix-command flakes' 'github:nix-community/disko/latest#disko-install' -- --write-efi-boot-entries --flake .#oppy \
- --disk intel00 /dev/disk/by-id/nvme-INTEL_SSDPF2KE032T1_PHAX352405LZ3P8CGN \
- --disk intel01 /dev/disk/by-id/nvme-INTEL_SSDPF2KE032T1_PHAX35240B063P8CGN \
- --disk intel02 /dev/disk/by-id/nvme-INTEL_SSDPF2KE032T1_PHAX35230AYH3P8CGN \
- --disk intel03 /dev/disk/by-id/nvme-INTEL_SSDPF2KE032T1_PHAX352405L33P8CGN \
- --disk kioxia00 /dev/disk/by-id/nvme-KCD6XLUL15T3_34G0A04DT5R8 \
- --disk kioxia01 /dev/disk/by-id/nvme-KCD6XLUL15T3_34G0A042T5R8 \
- --disk kioxia02 /dev/disk/by-id/nvme-KCD6XLUL15T3_34G0A05QT5R8 \
- --disk ssd00 /dev/disk/by-id/nvme-Samsung_SSD_990_PRO_4TB_S7KGNJ0X130041T

@@ -1,1 +1,0 @@
-KERNEL=="acls10_ref*", SUBSYSTEM=="aclpci_s10_ref", MODE="0666"
