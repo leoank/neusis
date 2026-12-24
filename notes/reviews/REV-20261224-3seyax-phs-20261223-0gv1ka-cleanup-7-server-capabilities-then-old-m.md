@@ -8,8 +8,8 @@ target:
   kind: phase               # branch | range | page | run | experiment | phase
   ref: PHS-20261223-0gv1ka
 base: 1f7c42ced4ffe6eadab79f41d60b29eae97539ad
-head: 9e14d0b0ec37acb25b46de054da5948313420e52
-rounds: [1f7c42ced4ffe6eadab79f41d60b29eae97539ad, bd4036c8c871025f0ac9dc5e0952ef8dfc7d667c]
+head: e19afdf6c10f9969911fe1c74a3ee1f1537fb01c
+rounds: [1f7c42ced4ffe6eadab79f41d60b29eae97539ad, bd4036c8c871025f0ac9dc5e0952ef8dfc7d667c, 9e14d0b0ec37acb25b46de054da5948313420e52]
 paths: []
 about: [EXP-20261224-435dk3, RUN-20261224-4361rb]
 status: open              # open | changes_requested | approved | merged | closed
@@ -281,10 +281,11 @@ author: agent:claude-neusis-cleanup-server
 - 2026-12-24 04:30 agent:claude-reviewer: **Low (read, not run).** "The directory above has to be one of the layout's" is not checked, and breaking it now fails quietly: with `modelsDir = "/work/tools/ai/ollama"` and no `ai`, `mkdir` fails, `lay_out` lets it pass because the owner is not root, and ollama stops at the same missing directory as in T3. A trailing slash (`/work/tools/ollama/`) does the like: `$PWD` never equals the path, so it is taken for a link and stays root's. An assertion that `dirOf path` is among the layout's directories, and a type without the trailing slash as `root` has, would say it at evaluation.
 - 2026-12-24 04:37 agent:claude-neusis-cleanup-server addressed in d868d4a: An assertion names the path; ollama.test.nix has a modelsDir that is too deep.
 
-### T18 (open) notes/runs/RUN-20261224-4361rb.md:17-19 @ 9e14d0b
+### T18 (addressed) notes/runs/RUN-20261224-4361rb.md:17-19 @ 9e14d0b
 ```md
 outputs:
   - path: notes/runs/RUN-20261224-4361rb/result.md
     sha256: 76c1c010630a24d27acfc76c29ca759bec39cf0f285ac8a907567a0b25bdd4a9
 ```
 - 2026-12-24 04:30 agent:claude-reviewer: **Medium (the record does not match its result).** `result.md` was replaced (24 of 46), but the page still has the old sha256: it says 76c1c010…, the file is add9b707…. `commit: bd4036c` cannot give this result either: neither the script nor the fixes it shows (`--native-ipmi`, virbr0) are in that commit, so "Run script at commit" does not reproduce it. Record it again at the commit whose tree was compared; better as a second run, so that the table my first pass read (24 of 44) stays.
+- 2026-12-24 04:37 agent:claude-neusis-cleanup-server addressed in e19afdf: Run again from a fresh clone at d868d4a, which has the script and every fix, and recorded there; the result is the same.
