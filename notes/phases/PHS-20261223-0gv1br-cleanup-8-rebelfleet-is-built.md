@@ -4,10 +4,10 @@ type: phase
 schema_version: 1
 title: "Cleanup 8: rebelfleet is built"
 project: PRJ-0001
-status: active
+status: done
 since: 4a1b35db7a1498ff34655b2bbb52498c04cfa205
-until: null               # the commit it finished at: yajna phase done
-commits: [444fe3b2aa097b81176559102843fae5a60e7ee1, 9c5f21de24af6dee612945bf03ad20b8949101b4, ebd49013e283dd5b39ad990265f2e431c0acbe41, 46f3e5eb6994d8042bcba6c1d57a6ea0ee232c48, 08417d9dd7b9b9fbdeb5ba683f4253f054b4616d, f00aeb3ac7ffb8f83fb885d7d601bfd9cefee27d, e96c2abf217a4513d703e44988931b283f0597ac, 1163ab5f6861336c3feac9a58c77137d776246ee, 21c996e3582717db401470ae4d27fa1a67405298, 956716dfb821107f9d969bae2da9068e797f08ba, 9d1d6aab9491def1323ed14a16ec71853277c25b]
+until: c419910976f44f82287f59c3be5eefaf59442050
+commits: [444fe3b2aa097b81176559102843fae5a60e7ee1, 9c5f21de24af6dee612945bf03ad20b8949101b4, ebd49013e283dd5b39ad990265f2e431c0acbe41, 46f3e5eb6994d8042bcba6c1d57a6ea0ee232c48, 08417d9dd7b9b9fbdeb5ba683f4253f054b4616d, f00aeb3ac7ffb8f83fb885d7d601bfd9cefee27d, e96c2abf217a4513d703e44988931b283f0597ac, 1163ab5f6861336c3feac9a58c77137d776246ee, 21c996e3582717db401470ae4d27fa1a67405298, 956716dfb821107f9d969bae2da9068e797f08ba, 9d1d6aab9491def1323ed14a16ec71853277c25b, 288466a8c5d64e45bdcf78c2869bdc91c84ff974, a4c464d7c8752e830cd1d364c76f9103f42f1573, 7c3356528659ffcaa15a955ae361b93f899be325, 7c64e9c21ec9eb28e8caab85bfe5b26be26707d4, 835d8bfc4e9a33cafdbc452315266ddb267013cd, 21eb205381fa9b1cb0da6762e47df729f1816641, 53782db9b54e6d77838da83a38b7e01924d4e4ae, 3134132f2a3c178d1ee50e63f873d5b4302efaf7, 61458f70c51636a5b711e653f6ae0040e8ec4f5a, 9e89470256d715f25a018b15b5e2f45f343125c5]
 created: 2026-12-23
 author: agent:claude-neusis-cleanup
 tags: []
@@ -21,7 +21,7 @@ Check: T0 and T1 in rebelfleet; `fleet-diff` between the two exports with an exp
 One item per piece of work, ticked when it lands; add items as the plan grows and keep the
 done ones. The project page's *Progress* lists this phase on one line.
 - [x] Ank: renamed `master` to `v1`, made the repository private (`main` comes with its first push)
-- [ ] The experiments of plan §6 this phase names
+- [x] The experiments of plan §6 this phase names, but for what only the cutover shows
 - [x] The repository scaffolded by `neusis repo init`, with its inputs and neusis's following them
 - [x] `fleet/` copied, the deploy branches per lab, the `canary` groups of cslab and lmb
 - [x] Its notebook, runbooks, ADRs and `AGENTS.md`
@@ -71,7 +71,8 @@ done ones. The project page's *Progress* lists this phase on one line.
   its own, among the signers before the first machine moves.
 - `move-pins` is there for releases only: rebelfleet pins no tag. comin's is neusis's.
 - The trial ([[RUN-20261224-m5qekj]]): spirit runs rebelfleet's tests in 76 s, and lgspark1 built
-  ghost001's system. On GitHub's runners the same gates took half an hour, when a Mac was free.
+  ghost001's system. neusis's gates, which are more work, took half an hour to an hour on GitHub's runners (runs 51599925167 and
+  51632161319), when a Mac is free.
 - Documents (appendix D): the runbooks and the twenty decisions about machines are copied by
   `port-fleet.sh`. The decisions keep their numbers, so there is no table of old and new ones, against
   the plan: new ones in rebelfleet start at 0101, and a reference to one that stayed says neusis.
@@ -86,3 +87,14 @@ done ones. The project page's *Progress* lists this phase on one line.
   nothing else. That is the provider's, 5.27.0 now and 5.19.1 when neusis last ran it, and not the
   move's: the stack is the same derivation in both repositories, and the state the same file. Not
   applied.
+- The bot's update of neusis was started by hand and went through: bumped, gated, landed on rebelfleet's
+  main with its own signature, and promoted (runs 51678116652 and 51678967365).
+- Left for the cutover to show: comin against GitHub with the deploy key, the key as a secret on a real
+  machine, a job that waits for rogue to wake, a runner after a reboot.
+- The pre-review raised fourteen threads, three of them serious: comin would have refused rebelfleet for
+  good, a job's token could be read on spirit, and no switch reached a running Linux runner. Each is
+  mended or answered; the machines get the runner's part with the next neusis.
+- The comparison with an expected list holds for neusis 419caec and rebelfleet 8ce03c9 and what came of
+  them on 2026-12-24 with the same lock. So the daily update is paused (`UPDATE_INPUTS_PAUSED`, Ank)
+  until the last machine has moved: from the first bump on, the two repositories are on other packages.
+- GitHub will give the runners no jobs from about 2027-01-09, unless nixpkgs has 2.339 by then.

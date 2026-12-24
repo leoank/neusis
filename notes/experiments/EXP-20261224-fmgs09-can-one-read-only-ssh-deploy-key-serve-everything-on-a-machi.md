@@ -65,6 +65,8 @@ refuses a push. A fetch takes one to three seconds. comin deploys signed heads a
 ones over ssh with such a key, once it is told the user to log in as.
 
 Not shown: comin against GitHub itself, only against a server in a VM, so it is watched on the first
-machine at the cutover; and the key as a secret on a real machine.
+machine at the cutover; and the key as a secret on a real machine. Nor did this experiment ask what
+comin does when its repository changes: it refuses the new one's commits, which the pre-review found and
+`auto-update` now sees to.
 
 For the project: ADR-0053 can stand as proposed, and rebelfleet can stay private with one key.

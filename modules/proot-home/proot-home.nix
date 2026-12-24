@@ -85,6 +85,7 @@
             "@updateTesting@"
             "@allowedSigners@"
             "@follow@"
+            "@busy@"
             "@gitEnvironment@"
           ]
           [
@@ -118,6 +119,7 @@
               else
                 ""
             )
+            (toString cfg.busy)
             (if update then lib.removeSuffix "\n" deployKey.gitEnvironment else "")
           ]
           text;
@@ -215,6 +217,22 @@
             `neusis-services` (dinitctl) controls it. A unit that does not translate
             faithfully fails the evaluation (`_proot-home/dinit.nix` lists what does). Units
             not listed are not run.
+          '';
+        };
+        busy = lib.mkOption {
+          type = lib.types.nullOr lib.types.str;
+          default =
+            let
+              runner = config.neusis.runner or { enable = false; };
+            in
+            if runner.enable && lib.any (s: lib.elem s cfg.services) runner.services then
+              "${lib.getExe self.packages.${pkgs.stdenv.hostPlatform.system}.neusis-runner} busy"
+            else
+              null;
+          defaultText = lib.literalMD "`neusis runner busy`, where the services have a CI runner among them";
+          description = ''
+            A command that succeeds while the services must not be stopped. A switch that changed them
+            restarts them once it no longer does.
           '';
         };
         bindBack = lib.mkOption {

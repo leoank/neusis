@@ -12,7 +12,8 @@ an ssh deploy key as well.
 
 [[EXP-20261224-fmgs09]]: with nothing but such a key, a home built from a shallow fetch of the one
 commit is the same derivation as from a full checkout, and the check decides rightly from a fetch of
-the branch's commits. Against GitHub itself it is still to be run.
+the branch's commits, against GitHub as well. comin has run with such a key against a server in a VM
+only (`vm-auto-update`).
 
 ## Decision
 - A lab names the key's agenix source, `repo.deployKeyFile`, and the server's host keys,

@@ -48,10 +48,13 @@ case $cmd in
       exit 0
     fi
     echo "neusis: $(date -Is) $which is at $want" >&2
-    if ! { git -C "$repo" fetch -q --filter=tree:0 "$url" "$want" &&
-      git -C "$repo" -c gpg.ssh.allowedSignersFile="$signers" -c gpg.ssh.program=ssh-keygen \
-        verify-commit "$want" 2>/dev/null; }; then
-      echo "neusis: $want is not signed by a trusted signer, or could not be fetched; not switching" >&2
+    if ! git -C "$repo" fetch -q --filter=tree:0 "$url" "$want"; then
+      echo "neusis: $want could not be fetched; trying again at the next check" >&2
+      exit 0
+    fi
+    if ! git -C "$repo" -c gpg.ssh.allowedSignersFile="$signers" -c gpg.ssh.program=ssh-keygen \
+      verify-commit "$want" 2>/dev/null; then
+      echo "neusis: $want is not signed by a trusted signer; not switching" >&2
       echo "$want" >"$state/update.seen"
       exit 0
     fi

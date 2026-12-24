@@ -13,12 +13,15 @@
 # that is good for an hour; after that the runner has credentials of its own, for taking jobs and
 # nothing else. So no machine holds a key to the repository's settings.
 #
-# A job runs as this account, and can read and do whatever the account can. Give a runner only to a
-# repository whose every pusher may have that, and never to a public one, where a pull request from
-# anyone runs jobs. A job has a home of its own, but that keeps settings apart, it is no protection.
+# A job runs as this account, and can read and do whatever the account can. So for the lab's own
+# repository only a commit that one of the lab's signers signed runs jobs (job-started.sh), as only
+# such a commit is deployed; for another repository, whoever can push to it can run anything here.
+# Never give a runner to a public one, where a pull request from anyone runs jobs. A job has a home of
+# its own, but that keeps settings apart, it is no protection.
 #
 # GitHub gives no jobs to a runner more than a month behind its latest release, and one from nix
-# does not update itself: a machine has to be switched to a newer nixpkgs at least that often.
+# does not update itself: a machine has to be switched to a newer nixpkgs at least that often. The
+# runner then starts again by itself, between jobs.
 { self, ... }:
 {
   perSystem =
@@ -26,7 +29,11 @@
     {
       packages.neusis-runner = pkgs.writeShellApplication {
         name = "neusis-runner";
-        runtimeInputs = [ pkgs.coreutils ];
+        runtimeInputs = [
+          pkgs.coreutils
+          pkgs.gawk
+          pkgs.unixtools.ps
+        ];
         text = builtins.readFile ./neusis-runner.sh;
         meta.description = "Register, list and run an account's GitHub Actions runners";
       };
@@ -35,6 +42,7 @@
   flake.homeModules.runner =
     {
       config,
+      options,
       lib,
       pkgs,
       ...
@@ -44,6 +52,43 @@
       inherit (config.neusis) lab host;
       inherit (pkgs.stdenv.hostPlatform) isDarwin system;
       program = self.packages.${system}.neusis-runner;
+
+      # the lab's repository, whose commits have signers and may need a key to be read
+      ofLab = lab != null && lab.repo.url != null && github lab.repo.url == github cfg.url;
+      verifies = cfg.signers != [ ];
+      deployKey = import ../auto-update/_deploy-key.nix {
+        inherit lib pkgs cfg;
+        lab = if ofLab then lab else null;
+        age = config.age or null;
+        prefix = "neusis.runner";
+      };
+      # its name ends in .sh, by which the runner knows how to run it
+      jobStarted = pkgs.writeShellScript "neusis-runner-job-started.sh" ''
+        export PATH=${
+          lib.makeBinPath [
+            pkgs.coreutils
+            pkgs.git
+            pkgs.jq
+            pkgs.openssh
+            pkgs.unixtools.ps
+          ]
+        }
+        export URL=${lib.escapeShellArg (if ofLab then lab.repo.url else cfg.url)}
+        export SIGNERS=${
+          pkgs.writeText "neusis-allowed-signers" (
+            lib.concatMapStrings (s: "${s.principal} namespaces=\"git\" ${s.key}\n") cfg.signers
+          )
+        }
+        ${deployKey.gitEnvironment}${builtins.readFile ./job-started.sh}
+      '';
+      # what a service runs, by a path that a switch does not change
+      serve = pkgs.writeShellScript "neusis-runner-serve" ''
+        export PATH=${path}
+        export NEUSIS_RUNNER_CONFIG=${settings} NEUSIS_RUNNER_SERVED=$0
+        ${lib.optionalString verifies "export ACTIONS_RUNNER_HOOK_JOB_STARTED=${jobStarted}"}
+        exec ${lib.getExe program} serve "$@"
+      '';
+      served = "${config.xdg.configHome}/neusis/runner-serve";
 
       settings = pkgs.writeText "neusis-runner" (
         lib.concatStrings (
@@ -165,6 +210,16 @@
           defaultText = lib.literalExpression ''"''${config.xdg.stateHome}/neusis/runner"'';
           description = "The runners' registrations, and where their jobs run.";
         };
+        signers = lib.mkOption {
+          type = lib.types.listOf lib.types.attrs;
+          default = if ofLab then lab.signers else [ ];
+          defaultText = lib.literalMD "the lab's `signers`, for the lab's repository";
+          description = ''
+            Whose signature a commit needs before its jobs run here, each `{ principal; key; }`.
+            Empty checks nothing.
+          '';
+        };
+        inherit (deployKey.options) deployKeyFile knownHosts;
         services = lib.mkOption {
           type = lib.types.listOf lib.types.str;
           readOnly = true;
@@ -174,64 +229,60 @@
         };
       };
 
-      config = lib.mkIf cfg.enable {
-        neusis.cli.enable = true;
-        home.packages = [ program ];
-        xdg.configFile."neusis/runner".source = settings;
+      config = lib.mkMerge [
+        # the key to a private repository, to see who signed a job's commit
+        (lib.optionalAttrs (options ? age) {
+          age.secrets = lib.mkIf (cfg.enable && verifies) deployKey.secrets;
+        })
+        (lib.mkIf cfg.enable {
+          neusis.cli.enable = true;
+          home.packages = [ program ];
+          xdg.configFile."neusis/runner".source = settings;
+          xdg.configFile."neusis/runner-serve".source = serve;
 
-        systemd.user.services = lib.mkIf (!isDarwin) (
-          lib.listToAttrs (
-            map (
-              r:
-              lib.nameValuePair r.unit {
-                Unit = {
-                  Description = "GitHub Actions runner ${toString r.n} for ${cfg.url}";
-                  # a switch would end the job it is running; the new one starts with the next start
-                  X-RestartIfChanged = false;
-                };
-                Service = {
-                  ExecStart = "${lib.getExe program} serve ${toString r.n}";
-                  Environment = [
-                    "PATH=${path}"
-                    "NEUSIS_RUNNER_CONFIG=${settings}"
-                  ];
-                  Restart = "always";
-                  RestartSec = 30;
-                };
-                Install.WantedBy = [ "default.target" ];
-              }
-            ) runners
-          )
-        );
-
-        launchd.agents = lib.mkIf isDarwin (
-          lib.listToAttrs (
-            map (
-              r:
-              lib.nameValuePair r.unit {
-                enable = true;
-                config = {
-                  ProgramArguments = [
-                    (lib.getExe program)
-                    "serve"
-                    (toString r.n)
-                  ];
-                  EnvironmentVariables = {
-                    PATH = path;
-                    NEUSIS_RUNNER_CONFIG = "${settings}";
+          systemd.user.services = lib.mkIf (!isDarwin) (
+            lib.listToAttrs (
+              map (
+                r:
+                lib.nameValuePair r.unit {
+                  Unit = {
+                    Description = "GitHub Actions runner ${toString r.n} for ${cfg.url}";
                   };
-                  RunAtLoad = true;
-                  KeepAlive = true;
-                  ThrottleInterval = 30;
-                  # a stopped runner ends its job first
-                  ExitTimeOut = 60;
-                  StandardOutPath = "${config.home.homeDirectory}/Library/Logs/${r.unit}.log";
-                  StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/${r.unit}.log";
-                };
-              }
-            ) runners
-          )
-        );
-      };
+                  Service = {
+                    ExecStart = "${served} ${toString r.n}";
+                    Restart = "always";
+                    RestartSec = 10;
+                  };
+                  Install.WantedBy = [ "default.target" ];
+                }
+              ) runners
+            )
+          );
+
+          launchd.agents = lib.mkIf isDarwin (
+            lib.listToAttrs (
+              map (
+                r:
+                lib.nameValuePair r.unit {
+                  enable = true;
+                  config = {
+                    ProgramArguments = [
+                      served
+                      (toString r.n)
+                    ];
+                    RunAtLoad = true;
+                    KeepAlive = true;
+                    ThrottleInterval = 30;
+                    # a stopped runner ends its job first
+                    ExitTimeOut = 60;
+                    StandardOutPath = "${config.home.homeDirectory}/Library/Logs/${r.unit}.log";
+                    StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/${r.unit}.log";
+                  };
+                }
+              ) runners
+            )
+          );
+        })
+      ];
     };
 }

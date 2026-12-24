@@ -55,6 +55,12 @@
             expect "$(pick s4 forged "")" "" "forged"
             expect "$(cat s4/update.seen)" "$forged" "forged recorded"
             expect "$(pick s4 forged "")" "" "forged, again"
+            # heads that can be listed and not fetched, as when the connection drops in between
+            mkdir s6; git init -q --bare s6/follow.git; chmod -R a-w s6/follow.git/objects
+            expect "$(pick s6 deploy/canary "")" "" "not fetched"
+            [ ! -e s6/update.seen ] || { echo "FAIL a failed fetch was recorded"; exit 1; }
+            chmod -R u+w s6/follow.git/objects
+            expect "$(pick s6 deploy/canary "")" "$base" "fetched the next time"
             expect "$(pick s5 deploy/canary "")" "$base" "before failing"
             neusis-update follow done s5 "$base" failed 2>/dev/null
             expect "$(pick s5 deploy/canary "")" "" "failed, within the hour"

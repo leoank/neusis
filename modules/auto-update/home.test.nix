@@ -100,9 +100,15 @@
                 };
               }).neusis.auto-update.script.drvAttrs.text;
           in
-          builtins.match ".*export GIT_SSH_COMMAND='[^']*/bin/ssh -F /dev/null -i \"[$][{]XDG_RUNTIME_DIR}/agenix/fleetDeployKey\" [^']*'\n.*" (
-            builtins.unsafeDiscardStringContext script
-          ) != null;
+          # set in the subshell that runs the follower, and nowhere else
+          let
+            parts = lib.splitString "GIT_SSH_COMMAND" (builtins.unsafeDiscardStringContext script);
+            rest = lib.head (lib.splitString "\n)\n" (lib.last parts));
+          in
+          lib.length parts == 2
+          && lib.hasSuffix "follow() (\n  export " (lib.head parts)
+          && lib.hasInfix ''/bin/ssh -F /dev/null -i "''${XDG_RUNTIME_DIR}/agenix/fleetDeployKey" '' rest
+          && lib.hasInfix ''neusis-update-follow "$@"'' rest;
         expected = true;
       };
 
