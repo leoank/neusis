@@ -14,7 +14,8 @@ author: agent:claude-neusis-cleanup-server
 protocols: []
 materials: []
 tags: []
-review: pending
+review: approved
+approval: {by: ank, on: 2026-12-24, in: REV-20261224-3seyax}
 ---
 
 ## Question
