@@ -12,6 +12,38 @@
       };
     in
     {
+      test-ipmi-without-sudo-is-refused = {
+        expr = t.failedAssertions (
+          t.eval.inLab {
+            access = {
+              roles.admin = [
+                "login"
+                "sudo"
+                "ipmi"
+              ];
+              roles.member = [
+                "login"
+                "ipmi"
+              ];
+              bindings = [
+                {
+                  users = [ "alice" ];
+                  role = "admin";
+                }
+                {
+                  users = [ "bob" ];
+                  role = "member";
+                }
+              ];
+            };
+            module.neusis.ipmi.enable = true;
+          }
+        );
+        expected = [
+          "neusis.ipmi: `ipmi` without `sudo` on `fixture`: bob. Who has the management controller can become root, so give them `sudo` too, or neither"
+        ];
+      };
+
       test-the-device-is-the-permissions = {
         expr = {
           groups = cfg.neusis.access.permissions.ipmi.groups;

@@ -75,7 +75,8 @@ flowchart LR
   `ipmi`, `server-desktop`, `install-image`, and in `metrics` the exporters and the journal that a
   hub collects. What a user may do with them is a permission in the lab's `access` (`data`,
   `containers`, `virt`, `ipmi`). None of them makes a user root who is not an administrator:
-  `containers` is without root, and `virt` goes only with `sudo`.
+  `containers` is without root, and `virt` and `ipmi`, which are as good as root, go only with
+  `sudo`.
 - `fleet/`: ank's fleet, a second import root that will be a repository of its own
   (ADR-0038). The library builds and passes its tests without it, which CI checks.
 - `.github/workflows/`: `tests.yml` and `gates.yml` build and test, `update-inputs.yml`
