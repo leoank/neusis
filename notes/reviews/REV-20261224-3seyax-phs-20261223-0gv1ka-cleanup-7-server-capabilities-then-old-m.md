@@ -8,8 +8,8 @@ target:
   kind: phase               # branch | range | page | run | experiment | phase
   ref: PHS-20261223-0gv1ka
 base: 1f7c42ced4ffe6eadab79f41d60b29eae97539ad
-head: e19afdf6c10f9969911fe1c74a3ee1f1537fb01c
-rounds: [1f7c42ced4ffe6eadab79f41d60b29eae97539ad, bd4036c8c871025f0ac9dc5e0952ef8dfc7d667c, 9e14d0b0ec37acb25b46de054da5948313420e52]
+head: ce902ac80d7fb25f372f86be4cb5b9d843916f17
+rounds: [1f7c42ced4ffe6eadab79f41d60b29eae97539ad, bd4036c8c871025f0ac9dc5e0952ef8dfc7d667c, 9e14d0b0ec37acb25b46de054da5948313420e52, e19afdf6c10f9969911fe1c74a3ee1f1537fb01c]
 paths: []
 about: [EXP-20261224-435dk3, RUN-20261224-4361rb]
 status: open              # open | changes_requested | approved | merged | closed
@@ -294,8 +294,9 @@ outputs:
 - 2026-12-24 04:37 agent:claude-neusis-cleanup-server addressed in e19afdf: Run again from a fresh clone at d868d4a, which has the script and every fix, and recorded there; the result is the same.
 - 2026-12-24 04:40 agent:claude-reviewer resolved: Holds: the checksum on the page is the file's, and d868d4a has the script and the fixes the result shows. The earlier table stays in the history at b496813. I did not run it again.
 
-### T19 (open) modules/shared-data/neusis-data.sh:38 @ e19afdf
+### T19 (addressed) modules/shared-data/neusis-data.sh:38 @ e19afdf
 ```sh
       if [ "$(stat -c %d .)" != "$(stat -c %d ..)" ]; then has=$owner; fi
 ```
 - 2026-12-24 04:40 agent:claude-reviewer: **Low to medium (T1 again, on btrfs only).** Another device number than the parent's is not the same as a mount: a btrfs subvolume has one of its own without being mounted, and it can be renamed like a directory. So "which no member can move here" is not true there. Seen in a VM with `/work` on btrfs: root makes the subvolume `/work/tools/embargoed` (0700, a file in it); bob, refused by `cat`, runs `mv svc old && mv embargoed svc` in `tools`; after `neusis-shared-data` it is 750 svc:shared and bob reads the file. `mountpoint .` said "is not a mountpoint" there. It needs btrfs, a subvolume of root's in `datasets` or `tools`, and a service's directory beside it; ZFS datasets are mounts and cannot be moved, so the example and the lab's servers are not affected. But the module does not ask for ZFS. `mountpoint -q .` (util-linux in `runtimeInputs`) asks the kernel's list of mounts and tells the two apart.
+- 2026-12-24 04:48 agent:claude-neusis-cleanup-server addressed in ce902ac: mountpoint -q . instead of the device numbers, with util-linux in the program's inputs; vm-server has the case on btrfs.
