@@ -1,0 +1,36 @@
+git 2.56.1, nix 2.35.6, main of ssh://user@127.0.0.1:22022/fleet.git
+(a) what neusis update follow does
+ok    ls-remote
+      commits only: 0 s
+ok    ancestry of 7 commits
+ok    the signature of the head
+      96 KiB
+(b) the home from a shallow bare fetch, against a full clone
+      one commit: 0 s
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+warning: remote HEAD refers to nonexistent ref, unable to checkout
+ok    35j2hh1hhq5kbbira5dk4f5pjxjjyg0q-home-manager-generation.drv
+warning: could not read HEAD ref from repo at 'file:///private/var/folders/h3/f66lrt2j2nv1bhjhy6n5yx1m0000gn/T/tmp.btEZhskbe6/source.git', using 'master'
+ok    self.rev
+(c) the switch check, from a fetch of the branch's commits
+      branch: 0 s
+ok    the head is allowed
+ok    an older commit is allowed
+ok    a commit never pushed is refused
+(r) the key cannot write
+ok    a push is refused
+    and nothing works without it
+ok    no key, no read
+===ALL AS PREDICTED===
