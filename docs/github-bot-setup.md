@@ -69,12 +69,13 @@ Click **Create GitHub App**.
 
 ## 2. App ID and private key
 
-On the App's **General** page:
+On the App's page (your account → Settings → Developer settings →
+GitHub Apps → *Edit*):
 
 1. Note the **App ID**, a number near the top. The *Client ID*
    (`Iv23…`) is a different value and isn't the one we need.
-2. Under **Private keys**, click **Generate a private key**. A file
-   `<name>.<date>.private-key.pem` downloads.
+2. Open **Credentials** in the sidebar and click **Generate a private
+   key**. A file `<name>.<date>.private-key.pem` downloads.
 
 Store both, then delete the downloaded key:
 
