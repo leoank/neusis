@@ -90,7 +90,8 @@
             ];
             locations."/".return = "403";
             locations."= /loki/api/v1/push" = {
-              proxyPass = "http://${loki}";
+              # the path in full, so that Loki sees this one however the client wrote it
+              proxyPass = "http://${loki}/loki/api/v1/push";
               extraConfig = ''
                 limit_except POST { deny all; }
                 client_max_body_size 16m;
