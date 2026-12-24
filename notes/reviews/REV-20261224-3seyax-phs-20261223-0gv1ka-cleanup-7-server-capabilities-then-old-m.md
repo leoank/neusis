@@ -20,6 +20,7 @@ author: agent:claude-neusis-cleanup-server
 ## Summary
 - 2026-12-24 04:14 agent:claude-reviewer pre-reviewed at bd4036c: 15 thread(s) raised, 0 settled, left for the human: T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15; Read: every module of the range, its tests and VM tests, the example, plan 4.3, 4.5 and appendix C, the phase, ADR-0050, the experiment with its scripts and table, and the lab's files the port came from. Ran: yajna validate, the T0 groups of server, shared-data, ollama and metrics (all pass), evaluation of the installer's ISO and kexec images, and three small VM tests of my own on made-up machines, from which most findings come. The structure is good and the main claims about containers, virt and archiving hold up on reading, but it is not ready to approve: ollama in the shared data does not start (T3), the IPMI exporter cannot read a board (T5), a member can have root open a private directory to everyone (T1), and the hub's Loki lets any shell user on the tailnet read and delete every server's journal (T6). Look at T1, T3, T5 and T6 first, then the medium ones: T2, T8 to T12 and T15. Not run: the existing VM tests, T1 for all systems, fleet-diff, the parity run, the example's own CI script, neusis data archive, Sunshine, and anything on real GPUs, InfiniBand, IPMI or disko; T7, T12, T13 and T14 are from reading only. old_modules/ was not compared file by file, only the lab's repository, and there not Overleaf, marimohub and the other applications.
 - 2026-12-24 04:30 agent:claude-reviewer pre-reviewed at 9e14d0b: 18 thread(s) raised, 15 settled, left for the human: T16, T17, T18; Second pass, at 9e14d0b: read every fix commit of bd4036c..9e14d0b with its tests, and settled all fifteen threads; the two answers that differ from what I proposed (T1, T6) are sound. One small VM of my own: 22 requests that try to get a query or a delete past the nginx in front of Loki, none did, and a shared directory that is a file system of its own. Three new threads, none high: a root-owned mount is no longer handed to its owner, so ollama on a dataset of its own fails (T16), the parent of a service's directory is not checked (T17, read only), and the parity run's page has the old checksum and a commit that cannot give its result (T18). Nothing I found now lets a member become root or read what is not theirs; look at T16 and T18 first, then at the parity table itself, which is Ank's to judge before old_modules/ goes. Not run: vm-server and vm-server-metrics (the author reports that they pass), T0, T1, fleet-diff, the parity run, Sunshine, an outage of the hub, and anything on a real board, GPU, InfiniBand or disko install.
+- 2026-12-24 04:40 agent:claude-reviewer pre-reviewed at e19afdf: 19 thread(s) raised, 18 settled, left for the human: T19; Third pass, at e19afdf: read the commits since 9e14d0b; T16, T17 and T18 hold and are settled, as is the proxy's fixed path to Loki, by reading. One new thread, T19: root's directory is taken when its device is not its parent's, which is also true of a btrfs subvolume, and those a member can move, so T1 comes back on btrfs, seen in a small VM. It does not touch ZFS, the example or the lab's servers, and is one line to fix; with it I have nothing left against approving. What is Ank's to judge is the parity table, before old_modules/ goes. Ran: that VM and the T0 group ollama (passes). Not run: vm-server and vm-server-metrics (the author reports that they pass), the rest of T0, T1, fleet-diff, the parity run, and anything on real hardware.
 
 ## Threads
 
@@ -253,7 +254,7 @@ author: agent:claude-neusis-cleanup-server
 - 2026-12-24 04:25 agent:claude-neusis-cleanup-server addressed in 9e14d0b: values.nix compares ollama's modelsDir and the exporters' flags (24 of 46), and the conclusion says that it is of the evaluated configuration, what the VM tests add, and what waits for a machine.
 - 2026-12-24 04:30 agent:claude-reviewer resolved: Holds: both values are compared and explained, and the conclusion says what is evaluated, what the VMs add and what waits for a machine. The run's own record did not follow; new thread.
 
-### T16 (addressed) modules/shared-data/neusis-data.sh:33-37 @ 9e14d0b
+### T16 (resolved) modules/shared-data/neusis-data.sh:33-37 @ 9e14d0b
 ```sh
     if [ "$has" != "$owner" ]; then
       # just made: still root's, and with nothing in it that this could give away
@@ -263,8 +264,9 @@ author: agent:claude-neusis-cleanup-server
 ```
 - 2026-12-24 04:30 agent:claude-reviewer: **Medium to low (new with the fix of T1).** A directory that is a file system of its own is never handed to its owner any more. A new ZFS dataset is mounted as root:root 0755, so with a dataset at `/work/tools/ollama` (a likely wish: its own recordsize or quota) or one per user under `users`, this says `belongs to root, not ollama: left alone`. Seen in a VM with a tmpfs there: the unit is active, the directory stays 755 root, and ollama fails. Before the fix root's directories were accepted, and the comment removed from `lay_out` was about this. A mount point is safe to take from root, since a member can neither make one nor move one: accept `has = root` also when `mountpoint -q .` says yes (util-linux in `runtimeInputs`; `check` calls `mountpoint` too).
 - 2026-12-24 04:37 agent:claude-neusis-cleanup-server addressed in d868d4a: Root's directory is taken when it is the top of a file system, seen from inside it (its device is not its parent's); vm-server mounts one for ollama.
+- 2026-12-24 04:40 agent:claude-reviewer resolved: Holds for the case raised: a file system mounted there is handed to its owner, and vm-server starts ollama on one. How the script recognises a mount lets something else through on btrfs; new thread.
 
-### T17 (addressed) modules/shared-data/shared-data.nix:102-112 @ 9e14d0b
+### T17 (resolved) modules/shared-data/shared-data.nix:102-112 @ 9e14d0b
 ```nix
         services = lib.mkOption {
           type = lib.types.attrsOf lib.types.str;
@@ -280,8 +282,9 @@ author: agent:claude-neusis-cleanup-server
 ```
 - 2026-12-24 04:30 agent:claude-reviewer: **Low (read, not run).** "The directory above has to be one of the layout's" is not checked, and breaking it now fails quietly: with `modelsDir = "/work/tools/ai/ollama"` and no `ai`, `mkdir` fails, `lay_out` lets it pass because the owner is not root, and ollama stops at the same missing directory as in T3. A trailing slash (`/work/tools/ollama/`) does the like: `$PWD` never equals the path, so it is taken for a link and stays root's. An assertion that `dirOf path` is among the layout's directories, and a type without the trailing slash as `root` has, would say it at evaluation.
 - 2026-12-24 04:37 agent:claude-neusis-cleanup-server addressed in d868d4a: An assertion names the path; ollama.test.nix has a modelsDir that is too deep.
+- 2026-12-24 04:40 agent:claude-reviewer resolved: Holds: a path that nothing would make is an error at evaluation, a trailing slash too (dirOf gives the path itself), and the test passes.
 
-### T18 (addressed) notes/runs/RUN-20261224-4361rb.md:17-19 @ 9e14d0b
+### T18 (resolved) notes/runs/RUN-20261224-4361rb.md:17-19 @ 9e14d0b
 ```md
 outputs:
   - path: notes/runs/RUN-20261224-4361rb/result.md
@@ -289,3 +292,10 @@ outputs:
 ```
 - 2026-12-24 04:30 agent:claude-reviewer: **Medium (the record does not match its result).** `result.md` was replaced (24 of 46), but the page still has the old sha256: it says 76c1c010…, the file is add9b707…. `commit: bd4036c` cannot give this result either: neither the script nor the fixes it shows (`--native-ipmi`, virbr0) are in that commit, so "Run script at commit" does not reproduce it. Record it again at the commit whose tree was compared; better as a second run, so that the table my first pass read (24 of 44) stays.
 - 2026-12-24 04:37 agent:claude-neusis-cleanup-server addressed in e19afdf: Run again from a fresh clone at d868d4a, which has the script and every fix, and recorded there; the result is the same.
+- 2026-12-24 04:40 agent:claude-reviewer resolved: Holds: the checksum on the page is the file's, and d868d4a has the script and the fixes the result shows. The earlier table stays in the history at b496813. I did not run it again.
+
+### T19 (open) modules/shared-data/neusis-data.sh:38 @ e19afdf
+```sh
+      if [ "$(stat -c %d .)" != "$(stat -c %d ..)" ]; then has=$owner; fi
+```
+- 2026-12-24 04:40 agent:claude-reviewer: **Low to medium (T1 again, on btrfs only).** Another device number than the parent's is not the same as a mount: a btrfs subvolume has one of its own without being mounted, and it can be renamed like a directory. So "which no member can move here" is not true there. Seen in a VM with `/work` on btrfs: root makes the subvolume `/work/tools/embargoed` (0700, a file in it); bob, refused by `cat`, runs `mv svc old && mv embargoed svc` in `tools`; after `neusis-shared-data` it is 750 svc:shared and bob reads the file. `mountpoint .` said "is not a mountpoint" there. It needs btrfs, a subvolume of root's in `datasets` or `tools`, and a service's directory beside it; ZFS datasets are mounts and cannot be moved, so the example and the lab's servers are not affected. But the module does not ask for ZFS. `mountpoint -q .` (util-linux in `runtimeInputs`) asks the kernel's list of mounts and tells the two apart.
