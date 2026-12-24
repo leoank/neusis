@@ -39,6 +39,11 @@
 # machine's signing job makes the copy, with the machine's key (`neusis.signing`,
 # ADR-0033).
 #
+# A machine that is switched to follow another repository has comin start afresh
+# (comin-moved.sh): it would refuse every commit of the new one, as not being on
+# top of what it deployed last. On NixOS that switch also restarts comin, which
+# otherwise restarts by itself only after a deployment of its own.
+#
 # A manual switch first runs `neusis update check` (a NixOS pre-switch
 # check, a darwin preActivation step): it refuses a commit that no branch
 # comin follows contains yet, since comin would deploy that branch's head
@@ -137,6 +142,19 @@
       allowedSignersFile = pkgs.writeText "neusis-allowed-signers" (
         self.neusis.lib.autoUpdate.allowedSigners cfg.signers
       );
+
+      cominState = "/var/lib/comin";
+      cominMoved = "${lib.getExe (
+        pkgs.writeShellApplication {
+          name = "neusis-comin-moved";
+          runtimeInputs = [
+            pkgs.coreutils
+            pkgs.git
+          ];
+          text = builtins.readFile ./comin-moved.sh;
+        }
+      )}";
+      cominMovedArgs = "${cominState} ${lib.escapeShellArg cfg.url}";
 
       hook = pkgs.writeShellApplication {
         name = "neusis-auto-update-hook";
@@ -433,10 +451,39 @@
           }
           // lib.optionalAttrs (_class == "nixos") {
             system.preSwitchChecks.neusis-auto-update = "${switchCheck}";
+
+            systemd.services.comin.serviceConfig.ExecStartPre = [ "${cominMoved} forget ${cominMovedArgs}" ];
+            # The unit changes with the url alone, so only a switch to another repository runs it.
+            systemd.services.neusis-comin-moved = {
+              description = "Restart comin for the repository it follows now";
+              wantedBy = [ "multi-user.target" ];
+              after = [ "comin.service" ];
+              path = [ config.systemd.package ];
+              serviceConfig = {
+                Type = "oneshot";
+                RemainAfterExit = true;
+              };
+              script = ''
+                ${cominMoved} moved ${cominMovedArgs} || exit 0
+                # A deployment of comin's own runs inside it, and it restarts itself afterwards.
+                for p in $(cat /sys/fs/cgroup/system.slice/comin.service/cgroup.procs 2>/dev/null); do
+                  if tr '\0' ' ' <"/proc/$p/cmdline" 2>/dev/null | grep -q switch-to-configuration; then
+                    exit 0
+                  fi
+                done
+                systemctl restart --no-block comin.service
+              '';
+            };
           }
           // lib.optionalAttrs (_class == "darwin") {
             system.activationScripts.preActivation.text = lib.mkMerge [
               (lib.mkBefore "${switchCheck}\n")
+              # before launchd starts the new comin, which rewrites what this reads
+              ''
+                if [ -z "''${DRY_RUN:-}" ] && ${cominMoved} moved ${cominMovedArgs}; then
+                  touch ${cominState}/moved
+                fi
+              ''
               # The boot profile follows what is activated (see the header): before the
               # launchd step can reload activate-system, after the switch check. An activation
               # that fails points it back, so only one that got through everything keeps it;
@@ -461,6 +508,23 @@
                 fi
               ''
             ];
+
+            # launchd starts comin itself (a grant is judged on what it starts), so its state cannot
+            # be seen to before each start: it is stopped once for it, with the new one loaded.
+            system.activationScripts.postActivation.text = ''
+              if [ -e ${cominState}/moved ]; then
+                /bin/launchctl bootout system/com.github.nlewo.comin 2>/dev/null || true
+                rm -rf ${cominState}/repository
+                [ ! -e ${cominState}/store.json ] ||
+                  mv -f ${cominState}/store.json ${cominState}/store.json.before-move
+                rm -f ${cominState}/moved
+                echo "comin follows ${cfg.url} now, and starts afresh" >&2
+                for _ in 1 2 3 4 5; do
+                  /bin/launchctl bootstrap system /Library/LaunchDaemons/com.github.nlewo.comin.plist && break
+                  sleep 1
+                done
+              fi
+            '';
 
             # comin runs the activation as its own child. When the plist
             # changes (any comin, config or nixpkgs bump), nix-darwin's

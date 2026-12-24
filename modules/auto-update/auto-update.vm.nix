@@ -10,6 +10,7 @@
 #   eval failure      → nothing changes, no hook
 #   failing switch    → logged `failed`, ntfy + email
 #   signed commit     → switched again
+#   moved to follow another repository → comin restarted, and that one deployed
 { self, ... }:
 {
   perSystem =
@@ -60,6 +61,17 @@
             imports = [
               self.nixosModules.auto-update
             ];
+
+            # the same machine after its fleet has moved to a repository of its own, with no history
+            # in common
+            specialisation.moved.configuration = {
+              neusis.auto-update = {
+                url = lib.mkForce "/var/lib/neusis-moved";
+                deployKeyFile = lib.mkForce null;
+              };
+              # which the switch check lets through
+              system.configurationRevision = lib.mkForce "0123456789012345678901234567890123456789-dirty";
+            };
 
             # a commit nobody pushed, for the switch check
             system.configurationRevision = "0123456789012345678901234567890123456789";
@@ -127,6 +139,7 @@
             # git signs with `ssh-keygen -Y sign`
             environment.systemPackages = [
               pkgs.git
+              pkgs.jq
               pkgs.openssh
             ];
 
@@ -268,6 +281,29 @@
                   d = wait_for_deploy(v5, 3)
                   assert d["status"] == "done", d
                   assert marker() == "v5"
+
+              with subtest("moved to another repository, it follows that one"):
+                  machine.succeed(
+                      "git init -q --bare /var/lib/neusis-moved",
+                      "cp -r /root/work /root/moved && rm -rf /root/moved/.git",
+                      "cd /root/moved && git init -q -b main",
+                      "cd /root/moved && git config user.email ci@example.com && git config user.name CI",
+                      "cd /root/moved && git config gpg.format ssh && git config user.signingkey /etc/neusis-test/signing_key",
+                      "echo '{ marker = \"moved\"; switch = true; }' > /root/moved/state.nix",
+                      "cd /root/moved && git add -A && git commit -q -S -m moved",
+                      "cd /root/moved && git push -q /var/lib/neusis-moved HEAD:refs/heads/deploy/canary",
+                  )
+                  pid = machine.succeed("systemctl show -p MainPID --value comin").strip()
+                  # by hand, as at a move, with nothing done to comin
+                  machine.succeed("${nodes.machine.system.build.toplevel}/specialisation/moved/bin/switch-to-configuration test")
+                  machine.wait_until_succeeds(f"[ $(systemctl show -p MainPID --value comin) != {pid} ]", timeout=30)
+                  machine.wait_until_succeeds("grep -q moved /run/neusis-marker", timeout=120)
+                  machine.succeed("test -e /var/lib/comin/store.json.before-move")
+                  # and only that once: started again, it knows what it has deployed
+                  deployed = "jq '.deployments | length' /var/lib/comin/store.json"
+                  before = machine.succeed(deployed)
+                  machine.succeed("systemctl restart comin && sleep 3")
+                  assert machine.succeed(deployed) == before
             '';
         };
       };

@@ -283,6 +283,26 @@
         };
       };
 
+      # On a Mac the switch that changes the repository is noticed before launchd starts the new comin
+      # and acted on after; NixOS's is in vm-auto-update.
+      test-darwin-starts-afresh-in-another-repository = {
+        expr =
+          let
+            pre = darwinBase.system.activationScripts.preActivation.text;
+            post = darwinBase.system.activationScripts.postActivation.text;
+          in
+          {
+            notices = lib.hasInfix "/bin/neusis-comin-moved moved /var/lib/comin https://example.com/repo.git; then" pre;
+            forgets =
+              lib.hasInfix "if [ -e /var/lib/comin/moved ]; then" post
+              && lib.hasInfix "store.json.before-move" post;
+          };
+        expected = {
+          notices = true;
+          forgets = true;
+        };
+      };
+
       # The hook's Homebrew delta reads `homebrew.brewPrefix` and the
       # primary user; instantiating it proves those resolve.
       test-darwin-hook-with-homebrew = {
