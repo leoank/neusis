@@ -4,8 +4,8 @@ type: phase
 schema_version: 1
 title: "Cleanup 8: rebelfleet is built"
 project: PRJ-0001
-status: planned           # planned | active | done | abandoned
-since: null               # the commit it started at: yajna phase start
+status: active
+since: 4a1b35db7a1498ff34655b2bbb52498c04cfa205
 until: null               # the commit it finished at: yajna phase done
 commits: []               # its work besides commits that change this page: yajna phase claim
 created: 2026-12-23
