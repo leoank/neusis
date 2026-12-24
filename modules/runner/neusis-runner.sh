@@ -1,0 +1,122 @@
+# neusis-runner: `neusis runner`, this account's GitHub Actions runners (runner.nix).
+#
+# What they are called and where they keep themselves is in the file NEUSIS_RUNNER_CONFIG names
+# (default ~/.config/neusis/runner), which the module writes: URL, NAME, LABELS, COUNT, STATE and
+# LISTENER, the runner's program. Runner N lives in $STATE/N: its registration, `work/`, where jobs
+# run, and `home/`, a home of its own, so that a job neither reads nor writes the account's settings.
+usage() {
+  cat <<'EOF'
+This account's GitHub Actions runners.
+
+  neusis runner status      each runner, whether it is registered and whether it runs
+  neusis runner register    register them with the repository; a registration token on stdin
+  neusis runner remove      take them off the repository; a removal token on stdin
+  neusis runner serve N     run runner N, as its service does
+
+A token is for one hour, and comes from who administers the repository:
+
+  gh api -X POST repos/OWNER/REPO/actions/runners/registration-token --jq .token |
+    ssh HOST neusis runner register
+
+and `remove-token` in place of `registration-token` for remove.
+EOF
+}
+die() {
+  echo "neusis runner: $*" >&2
+  exit 1
+}
+
+cmd=${1:-}
+case "$cmd" in
+  "" | -h | --help | help) usage; exit 0 ;;
+  status | register | remove | serve) shift ;;
+  *) echo "neusis runner: no command $cmd" >&2; usage >&2; exit 2 ;;
+esac
+
+config=${NEUSIS_RUNNER_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/neusis/runner}
+[ -r "$config" ] || die "no $config: this home does not have neusis.runner on"
+URL="" NAME="" LABELS="" COUNT=1 STATE="" LISTENER=""
+# shellcheck disable=SC1090
+. "$config"
+
+name() { if [ "$1" = 1 ]; then echo "$NAME"; else echo "$NAME-$1"; fi; }
+registered() { [ -e "$STATE/$1/.runner" ] && [ -e "$STATE/$1/.credentials" ]; }
+running() {
+  local pid
+  pid=$(cat "$STATE/$1/pid" 2>/dev/null) && kill -0 "$pid" 2>/dev/null
+}
+# the runner's program for runner N, in a home of its own
+listener() {
+  local dir=$STATE/$1
+  shift
+  mkdir -p "$dir/work" "$dir/home"
+  chmod 700 "$dir"
+  unset XDG_CONFIG_HOME XDG_CACHE_HOME XDG_DATA_HOME XDG_STATE_HOME SSH_AUTH_SOCK
+  # SIGINT is what the runner ends a job and its session by, and a program that is started in the
+  # background by a shell, or below one that was, is deaf to it
+  HOME=$dir/home RUNNER_ROOT=$dir exec env --default-signal=INT "$LISTENER" "$@"
+}
+token() {
+  local t
+  [ ! -t 0 ] || echo "neusis runner: the token, then return:" >&2
+  read -r t || true
+  [ -n "$t" ] || die "no token on stdin (neusis runner --help says where one comes from)"
+  # by the environment, which only this account can read, and not as an argument
+  export ACTIONS_RUNNER_INPUT_TOKEN=$t
+}
+
+case "$cmd" in
+  status)
+    for n in $(seq "$COUNT"); do
+      state="not registered"
+      if registered "$n"; then
+        state="registered, not running"
+        if running "$n"; then state="running"; fi
+      fi
+      echo "$(name "$n")  $state  ($URL, $LABELS)"
+    done
+    ;;
+  register)
+    token
+    for n in $(seq "$COUNT"); do
+      if registered "$n" && running "$n"; then
+        echo "$(name "$n"): registered and running already"
+        continue
+      fi
+      # One that does not run is registered anew: GitHub forgets a runner it has not seen for two
+      # weeks, and the credentials it left here are then worth nothing.
+      rm -f "$STATE/$n/.runner" "$STATE/$n/.credentials" "$STATE/$n/.credentials_rsaparams"
+      (listener "$n" configure --unattended --disableupdate --replace \
+        --url "$URL" --name "$(name "$n")" --labels "$LABELS" --work "$STATE/$n/work") ||
+        die "$(name "$n") could not be registered"
+      echo "$(name "$n"): registered; its service takes jobs within a minute"
+    done
+    ;;
+  remove)
+    token
+    for n in $(seq "$COUNT"); do
+      registered "$n" || continue
+      (listener "$n" remove) || die "$(name "$n") could not be removed"
+      echo "$(name "$n"): removed"
+    done
+    ;;
+  serve)
+    n=${1:-1}
+    mkdir -p "$STATE/$n"
+    registered "$n" || echo "$(name "$n") is not registered: neusis runner register" >&2
+    until registered "$n"; do sleep "${NEUSIS_RUNNER_WAIT:-20}"; done
+    # services are stopped with SIGTERM
+    (listener "$n" run --startuptype service) &
+    pid=$!
+    echo "$pid" >"$STATE/$n/pid"
+    trap 'kill -INT "$pid" 2>/dev/null || true' TERM INT
+    while :; do
+      code=0
+      wait "$pid" || code=$?
+      # a signal ends the wait, not the runner
+      kill -0 "$pid" 2>/dev/null || break
+    done
+    rm -f "$STATE/$n/pid"
+    exit "$code"
+    ;;
+esac

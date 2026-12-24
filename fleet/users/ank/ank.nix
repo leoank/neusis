@@ -65,6 +65,7 @@ in
             b.casks
             b.mail
             b.tailnet-admin
+            b.ci-runner
             b.cargo-sweep
             (import ./_packages.nix { inherit inputs; })
           ];
@@ -84,6 +85,7 @@ in
           ++ homeSecrets
           ++ [
             b.host-curiosity
+            b.ci-runner
             b.deskflow
             b.yajna
             b.theming
@@ -100,6 +102,7 @@ in
         b.secrets-base
         b.sandhi
         b.sandhi-secrets
+        b.ci-runner
         b."host-${name}"
       ])
       # The lab's servers (hosts/cslab.nix): a lean server home like ghost001's, with saarthi's

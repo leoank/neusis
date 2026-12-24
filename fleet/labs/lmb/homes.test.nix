@@ -159,7 +159,7 @@
       # saarthi's node on every spark: it and its shell holder under dinit, with the spark's
       # own node token. `saarthi ctl` only on lgspark1 (a client token at a path ctl reads as
       # written); the others have no client token and no ctl config. sandhi under dinit beside
-      # it (test-sandhi-on-every-spark).
+      # it (test-sandhi-on-every-spark), and the CI runner (services/ci-runner.nix).
       test-saarthi-on-every-spark = {
         expr = map (
           name:
@@ -191,6 +191,7 @@
           };
           dinit = [
             "boot"
+            "neusis-runner"
             "saarthi-node"
             "saarthi-shells"
             "sandhi"

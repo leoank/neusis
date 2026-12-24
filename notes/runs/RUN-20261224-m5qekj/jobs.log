@@ -1,0 +1,10 @@
+51641430615 failure 35 s on spirit: T1 everything evaluates
+51641430615 success 90 s on spirit-2: T0 the tests, for aarch64-darwin
+51641430615 success 90 s on spirit-3: T0 the tests, for x86_64-linux
+51641430615 success 3 s on spirit: which systems to build
+51642345042 success 47 s on spirit-2: T0 the tests, for x86_64-linux
+51642345042 success 4 s on spirit-3: which systems to build
+51642345042 success 76 s on spirit: T1 every Linux system, home and stack evaluates
+51642345042 success 45 s on spirit-3: T0 the tests, for aarch64-darwin
+51642349256 failure 42 s on lgspark1: ghost001 (stable)
+51642349256 failure 3 s on spirit-2: which were built

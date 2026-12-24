@@ -59,6 +59,7 @@ and never renumbered. ADR-0002 to ADR-0014 were backfilled on 2026-11-03 from
 | [ADR-0051](ADR-0051-the-test-harness-a-file-is-its-cases.md) | The test harness: a file is its cases, groups are named by path, and `neusis test` selects what a change reaches | accepted |
 | [ADR-0052](ADR-0052-a-capability-can-be-grown-in-a-fleet.md) | A capability can be grown in a fleet and moved into the library, proven by equal derivations | accepted; the namespace rule is proposed |
 | [ADR-0053](ADR-0053-a-private-fleet-is-read-with-one-deploy-key.md) | What updates itself from a private repository reads it with one read-only ssh deploy key | proposed |
+| [ADR-0054](ADR-0054-ci-runners-belong-to-an-account.md) | A fleet's CI runners belong to an account, registered by hand, and hold no key to the repository | proposed |
 
 Each record:
 

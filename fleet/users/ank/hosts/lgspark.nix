@@ -98,6 +98,9 @@ let
           "${config.home.homeDirectory}/.config/saarthi/client-token";
       };
 
+      # the CI jobs run (services/ci-runner.nix) and keep their checkouts on the spark's own disk
+      neusis.runner.stateDir = "/ssd/kumar/.neusis/runner";
+
       # sandhi's state (its node key) and socket on the spark's own disk, beside the launcher's
       services.sandhi = {
         stateDir = "/ssd/kumar/.neusis/sandhi";
@@ -116,7 +119,8 @@ let
           "saarthi-node"
           "saarthi-shells"
           "sandhi"
-        ];
+        ]
+        ++ config.neusis.runner.services;
         # ssh, and the lab cache's signing key, so a spark pushes with the key jobs use
         # (ADR-0028; EXP-20261207-h8n9nd)
         bindBack = [
