@@ -80,6 +80,8 @@
               networking.hostName = lib.mkForce "server";
               networking.hostId = "deadbeef";
               boot.zfs.devNodes = "/dev";
+              # what a slip of the hand in the configuration does to a pool in use
+              specialisation.mistyped.configuration.neusis.zfs.pools.work.guid = lib.mkForce "42";
               # rootless podman wants a session's runtime directory
               users.users.bob.linger = true;
 
@@ -90,6 +92,10 @@
                 };
                 containers.enable = true;
                 libvirt.enable = true;
+                ollama = {
+                  enable = true;
+                  modelsDir = "/work/tools/ollama";
+                };
                 zfs = {
                   enable = true;
                   pools.work.guid = guid;
@@ -157,6 +163,7 @@
                 assert server.succeed("stat -c '%a %U:%G' /work/scratch/bob").strip() == "750 bob:shared"
                 server.succeed("chmod 0777 /work/users/bob")
                 assert "/work/users/bob is 777" in server.execute("neusis data check")[1]
+                assert server.succeed("stat -c '%a %U' /work/users/.Trash").strip() == "1777 root"
                 server.succeed("systemctl restart neusis-shared-data.service", "neusis data check")
 
             with subtest("`data` is the group, a closed account keeps its directory, a guest has none"):
@@ -165,13 +172,26 @@
                 server.fail("test -e /work/users/dave")
                 server.fail(as_user("dave", "ls /work"))
 
-            with subtest("a member's link does not lead root anywhere"):
-                before = server.succeed("stat -c '%a %U:%G' /etc /root")
-                server.succeed(as_user("bob", "mv /work/datasets/.Trash /work/datasets/old && ln -s /etc /work/datasets/.Trash"))
+            with subtest("a member's link or move does not have root open anything, and stops nobody"):
+                server.succeed("install -d -m700 /work/datasets/embargoed", "echo secret > /work/datasets/embargoed/file")
+                before = server.succeed("stat -c '%a %U:%G' /etc /root /work/datasets/embargoed")
+                server.succeed(
+                    as_user("bob", "mv /work/datasets/embargoed /work/datasets/.Trash"),
+                    as_user("bob", "mv /work/scratch/bob /work/scratch/mine && ln -s /etc /work/scratch/bob"),
+                )
                 server.fail(as_user("bob", "mv /work/scratch/alice /work/scratch/x"))
-                assert "left alone" in server.fail("neusis data lay-out 2>&1")
-                assert server.succeed("stat -c '%a %U:%G' /etc /root") == before
-                server.succeed("rm /work/datasets/.Trash", "neusis data lay-out")
+                server.succeed("systemctl restart neusis-shared-data.service")
+                assert "is a link to /etc" in server.succeed("neusis data lay-out 2>&1")
+                assert "/work/scratch/bob is 777" in server.fail("neusis data check 2>&1")
+                assert server.succeed("stat -c '%a %U:%G' /etc /root /work/datasets/.Trash") == before
+                server.fail(as_user("bob", "cat /work/datasets/.Trash/file"))
+                server.succeed(as_user("bob", "rm /work/scratch/bob"), "neusis data lay-out", "neusis data check")
+
+            with subtest("ollama runs, with its models in the shared data"):
+                server.succeed("systemctl restart ollama.service")
+                server.wait_for_open_port(11434)
+                assert server.succeed("stat -c '%a %U:%G' /work/tools/ollama").strip() == "750 ollama:shared"
+                server.succeed(as_user("dave", "curl -sf http://127.0.0.1:11434/api/tags"))
 
             with subtest("`containers` runs them without root, and the system's socket is for administrators"):
                 run = "podman run --rm -v /nix/store:/nix/store -v /run/current-system/sw/bin:/bin scratch id -u"
@@ -189,8 +209,16 @@
                 server.succeed(as_user("alice", "virsh -c qemu:///system list"))
                 server.fail(as_user("bob", "virsh -c qemu:///system list"))
 
+            with subtest("a guest on libvirt's own network gets an address, through the firewall"):
+                server.succeed(
+                    "virsh -c qemu:///system net-start default",
+                    "ip netns add guest && ip link add v0 type veth peer name v1 netns guest",
+                    "ip link set v0 master virbr0 up && ip -n guest link set v1 up",
+                )
+                server.wait_until_succeeds("ip netns exec guest ${pkgs.busybox}/bin/busybox udhcpc -i v1 -n -q -t 4 -T 2 -s /bin/true", timeout=60)
+
             with subtest("an administrator reads the machine's state without a password, and no more"):
-                server.succeed(as_user("alice", "sudo -n zpool status work"))
+                server.succeed(as_user("alice", "sudo -n zpool status work && sudo -n zpool status && sudo -n zfs list"))
                 server.fail(as_user("alice", "sudo -n true"))
                 server.fail(as_user("bob", "sudo -n zpool status work"))
 
@@ -198,6 +226,7 @@
                 client.wait_for_unit("multi-user.target")
                 client.succeed("touch /mnt/server/datasets/from-client")
                 assert server.succeed("stat -c '%u:%g' /work/datasets/from-client").strip() == "65534:${toString gid}"
+                assert "nosuid" in client.succeed("findmnt -t nfs4 -no OPTIONS /mnt/server/datasets")
                 # one port of the server's is open for it, and not the older versions'
                 reachable = "timeout 3 bash -c '</dev/tcp/server/{}'"
                 client.succeed(reachable.format(2049))
@@ -214,6 +243,13 @@
                 archived = server.succeed("ls -d /work/users/_archive/carol_*").strip()
                 assert server.succeed(f"stat -c '%a %U:%G' {archived}").strip() == "750 root:shared"
                 server.succeed(f"grep -q kept {archived}/notes")
+
+            with subtest("a pool in use stays, though the configuration has another id for it"):
+                server.fail("/run/current-system/specialisation/mistyped/bin/switch-to-configuration test")
+                server.fail("systemctl is-active zfs-import-work.service")
+                assert "is ${guid}, not 42" in server.succeed("journalctl -b -u zfs-import-work.service")
+                assert server.succeed("zpool list -H -o name").split() == ["work"]
+                server.succeed("mountpoint /work/datasets")
           '';
         };
       };
