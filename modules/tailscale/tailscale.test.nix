@@ -141,7 +141,7 @@
           service = true;
           openFirewall = false;
           routing = "both";
-          type = "oneshot";
+          type = "exec";
           remain = true;
           afterTailscaled = true;
           wantedBy = [ "multi-user.target" ];
