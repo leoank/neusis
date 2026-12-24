@@ -14,3 +14,5 @@
 51644415305 success 47 s on spirit-2: T0 the tests, for aarch64-darwin
 51644419213 success 37 s on lgspark1: ghost001 (stable)
 51644419213 success 5 s on spirit: which were built
+51666060926 success 62 s on rogue: rogue (canary)
+51666060926 success 4 s on spirit-3: which were built

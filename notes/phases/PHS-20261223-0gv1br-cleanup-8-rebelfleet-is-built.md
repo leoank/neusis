@@ -69,7 +69,7 @@ done ones. The project page's *Progress* lists this phase on one line.
   root. So the scheduled promotion runs every six hours in place of every hour, for the free minutes.
 - The bot's signing key exists only as neusis's secret and cannot be copied, so rebelfleet needs one of
   its own, among the signers before the first machine moves.
-- `move-pins` has not been brought over yet.
+- `move-pins` is there for releases only: rebelfleet pins no tag. comin's is neusis's.
 - The trial ([[RUN-20261224-m5qekj]]): spirit runs rebelfleet's tests in 76 s, and lgspark1 built
   ghost001's system. On GitHub's runners the same gates took half an hour, when a Mac was free.
 - Documents (appendix D): the runbooks and the twenty decisions about machines are copied by
