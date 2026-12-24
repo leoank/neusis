@@ -29,7 +29,8 @@ releases)
     IFS=/ read -r owner repo ref <<<"${url#github:}"
     want=${ref%-*}-$latest
     [ "$ref" != "$want" ] || continue
-    if ! refs --heads "$owner/$repo" | grep -qxF "$want"; then
+    # not grep -q: it leaves at the match, which under pipefail can fail what feeds it
+    if ! refs --heads "$owner/$repo" | grep -xF "$want" >/dev/null; then
       echo "waiting: $owner/$repo has no $want yet" >&2
       exit 0
     fi
