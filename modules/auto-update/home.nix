@@ -30,8 +30,12 @@
       );
       update = pkgs.writeShellScript "neusis-home-update" ''
         set -u
-        ${deployKey.gitEnvironment}state=${lib.escapeShellArg cfg.stateDir}
-        rev=$(${follow} pick "$state" ${
+        # with the key to the repository, which is for these calls and not for what is built
+        follow() (
+          ${deployKey.gitEnvironment}exec ${follow} "$@"
+        )
+        state=${lib.escapeShellArg cfg.stateDir}
+        rev=$(follow pick "$state" ${
           lib.escapeShellArgs [
             cfg.url
             (toString cfg.branch)
@@ -40,13 +44,13 @@
           ]
         }) || exit 0
         [ -n "$rev" ] || exit 0
-        if flake=$(${follow} source "$state" ${lib.escapeShellArg cfg.url} "$rev") &&
+        if flake=$(follow source "$state" ${lib.escapeShellArg cfg.url} "$rev") &&
           g=$(nix build --no-link --print-out-paths \
             "$flake#homeConfigurations.\"${cfg.configName}\".activationPackage") &&
           "$g/activate"; then
-          ${follow} done "$state" "$rev" ok
+          follow done "$state" "$rev" ok
         else
-          ${follow} done "$state" "$rev" failed
+          follow done "$state" "$rev" failed
         fi
       '';
     in
