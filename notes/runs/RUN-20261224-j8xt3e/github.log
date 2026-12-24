@@ -1,0 +1,24 @@
+deploy key 174379775: read_only true
+git 2.56.1, nix 2.35.6, main of ssh://git@github.com/leoank/rebelfleet.git
+(a) what neusis update follow does
+ok    ls-remote
+      commits only: 3 s
+ok    ancestry of 13 commits
+ok    the signature of the head
+      100 KiB
+(b) the home from a shallow bare fetch, against a full clone
+      one commit: 2 s
+ok    w6wz02cd4qnkhkz18xgdxaa0vc4wcp4f-home-manager-generation.drv
+warning: could not read HEAD ref from repo at 'file:///private/var/folders/h3/f66lrt2j2nv1bhjhy6n5yx1m0000gn/T/tmp.pTPVeGaHJ0/source.git', using 'master'
+ok    self.rev
+(c) the switch check, from a fetch of the branch's commits
+      branch: 1 s
+ok    the head is allowed
+ok    an older commit is allowed
+ok    a commit never pushed is refused
+(r) the key cannot write
+ok    a push is refused
+    and nothing works without it
+ok    no key, no read
+===ALL AS PREDICTED===
+deploy key 174379775 removed

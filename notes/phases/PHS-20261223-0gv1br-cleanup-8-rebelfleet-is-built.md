@@ -31,7 +31,7 @@ done ones. The project page's *Progress* lists this phase on one line.
 
 ## Notes
 
-- rebelfleet is built in `~/workspace/hub/leoank/rebelfleet` and is on no server yet. What comes from
+- rebelfleet is built in `~/workspace/hub/leoank/rebelfleet` and has been on GitHub since 2026-12-24, private, its main the default branch; no machine follows it. What comes from
   neusis's `fleet/` is copied by `scripts/port-fleet.sh` to its branch `ported`, which its main merges,
   so that what changes in `fleet/` until the cutover can be brought over again.
 - Before its address and branches changed it was the same fleet: all homes but rogue's and all four
@@ -39,10 +39,8 @@ done ones. The project page's *Progress* lists this phase on one line.
   rogue's home by the path of `secrets/` in `neusis-ts-authkey`. The one thing found wrong was
   nitya's `neusis.follows = ""`, which meant this repository. What may differ since is in
   rebelfleet's `docs/cutover-expected.txt`.
-- Its lock names neusis's main, which does not have what this branch adds; it is locked anew once
-  this branch is on GitHub.
 - [[EXP-20261224-fmgs09]]: the four readers of a private repository with one read-only ssh deploy key.
-  Shown against a server of our own, GitHub is still to be asked. ADR-0053, proposed.
+  Shown against GitHub; comin only against a server in a VM. ADR-0053, proposed.
 - Fixed in neusis on the way: a fleet's tests lacked the helpers of the library's capabilities; two
   VM tests of phase 7, one that failed on a fast machine and held canary, one that did not evaluate
   in a fresh checkout.
@@ -55,3 +53,10 @@ done ones. The project page's *Progress* lists this phase on one line.
   awake. [[EXP-20261224-g96vxj]]: the runner starts on all of them without root. Two things follow for
   the workflows: cslab's and lmb's groups are promoted once the shared tests pass, without waiting for
   rogue; and a group whose machine has not been built yet is waiting, which is no alert.
+- The deploy key is in rebelfleet since 2026-12-24 (Ank made it and rekeyed), as `fleetDeployKey` of the
+  three systems and the seven homes that follow the repository. That answers the question of plan §6
+  before step 6: `agenix rekey` in rebelfleet added those ten files and left every other rekeyed file
+  as it was, new paths and all.
+- The rekey showed a warning that was neusis's own: an agent in a jail (Linux) had no version, so
+  home-manager took curiosity's OpenCode 2 for OpenCode 1. It decides only its warnings by that; the
+  files it writes were right.

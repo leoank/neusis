@@ -277,6 +277,13 @@
         };
       };
 
+      # home-manager reads an agent's version off its package, and took a jailed OpenCode 2, which
+      # had none, for OpenCode 1.
+      test-a-jailed-agent-has-its-version = {
+        expr = lib.getVersion (harness { tools.opencode.enable = true; }).programs.opencode.package;
+        expected = lib.getVersion llmPkgs.opencode;
+      };
+
       test-gemini-uses-legacy-config-with-shared-dirs = {
         expr =
           let

@@ -11,7 +11,7 @@ base: 4a1b35db7a1498ff34655b2bbb52498c04cfa205
 head: 444fe3b2aa097b81176559102843fae5a60e7ee1
 rounds: [4a1b35db7a1498ff34655b2bbb52498c04cfa205]
 paths: []
-about: []             # the pages it is about: experiments, runs, a project
+about: [EXP-20261224-fmgs09]
 status: open              # open | changes_requested | approved | merged | closed
 created: 2026-12-24
 author: agent:claude-neusis-cleanup-rebelfleet
