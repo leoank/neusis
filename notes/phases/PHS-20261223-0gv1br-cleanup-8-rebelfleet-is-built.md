@@ -71,7 +71,8 @@ done ones. The project page's *Progress* lists this phase on one line.
   its own, among the signers before the first machine moves.
 - `move-pins` is there for releases only: rebelfleet pins no tag. comin's is neusis's.
 - The trial ([[RUN-20261224-m5qekj]]): spirit runs rebelfleet's tests in 76 s, and lgspark1 built
-  ghost001's system. On GitHub's runners the same gates took half an hour, when a Mac was free.
+  ghost001's system. neusis's gates, which are more work, took half an hour to an hour on GitHub's runners (runs 51599925167 and
+  51632161319), when a Mac is free.
 - Documents (appendix D): the runbooks and the twenty decisions about machines are copied by
   `port-fleet.sh`. The decisions keep their numbers, so there is no table of old and new ones, against
   the plan: new ones in rebelfleet start at 0101, and a reference to one that stayed says neusis.
@@ -90,3 +91,10 @@ done ones. The project page's *Progress* lists this phase on one line.
   main with its own signature, and promoted (runs 51678116652 and 51678967365).
 - Left for the cutover to show: comin against GitHub with the deploy key, the key as a secret on a real
   machine, a job that waits for rogue to wake, a runner after a reboot.
+- The pre-review raised fourteen threads, three of them serious: comin would have refused rebelfleet for
+  good, a job's token could be read on spirit, and no switch reached a running Linux runner. Each is
+  mended or answered; the machines get the runner's part with the next neusis.
+- The comparison with an expected list holds for neusis 419caec and rebelfleet 8ce03c9 and what came of
+  them on 2026-12-24 with the same lock. So the daily update is paused (`UPDATE_INPUTS_PAUSED`, Ank)
+  until the last machine has moved: from the first bump on, the two repositories are on other packages.
+- GitHub will give the runners no jobs from about 2027-01-09, unless nixpkgs has 2.339 by then.
