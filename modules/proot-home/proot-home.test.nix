@@ -427,34 +427,6 @@
         };
       };
 
-      # A switch leaves the services running while a CI job runs in one of them, and only then.
-      test-services-wait-for-a-job = {
-        expr =
-          let
-            text =
-              (eval {
-                imports = [
-                  on
-                  self.homeModules.runner
-                ];
-                neusis.runner = {
-                  enable = true;
-                  url = "https://github.com/example/fleet";
-                  name = "box1";
-                };
-                neusis.proot-home.services = lib.mkForce [ "neusis-runner" ];
-              }).neusis.proot-home.launcherText;
-          in
-          {
-            waits = lib.hasInfix ''/bin/neusis-runner busy" ] && swap /bin/sh -c "/nix/store/'' text;
-            without = lib.hasInfix ''if [ -n "" ] && swap /bin/sh -c "" '' launcher;
-          };
-        expected = {
-          waits = true;
-          without = true;
-        };
-      };
-
       # `launcher tick` from cron (EXP-20261209-jygrnc): the launcher keeps its marked crontab
       # line, restarts services that are down, and with autoUpdate asks neusis update follow (inside
       # the swap) for the branch's head, or its testing branch's when on top of it, once a
@@ -590,6 +562,36 @@
         expectedError = {
           type = "ThrownError";
           msg = "paths are relative to the home directory";
+        };
+      };
+    }
+    # the runner is a systemd unit on Linux only, and proot homes are only there
+    // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+      # A switch leaves the services running while a CI job runs in one of them, and only then.
+      test-services-wait-for-a-job = {
+        expr =
+          let
+            text =
+              (eval {
+                imports = [
+                  on
+                  self.homeModules.runner
+                ];
+                neusis.runner = {
+                  enable = true;
+                  url = "https://github.com/example/fleet";
+                  name = "box1";
+                };
+                neusis.proot-home.services = lib.mkForce [ "neusis-runner" ];
+              }).neusis.proot-home.launcherText;
+          in
+          {
+            waits = lib.hasInfix ''/bin/neusis-runner busy" ] && swap /bin/sh -c "/nix/store/'' text;
+            without = lib.hasInfix ''if [ -n "" ] && swap /bin/sh -c "" '' launcher;
+          };
+        expected = {
+          waits = true;
+          without = true;
         };
       };
     };
