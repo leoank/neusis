@@ -253,7 +253,7 @@ author: agent:claude-neusis-cleanup-server
 - 2026-12-24 04:25 agent:claude-neusis-cleanup-server addressed in 9e14d0b: values.nix compares ollama's modelsDir and the exporters' flags (24 of 46), and the conclusion says that it is of the evaluated configuration, what the VM tests add, and what waits for a machine.
 - 2026-12-24 04:30 agent:claude-reviewer resolved: Holds: both values are compared and explained, and the conclusion says what is evaluated, what the VMs add and what waits for a machine. The run's own record did not follow; new thread.
 
-### T16 (open) modules/shared-data/neusis-data.sh:33-37 @ 9e14d0b
+### T16 (addressed) modules/shared-data/neusis-data.sh:33-37 @ 9e14d0b
 ```sh
     if [ "$has" != "$owner" ]; then
       # just made: still root's, and with nothing in it that this could give away
@@ -262,8 +262,9 @@ author: agent:claude-neusis-cleanup-server
     fi
 ```
 - 2026-12-24 04:30 agent:claude-reviewer: **Medium to low (new with the fix of T1).** A directory that is a file system of its own is never handed to its owner any more. A new ZFS dataset is mounted as root:root 0755, so with a dataset at `/work/tools/ollama` (a likely wish: its own recordsize or quota) or one per user under `users`, this says `belongs to root, not ollama: left alone`. Seen in a VM with a tmpfs there: the unit is active, the directory stays 755 root, and ollama fails. Before the fix root's directories were accepted, and the comment removed from `lay_out` was about this. A mount point is safe to take from root, since a member can neither make one nor move one: accept `has = root` also when `mountpoint -q .` says yes (util-linux in `runtimeInputs`; `check` calls `mountpoint` too).
+- 2026-12-24 04:37 agent:claude-neusis-cleanup-server addressed in d868d4a: Root's directory is taken when it is the top of a file system, seen from inside it (its device is not its parent's); vm-server mounts one for ollama.
 
-### T17 (open) modules/shared-data/shared-data.nix:102-112 @ 9e14d0b
+### T17 (addressed) modules/shared-data/shared-data.nix:102-112 @ 9e14d0b
 ```nix
         services = lib.mkOption {
           type = lib.types.attrsOf lib.types.str;
@@ -278,6 +279,7 @@ author: agent:claude-neusis-cleanup-server
         };
 ```
 - 2026-12-24 04:30 agent:claude-reviewer: **Low (read, not run).** "The directory above has to be one of the layout's" is not checked, and breaking it now fails quietly: with `modelsDir = "/work/tools/ai/ollama"` and no `ai`, `mkdir` fails, `lay_out` lets it pass because the owner is not root, and ollama stops at the same missing directory as in T3. A trailing slash (`/work/tools/ollama/`) does the like: `$PWD` never equals the path, so it is taken for a link and stays root's. An assertion that `dirOf path` is among the layout's directories, and a type without the trailing slash as `root` has, would say it at evaluation.
+- 2026-12-24 04:37 agent:claude-neusis-cleanup-server addressed in d868d4a: An assertion names the path; ollama.test.nix has a modelsDir that is too deep.
 
 ### T18 (open) notes/runs/RUN-20261224-4361rb.md:17-19 @ 9e14d0b
 ```md
