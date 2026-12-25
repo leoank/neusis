@@ -128,6 +128,10 @@ jobs:
           POSTMARK_API_KEY: ${{ secrets.POSTMARK_API_KEY }}
           ALERT_FROM: ghcibot@leoank.me
           ALERT_TO: leoank98@gmail.com
+          # for the email (neusis-ci-mail)
+          ALERT_JOBS: 1
+          ALERT_COMMIT: ${{ needs.move.outputs.sha }}
+          ALERT_EFFECT: Nothing landed on main, so no machine changed. It is tried again tomorrow.
           STATE: ${{ contains(needs.*.result, 'failure') && 'failed' || 'ok' }}
           BODY: >-
             Moving pinned inputs ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}:

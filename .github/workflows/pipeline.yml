@@ -29,6 +29,7 @@ jobs:
     if: ${{ !cancelled() }}
     uses: ./.github/workflows/promote.yml
     permissions:
+      actions: read
       contents: read
       issues: write
     with:

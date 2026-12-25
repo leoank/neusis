@@ -325,6 +325,17 @@ fail.
   changed"). Added 2026-11-11, after a brave removal, an nvim download
   and an rc2s2-hub link failure followed each other under one issue and
   only the first was mailed.
+- **What CI's email says** (2026-12-25): `alert.sh` has `neusis-ci-mail`
+  (beside `neusis-notify`) write it, in HTML with a plain-text alternative.
+  The subject names the repository, what is held or failing, and the cause
+  when a log gives one; the body says what it means for the machines, then
+  each failed job with a link and the lines of its log that explain it (the
+  last ones when none names an error), and the commit. A job whose every
+  failure is a download that got a 5xx, a timeout or a broken connection is
+  said to look like a network fault. The logs are read when the email is
+  written, so none of this is in the issue, which is public here, or in the
+  hash that decides on a second email. If it cannot be written the email is
+  the plain text it was before. A line that may hold a secret is dropped.
 
 Sources:
 
@@ -501,7 +512,9 @@ or builds as today.
 
 ### 9.4 Deploy log and Homebrew data
 
-Homebrew stays as it is. The post-deployment command:
+Homebrew stays as it is. The post-deployment command, which comin is given
+as `/etc/neusis/auto-update-hook` so that another one does not change
+comin's settings and restart it in the middle of a deploy:
 
 - appends one JSON line per deploy to `/var/log/neusis/auto-update.jsonl`:
   time, host, status, commit, ref (`origin/deploy/<group>`), comin

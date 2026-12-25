@@ -89,7 +89,7 @@ flowchart LR
 - `cli/`: the Go `neusis` CLI (ADR-0049): the core (`core/`: the repo group, and `neusis <name>` as the
   executable `neusis-<name>` on PATH) and the extensions `machine/` and `builders/`.
 - Packages live with their capability: kalam (nixvim flavours, including kalam-zero for
-  machines without Nix), gclb, `neusis-notify`, `neusis-update`; the CLI's core and `neusis-machine` are in `cli/`.
+  machines without Nix), gclb, `neusis-notify`, `neusis-ci-mail`, `neusis-update`; the CLI's core and `neusis-machine` are in `cli/`.
 
 ## Stack
 - Nix flakes with flake-parts, the dendritic pattern via import-tree, and flake-file for
