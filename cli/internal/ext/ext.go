@@ -1,6 +1,6 @@
 // Package ext finds and runs neusis's extensions: `neusis <name>` is the executable
-// neusis-<name> on PATH, whatever it is written in. An extension answers --help, and the first
-// line of its help describes it in the listing.
+// neusis-<name> on PATH, whatever it is written in. An extension answers --help: the first line
+// of its help describes it in the listing, and its usage lines are what the shell completes.
 package ext
 
 import (
@@ -94,17 +94,24 @@ func List(ctx context.Context) []Extension {
 	return exts
 }
 
-func summary(ctx context.Context, path string) string {
+// help returns an extension's --help, without colours.
+func help(ctx context.Context, path string) (string, error) {
 	ctx, cancel := context.WithTimeout(ctx, helpTimeout)
 	defer cancel()
 	cmd := command(ctx, path, "--help")
 	var out bytes.Buffer
 	cmd.Stdout = &out
-	if err := cmd.Run(); err != nil {
+	err := cmd.Run()
+	return ansiRe.ReplaceAllString(out.String(), ""), err
+}
+
+func summary(ctx context.Context, path string) string {
+	text, err := help(ctx, path)
+	if err != nil {
 		return "(does not answer --help)"
 	}
-	for _, line := range strings.Split(out.String(), "\n") {
-		if line = strings.TrimSpace(ansiRe.ReplaceAllString(line, "")); line != "" {
+	for _, line := range strings.Split(text, "\n") {
+		if line = strings.TrimSpace(line); line != "" {
 			return line
 		}
 	}
