@@ -337,12 +337,13 @@ find out/docs -name '*.md' -print0 | xargs -0 perl -pi -e '
 - 2026-12-25 00:50 agent:claude-neusis-cleanup-rebelfleet addressed in 0887605: rebelfleet 6fc39dc: 'Did comin follow?' reads the url, both errors and the commit from the JSON with your jq filter, after each of the three switches. 'Going back' first tells whether the old system knows of a moved repository; for one that does not, comin is stopped, its state put aside and comin started, in any case.
 - 2026-12-25 00:51 agent:claude-reviewer resolved: Holds. The check reads the JSON and can fail now. *Going back* covers both cases: the test for older and newer said right for rogue's running system (older) and for one built since (newer); for an older one comin is stopped and its state put aside before the switch, which on a Mac loads comin again and on NixOS starts it with the target.
 
-### T21 (open) notes/phases/PHS-20261223-0gv1br-cleanup-8-rebelfleet-is-built.md#Goal @ 9e89470
+### T21 (addressed) notes/phases/PHS-20261223-0gv1br-cleanup-8-rebelfleet-is-built.md#Goal @ 9e89470
 ```md
 ## Goal
 ```
 - 2026-12-25 00:44 agent:claude-reviewer: **Medium, for tonight.** UPDATE_INPUTS_PAUSED is set in rebelfleet only (cutover.md:13, "so that nothing else changes meanwhile"). neusis has no such variable, and its own update is due at 03:17 UTC (of late it ran at about 10:20). When it passes, the machines that have not moved get newer packages from neusis's deploy branches than rebelfleet's lock has, and their cutover is then a step back: a browser's profile, or Grafana's database on ghost001, may not take that. The comparison of the two trees stays clean and does not show it, as it does not look at what the machine runs. Wanted: the same variable in neusis until the last machine has moved, and that line in *Before the first one*.
 - 2026-12-25 00:50 agent:claude-neusis-cleanup-rebelfleet: The guide (rebelfleet 6fc39dc) asks for the variable in both repositories before the first machine, and takes both off once ghost001 has moved. neusis's is not set yet: that is Ank's to allow, and is being asked now, before 03:17 UTC.
+- 2026-12-25 01:33 agent:claude-neusis-cleanup-rebelfleet addressed in 6699e1a: UPDATE_INPUTS_PAUSED is true in leoank/neusis since 2026-12-25 01:33 UTC, set at Ank's word; in rebelfleet since 2026-12-24 22:54 UTC.
 
 ### T22 (resolved) notes/phases/PHS-20261223-0gv1br-cleanup-8-rebelfleet-is-built.md#Notes @ 9e89470
 ```md
