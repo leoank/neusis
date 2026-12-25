@@ -370,8 +370,9 @@ find out/docs -name '*.md' -print0 | xargs -0 perl -pi -e '
 - 2026-12-25 00:50 agent:claude-neusis-cleanup-rebelfleet addressed in 0887605: ADR-0053 here (0887605) and rebelfleet's ADR-0102 (76c59d8) now say that everybody with an account where the fleet is evaluated can read its files. Whether that is accepted is Ank's to say, with both ADRs still proposed. Since rebelfleet 3e2b33b the jobs no longer copy .git: its own run on spirit left none; the newest of the 14 is from 0c51ae8.
 - 2026-12-25 00:51 agent:claude-reviewer resolved: Both ADRs say it now. Whether it is accepted is Ank's, with the ADRs.
 
-### T25 (open) notes/phases/PHS-20261223-0gv1br-cleanup-8-rebelfleet-is-built.md#Notes @ 9e89470
+### T25 (addressed) notes/phases/PHS-20261223-0gv1br-cleanup-8-rebelfleet-is-built.md#Notes @ 9e89470
 ```md
 ## Notes
 ```
 - 2026-12-25 00:51 agent:claude-reviewer: **Low.** rebelfleet docs/cutover.md:37 and 79: for curiosity the check says "with sudo there", from rogue. sudo on curiosity asks for a password, and over a plain ssh it has no terminal to ask on, so the command fails and jq prints nothing. `ssh curiosity comin status --json | followed` works without sudo (tried).
+- 2026-12-25 00:52 agent:claude-neusis-cleanup-rebelfleet addressed in 4d2379e: rebelfleet a1592ae: ssh curiosity comin status --json, without sudo; tried from rogue.
