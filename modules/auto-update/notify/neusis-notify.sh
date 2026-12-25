@@ -1,7 +1,11 @@
 # neusis-notify, `neusis notify` — send one alert to ntfy and by email (Postmark).
 #
 #   neusis notify [--env-file FILE] [--title T] [--priority P] [--tags a,b]
-#                 [--no-email] MESSAGE
+#                 [--no-email | [--email-subject S] [--email-text FILE] [--email-html FILE]]
+#                 MESSAGE
+#
+# The email is MESSAGE under the title T, or what the --email options give instead of them; ntfy
+# always gets T and MESSAGE.
 #
 # Channels are configured from the environment (or a dotenv FILE):
 #   ntfy   NTFY_TOPIC (required), NTFY_URL (default https://ntfy.sh),
@@ -17,7 +21,8 @@ help() {
 Send one alert to ntfy and by email.
 
 usage: neusis notify [--env-file FILE] [--title T] [--priority P] [--tags a,b]
-                     [--no-email] MESSAGE
+                     [--no-email | [--email-subject S] [--email-text FILE] [--email-html FILE]]
+                     MESSAGE
 EOF
 }
 usage() {
@@ -29,6 +34,9 @@ title="neusis"
 priority="default"
 tags=""
 email=1
+subject=""
+text_file=""
+html_file=/dev/null
 while [ $# -gt 0 ]; do
   case "$1" in
     --env-file)
@@ -42,6 +50,9 @@ while [ $# -gt 0 ]; do
     --priority) priority="$2"; shift 2 ;;
     --tags) tags="$2"; shift 2 ;;
     --no-email) email=0; shift ;;
+    --email-subject) subject="$2"; shift 2 ;;
+    --email-text) text_file="$2"; shift 2 ;;
+    --email-html) html_file="$2"; shift 2 ;;
     -h | --help) help; exit 0 ;;
     --) shift; break ;;
     -*) echo "neusis notify: unknown option $1" >&2; usage ;;
@@ -55,6 +66,10 @@ case "$priority" in
   min | low | default | high | urgent) ;;
   *) echo "neusis notify: --priority must be min, low, default, high or urgent" >&2; exit 2 ;;
 esac
+
+for file in "${text_file:-/dev/null}" "$html_file"; do
+  [ -r "$file" ] || { echo "neusis notify: cannot read $file" >&2; exit 2; }
+done
 
 tried=0
 sent=0
@@ -77,20 +92,22 @@ fi
 
 if [ "$email" = 1 ] && [ -n "${POSTMARK_API_KEY:-}" ] && [ -n "${ALERT_FROM:-}" ] && [ -n "${ALERT_TO:-}" ]; then
   tried=$((tried + 1))
+  text=(--arg text "$message")
+  [ -z "$text_file" ] || text=(--rawfile text "$text_file")
   body=$(jq -n \
-    --arg from "$ALERT_FROM" --arg to "$ALERT_TO" \
-    --arg subject "$title" --arg text "$message" \
+    --arg from "$ALERT_FROM" --arg to "$ALERT_TO" --arg subject "${subject:-$title}" \
+    "${text[@]}" --rawfile html "$html_file" \
     '{
       From: "neusis <\($from)>",
       To: ($to | split(",") | map(gsub("^ +| +$"; "")) | join(", ")),
       Subject: $subject,
       TextBody: $text,
       MessageStream: "outbound"
-    }')
+    } + if $html == "" then {} else { HtmlBody: $html } end')
   if curl -fsS --max-time 30 -o /dev/null \
     -H "X-Postmark-Server-Token: $POSTMARK_API_KEY" \
     -H "Accept: application/json" -H "Content-Type: application/json" \
-    --data-binary "$body" "${POSTMARK_URL:-https://api.postmarkapp.com/email}"; then
+    --data-binary @- "${POSTMARK_URL:-https://api.postmarkapp.com/email}" < <(printf '%s' "$body"); then
     sent=$((sent + 1))
   else
     echo "neusis notify: email failed" >&2

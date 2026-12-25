@@ -28,6 +28,7 @@ on:
         default: ""
 
 permissions:
+  actions: read # the failed jobs and their logs, for the email
   contents: read
   issues: write
 
@@ -67,6 +68,8 @@ jobs:
           BUILT: ${{ inputs.built }}
           DEPLOY_HOLD: ${{ vars.DEPLOY_HOLD }}
         run: |
+          # GitHub has no log of a job that still runs; the alert reads this
+          exec > >(tee "$RUNNER_TEMP/promote.log") 2>&1
           nix eval --json --impure --expr '
             (builtins.getFlake (toString ./.)).neusis.lib.labs.promotionPlan' > "$RUNNER_TEMP/groups.json"
           git fetch -q origin "${CANDIDATE:-main}"
@@ -88,10 +91,16 @@ jobs:
           ALERT_FROM: ghcibot@leoank.me
           ALERT_TO: leoank98@gmail.com
           OUTCOME: ${{ steps.promote.outcome }}
+          CANDIDATE: ${{ inputs.candidate }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          # for the email (neusis-ci-mail)
+          ALERT_JOBS: 1
+          ALERT_PLAN: ${{ runner.temp }}/groups.json
         run: |
           if [ "$OUTCOME" != success ]; then
-            .github/scripts/alert.sh failed "auto-update: promotion failing" "The promote run failed: $RUN"
+            ALERT_LOG="$RUNNER_TEMP/promote.log" ALERT_COMMIT="$CANDIDATE" \
+              ALERT_EFFECT="A group it had moved by then has its new commit; the others stay where they are." \
+              .github/scripts/alert.sh failed "auto-update: promotion failing" "The promote run failed: $RUN"
             exit 0
           fi
           .github/scripts/alert.sh ok "auto-update: promotion failing" "Promotion ran: $RUN"
@@ -99,7 +108,7 @@ jobs:
             group=$(jq -r .group <<<"$e")
             case $(jq -r .action <<<"$e") in
               held)
-                .github/scripts/alert.sh failed "auto-update: $group held" \
+                ALERT_HELD=$e .github/scripts/alert.sh failed "auto-update: $group held" \
                   "$(jq -r '"deploy/\(.group) stays at \(if .from == "" then "nothing" else .from end): \(.reason)."' <<<"$e") $RUN"
                 ;;
               promoted | unchanged)

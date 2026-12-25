@@ -1,0 +1,11 @@
+2027-01-02T03:05:33.1000000Z ##[endgroup]
+2027-01-02T03:05:39.5450430Z copying path '/nix/store/1mbihjgnpdvz8a6xcp1fxpsajxyfkrza-libgpg-error-1.61' from 'https://cache.nixos.org'...
+2027-01-02T03:07:17.7000000Z error: Cannot build '/nix/store/1a8ly3h02l0lzg7dlx0ny46a1zaim9np-plugin-1808458.drv'.
+2027-01-02T03:07:17.7000001Z        Reason: builder failed with exit code 1.
+2027-01-02T03:07:17.7000002Z        Last 3 log lines:
+2027-01-02T03:07:17.7000003Z        > Initialized empty Git repository in /nix/store/3rdx0w6yf4hjfgajpqj2faivnq5lwr3c-plugin-1808458/.git/
+2027-01-02T03:07:17.7000004Z        > fatal: unable to access 'https://git.example.org/plugin/': The requested URL returned error: 504
+2027-01-02T03:07:17.7000005Z        > fatal: early EOF
+2027-01-02T03:07:17.8628374Z error: Cannot build '/nix/store/ajiv78mda7c8x85l42fdm83gbs44wh7a-system-path.drv'.
+2027-01-02T03:07:17.8628882Z        Reason: 1 dependency failed.
+2027-01-02T03:07:17.9350622Z ##[error]Process completed with exit code 1.

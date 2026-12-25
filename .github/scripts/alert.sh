@@ -11,9 +11,14 @@
 #         the issue, so the same break mails once and a new break mails too.
 # ok      closes that issue, if open, with BODY as the last comment.
 #
-# Needs GH_TOKEN (issues: write) and GH_REPO. The email runs
-# neusis-notify from the checkout and needs POSTMARK_API_KEY, ALERT_FROM
-# and ALERT_TO.
+# Needs GH_TOKEN (issues: write; actions: read with ALERT_JOBS) and
+# GH_REPO. The email goes out by neusis-notify, which needs
+# POSTMARK_API_KEY, ALERT_FROM and ALERT_TO.
+#
+# neusis-ci-mail writes the email from the ALERT_* variables its header
+# lists: the failed jobs and what their logs say, the hosts, the commit.
+# None of that enters the issue or the hash. When it cannot write it, or
+# the notifier does not take it, the email is BODY and DETAILS as they are.
 set -euo pipefail
 
 usage() { echo "usage: alert.sh failed|ok TITLE BODY [DETAILS]" >&2; exit 2; }
@@ -24,11 +29,21 @@ body=$3
 details=${4:-}
 label=auto-update
 
-notify() {
-  nix run .#neusis-notify -- --title "$1" --priority high --tags warning \
-    "$body${details:+
+tool() { timeout 600 nix run ".#$1" -- "${@:2}"; }
 
-$details}"
+# notify TITLE ISSUE_URL
+notify() {
+  local mail message=$body${details:+
+
+$details}
+  mail=$(mktemp -d)
+  if ALERT_ISSUE=$2 tool neusis-ci-mail --title "$1" --message "$body" --details "$details" --out "$mail" &&
+    tool neusis-notify --title "$1" --priority high --tags warning --email-subject "$(cat "$mail/subject")" \
+      --email-text "$mail/text" --email-html "$mail/html" "$message"; then
+    return
+  fi
+  echo "::warning::the email goes out without its details"
+  tool neusis-notify --title "$1" --priority high --tags warning "$message"
 }
 
 gh label create "$label" --force --color B60205 \
@@ -50,11 +65,12 @@ case "$state" in
         --jq '[.body, .comments[].body | capture("<!-- alert-sig: (?<s>[0-9a-f]+) -->").s?] | last // empty')
       gh issue comment "$num" --body "$text"
       if [ -n "$sig" ] && [ "$sig" != "$last" ]; then
-        notify "$title: the failure changed"
+        notify "$title: the failure changed" "${GITHUB_SERVER_URL:-https://github.com}/$GH_REPO/issues/$num"
       fi
     else
-      gh issue create --title "$title" --label "$label" --body "$text"
-      notify "$title"
+      url=$(gh issue create --title "$title" --label "$label" --body "$text")
+      echo "$url"
+      notify "$title" "$url"
     fi
     ;;
   ok)

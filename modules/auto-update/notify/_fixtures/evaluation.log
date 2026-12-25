@@ -1,0 +1,8 @@
+2027-01-02T03:05:33.1000000Z ##[endgroup]
+2027-01-02T03:05:34.0000000Z unpacking 'github:example/x' into the Git cache...
+2027-01-02T03:05:35.0000000Z error:
+2027-01-02T03:05:35.0000001Z        … while evaluating the option `environment.etc':
+2027-01-02T03:05:35.0000002Z
+2027-01-02T03:05:35.0000003Z        error: attribute 'missing' missing
+2027-01-02T03:05:35.0000004Z        at /nix/store/f5yqsyda1a5z3fzrq0k51qzhv0fv1jlp-source/modules/x.nix:101:23:
+2027-01-02T03:05:36.0000000Z ##[error]Process completed with exit code 1.
