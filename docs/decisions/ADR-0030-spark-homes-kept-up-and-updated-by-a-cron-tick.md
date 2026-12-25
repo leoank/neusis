@@ -1,6 +1,6 @@
 # ADR-0030: The spark homes are kept up and updated by a cron tick that follows deploy/canary, signed
 
-Status: proposed (the choices are Ank's, 2026-12-09; this text awaits their review)
+Status: proposed
 Date: 2026-12-10
 Extends: ADR-0028 (the spark homes behind a swapped `$HOME`); nothing in it is superseded.
 

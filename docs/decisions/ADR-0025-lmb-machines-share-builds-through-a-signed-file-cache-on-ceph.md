@@ -1,7 +1,8 @@
 # ADR-0025: The LMB machines share builds through a signed file cache on Ceph, each keeping its own store
 
-Status: proposed (the choice is Ank's, 2026-12-02; this text awaits his review); the cache's location is superseded by ADR-0027 (`/flash`, 2026-12-04)
+Status: proposed
 Date: 2026-12-02
+Superseded in part: the cache's location, by ADR-0027 (`/flash`, 2026-12-04)
 
 ## Context
 The lab's sparks (aarch64, Nix in proot-termux) and the SLURM cluster (x86_64, Nix in
