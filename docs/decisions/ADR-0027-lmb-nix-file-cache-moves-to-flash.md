@@ -1,6 +1,6 @@
 # ADR-0027: The LMB Nix file cache moves from Ceph to /flash
 
-Status: proposed
+Status: accepted (ank, 2026-12-25)
 Date: 2026-12-04
 Supersedes: the cache location in ADR-0025 (`/cephfs2/kumar/nix-cache`); the rest of ADR-0025
 stands.

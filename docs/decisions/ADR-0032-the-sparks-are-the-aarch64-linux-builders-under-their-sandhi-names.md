@@ -1,6 +1,6 @@
 # ADR-0032: The LMB sparks are rogue's aarch64-linux builders under their sandhi names; curiosity is no one's
 
-Status: proposed
+Status: accepted (ank, 2026-12-25)
 Date: 2026-12-11
 
 ## Context
