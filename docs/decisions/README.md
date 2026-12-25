@@ -25,24 +25,24 @@ and never renumbered. ADR-0002 to ADR-0014 were backfilled on 2026-11-03 from
 | [ADR-0017](ADR-0017-kalam-zero-inlines-pure-lua-plugins.md) | kalam-zero's single file carries pure-Lua plugins as package.preload entries, starting with oil.nvim | accepted |
 | [ADR-0018](ADR-0018-kalam-zero-no-bundle-inline-mini.md) | kalam-zero has no plugin bundle; it inlines mini's editing set, mini.pick and mini.clue, active on Neovim 0.10+ | accepted |
 | [ADR-0019](ADR-0019-mail-maildir-notmuch-aerc.md) | ank's mail is a local maildir: mbsync syncs it, notmuch indexes it, aerc reads it, agents read it through notmuch | accepted |
-| [ADR-0020](ADR-0020-curiosity-live-disk-host-key-from-a-data-drive.md) | curiosity is a live disk whose host key comes from a data drive in the initrd; its N1X support comes from anvesana | proposed (`live` group superseded by ADR-0029) |
+| [ADR-0020](ADR-0020-curiosity-live-disk-host-key-from-a-data-drive.md) | curiosity is a live disk whose host key comes from a data drive in the initrd; its N1X support comes from anvesana | accepted (`live` group superseded by ADR-0029) |
 | [ADR-0021](ADR-0021-concurrent-networks-through-sandhi.md) | Concurrent tailnets come from sandhi (DNS and proxy, both directions, own repo), not the tsmux proxy | accepted |
 | [ADR-0022](ADR-0022-stable-darwin-code-signing-from-agenix-keys.md) | darwin programs that need a privacy grant run a copy signed by a launchd job with rcodesign, from self-signed keys in agenix (a root-only key for system daemons, ank's for ank's programs) | accepted |
 | [ADR-0023](ADR-0023-curiosity-keeps-its-sandhi-identity-on-sparkdata.md) | curiosity keeps ank's sandhi identity on SPARKDATA, restored in the initrd and saved back whenever it changes | accepted |
 | [ADR-0024](ADR-0024-curiosity-installed-next-to-windows-btrfs-on-luks-with-tpm-unlock.md) | curiosity is installed next to Windows: btrfs on LUKS2 unlocked by the TPM, systemd-boot on the shared ESP, and the live disk kept as curiosity-live | accepted |
-| [ADR-0025](ADR-0025-lmb-machines-share-builds-through-a-signed-file-cache-on-ceph.md) | The LMB machines share builds through a signed file cache on Ceph, each keeping its own store | proposed (location superseded by ADR-0027) |
+| [ADR-0025](ADR-0025-lmb-machines-share-builds-through-a-signed-file-cache-on-ceph.md) | The LMB machines share builds through a signed file cache on Ceph, each keeping its own store | accepted (location superseded by ADR-0027) |
 | [ADR-0026](ADR-0026-fleet-metrics-hub-on-ghost001.md) | Fleet metrics: anvesana monitor on the nodes, VictoriaMetrics, vmagent and Grafana on ghost001, a keep-list to Grafana Cloud | accepted |
-| [ADR-0027](ADR-0027-lmb-nix-file-cache-moves-to-flash.md) | The LMB Nix file cache moves from Ceph to `/flash`: fetches 2-4x faster | proposed |
-| [ADR-0028](ADR-0028-spark-homes-run-home-manager-behind-a-swapped-home-in-proot.md) | Each spark runs a stock home-manager home behind a swapped `$HOME` in proot, with a per-spark agenix key | proposed |
-| [ADR-0029](ADR-0029-curiosity-follows-canary-out-of-ci.md) | curiosity follows the canary branch with rogue, left out of CI (`notInCi`), instead of its own `live` group | proposed |
-| [ADR-0030](ADR-0030-spark-homes-kept-up-and-updated-by-a-cron-tick.md) | The spark homes are kept up and updated by a cron tick that follows `deploy/canary` with signatures checked; their secrets live on the spark's `/ssd` | proposed |
-| [ADR-0031](ADR-0031-standalone-homes-follow-deploy-and-testing-branches-like-comin.md) | Standalone homes follow a deploy branch and their testing branch like comin through one shared step, `neusis-follow`; the lab homes follow `deploy/canary` and `testing-<host>` from a systemd user timer | proposed |
-| [ADR-0032](ADR-0032-the-sparks-are-the-aarch64-linux-builders-under-their-sandhi-names.md) | The LMB sparks are rogue's aarch64-linux builders under their sandhi names; curiosity is no one's | proposed |
+| [ADR-0027](ADR-0027-lmb-nix-file-cache-moves-to-flash.md) | The LMB Nix file cache moves from Ceph to `/flash`: fetches 2-4x faster | accepted |
+| [ADR-0028](ADR-0028-spark-homes-run-home-manager-behind-a-swapped-home-in-proot.md) | Each spark runs a stock home-manager home behind a swapped `$HOME` in proot, with a per-spark agenix key | accepted |
+| [ADR-0029](ADR-0029-curiosity-follows-canary-out-of-ci.md) | curiosity follows the canary branch with rogue, left out of CI (`notInCi`), instead of its own `live` group | accepted |
+| [ADR-0030](ADR-0030-spark-homes-kept-up-and-updated-by-a-cron-tick.md) | The spark homes are kept up and updated by a cron tick that follows `deploy/canary` with signatures checked; their secrets live on the spark's `/ssd` | accepted |
+| [ADR-0031](ADR-0031-standalone-homes-follow-deploy-and-testing-branches-like-comin.md) | Standalone homes follow a deploy branch and their testing branch like comin through one shared step, `neusis-follow`; the lab homes follow `deploy/canary` and `testing-<host>` from a systemd user timer | accepted |
+| [ADR-0032](ADR-0032-the-sparks-are-the-aarch64-linux-builders-under-their-sandhi-names.md) | The LMB sparks are rogue's aarch64-linux builders under their sandhi names; curiosity is no one's | accepted |
 | [ADR-0033](ADR-0033-one-signing-job-per-scope-with-a-registry-of-programs.md) | darwin programs that keep a grant register in `neusis.signing.programs`; one signing job per scope (system, home) signs them all; sandhi joins | accepted |
 | [ADR-0034](ADR-0034-remote-builders-live-in-a-runtime-file-edited-with-neusis-builders.md) | A machine's remote builders live in a runtime file (`/etc/nix/builders`), seeded from the registry and edited with `neusis builders` | accepted |
 | [ADR-0035](ADR-0035-attic-client-module-pushes-with-watch-store-on-nixos-and-post-build-hook-on-darwin.md) | An attic client module uses the lab's attic on spirit; pushes with watch-store on NixOS and a post-build-hook on darwin; supersedes part of ADR-0014 | accepted |
 | [ADR-0036](ADR-0036-lab-machines-share-builds-through-harmonia-and-attic-on-spirit-takes-pushes-from-outside.md) | The lab machines share builds through harmonia; attic on spirit takes pushes from outside; every cache secret made beforehand by a script, per-user tokens; supersedes part of ADR-0014 | accepted |
-| [ADR-0037](ADR-0037-stay-on-stable-releases-and-let-the-bot-move-the-pinned-refs.md) | The fleet stays on stable releases; the bot moves the inputs pinned to a release or a tag, on a branch of their own | proposed |
+| [ADR-0037](ADR-0037-stay-on-stable-releases-and-let-the-bot-move-the-pinned-refs.md) | The fleet stays on stable releases; the bot moves the inputs pinned to a release or a tag, on a branch of their own | accepted |
 | [ADR-0038](ADR-0038-neusis-is-a-library-the-fleet-lives-in-rebelfleet.md) | neusis is a library; the fleet moves to a repository of its own, rebelfleet | accepted |
 | [ADR-0039](ADR-0039-a-lab-owns-its-resources.md) | A lab owns its machines, access, deploy groups, signers, builders, tailnets and secrets, under `flake.neusis.labs` | accepted |
 | [ADR-0040](ADR-0040-laid-out-by-capability-with-tests-beside-the-code.md) | The library is laid out by capability, with tests beside the code | accepted |
@@ -58,8 +58,8 @@ and never renumbered. ADR-0002 to ADR-0014 were backfilled on 2026-11-03 from
 | [ADR-0050](ADR-0050-v1-server-capabilities-are-ported-then-old-modules-goes.md) | v1's server capabilities are ported from the lab's repository, then `old_modules/` is removed | accepted |
 | [ADR-0051](ADR-0051-the-test-harness-a-file-is-its-cases.md) | The test harness: a file is its cases, groups are named by path, and `neusis test` selects what a change reaches | accepted |
 | [ADR-0052](ADR-0052-a-capability-can-be-grown-in-a-fleet.md) | A capability can be grown in a fleet and moved into the library, proven by equal derivations | accepted; the namespace rule is proposed |
-| [ADR-0053](ADR-0053-a-private-fleet-is-read-with-one-deploy-key.md) | What updates itself from a private repository reads it with one read-only ssh deploy key | proposed |
-| [ADR-0054](ADR-0054-ci-runners-belong-to-an-account.md) | A fleet's CI runners belong to an account, registered by hand, and hold no key to the repository | proposed |
+| [ADR-0053](ADR-0053-a-private-fleet-is-read-with-one-deploy-key.md) | What updates itself from a private repository reads it with one read-only ssh deploy key | accepted |
+| [ADR-0054](ADR-0054-ci-runners-belong-to-an-account.md) | A fleet's CI runners belong to an account, registered by hand, and hold no key to the repository | accepted |
 
 Each record:
 

@@ -1,6 +1,6 @@
 # ADR-0029: curiosity follows the canary branch with rogue, left out of CI
 
-Status: proposed (the choice is Ank's, 2026-12-07; this text awaits their review)
+Status: accepted (ank, 2026-12-25)
 Date: 2026-12-07
 Supersedes: the `live` deploy group in ADR-0020 (curiosity alone on `deploy/live`); the rest of
 ADR-0020 stands.

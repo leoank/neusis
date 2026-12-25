@@ -1,6 +1,6 @@
 # ADR-0028: Each spark runs a stock home-manager home behind a swapped $HOME in proot
 
-Status: proposed (the choice is Ank's, 2026-12-07; this text awaits his review)
+Status: accepted (ank, 2026-12-25)
 Date: 2026-12-07
 
 ## Context

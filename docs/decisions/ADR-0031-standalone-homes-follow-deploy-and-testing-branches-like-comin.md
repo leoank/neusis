@@ -1,6 +1,6 @@
 # ADR-0031: Standalone homes follow a deploy branch and their testing branch like comin, through one shared step
 
-Status: proposed (the choices are Ank's, 2026-12-10; this text awaits their review)
+Status: accepted (ank, 2026-12-25)
 Date: 2026-12-10
 Extends: ADR-0030 (the spark homes' cron tick); nothing in it is superseded.
 

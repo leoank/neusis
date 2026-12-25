@@ -1,6 +1,6 @@
 # ADR-0054: A fleet's CI runners belong to an account, registered by hand, and hold no key to the repository
 
-Status: proposed
+Status: accepted (ank, 2026-12-25)
 Date: 2026-12-24
 
 ## Context

@@ -4,8 +4,8 @@ type: phase
 schema_version: 1
 title: "Cleanup 9: cutover"
 project: PRJ-0001
-status: planned           # planned | active | done | abandoned
-since: null               # the commit it started at: yajna phase start
+status: active
+since: 1ab6f10849eca9a767116d0bcc552ec5c069d221
 until: null               # the commit it finished at: yajna phase done
 commits: []               # its work besides commits that change this page: yajna phase claim
 created: 2026-12-23
@@ -20,9 +20,9 @@ Check: each host's follower reports the rebelfleet commit; neusis passes T0 and 
 ## Progress
 One item per piece of work, ticked when it lands; add items as the plan grows and keep the
 done ones. The project page's *Progress* lists this phase on one line.
-- [ ] The runbook, and the deploy branches created
-- [ ] Ank: rogue switched and checked
-- [ ] Ank: curiosity, ghost001 and the standalone homes switched and checked
+- [x] The runbook, and the deploy branches created
+- [x] Ank: rogue switched and checked
+- [x] Ank: curiosity, ghost001 and the standalone homes switched and checked
 - [ ] Ank: a week of soak
 - [ ] The fleet removed from neusis; Ank deletes the old branches
 - [ ] The list of published secrets for Ank's rotation

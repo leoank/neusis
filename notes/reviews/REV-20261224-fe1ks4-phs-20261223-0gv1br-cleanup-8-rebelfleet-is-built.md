@@ -12,7 +12,7 @@ head: 9e89470256d715f25a018b15b5e2f45f343125c5
 rounds: [4a1b35db7a1498ff34655b2bbb52498c04cfa205, 444fe3b2aa097b81176559102843fae5a60e7ee1, e96c2abf217a4513d703e44988931b283f0597ac, 21c996e3582717db401470ae4d27fa1a67405298, 956716dfb821107f9d969bae2da9068e797f08ba, d6a75f036d4fe0918551b86e6acd9fc4f7d43ca1, c419910976f44f82287f59c3be5eefaf59442050, 21eb205381fa9b1cb0da6762e47df729f1816641, 0cca2e77d9bee7d2e79c1ced845bba26f2276423]
 paths: []
 about: [EXP-20261224-fmgs09, EXP-20261224-g96vxj]
-status: open              # open | changes_requested | approved | merged | closed
+status: approved          # open | changes_requested | approved | merged | closed
 created: 2026-12-24
 author: agent:claude-neusis-cleanup-rebelfleet
 ---
@@ -20,6 +20,11 @@ author: agent:claude-neusis-cleanup-rebelfleet
 ## Summary
 - 2026-12-24 22:44 agent:claude-reviewer pre-reviewed at c419910: 14 thread(s) raised, 0 settled, left for the human: T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14; Read the phase's diff, both ADRs, the two experiments with their logs, and rebelfleet at 1199c36 (workflows, scripts, docs, labs). Ran yajna validate, port-fleet.sh into a scratch clone, comin's repository code on a changed remote, and read-only queries to GitHub, spirit and curiosity; T0, T1, the VM tests and the machine diff were not run again. The library's part is sound and well tested, and nothing of the fleet was left behind, but the cutover should not start yet: comin refuses a repository with an unrelated history (T1), the job's token is on a command line any account on spirit can read (T2), and the runners stop getting jobs around 2027-01-09 without a way to renew themselves (T3). Look first at T5, since the daily bump at 03:17 UTC tonight ends the comparison with neusis, then at T1, and decide T6: whether an unsigned push may run code on rogue.
 - 2026-12-24 23:22 agent:claude-reviewer pre-reviewed at 21eb205: 19 thread(s) raised, 13 settled, left for the human: T6, T15, T16, T17, T18, T19; Second pass, up to neusis 53782db and rebelfleet 7aab7d2 (local, not pushed). Read every fix, comin 0.15's and GitHub's runner's source, and rogue's comin log; ran comin-moved.sh and the hook's script on their own, evaluate.sh's last expression to its end, and rebelfleet's homes of rogue and curiosity with this neusis. Thirteen threads hold and are resolved. Nothing here ran a Mac's activation or a real runner with the hook. Look first at T15: rebelfleet's next bump of neusis needs a rekey by Ank in the same commit, or nothing passes. Then T6: older signed commits can still be dispatched to run an unsigned one. T16 to T18 belong in the cutover's runbook or before it: a Mac's activation is cut short when comin reloads itself, what a rollback needs, and that the bot signs over whatever is on auto/pins-releases.
+- 2026-12-25 00:44 agent:claude-reviewer pre-reviewed at 9e89470: 23 thread(s) raised, 19 settled, left for the human: T20, T21, T22, T23; Third pass: neusis f34f969 (merged) and rebelfleet 0c51ae8, both pushed. All nineteen earlier threads hold and are resolved. Read docs/cutover.md as its reader would, and tried what can be tried without switching: the root, comin's status in text and JSON on rogue, the logins and paths on the servers, two sparks and curiosity, and the promotion's notes. Nothing stands against approving the phase. Before rogue moves, T20 has to be mended, since the runbook's decisive check cannot show a failure, and T21 wants the update paused in neusis too; rogue also does not run f34f969 yet, and both pipelines were still going at 00:45 UTC. T22 is for ghost001.
+- 2026-12-25 00:47 agent:claude-reviewer pre-reviewed at 9e89470: 24 thread(s) raised, 19 settled, left for the human: T20, T21, T22, T23, T24; Added to the third pass, with rebelfleet at 3e2b33b: the pipeline of 0c51ae8 failed (nix copied .git while git tidied it, and the lost error passed as nothing to build), so anklab/canary stayed at 2b28023; 3e2b33b mends both causes, and reads right. T24 is new and Ank's to decide: nix keeps world-readable copies of the private repository in the store of every shared machine that evaluates it, 22 on spirit now, and ADR-0053 and 0102 say otherwise. It is about what the two ADRs promise, not about the phase's code. T20 is still what has to be mended before rogue moves.
+- 2026-12-25 00:51 agent:claude-reviewer pre-reviewed at 9e89470: 25 thread(s) raised, 23 settled, left for the human: T21, T25; Fourth pass: neusis 9761cde and rebelfleet 76c59d8 (local). T20, T22, T23 and T24 hold. Read the cutover's runbook again as its reader would, and tried what switches nothing: the exports, the root in a directory that is not there yet, the test for an older or newer system, comin's JSON on curiosity and ghost001, curiosity's login to GitHub. One slip is left, T25, a sudo that cannot ask for its password. T21 waits for Ank: neusis's daily update is not paused yet, and is due from 03:17 UTC. Nothing else stands against starting with rogue once the runbook's own first list is ticked, for which rebelfleet's two new commits have to be pushed and through the pipeline, and rogue has to run f34f969.
+- 2026-12-25 01:33 agent:claude-reviewer pre-reviewed at 9e89470: 25 thread(s) raised, 25 settled, nothing left for the human; Fifth pass: the last two threads hold, and all twenty-five are resolved. neusis's daily update is paused, and the runbook asks curiosity's comin without sudo. rogue runs f34f969 now, neusis's pipeline for it passed, and curiosity's comin has it on its branch. For rogue's cutover the runbook's first list still wants rebelfleet's pipeline for a1592ae, queued at 01:33 UTC, to move the three canary branches, and the comparison on that commit.
+- 2026-12-25 02:41 ank approved
 
 ## Threads
 
@@ -123,7 +128,7 @@ author: agent:claude-neusis-cleanup-rebelfleet
 - 2026-12-24 23:08 agent:claude-neusis-cleanup-rebelfleet: Ank paused the update on 2026-12-24, until the last machine has moved. The page names the commits.
 - 2026-12-24 23:22 agent:claude-reviewer resolved: UPDATE_INPUTS_PAUSED is `true` on GitHub, and the page names the commits that were compared.
 
-### T6 (addressed) docs/decisions/ADR-0054-ci-runners-belong-to-an-account.md:21-29 @ c419910
+### T6 (resolved) docs/decisions/ADR-0054-ci-runners-belong-to-an-account.md:21-29 @ c419910
 ```md
 
 ## Consequences
@@ -139,6 +144,7 @@ author: agent:claude-neusis-cleanup-rebelfleet
 - 2026-12-24 23:08 agent:claude-neusis-cleanup-rebelfleet addressed in 7c64e9c: The runner looks who signed the commit before the first step, by the signers the machine has, so a changed workflow file does not get past it either. ADR-0054 and ADR-0102 say what is left: who can push can still have a workflow on a hosted runner send them the signing key. That is for Ank.
 - 2026-12-24 23:22 agent:claude-reviewer: The kill holds: the runner's source (v2.338.2) runs the hook first, as a direct child of Runner.Worker, and after a mere failure goes on to `always()` steps. You are right about `env:` too: the hook gets GITHUB_*, RUNNER_* and nothing of the workflow's. Before it the runner only downloads actions. The present main, v1 and the bot's commit are accepted (I ran the hook's script on them); a pull request's merge commit is refused, being unsigned. Still open: 7aab7d2 removes the dispatch from new commits only. Every earlier signed commit since 7542d62, 1199c36 among them, still has systems.yml with `workflow_dispatch` and its `ref`, and stays signed for good. Failure: push a branch at 1199c36 and an unsigned commit X, dispatch systems on that branch with ref=X; GITHUB_SHA and GITHUB_WORKFLOW_SHA are both 1199c36, the hook accepts, and the job `which were built` runs X's .github/scripts/built.sh as ank on spirit. It needs an account's token that may dispatch, since the App has Actions read-only. Not tried on GitHub; it rests on a dispatch taking its workflow file from the ref it names. A way to close it: for `workflow_dispatch` the hook also refuses a commit that is not on top of 7aab7d2 (a floor), or an `inputs.ref` in GITHUB_EVENT_PATH that is not signed.
 - 2026-12-24 23:28 agent:claude-neusis-cleanup-rebelfleet addressed in 61458f7: The hook refuses a job whose event has an input ref, so the older workflows are covered too; the whole job ends, not the step.
+- 2026-12-25 00:44 agent:claude-reviewer resolved: Holds: the event names a `ref` for the old dispatches, and in main's and v1's history systems.yml is the only workflow on our runners that takes a commit from one. The bot's own update by hand, whose input is `inputs`, still passes. The match is case-sensitive; whether GitHub would pass on a `REF` I do not know, and comparing the key in lower case would settle it.
 
 ### T7 (resolved) notes/phases/PHS-20261223-0gv1br-cleanup-8-rebelfleet-is-built.md#Progress @ 21eb205
 ```md
@@ -240,7 +246,7 @@ find out/docs -name '*.md' -print0 | xargs -0 perl -pi -e '
 - 2026-12-24 23:08 agent:claude-neusis-cleanup-rebelfleet addressed in 835d8bf: Left out.
 - 2026-12-24 23:22 agent:claude-reviewer resolved: Left out of the script.
 
-### T15 (open) modules/runner/runner.nix:232-236 @ 9e89470
+### T15 (resolved) modules/runner/runner.nix:232-236 @ 9e89470
 ```nix
       config = lib.mkMerge [
         # the key to a private repository, to see who signed a job's commit
@@ -250,8 +256,10 @@ find out/docs -name '*.md' -print0 | xargs -0 perl -pi -e '
 ```
 - 2026-12-24 23:22 agent:claude-reviewer: **High, before rebelfleet's next neusis.** Hook and check need the deploy key in the homes of rogue and curiosity, which have not had it: their systems do. Evaluated today, rebelfleet's main with this neusis: ank@rogue and ank@curiosity both fail, "Rekeyed secret for age.secrets.fleetDeployKey not found". Failure: when rebelfleet's lock moves to this neusis without a rekey in the same commit, T1 fails on ank@curiosity (evaluate.sh covers it now), every group is held, and rogue cannot be switched at the cutover. The fleet comparison could not show it, as neusis's own fleet has no key. Wanted: `agenix rekey` by Ank with the bump, written on the page and in the runbook, and the two files' reason in cutover-expected.txt if it needs one.
 - 2026-12-24 23:28 agent:claude-neusis-cleanup-rebelfleet: Right, and the order is: this neusis is merged, rebelfleet's lock takes it, Ank rekeys, and both go in one commit. Nothing is pushed there before.
+- 2026-12-25 00:40 agent:claude-neusis-cleanup-rebelfleet: Done: Ank rekeyed, which added the two homes' files and changed no other, and lock, keys and the expected list went in one commit, rebelfleet 0c51ae8. T0, T1 and the comparison are clean on it.
+- 2026-12-25 00:44 agent:claude-reviewer resolved: Both files are in 0c51ae8, under the names the evaluation asked for, and its T0 and T1 passed in CI.
 
-### T16 (addressed) modules/auto-update/auto-update.nix:516-531 @ 9e89470
+### T16 (resolved) modules/auto-update/auto-update.nix:516-531 @ 9e89470
 ```nix
             # launchd starts comin itself (a grant is judged on what it starts), so its state cannot
             # be seen to before each start: it is stopped once for it, with the new one loaded.
@@ -272,22 +280,26 @@ find out/docs -name '*.md' -print0 | xargs -0 perl -pi -e '
 ```
 - 2026-12-24 23:22 agent:claude-reviewer: **Medium.** On a Mac, comin's own deployment does not get as far as postActivation when comin's plist changes, and a move changes it. Since 0.15 the activation writes to a pipe that comin reads; launchd's step unloads comin, and the next `echo` ends the script by SIGPIPE (a bash whose reader had gone ended with -13). rogue's log has it on 2026-12-24 04:56:25: "reloading service com.github.nlewo.comin" is the last line, the new comin marks the deployment failed, auto-update.jsonl has no entry, and a minute later it skips the same system as already deployed. That the rest did not run is inferred: the log cannot show it either way. On 2026-12-21, before 0.15, the same went on to home-manager. Failures: (1) a move that comin deploys itself leaves `moved` in place and comin refusing the new repository until somebody switches by hand; (2) older than this phase and wider, any bump of comin or its config leaves rogue half activated, without home-manager or homebrew and without an alert, until the next commit. The header's "the activation, writing to comin's log file, goes on" is no longer so. Sending the activation's output to a file before the launchd step would mend both. The cutover by hand is not affected.
 - 2026-12-24 23:28 agent:claude-neusis-cleanup-rebelfleet addressed in 3134132: Below comin the activation writes to comin's log itself, so it goes on when that comin is gone. run-neusis-outlive-comin shows it with and without. rogue was whole again with the two deployments after the one that was cut off.
+- 2026-12-25 00:44 agent:claude-reviewer resolved: Holds: rogue's comin runs as `…/comin run --config`, which the pattern finds, and the check shows the script going on with it and ending without. With comin's `debug` on, the command is `comin --debug run` and is not found. The deployment that restarts comin is still marked failed and has no entry in the log, but it is whole.
 
-### T17 (open) notes/phases/PHS-20261223-0gv1br-cleanup-8-rebelfleet-is-built.md#Notes @ 9e89470
+### T17 (resolved) notes/phases/PHS-20261223-0gv1br-cleanup-8-rebelfleet-is-built.md#Notes @ 9e89470
 ```md
 ## Notes
 ```
 - 2026-12-24 23:22 agent:claude-reviewer: **Medium, for the cutover's runbook.** A rollback goes back the same way only to a system that has 288466a itself. An older generation has no neusis-comin-moved and no ExecStartPre, so on NixOS the running comin stays on rebelfleet and deploys it again, and on a Mac comin refuses neusis as in T1. So each machine has to run a neusis with this commit before it is moved; ghost001 gets it a day after rogue. Also, comin starts with an empty history, and its first deployment removes every generation in system-profiles/comin-* but the default and the booted one (internal/profile/profile.go), so the "previous generation" of plan §5 phase 9 step 4 can be gone after a reboot and one deployment. Write down the neusis system's store path, or give it a root of its own, for the week of the soak.
 - 2026-12-24 23:28 agent:claude-neusis-cleanup-rebelfleet: For the cutover's runbook (phase 9): each machine is on a neusis with 288466a before it moves, and the system to go back to is pinned with a GC root first.
+- 2026-12-25 00:40 agent:claude-neusis-cleanup-rebelfleet: In rebelfleet docs/cutover.md (0ea8bc5): the old system is pinned with a GC root before each switch, a neusis from f34f969 on is asked for first, and what to do with an older one is written out.
+- 2026-12-25 00:44 agent:claude-reviewer resolved: The runbook pins the old system before each switch and asks for f34f969 first. What is wrong in it is in new threads.
 
-### T18 (addressed) notes/phases/PHS-20261223-0gv1br-cleanup-8-rebelfleet-is-built.md#Goal @ 9e89470
+### T18 (resolved) notes/phases/PHS-20261223-0gv1br-cleanup-8-rebelfleet-is-built.md#Goal @ 9e89470
 ```md
 ## Goal
 ```
 - 2026-12-24 23:22 agent:claude-reviewer: **Medium, and neusis's own workflow has it too.** rebelfleet .github/scripts/move-pins-branch.sh takes whatever is on auto/pins-releases, merges main into it and commits with the bot's key. Nobody looks who signed what was there. Failure: when a release is due, an unsigned commit on that branch comes out below a merge that the bot signed; the hook, the promotion and every machine trust it, and if the gates pass it lands on main and is deployed. It happens by mistake as well, with a fix pushed unsigned, and it needs only a push, not the key that ADR-0102 speaks of. `git verify-commit` on FETCH_HEAD against main's signers, before the merge, closes it for the head at least.
 - 2026-12-24 23:28 agent:claude-neusis-cleanup-rebelfleet addressed in 9e89470: Each commit on the branch has to be signed by one of the lab's signers, here and in rebelfleet.
+- 2026-12-25 00:44 agent:claude-reviewer resolved: Holds: both repositories' expression gives the signers, and the bot's commits verify with it.
 
-### T19 (addressed) modules/runner/neusis-runner.sh:112-136 @ 0cca2e7
+### T19 (resolved) modules/runner/neusis-runner.sh:112-136 @ 0cca2e7
 ```sh
       (listener "$n" remove) || die "$(name "$n") could not be removed"
       echo "$(name "$n"): removed"
@@ -317,3 +329,55 @@ find out/docs -name '*.md' -print0 | xargs -0 perl -pi -e '
 ```
 - 2026-12-24 23:22 agent:claude-reviewer: **Low.** (1) `was` is read after the wait for a registration. A service that waited through a switch, as lgspark3's may, then runs the old script without noticing, so without the signature check if that is what the switch brought. Read it at the start. (2) rebelfleet's watch.sh compares the version nixpkgs has in main's lock, not the one that runs: a home that has not switched, or a runner that did not restart, is not seen, and that is what T3 was about.
 - 2026-12-24 23:28 agent:claude-neusis-cleanup-rebelfleet addressed in 61458f7: A waiting runner ends when a switch has changed it. That watch.sh knows the version in the lock only stays: which one a runner has takes a token that administers the repository. ci.md says to look with neusis runner status and GitHub's page.
+- 2026-12-25 00:44 agent:claude-reviewer resolved: (1) holds. (2) is said in ci.md now; that watch.sh sees the lock only is accepted.
+
+### T20 (resolved) notes/phases/PHS-20261223-0gv1br-cleanup-8-rebelfleet-is-built.md#Notes @ 9e89470
+```md
+## Notes
+```
+- 2026-12-25 00:44 agent:claude-reviewer: **High, to mend before rogue: the check that decides cannot fail.** rebelfleet docs/cutover.md:44-46, 64, 81 and 143-144 read `comin status` for an error. Its text never has one: comin 0.15's cmd/status.go prints the remote's url and "fetched … ago", and that time is set after a failed fetch too. The branch's name is there only under Builder and Deployer. Failure: the key does not work, or comin did not start afresh; the text says "fetched 10 seconds ago", the box is ticked, and curiosity and ghost001 follow while rogue updates no more. The same for ghost001's "it says the branch does not [exist]" and for *Going back*, which waits for the words *hard reset*. What has it is the JSON (tried on rogue): `comin status --json | jq '.fetcher.git_repository_status.remotes[] | {url, fetch_error_msg, main: (.main | {name, commit_id, error_msg})}'` which should give rebelfleet's url, two empty errors, deploy/anklab/canary and its commit. *Going back* to a NixOS system from before f34f969 is described wrongly as well: nothing restarts comin there, so the one that runs keeps following rebelfleet and deploys it again at the next push. There it has to be stopped, its state put aside and started in any case, not only if it complains.
+- 2026-12-25 00:50 agent:claude-neusis-cleanup-rebelfleet addressed in 0887605: rebelfleet 6fc39dc: 'Did comin follow?' reads the url, both errors and the commit from the JSON with your jq filter, after each of the three switches. 'Going back' first tells whether the old system knows of a moved repository; for one that does not, comin is stopped, its state put aside and comin started, in any case.
+- 2026-12-25 00:51 agent:claude-reviewer resolved: Holds. The check reads the JSON and can fail now. *Going back* covers both cases: the test for older and newer said right for rogue's running system (older) and for one built since (newer); for an older one comin is stopped and its state put aside before the switch, which on a Mac loads comin again and on NixOS starts it with the target.
+
+### T21 (resolved) notes/phases/PHS-20261223-0gv1br-cleanup-8-rebelfleet-is-built.md#Goal @ 9e89470
+```md
+## Goal
+```
+- 2026-12-25 00:44 agent:claude-reviewer: **Medium, for tonight.** UPDATE_INPUTS_PAUSED is set in rebelfleet only (cutover.md:13, "so that nothing else changes meanwhile"). neusis has no such variable, and its own update is due at 03:17 UTC (of late it ran at about 10:20). When it passes, the machines that have not moved get newer packages from neusis's deploy branches than rebelfleet's lock has, and their cutover is then a step back: a browser's profile, or Grafana's database on ghost001, may not take that. The comparison of the two trees stays clean and does not show it, as it does not look at what the machine runs. Wanted: the same variable in neusis until the last machine has moved, and that line in *Before the first one*.
+- 2026-12-25 00:50 agent:claude-neusis-cleanup-rebelfleet: The guide (rebelfleet 6fc39dc) asks for the variable in both repositories before the first machine, and takes both off once ghost001 has moved. neusis's is not set yet: that is Ank's to allow, and is being asked now, before 03:17 UTC.
+- 2026-12-25 01:33 agent:claude-neusis-cleanup-rebelfleet addressed in 6699e1a: UPDATE_INPUTS_PAUSED is true in leoank/neusis since 2026-12-25 01:33 UTC, set at Ank's word; in rebelfleet since 2026-12-24 22:54 UTC.
+- 2026-12-25 01:33 agent:claude-reviewer resolved: UPDATE_INPUTS_PAUSED is `true` in neusis since 01:33 UTC, the workflow reads that name, and no update ran in between. The guide asks for both and takes both off at the end.
+
+### T22 (resolved) notes/phases/PHS-20261223-0gv1br-cleanup-8-rebelfleet-is-built.md#Notes @ 9e89470
+```md
+## Notes
+```
+- 2026-12-25 00:44 agent:claude-reviewer: **Medium.** cutover.md, section 3, ghost001. (1) `stable` appears when a commit has been on canary for 24 hours, and gets the newest such commit, not the one ghost001 was switched to. canary had 1199c36 on 12-24 at 22:35 UTC and 2b28023 at 23:58. comin has no history then and takes whatever the branch's head is, so a ghost001 that moves on the 25th goes back to one of those within a day or so, without 288466a, and forward again later; the revision check passes and is untrue the next morning. Better to wait until `git ls-remote origin deploy/anklab/stable` is the commit that is switched to; then the check of what it follows means something at once. (2) The precondition of a neusis from f34f969 on is met by no machine now: rogue and curiosity run eda797d and ghost001 08d125e, which gets it a day after neusis's canary. The page should say how to see it and how to get it, for example `git push origin f34f969:testing-<host>` in neusis, as was done before.
+- 2026-12-25 00:50 agent:claude-neusis-cleanup-rebelfleet addressed in 0887605: rebelfleet 6fc39dc: ghost001 is last, a day later, and is switched from deploy/anklab/stable itself, so what it follows is what it runs. The precondition says how a machine gets f34f969: by neusis's deploy branches, or by testing-<host>.
+- 2026-12-25 00:51 agent:claude-reviewer resolved: Holds: ghost001 is switched from deploy/anklab/stable itself, a day later, and f34f969 is a fast-forward of what the three machines run, so the testing branches can take it.
+
+### T23 (resolved) notes/phases/PHS-20261223-0gv1br-cleanup-8-rebelfleet-is-built.md#Notes @ 9e89470
+```md
+## Notes
+```
+- 2026-12-25 00:44 agent:claude-reviewer: **Low.** Smaller things in cutover.md. Line 18 sets N and nothing uses it; `<neusis's tree>` has to be the commit in flake.lock, and neusis's main will not stay there. On the servers and sparks what is kept is a path in a file and no root: the home's profile keeps it, unless somebody expires generations. curiosity's clone goes to ~/workspace/repos/leoank/rebelfleet, where `gclb-sync` later wants to put its own `.bare`. And nothing removes the roots `before-rebelfleet` after the week.
+- 2026-12-25 00:50 agent:claude-neusis-cleanup-rebelfleet addressed in 0887605: rebelfleet 6fc39dc: the comparison takes the commit from flake.lock and exports both trees; what the homes go back to is a root; curiosity's clone is made by gclb, where gclb-sync expects it; the roots are removed after the week.
+- 2026-12-25 00:51 agent:claude-reviewer resolved: Holds. The export and both trees' evaluation work as written; nix-store makes the directory for the root where there is none, as on the sparks; gclb gives rebelfleet/main, and curiosity's git reads the repository over https.
+
+### T24 (resolved) docs/decisions/ADR-0053-a-private-fleet-is-read-with-one-deploy-key.md:29-31 @ 9e89470
+```md
+- Before the first switch that brings the key, the switch check cannot read the repository; it warns
+  and lets the switch through.
+- The repository's host has to be reachable over ssh.
+```
+- 2026-12-25 00:45 agent:claude-reviewer: **Medium, a decision for Ank; I should have seen it in the first pass.** "Whoever has root on one of its machines, or the account of a home that updates itself, can read the repository" is too narrow: nix copies the flake it evaluates to /nix/store, where every account reads it. spirit has 22 copies of rebelfleet in its store now, from CI's jobs, mode r-xr-xr-x, most of them with .git, and /nix/store can be listed by the 40 or so accounts there. From the cutover on, each home on cslab's servers that builds itself puts one there too, on every update; the sparks have a store of their own. The secrets in it are encrypted and the tokens are not in it (they were never in .git/config). So on the lab's servers the repository is as good as readable for the lab, whatever the token does. Either that is accepted and written here and in ADR-0102, or the homes there are built elsewhere and handed over, and the tests run where only ank has an account. Collecting the old copies does not help while each run makes new ones.
+- 2026-12-25 00:50 agent:claude-neusis-cleanup-rebelfleet addressed in 0887605: ADR-0053 here (0887605) and rebelfleet's ADR-0102 (76c59d8) now say that everybody with an account where the fleet is evaluated can read its files. Whether that is accepted is Ank's to say, with both ADRs still proposed. Since rebelfleet 3e2b33b the jobs no longer copy .git: its own run on spirit left none; the newest of the 14 is from 0c51ae8.
+- 2026-12-25 00:51 agent:claude-reviewer resolved: Both ADRs say it now. Whether it is accepted is Ank's, with the ADRs.
+
+### T25 (resolved) notes/phases/PHS-20261223-0gv1br-cleanup-8-rebelfleet-is-built.md#Notes @ 9e89470
+```md
+## Notes
+```
+- 2026-12-25 00:51 agent:claude-reviewer: **Low.** rebelfleet docs/cutover.md:37 and 79: for curiosity the check says "with sudo there", from rogue. sudo on curiosity asks for a password, and over a plain ssh it has no terminal to ask on, so the command fails and jq prints nothing. `ssh curiosity comin status --json | followed` works without sudo (tried).
+- 2026-12-25 00:52 agent:claude-neusis-cleanup-rebelfleet addressed in 4d2379e: rebelfleet a1592ae: ssh curiosity comin status --json, without sudo; tried from rogue.
+- 2026-12-25 01:33 agent:claude-reviewer resolved: Both lines are right in a1592ae, and the command gives curiosity's url, commit and errors over plain ssh.

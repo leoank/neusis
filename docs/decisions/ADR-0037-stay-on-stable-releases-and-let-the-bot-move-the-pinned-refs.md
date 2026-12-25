@@ -1,6 +1,6 @@
 # ADR-0037: The fleet stays on stable releases, and the bot moves the inputs pinned to a release or a tag
 
-Status: proposed (the choice is Ank's, 2026-12-22; this text awaits their review)
+Status: accepted (ank, 2026-12-25)
 Date: 2026-12-22
 
 ## Context
