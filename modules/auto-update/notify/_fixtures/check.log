@@ -1,0 +1,19 @@
+2027-01-02T03:06:01.1000000Z ##[group]Run nix build .#checks.x86_64-linux.run-listing
+2027-01-02T03:06:01.1000001Z env:
+2027-01-02T03:06:01.1000002Z   ERROR_NOT_OURS: this is the step's script
+2027-01-02T03:06:01.1000003Z ##[endgroup]
+2027-01-02T03:06:39.7624102Z building '/nix/store/zw5c420k8ifxnrxncck4aa9hrdnw84lq-run-listing.drv'...
+2027-01-02T03:06:39.9007787Z [31;1merror:[0m Cannot build '[35;1m/nix/store/zw5c420k8ifxnrxncck4aa9hrdnw84lq-run-listing.drv[0m'.
+2027-01-02T03:06:39.9008402Z        Reason: builder failed with exit code 1.
+2027-01-02T03:06:39.9008792Z        Output paths:
+2027-01-02T03:06:39.9009184Z          /nix/store/zbczq0vr8arffa29qqbnb978sxli11wi-run-listing
+2027-01-02T03:06:39.9009631Z        Last 4 log lines:
+2027-01-02T03:06:39.9010079Z        > notify  Send one alert <img src="https://evil.example/x.png"> & more
+2027-01-02T03:06:39.9012805Z        >
+2027-01-02T03:06:39.9012806Z        > deploy with ghs_0123456789abcdefghijABCDEFGHIJ
+2027-01-02T03:06:39.9019244Z        > Completion ended with directive: Default
+2027-01-02T03:06:39.9019525Z        For full logs, run:
+2027-01-02T03:06:39.9019836Z          nix log /nix/store/zw5c420k8ifxnrxncck4aa9hrdnw84lq-run-listing.drv
+2027-01-02T03:06:39.9190063Z ##[error]Process completed with exit code 1.
+2027-01-02T03:06:39.9410357Z Post job cleanup.
+2027-01-02T03:06:41.2078615Z error: from the cleanup
