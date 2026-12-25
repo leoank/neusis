@@ -32,7 +32,7 @@ Programs signed on rogue:
 
 | Program | Runs as | Grant | Registered by | Key |
 |---|---|---|---|---|
-| kanata | root daemon | Input Monitoring | `neusis.kanata.darwin.signing` | system |
+| kanata | root daemon | Input Monitoring, Accessibility | `neusis.kanata.darwin.signing` | system |
 | comin | root daemon | App Management | `neusis.auto-update.darwin.signing` | system |
 | saarthi's node | ank's agent | Local Network | the `saarthi-node-secrets` bundle (`fleet/users/ank/services/saarthi.nix`) | ank's |
 | sandhi | ank's agent | Local Network | the `sandhi` bundle (`fleet/users/ank/services/sandhi.nix`) | ank's |
@@ -103,7 +103,9 @@ Then `agenix rekey -a`, commit, and switch.
 2. `codesign -d -r- "/Library/Application Support/neusis/signed/dev.leoank.kanata/kanata"`
    shows `identifier "dev.leoank.kanata" and certificate root = H"…"`, with no cdhash.
 3. System Settings → Privacy & Security → Input Monitoring: remove any old kanata entry, add
-   the signed copy above (⇧⌘G for the path), then
+   the signed copy above (⇧⌘G for the path). The same under Accessibility, which kanata needs
+   since 1.12: without it, it ends at every start and says so in
+   `/Library/Logs/kanata-default.err.log`. Then
    `sudo launchctl kickstart -k system/org.nixos.kanata-default`.
 4. After the next kanata rebuild the keys keep working with no trip to System Settings.
 
