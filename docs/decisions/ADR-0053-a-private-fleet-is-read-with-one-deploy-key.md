@@ -1,6 +1,6 @@
 # ADR-0053: What updates itself from a private repository reads it with one read-only ssh deploy key
 
-Status: proposed
+Status: accepted (ank, 2026-12-25)
 Date: 2026-12-24
 
 ## Context
