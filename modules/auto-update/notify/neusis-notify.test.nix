@@ -131,7 +131,7 @@
             [ $(($(posts) - before)) = 1 ] || fail "one mail"
             [ "$(mail .Subject)" = "[fleet] one/canary held: run-listing failed; git.example.org answered 504" ] || fail "$(mail .Subject)"
             has .TextBody "deploy/one/canary stays at f34f969: the tests failed on abbf8cc."
-            has .TextBody "mac1 and box1 follow it. The branch did not move, so nothing changed there."
+            has .TextBody "mac1 and box1 follow it. The branch did not move, so it changed nothing there."
             has .TextBody "T3 <VM> looks like a network fault, which a re-run may fix. T2 checks does not."
             has .TextBody "Completion ended with directive: Default"
             has .TextBody "Cancelled before the end: system mac1."
@@ -146,6 +146,33 @@
             done
             for text in "<script" "<img" "<VM"; do hasNot .HtmlBody "$text"; done
             [ "$(jq -r .body $STUB/issue)" = "$body" ] || fail "the issue has more than BODY"
+
+            # held for its commit: the run's failures are not why
+            rm -f $STUB/issue
+            ALERT_HELD=$(jq -c '.reason = "\(.to) is not signed"' <<<"$entry") alert failed "auto-update: one/canary held" "$body"
+            [ "$(mail .Subject)" = "[fleet] one/canary held: abbf8cc is not signed" ] || fail "$(mail .Subject)"
+            hasNot .TextBody "T2 checks"
+
+            # --- the verdict on a log: a network fault only when that is what failed
+            verdict() { # expected, log
+              jobs 9 "gates / T9" failure -
+              { echo "2027-01-02T03:05:33.1000000Z ##[endgroup]"; printf "$2"; echo; echo "##[error]Process completed with exit code 1."; } > $STUB/api/blob/9
+              rm -f $STUB/issue; alert failed t "$run"
+              if mail .TextBody | grep -q "network fault"; then got=yes; else got=no; fi
+              [ $got = $1 ] || fail "network fault: $got for $2"
+            }
+            build() { printf "error: Cannot build '/nix/store/1a8ly3h02l0lzg7dlx0ny46a1zaim9np-x.drv'.\n       Reason: builder failed with exit code 1.\n       Last 2 log lines:\n       > $1\n       > $2"; }
+            verdict no "$(build "curl: (6) Could not resolve host: a.example.org" "gone")"
+            verdict no "$(build "curl: (22) https://a.example.org The requested URL returned error: 503" "x.c:1: error: no such type")"
+            verdict no "warning: unable to download 'https://a.example.org/x': HTTP error 503; retrying in 1 ms\nfatal: refusing to merge"
+            verdict no "fatal: unable to access 'https://a.example.org/x': The requested URL returned error: 503\n--- FAIL: TestX"
+            verdict yes "fatal: unable to access 'https://a.example.org/x': The requested URL returned error: 503\nfatal: early EOF"
+            verdict yes "error: unable to download 'https://a.example.org/x': HTTP error 504\ncurl: (28) https://b.example.org timed out"
+            has .Subject "a.example.org answered 504"
+            for text in "AWS_SECRET_ACCESS_KEY=abcdefgh1234" "private_key: abcdefgh1234" tskey-auth-abc glsa_abc sk-ant-abc; do
+              verdict no "fatal: $text"
+              hasNot .TextBody "$text"
+            done
 
             # --- DETAILS and their hash, which the run's jobs do not enter
             rm -f $STUB/issue

@@ -32,6 +32,9 @@ import time
 import urllib.request
 
 MAX_LOG = 64 * 1024 * 1024
+# read of a log: its end, and the start of a line, or the patterns take minutes
+MAX_READ = 8 * 1000 * 1000
+MAX_WIDTH = 1000
 MAX_JOBS = 6  # with an excerpt; the others are named
 MAX_PARTS = 4
 MAX_LINES = 8
@@ -56,10 +59,11 @@ CONTROLS = re.compile(
     "\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]"
 )
 SECRET = re.compile(
-    r"""gh[a-z]_\w{16,} | github_pat_ | AGE-SECRET-KEY | -----(BEGIN|END)\s
+    r"""gh[a-z]_\w{16,} | github_pat_ | tskey- | glsa_ | \bsk-\w | \bxox[a-z]-
+    | AGE-SECRET-KEY | -----(BEGIN|END)\s
     | x-access-token: | authorization: | \bbearer\s+\S{8} | \bAKIA[0-9A-Z]{16}
     | ://[^/\s@]+:[^/\s@]+@ | \beyJ[\w-]{10,}\.
-    | (pass(word|wd|phrase)?|secret|tokens?|api_?-?key)["']?\s*[=:]\s*
+    | (pass(word|wd|phrase)?|secret|token|key)s?["']?\s*[=:]\s*
       ["']?(?!\*)[^\s"']{8,}
     | ^\s*(>\s*)?[A-Za-z0-9+/=]{40,}\s*$""",
     re.IGNORECASE | re.VERBOSE,
@@ -111,18 +115,25 @@ LOCAL = re.compile(
 STATUS = re.compile(
     r"(?:returned error:|HTTP error|RPC failed; HTTP) (429|5\d\d)\b"
 )
+# a line has to match both patterns
 NETWORK = [
-    (re.compile(r"Could not resolve host|Temporary failure in name resol"),
+    (r"Could not resolve host|Temporary failure in name resolution", "",
      "could not be resolved"),
-    (re.compile(r"Failed to connect to \S+ port|Couldn't connect to server"),
+    (r"Failed to connect to \S+ port|Couldn't connect to server", "",
      "could not be reached"),
-    (re.compile(r"(curl|https?:|unable to access).*(timed out|Timeout was)",
-                re.I),
+    (r"timed out|Timeout was", r"curl|https?:|unable to access",
      "did not answer in time"),
-    (re.compile(r"RPC failed; curl (18|28|35|52|55|56|92)\b"
-                r"|(curl|https?:).*(reset by peer|SSL connect error)"),
+    (r"RPC failed; curl (18|28|35|52|55|56|92)\b", "",
+     "broke off the connection"),
+    (r"reset by peer|SSL connect error", r"curl|https?:",
      "broke off the connection"),
 ]
+# what a failed download says after its first complaint
+AFTERMATH = re.compile(
+    r"early EOF|expected flush|unpack-objects|index-pack|fetch-pack"
+    r"|Unable to checkout|git fetch|hung up|RPC failed|curl: \("
+    r"|^[✅☢]|^error:$|some errors|Tests failed"
+)
 CANNOT = re.compile(
     r"error: (?:Cannot build|builder for) "
     r"'(?:/nix/store/[^-']+-)?([^']+?)(?:\.drv)?'(?: failed with (.*?);?$)?"
@@ -143,21 +154,28 @@ TELLING = re.compile(
 
 
 def network(lines):
-    """What went wrong on the network according to these lines, or None."""
-    host = what = None
+    """What went wrong on the network according to these lines, or None when
+    something else did, or did afterwards."""
+    found = elsewhere = None
     for line in lines:
         status = STATUS.search(line)
         said = f"answered {status[1]}" if status else next(
-            (words for pattern, words in NETWORK if pattern.search(line)), None
+            (words for one, two, words in NETWORK
+             if re.search(one, line) and re.search(two, line)), None
         )
-        name = URL_HOST.search(line) or NAMED_HOST.search(line)
-        if name and LOCAL.search(name[1]):
+        host = URL_HOST.search(line) or NAMED_HOST.search(line)
+        if host and LOCAL.search(host[1]):
             continue
-        if said and (what is None or status):
-            what = said
-        if name and (said or host is None and FETCH.search(line)):
-            host = name[1]
-    return what and f"{host or 'a server'} {what}"
+        if FETCH.search(line) and host:
+            elsewhere = host[1]
+        if said and "retrying" not in line:
+            rank = (host is not None, status is not None)
+            if found is None or rank >= found[0]:
+                found = rank, host and host[1], said
+        elif found and TELLING.search(line) and not (
+                AFTERMATH.search(line) or FETCH.search(line)):
+            return None
+    return found and f"{found[1] or elsewhere or 'a server'} {found[2]}"
 
 
 def pick(lines):
@@ -213,8 +231,11 @@ def leaves(lines):
 
 def read_log(text):
     """(cause, is it the network, [(heading, lines)]) of a step that failed."""
-    text = re.sub(r"(?m)^\ufeff?\d{4}-\d\d-\d\dT[\d:.]+Z ", "", text)
-    lines = [clean(line) for line in re.split(r"\r?\n|\r", text)]
+    lines = [
+        clean(re.sub(r"^\ufeff?\d{4}-\d\d-\d\dT[\d:.]+Z ", "",
+                     line[:MAX_WIDTH]))
+        for line in re.split(r"\r?\n|\r", text[-MAX_READ:])
+    ]
     # the steps after the one that failed, and those before it with its script
     for i, line in enumerate(lines):
         if line.startswith("##[error]Process completed"):
@@ -228,10 +249,13 @@ def read_log(text):
     causes, faults, parts = [], [], []
 
     for name, (reason, log) in failed_builds(lines).items():
-        # a test is no download, whatever its own log says of networks
+        # a test is no download, whatever its own log says of networks, and
+        # a build that finds no name may be one that has no network at all
         fault = None
         if not re.match(r"(vm-test-)?run-", name):
             fault = network(log)
+        if fault and fault.endswith("resolved"):
+            fault = None
         name = name.removeprefix("vm-test-run-")
         shown, telling = pick(log)
         heading = f"{name}: {reason or 'failed'}"
@@ -249,8 +273,11 @@ def read_log(text):
     if causes:
         return "; ".join(dict.fromkeys(causes)), all(faults), parts
 
+    # not what builds print, nor the trace of an error
     fault = network(
-        line for line in lines if not re.match(r"\S+> ", line)
+        line for line in lines
+        if not re.match(r"\S+> ", line)
+        and (not line.startswith("  ") or LEAF.match(line))
     )
     if errors and not all(network(b) or FETCH.match(b[0]) for b in errors):
         fault = None
@@ -330,7 +357,7 @@ def the_name(job):
 def explain(entry, log):
     try:
         cause, fault, parts = read_log(log())
-        entry.update(cause=cause, network=fault, parts=parts)
+        entry.update(cause=cause, network=fault, parts=parts, read=True)
     except Exception as error:
         warn(f"the log of {entry['name']}", error)
         entry["parts"] = [("its log could not be read", [])]
@@ -360,7 +387,7 @@ def the_jobs(run, run_url):
         if job.get("conclusion") not in ("failure", "timed_out"):
             continue
         entry = {"name": the_name(job), "url": link(job["html_url"], run_url),
-                 "cause": None, "network": False, "parts": []}
+                 "cause": None, "network": False, "parts": [], "read": False}
         failed.append(entry)
         if len(failed) > MAX_JOBS:
             continue
@@ -377,7 +404,7 @@ def the_jobs(run, run_url):
                     {"name": "this job", "html_url": run_url})
         entry = {"name": the_name(here),
                  "url": link(here["html_url"], run_url),
-                 "cause": None, "network": False, "parts": []}
+                 "cause": None, "network": False, "parts": [], "read": False}
         log = pathlib.Path(env("ALERT_LOG"))
         explain(entry, lambda: log.read_text(errors="replace"))
         failed.insert(0, entry)
@@ -413,14 +440,14 @@ def held(entry):
     where = f"stays at {entry['from']}" if entry["from"] else (
         "has no commit yet")
     lead = short(clean(f"deploy/{group} {where}: {entry['reason']}."))
-    effect = "The branch did not move, so nothing changed on its machines."
+    effect = "The branch did not move, so it changed nothing on a machine."
     try:
         plan = json.loads(pathlib.Path(env("ALERT_PLAN")).read_text())
         hosts = [clean(m["host"]) for m in plan[group]["members"]]
         if hosts:
             follow = "follows" if len(hosts) == 1 else "follow"
             effect = (f"{join(hosts)} {follow} it. The branch did not move, "
-                      f"so nothing changed there.")
+                      "so it changed nothing there.")
     except Exception as error:
         warn("the hosts of the group", error)
     return lead, effect
@@ -430,13 +457,15 @@ def rerun(jobs, run):
     """What to say of the jobs that failed on the network."""
     faults = [job["name"] for job in jobs if job["network"]]
     others = [job["name"] for job in jobs if not job["network"]]
+    known = [job["name"] for job in jobs if job["read"] and not job["network"]]
     if not faults:
         return None, None
     if others:
         looks = "looks" if len(faults) == 1 else "look"
-        does = "does" if len(others) == 1 else "do"
+        does = "does" if len(known) == 1 else "do"
         return (f"{join(faults)} {looks} like a network fault, which a re-run "
-                f"may fix. {join(others)} {does} not."), None
+                "may fix." + (f" {join(known)} {does} not." if known else "")
+                ), None
     return ("This looks like a network fault, which a re-run may fix:",
             f"gh run rerun {run} --failed -R {repo}")
 
@@ -574,13 +603,15 @@ def main():
         said.insert(0, "It fails in another way than when the last mail came.")
 
     jobs, cancelled, note = [], [], None
-    if env("ALERT_JOBS"):
+    # a group is also held for its commit, which no failed job explains
+    if env("ALERT_JOBS") and (not entry or re.search(
+            r"tests failed|did not build", entry["reason"])):
         jobs, cancelled, note = the_jobs(run, run_url)
     details = [clean(line) for line in args.details.splitlines()]
     if details and not jobs:
         jobs = [{
             "name": "What failed", "url": run_url,
-            "cause": None, "network": False,
+            "cause": None, "network": False, "read": False,
             "parts": sized([("", details[:40])]),
         }]
     notes = [note] if note else []
