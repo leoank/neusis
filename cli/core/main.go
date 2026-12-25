@@ -3,9 +3,11 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"os"
+	"slices"
 	"strings"
 	"text/tabwriter"
 
@@ -24,8 +26,7 @@ func newRootCmd() *cobra.Command {
 		Long: `Run neusis's commands.
 
 The repo group works on a fleet's repository and needs no Nix. Every other command is an
-extension, the executable neusis-<name> on PATH, installed by the capability it belongs to.
-Run neusis alone to list the ones here.`,
+extension, the executable neusis-<name> on PATH, installed by the capability it belongs to.`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			list(cmd.OutOrStdout(), cmd.Root(), ext.List(cmd.Context()))
@@ -52,6 +53,34 @@ func list(out io.Writer, root *cobra.Command, exts []ext.Extension) {
 	}
 	w.Flush()
 	fmt.Fprintln(out, "\nneusis <command> --help says more.")
+}
+
+// listsCommands says whether args ask for help or a completion, which know the extensions too.
+func listsCommands(args []string) bool {
+	return len(args) > 0 && slices.Contains([]string{
+		"-h", "--help", "help", cobra.ShellCompRequestCmd, cobra.ShellCompNoDescRequestCmd,
+	}, args[0])
+}
+
+// addExtensions makes the extensions commands of root, for its help and its completions. A
+// built-in name stays the built-in.
+func addExtensions(root *cobra.Command, exts []ext.Extension) {
+	root.AddGroup(&cobra.Group{ID: "machine", Title: "On this machine"})
+	for _, e := range exts {
+		if path, _, _ := extension(root, []string{e.Name}); path == "" {
+			continue
+		}
+		root.AddCommand(&cobra.Command{
+			Use:                e.Name,
+			Short:              e.Summary,
+			GroupID:            "machine",
+			DisableFlagParsing: true,
+			RunE:               func(_ *cobra.Command, args []string) error { return ext.Exec(e.Path, args) },
+			ValidArgsFunction: func(cmd *cobra.Command, args []string, word string) ([]string, cobra.ShellCompDirective) {
+				return ext.Complete(cmd.Context(), e, args, word)
+			},
+		})
+	}
 }
 
 // extension returns the extension that args ask for, and its arguments. A built-in name is never
@@ -88,6 +117,9 @@ func main() {
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
+	}
+	if listsCommands(os.Args[1:]) {
+		addExtensions(root, ext.List(context.Background()))
 	}
 	run.Main(root, version)
 }

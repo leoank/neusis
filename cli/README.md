@@ -2,7 +2,11 @@
 
 `neusis` is a core and its extensions (ADR-0049). The core has the `repo` group, which scaffolds
 and checks a fleet's repository, and runs `neusis <name>` as the executable `neusis-<name>` on
-`PATH`. `neusis` alone lists what a machine has.
+`PATH`. `neusis` alone, or `neusis --help`, lists what a machine has.
+
+The Nix package completes for bash, fish and zsh, the extensions as well: an extension made with
+cobra is asked, and for any other the lines of its `--help` that begin with `neusis <name> ` say
+what can follow (`neusis ts devices <tailnet> list|prune|rename`).
 
 ## Install
 

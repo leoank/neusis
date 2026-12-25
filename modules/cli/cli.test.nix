@@ -3,7 +3,8 @@
 { self, ... }:
 {
   # T2: `neusis` lists every extension that is a package, with the first line of its help, and none
-  # of them fails to answer. (`neusis smb` is made from a machine's shares.)
+  # of them fails to answer. (`neusis smb` is made from a machine's shares.) `neusis --help` lists
+  # them too, and zsh, with the installed file alone, completes them and their own commands.
   perSystem =
     { pkgs, config, ... }:
     {
@@ -19,6 +20,7 @@
               config.packages.neusis-test
               config.packages.neusis-ts
               config.packages.neusis-update
+              pkgs.zsh
             ];
           }
           ''
@@ -28,6 +30,21 @@
               grep -E "^  neusis $name +[A-Z]" listing
             done
             if grep "does not answer" listing; then exit 1; fi
+
+            neusis --help | tee help
+            for name in access builders machine notify test ts update; do
+              grep -E "^ +$name +[A-Z]" help
+            done
+
+            neusis __complete t | tee words
+            grep -P "^ts\t" words && grep -P "^test\t" words
+            neusis __complete ts "" | grep -P "^switch\t"
+            neusis __complete builders "" | grep -P "^list\t"
+            for f in zsh/site-functions/_neusis bash-completion/completions/neusis.bash fish/vendor_completions.d/neusis.fish; do
+              test -s ${config.packages.neusis}/share/$f
+            done
+            zsh -fc 'fpath=(${config.packages.neusis}/share/zsh/site-functions $fpath)
+              autoload -Uz compinit && compinit -u -D && [[ $_comps[neusis] = _neusis ]]'
             touch $out
           '';
     };

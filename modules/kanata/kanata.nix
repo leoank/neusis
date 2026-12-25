@@ -19,7 +19,8 @@
 #   https://github.com/nix-darwin/nix-darwin/blob/7ebf95a73e3b54e0f9c48f50fde29e96257417ac/modules/services/karabiner-elements/default.nix
 #
 # `darwin.signing` (ADR-0022): the daemons run a copy of kanata signed with a fixed
-# identity, so macOS keeps its Input Monitoring grant across kanata rebuilds. The copy is
+# identity, so macOS keeps its grants across kanata rebuilds: Input Monitoring and, since
+# kanata 1.12, Accessibility, without which it ends at every start. The copy is
 # made by the machine's signing job, with the machine's key (`neusis.signing`, ADR-0033).
 { self, ... }:
 {
@@ -184,7 +185,7 @@
         darwin.signing = {
           enable = lib.mkEnableOption ''
             running kanata from a copy signed with a fixed identity (Darwin only,
-            ADR-0022), so its Input Monitoring grant survives rebuilds. The machine's
+            ADR-0022), so its Input Monitoring and Accessibility grants survive rebuilds. The machine's
             signing job (`neusis.signing`, with its key) signs the copy whenever the
             package changes, and reloads the daemons'';
 
@@ -305,9 +306,8 @@
           };
 
           # The Karabiner driver daemon + one kanata daemon per keyboard.
-          # NOTE: /run/current-system/sw/bin/kanata needs "Input Monitoring"
-          # permission via System Settings → Privacy & Security → Input
-          # Monitoring on first launch.
+          # NOTE: kanata needs both "Input Monitoring" and "Accessibility" via
+          # System Settings → Privacy & Security, once (docs/darwin-signing.md).
           launchd.daemons = lib.mkIf cfg.enable (
             {
               Karabiner-DriverKit-VirtualHIDDevice-Daemon = {

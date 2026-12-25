@@ -109,3 +109,34 @@ func TestListing(t *testing.T) {
 		}
 	}
 }
+
+// --help, unlike the listing, is cobra's own, so the extensions are commands of it. One called as
+// a built-in is not.
+func TestHelpAndCompletionKnowTheExtensions(t *testing.T) {
+	dir := t.TempDir()
+	script(t, dir, "neusis-ts", "Tailnets of this machine\\n")
+	script(t, dir, "neusis-repo", "an impostor\\n")
+	t.Setenv("PATH", dir)
+
+	for _, args := range [][]string{{"--help"}, {"help"}, {"__complete", ""}} {
+		if !listsCommands(args) {
+			t.Errorf("%q is not taken for one that lists the commands", args)
+		}
+		var out bytes.Buffer
+		root := newRootCmd()
+		addExtensions(root, ext.List(context.Background()))
+		root.SetOut(&out)
+		root.SetArgs(args)
+		if err := root.Execute(); err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(out.String(), "Tailnets of this machine") || strings.Contains(out.String(), "impostor") {
+			t.Errorf("%q:\n%s", args, out.String())
+		}
+	}
+	for _, args := range [][]string{nil, {"repo", "doctor"}, {"version"}, {"--version"}} {
+		if listsCommands(args) {
+			t.Errorf("%q asks every extension for its help", args)
+		}
+	}
+}

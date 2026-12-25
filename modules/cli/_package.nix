@@ -11,6 +11,9 @@
   # programs it runs, found before the machine's own
   tools ? [ ],
 }:
+let
+  canRun = pkgs.stdenv.buildPlatform.canExecute pkgs.stdenv.hostPlatform;
+in
 pkgs.buildGoModule rec {
   pname = name;
   version = "0.2.0";
@@ -31,10 +34,20 @@ pkgs.buildGoModule rec {
   postInstall = ''
     mv "$out/bin/${program}" "$out/bin/.program" && mv "$out/bin/.program" "$out/bin/${name}"
   ''
+  # the core completes for the extensions too: `neusis __complete`
+  + pkgs.lib.optionalString (name == "neusis" && canRun) ''
+    for shell in bash fish zsh; do
+      "$out/bin/${name}" completion $shell > ${name}.$shell
+    done
+    installShellCompletion ${name}.{bash,fish,zsh}
+  ''
   + pkgs.lib.optionalString (tools != [ ]) ''
     wrapProgram "$out/bin/${name}" --prefix PATH : ${pkgs.lib.makeBinPath tools}
   '';
-  nativeBuildInputs = pkgs.lib.optional (tools != [ ]) pkgs.makeWrapper;
+  nativeBuildInputs = [
+    pkgs.installShellFiles
+  ]
+  ++ pkgs.lib.optional (tools != [ ]) pkgs.makeWrapper;
   meta = {
     inherit description;
     mainProgram = name;
