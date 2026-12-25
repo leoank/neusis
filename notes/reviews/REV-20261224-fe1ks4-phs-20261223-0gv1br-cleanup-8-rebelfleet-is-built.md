@@ -12,7 +12,7 @@ head: 9e89470256d715f25a018b15b5e2f45f343125c5
 rounds: [4a1b35db7a1498ff34655b2bbb52498c04cfa205, 444fe3b2aa097b81176559102843fae5a60e7ee1, e96c2abf217a4513d703e44988931b283f0597ac, 21c996e3582717db401470ae4d27fa1a67405298, 956716dfb821107f9d969bae2da9068e797f08ba, d6a75f036d4fe0918551b86e6acd9fc4f7d43ca1, c419910976f44f82287f59c3be5eefaf59442050, 21eb205381fa9b1cb0da6762e47df729f1816641, 0cca2e77d9bee7d2e79c1ced845bba26f2276423]
 paths: []
 about: [EXP-20261224-fmgs09, EXP-20261224-g96vxj]
-status: open              # open | changes_requested | approved | merged | closed
+status: approved          # open | changes_requested | approved | merged | closed
 created: 2026-12-24
 author: agent:claude-neusis-cleanup-rebelfleet
 ---
@@ -24,6 +24,7 @@ author: agent:claude-neusis-cleanup-rebelfleet
 - 2026-12-25 00:47 agent:claude-reviewer pre-reviewed at 9e89470: 24 thread(s) raised, 19 settled, left for the human: T20, T21, T22, T23, T24; Added to the third pass, with rebelfleet at 3e2b33b: the pipeline of 0c51ae8 failed (nix copied .git while git tidied it, and the lost error passed as nothing to build), so anklab/canary stayed at 2b28023; 3e2b33b mends both causes, and reads right. T24 is new and Ank's to decide: nix keeps world-readable copies of the private repository in the store of every shared machine that evaluates it, 22 on spirit now, and ADR-0053 and 0102 say otherwise. It is about what the two ADRs promise, not about the phase's code. T20 is still what has to be mended before rogue moves.
 - 2026-12-25 00:51 agent:claude-reviewer pre-reviewed at 9e89470: 25 thread(s) raised, 23 settled, left for the human: T21, T25; Fourth pass: neusis 9761cde and rebelfleet 76c59d8 (local). T20, T22, T23 and T24 hold. Read the cutover's runbook again as its reader would, and tried what switches nothing: the exports, the root in a directory that is not there yet, the test for an older or newer system, comin's JSON on curiosity and ghost001, curiosity's login to GitHub. One slip is left, T25, a sudo that cannot ask for its password. T21 waits for Ank: neusis's daily update is not paused yet, and is due from 03:17 UTC. Nothing else stands against starting with rogue once the runbook's own first list is ticked, for which rebelfleet's two new commits have to be pushed and through the pipeline, and rogue has to run f34f969.
 - 2026-12-25 01:33 agent:claude-reviewer pre-reviewed at 9e89470: 25 thread(s) raised, 25 settled, nothing left for the human; Fifth pass: the last two threads hold, and all twenty-five are resolved. neusis's daily update is paused, and the runbook asks curiosity's comin without sudo. rogue runs f34f969 now, neusis's pipeline for it passed, and curiosity's comin has it on its branch. For rogue's cutover the runbook's first list still wants rebelfleet's pipeline for a1592ae, queued at 01:33 UTC, to move the three canary branches, and the comparison on that commit.
+- 2026-12-25 02:41 ank approved
 
 ## Threads
 
