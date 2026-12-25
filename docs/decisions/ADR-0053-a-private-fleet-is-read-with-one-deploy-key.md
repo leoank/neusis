@@ -25,7 +25,12 @@ only (`vm-auto-update`).
 
 ## Consequences
 - One credential for each fleet, good for reading one repository, that does not expire. Whoever has
-  root on one of its machines, or the account of a home that updates itself, can read the repository.
+  root on one of its machines, or the account of a home that updates itself, has the key.
+- The files are readable by more than those who have the key: nix copies the flake it evaluates to
+  `/nix/store`, where every account of the machine can read it. So a home that builds itself on a
+  shared server shows the fleet's files, though not its history, to everybody with an account there.
+  Private keeps them from the public, not from them; what they must not read has to be encrypted, as
+  the secrets are.
 - Before the first switch that brings the key, the switch check cannot read the repository; it warns
   and lets the switch through.
 - The repository's host has to be reachable over ssh.
