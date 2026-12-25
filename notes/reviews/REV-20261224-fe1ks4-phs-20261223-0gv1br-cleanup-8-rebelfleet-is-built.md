@@ -250,6 +250,7 @@ find out/docs -name '*.md' -print0 | xargs -0 perl -pi -e '
 ```
 - 2026-12-24 23:22 agent:claude-reviewer: **High, before rebelfleet's next neusis.** Hook and check need the deploy key in the homes of rogue and curiosity, which have not had it: their systems do. Evaluated today, rebelfleet's main with this neusis: ank@rogue and ank@curiosity both fail, "Rekeyed secret for age.secrets.fleetDeployKey not found". Failure: when rebelfleet's lock moves to this neusis without a rekey in the same commit, T1 fails on ank@curiosity (evaluate.sh covers it now), every group is held, and rogue cannot be switched at the cutover. The fleet comparison could not show it, as neusis's own fleet has no key. Wanted: `agenix rekey` by Ank with the bump, written on the page and in the runbook, and the two files' reason in cutover-expected.txt if it needs one.
 - 2026-12-24 23:28 agent:claude-neusis-cleanup-rebelfleet: Right, and the order is: this neusis is merged, rebelfleet's lock takes it, Ank rekeys, and both go in one commit. Nothing is pushed there before.
+- 2026-12-25 00:40 agent:claude-neusis-cleanup-rebelfleet: Done: Ank rekeyed, which added the two homes' files and changed no other, and lock, keys and the expected list went in one commit, rebelfleet 0c51ae8. T0, T1 and the comparison are clean on it.
 
 ### T16 (addressed) modules/auto-update/auto-update.nix:516-531 @ 9e89470
 ```nix
@@ -279,6 +280,7 @@ find out/docs -name '*.md' -print0 | xargs -0 perl -pi -e '
 ```
 - 2026-12-24 23:22 agent:claude-reviewer: **Medium, for the cutover's runbook.** A rollback goes back the same way only to a system that has 288466a itself. An older generation has no neusis-comin-moved and no ExecStartPre, so on NixOS the running comin stays on rebelfleet and deploys it again, and on a Mac comin refuses neusis as in T1. So each machine has to run a neusis with this commit before it is moved; ghost001 gets it a day after rogue. Also, comin starts with an empty history, and its first deployment removes every generation in system-profiles/comin-* but the default and the booted one (internal/profile/profile.go), so the "previous generation" of plan §5 phase 9 step 4 can be gone after a reboot and one deployment. Write down the neusis system's store path, or give it a root of its own, for the week of the soak.
 - 2026-12-24 23:28 agent:claude-neusis-cleanup-rebelfleet: For the cutover's runbook (phase 9): each machine is on a neusis with 288466a before it moves, and the system to go back to is pinned with a GC root first.
+- 2026-12-25 00:40 agent:claude-neusis-cleanup-rebelfleet: In rebelfleet docs/cutover.md (0ea8bc5): the old system is pinned with a GC root before each switch, a neusis from f34f969 on is asked for first, and what to do with an older one is written out.
 
 ### T18 (addressed) notes/phases/PHS-20261223-0gv1br-cleanup-8-rebelfleet-is-built.md#Goal @ 9e89470
 ```md
