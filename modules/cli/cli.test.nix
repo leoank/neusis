@@ -38,7 +38,7 @@
 
             neusis __complete t | tee words
             grep -P "^ts\t" words && grep -P "^test\t" words
-            neusis __complete ts "" | grep -P "^switch\t"
+            neusis __complete update "" | grep -P "^promote\t"
             neusis __complete builders "" | grep -P "^list\t"
             for f in zsh/site-functions/_neusis bash-completion/completions/neusis.bash fish/vendor_completions.d/neusis.fish; do
               test -s ${config.packages.neusis}/share/$f
