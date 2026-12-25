@@ -169,6 +169,10 @@
             verdict yes "fatal: unable to access 'https://a.example.org/x': The requested URL returned error: 503\nfatal: early EOF"
             verdict yes "error: unable to download 'https://a.example.org/x': HTTP error 504\ncurl: (28) https://b.example.org timed out"
             has .Subject "a.example.org answered 504"
+            verdict no "curl: (22) The requested URL returned error: 503\ncurl: (22) The requested URL returned error: 404"
+            verdict yes "$(build "curl: (22) The requested URL returned error: 503\n       > Warning: Problem: HTTP error. Will retry in 1 second. 3 retries left.\n       > curl: (22) The requested URL returned error: 503" "error: cannot download a.tar.gz from any mirror")"
+            verdict yes "warning: unable to download 'https://a.example.org/x': HTTP error 503; retrying in 1 ms\ncurl: (28) Connection timed out"
+            hasNot .Subject a.example.org
             for text in "AWS_SECRET_ACCESS_KEY=abcdefgh1234" "private_key: abcdefgh1234" tskey-auth-abc glsa_abc sk-ant-abc; do
               verdict no "fatal: $text"
               hasNot .TextBody "$text"
@@ -199,6 +203,11 @@
             jobs 2 "gates / T3" failure download
             rm -f $STUB/issue; update "$details"
             has .TextBody "gh run rerun 7 --failed -R one/fleet"
+
+            jobs $(for i in 1 2 3 4 5 6 7; do echo $i T$i failure download; done)
+            rm -f $STUB/issue; update "$details"
+            has .TextBody "1 more failed"
+            hasNot .TextBody "gh run rerun"
 
             # --- the output of the job that alerts
             jobs

@@ -35,7 +35,7 @@ MAX_LOG = 64 * 1024 * 1024
 # read of a log: its end, and the start of a line, or the patterns take minutes
 MAX_READ = 8 * 1000 * 1000
 MAX_WIDTH = 1000
-MAX_JOBS = 6  # with an excerpt; the others are named
+MAX_JOBS = 6  # the others are counted
 MAX_PARTS = 4
 MAX_LINES = 8
 MAX_LINE = 300
@@ -158,6 +158,12 @@ def network(lines):
     something else did, or did afterwards."""
     found = elsewhere = None
     for line in lines:
+        # it was not the end yet
+        if re.search(r"retrying|will retry", line, re.I):
+            continue
+        # an answer that a re-run gets again
+        if re.search(r"(returned error:|HTTP error) 4(?!29)\d\d\b", line):
+            return None
         status = STATUS.search(line)
         said = f"answered {status[1]}" if status else next(
             (words for one, two, words in NETWORK
@@ -168,7 +174,7 @@ def network(lines):
             continue
         if FETCH.search(line) and host:
             elsewhere = host[1]
-        if said and "retrying" not in line:
+        if said:
             rank = (host is not None, status is not None)
             if found is None or rank >= found[0]:
                 found = rank, host and host[1], said
@@ -282,29 +288,21 @@ def read_log(text):
     if errors and not all(network(b) or FETCH.match(b[0]) for b in errors):
         fault = None
 
-    tests = {}
-    for i, line in enumerate(lines):
-        match = FAILED_TEST.match(line)
-        if match:
-            fault = fault if match[1] != "❌" else None
-            until = next(
-                (j for j, x in enumerate(lines[i + 1:], i + 1)
-                 if not x.strip() or re.match(r"✅|❌|☢|error:", x)),
-                len(lines),
-            )
-            tests[match[2]] = lines[i + 1: min(until, i + 7)]
+    # ☢ is a test that did not evaluate, which a failed download can cause
+    tests = [m for m in map(FAILED_TEST.match, lines) if m]
     if tests:
-        shown = list(tests)[:MAX_LINES]
-        if len(tests) == 1:
-            shown = next(iter(tests.values()))
-        elif len(tests) == 2:
-            shown = [x for name in tests for x in [name, *tests[name]]]
-        elif len(tests) > len(shown):
-            shown.append(f"and {len(tests) - len(shown)} more")
-        count = f"{len(tests)} tests failed"
-        if len(tests) == 1:
-            count = f"{next(iter(tests))} failed"
-        parts.append((count, shown))
+        if any(m[1] == "❌" for m in tests):
+            fault = None
+        names = [m[2] for m in tests]
+        cause = f"{len(names)} tests failed"
+        if len(names) == 1:
+            cause = f"{names[0]} failed"
+        elif len(names) > MAX_LINES:
+            names[MAX_LINES:] = [f"and {len(names) - MAX_LINES} more"]
+        if len(tests) == 1:  # what it expected and got
+            at = lines.index(tests[0].string)
+            names = lines[at:at + MAX_LINES]
+        parts.append(("", names))
     # an error of nix's evaluation has a trace, which is no help here
     if errors and not tests and "error:" not in lines:
         parts.append(("", pick(lines[-40:])[0]))
@@ -312,9 +310,7 @@ def read_log(text):
     for block in errors[-3:]:
         parts.append(("", block))
     if parts:
-        if tests:
-            cause = count
-        elif errors:
+        if errors and not tests:
             cause = errors[-1][0]
         return fault or cut(cause, 90), bool(fault), parts
 
@@ -354,13 +350,17 @@ def the_name(job):
     return clean(job["name"].split(" / ")[-1])
 
 
-def explain(entry, log):
+def explain(job, run_url, log):
+    """What the mail says of a failed job, whose log the function log gets."""
+    entry = {"name": the_name(job), "url": link(job["html_url"], run_url),
+             "cause": None, "network": False, "parts": [], "read": False}
     try:
         cause, fault, parts = read_log(log())
-        entry.update(cause=cause, network=fault, parts=parts, read=True)
+        entry.update(cause=cause, network=fault, parts=sized(parts), read=True)
     except Exception as error:
         warn(f"the log of {entry['name']}", error)
         entry["parts"] = [("its log could not be read", [])]
+    return entry
 
 
 def the_jobs(run, run_url):
@@ -380,18 +380,18 @@ def the_jobs(run, run_url):
         warn("the run's jobs", error)
         note = "The run's jobs could not be read; the run has them."
 
-    failed, cancelled = [], []
+    failed, cancelled, more = [], [], 0
     for job in sorted(jobs, key=lambda job: job["name"]):
         if job.get("conclusion") == "cancelled":
             cancelled.append(the_name(job))
         if job.get("conclusion") not in ("failure", "timed_out"):
             continue
-        entry = {"name": the_name(job), "url": link(job["html_url"], run_url),
-                 "cause": None, "network": False, "parts": [], "read": False}
-        failed.append(entry)
-        if len(failed) > MAX_JOBS:
+        if len(failed) == MAX_JOBS:
+            more += 1
             continue
-        explain(entry, lambda: fetch(f"actions/jobs/{int(job['id'])}/logs"))
+        entry = explain(job, run_url, lambda: fetch(
+            f"actions/jobs/{int(job['id'])}/logs"))
+        failed.append(entry)
         step = next((s["name"] for s in job.get("steps") or []
                      if s.get("conclusion") == "failure"), None)
         if step and not entry["cause"]:
@@ -402,14 +402,10 @@ def the_jobs(run, run_url):
         here = next((job for job in jobs if job.get("status") == "in_progress"
                      and job.get("runner_name") == env("RUNNER_NAME")),
                     {"name": "this job", "html_url": run_url})
-        entry = {"name": the_name(here),
-                 "url": link(here["html_url"], run_url),
-                 "cause": None, "network": False, "parts": [], "read": False}
-        log = pathlib.Path(env("ALERT_LOG"))
-        explain(entry, lambda: log.read_text(errors="replace"))
-        failed.insert(0, entry)
-    for entry in failed:
-        entry["parts"] = sized(entry["parts"])
+        failed.insert(0, explain(here, run_url, lambda: pathlib.Path(
+            env("ALERT_LOG")).read_text(errors="replace")))
+    if more:
+        note = f"{more} more failed; the run has them."
     return failed, cancelled, note
 
 
@@ -453,21 +449,22 @@ def held(entry):
     return lead, effect
 
 
-def rerun(jobs, run):
+def rerun(jobs, run, note):
     """What to say of the jobs that failed on the network."""
     faults = [job["name"] for job in jobs if job["network"]]
-    others = [job["name"] for job in jobs if not job["network"]]
-    known = [job["name"] for job in jobs if job["read"] and not job["network"]]
+    others = [job["name"] for job in jobs
+              if job["read"] and not job["network"]]
     if not faults:
         return None, None
+    if len(faults) == len(jobs) and not note:
+        return ("This looks like a network fault, which a re-run may fix:",
+                f"gh run rerun {run} --failed -R {repo}")
+    looks = "looks" if len(faults) == 1 else "look"
+    text = (f"{join(faults)} {looks} like a network fault, which a re-run "
+            "may fix.")
     if others:
-        looks = "looks" if len(faults) == 1 else "look"
-        does = "does" if len(known) == 1 else "do"
-        return (f"{join(faults)} {looks} like a network fault, which a re-run "
-                "may fix." + (f" {join(known)} {does} not." if known else "")
-                ), None
-    return ("This looks like a network fault, which a re-run may fix:",
-            f"gh run rerun {run} --failed -R {repo}")
+        text += f" {join(others)} {'does' if len(others) == 1 else 'do'} not."
+    return text, None
 
 
 # --- the mail ------------------------------------------------------------
@@ -617,7 +614,7 @@ def main():
     notes = [note] if note else []
     if cancelled:
         notes.append(f"Cancelled before the end: {join(cancelled)}.")
-    looks, command = rerun(jobs, run)
+    looks, command = rerun(jobs, run, note)
 
     causes = list(dict.fromkeys(j["cause"] for j in jobs if j["cause"]))
     if len(causes) > 2:
