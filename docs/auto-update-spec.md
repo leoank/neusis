@@ -512,7 +512,9 @@ or builds as today.
 
 ### 9.4 Deploy log and Homebrew data
 
-Homebrew stays as it is. The post-deployment command:
+Homebrew stays as it is. The post-deployment command, which comin is given
+as `/etc/neusis/auto-update-hook` so that another one does not change
+comin's settings and restart it in the middle of a deploy:
 
 - appends one JSON line per deploy to `/var/log/neusis/auto-update.jsonl`:
   time, host, status, commit, ref (`origin/deploy/<group>`), comin

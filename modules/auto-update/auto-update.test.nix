@@ -61,7 +61,9 @@
         }) cfg.services.comin.remotes;
         signersChecked = cfg.services.comin.sshAllowedSignersPath != null;
         buildTimeout = cfg.services.comin.buildTimeout;
-        hook = lib.hasSuffix "/bin/neusis-auto-update-hook" cfg.services.comin.postDeploymentCommand;
+        hook =
+          cfg.services.comin.postDeploymentCommand == "/etc/neusis/auto-update-hook"
+          && lib.hasSuffix "/bin/neusis-auto-update-hook" cfg.environment.etc."neusis/auto-update-hook".source;
         version = lib.getVersion cfg.services.comin.package;
         commands = map (n: t.hasPkg n cfg.environment.systemPackages) [
           "neusis"
@@ -283,6 +285,25 @@
         };
       };
 
+      # launchd restarts a daemon whose plist changed, and comin then takes the deploy it was in for
+      # failed and runs no hook (a Mac, 2026-12-25). So another hook must leave comin's plist as it is.
+      test-darwin-another-hook-does-not-restart-comin =
+        let
+          other = darwin { neusis.auto-update.logFile = "/var/log/elsewhere.jsonl"; };
+          hook = cfg: toString cfg.environment.etc."neusis/auto-update-hook".source;
+          daemon = cfg: builtins.toJSON cfg.launchd.daemons.comin.serviceConfig;
+        in
+        {
+          expr = {
+            hookChanged = hook other != hook darwinBase;
+            daemonChanged = daemon other != daemon darwinBase;
+          };
+          expected = {
+            hookChanged = true;
+            daemonChanged = false;
+          };
+        };
+
       # The activation goes on when it restarts the comin that runs it (run-neusis-outlive-comin).
       test-darwin-activation-outlives-comin = {
         expr = lib.hasInfix "NEUSIS_COMIN_LOG=/var/log/comin.log\n" darwinBase.system.activationScripts.preActivation.text;
@@ -447,7 +468,7 @@
             };
           in
           pkgs.runCommand "run-auto-update-hook" { } ''
-            test -x ${cfg.services.comin.postDeploymentCommand}
+            test -x ${cfg.environment.etc."neusis/auto-update-hook".source}
             touch $out
           '';
 
