@@ -22,7 +22,7 @@ One item per piece of work, ticked when it lands; add items as the plan grows an
 done ones. The project page's *Progress* lists this phase on one line.
 - [x] The runbook, and the deploy branches created
 - [x] Ank: rogue switched and checked
-- [ ] Ank: curiosity, ghost001 and the standalone homes switched and checked
+- [x] Ank: curiosity, ghost001 and the standalone homes switched and checked
 - [ ] Ank: a week of soak
 - [ ] The fleet removed from neusis; Ank deletes the old branches
 - [ ] The list of published secrets for Ank's rotation
