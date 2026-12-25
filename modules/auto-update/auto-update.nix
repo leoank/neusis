@@ -156,6 +156,11 @@
       )}";
       cominMovedArgs = "${cominState} ${lib.escapeShellArg cfg.url}";
 
+      # comin is told this path and not the hook's own in the store: its settings are named in its
+      # plist, so with that one every change of the hook, or of a program in it, had launchd restart
+      # comin in the middle of the deploy that brought it. comin then took the deploy for failed, and
+      # the hook never ran (a Mac, 2026-12-25).
+      hookEtc = "neusis/auto-update-hook";
       hook = pkgs.writeShellApplication {
         name = "neusis-auto-update-hook";
         runtimeInputs = [
@@ -378,6 +383,7 @@
 
         (lib.mkIf cfg.enable {
           neusis.cli.enable = true;
+          environment.etc.${hookEtc}.source = lib.getExe hook;
           environment.systemPackages = [
             self.packages.${system}.neusis-update
           ]
@@ -441,7 +447,7 @@
               ];
               inherit (cfg) buildTimeout;
               sshAllowedSignersPath = lib.mkIf (cfg.signers != [ ]) "${allowedSignersFile}";
-              postDeploymentCommand = lib.getExe hook;
+              postDeploymentCommand = "/etc/${hookEtc}";
               # One try per commit: comin's default retries a failed build for ever.
               buildAttemptsLimit = 1;
               # comin's default group, `users`, is not on Darwin, where its socket, and so
