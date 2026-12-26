@@ -3,6 +3,7 @@
 # GitHub's API, Postmark and ntfy. The logs are cut from real ones.
 #
 #   a plain call         → the request it always was
+#   a settings file      → read, not run; a bad line skipped without showing it
 #   a held group         → the failed jobs, the hosts and the commit in the mail, none of it in the issue
 #   the logs' content    → escaped, without the line that holds a token
 #   the same break again → the hash of DETAILS as before, no mail, whatever the run's jobs say
@@ -63,6 +64,24 @@
             [ "$(tail -n2 $STUB/posts | head -n1 | jq -c .)" = '{"path":"/topic","body":"short"}' ] || fail ntfy
             [ "$(mail .Subject)" = S ] && has .TextBody From && has .HtmlBody From
             if $notify --email-html nowhere x 2>/dev/null; then fail "a file that is not there"; fi
+
+            # --- its settings from a file, which is read and never run
+            cat > env <<'EOF'
+            # a comment
+
+            5ec7e7-bare
+            POSTMARK_API_KEY=file-key
+              export NTFY_TOPIC= "from-file" 
+            UNUSED=$(touch ran)
+            ALERT_TO=c@example.com, d@example.com
+            EOF
+            printf 'NTFY_URL=%s' $url >> env
+            env -u POSTMARK_API_KEY $notify --env-file ./env --title T from-file 2> err || fail "a file with a bad line: $(cat err)"
+            [ "$(cat err)" = "neusis notify: ./env: line 3 is not NAME=value, skipped" ] || fail "$(cat err)"
+            [ ! -e ran ] || fail "a value was run"
+            [ "$(tail -n2 $STUB/posts | head -n1 | jq -r .path)" = /from-file ] || fail "ntfy's topic from the file"
+            [ "$(mail .To)" = "c@example.com, d@example.com" ] && has .TextBody from-file
+            if env -u POSTMARK_API_KEY $notify --env-file ./nowhere x 2>/dev/null; then fail "no settings file"; fi
 
             # --- GitHub
             cat > bin/gh <<'EOF'

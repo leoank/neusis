@@ -7,7 +7,8 @@
 # The email is MESSAGE under the title T, or what the --email options give instead of them; ntfy
 # always gets T and MESSAGE.
 #
-# Channels are configured from the environment (or a dotenv FILE):
+# Channels are configured from the environment, or from a FILE of NAME=value lines, which is read
+# and never run: a line that is none is skipped, and named by its number, since it may be a secret.
 #   ntfy   NTFY_TOPIC (required), NTFY_URL (default https://ntfy.sh),
 #          NTFY_TOKEN (optional bearer token)
 #   email  POSTMARK_API_KEY (a Postmark server token), ALERT_FROM,
@@ -30,6 +31,24 @@ usage() {
   exit 2
 }
 
+read_env_file() {
+  local line value n=0
+  while IFS= read -r line || [ -n "$line" ]; do
+    n=$((n + 1))
+    [[ $line =~ ^[[:space:]]*(#|$) ]] && continue
+    if ! [[ $line =~ ^[[:space:]]*(export[[:space:]]+)?([A-Za-z_][A-Za-z0-9_]*)=[[:space:]]*(.*)$ ]]; then
+      echo "neusis notify: $1: line $n is not NAME=value, skipped" >&2
+      continue
+    fi
+    value="${BASH_REMATCH[3]}"
+    value="${value%"${value##*[![:space:]]}"}"
+    case "$value" in
+      \"*\" | \'*\') [ ${#value} -lt 2 ] || value="${value:1:${#value}-2}" ;;
+    esac
+    export "${BASH_REMATCH[2]}=$value"
+  done <"$1"
+}
+
 title="neusis"
 priority="default"
 tags=""
@@ -40,10 +59,7 @@ html_file=/dev/null
 while [ $# -gt 0 ]; do
   case "$1" in
     --env-file)
-      set -a
-      # shellcheck disable=SC1090
-      . "$2"
-      set +a
+      read_env_file "$2"
       shift 2
       ;;
     --title) title="$2"; shift 2 ;;
