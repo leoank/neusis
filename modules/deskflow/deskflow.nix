@@ -78,7 +78,7 @@
       # deskflow leaves it out: input works, the clipboard silently does not (seen
       # 2026-12-02). Until nixpkgs catches up, deskflow is built against 0.11.0, whose own
       # code already carries nixpkgs' qt6.9 patch.
-      deskflowPackage =
+      deskflowBase =
         if !isDarwin && lib.versionOlder pkgs.libportal.version "0.10.0" then
           pkgs.deskflow.override {
             libportal = pkgs.libportal.overrideAttrs {
@@ -94,6 +94,24 @@
           }
         else
           pkgs.deskflow;
+      # Up to 1.27.0, closing a TLS connection can deadlock deskflow-core: freeSSL waits for
+      # the socket thread while holding the lock that thread wants. A server that had handed
+      # its input to the machine that dropped off then swallows every click and key until it
+      # is killed (seen on macOS 2026-12-26). Upstream's fix (deskflow#10210) is in no
+      # release yet.
+      deskflowPackage =
+        if lib.versionAtLeast "1.27.0" deskflowBase.version then
+          deskflowBase.overrideAttrs (old: {
+            patches = (old.patches or [ ]) ++ [
+              (pkgs.fetchpatch {
+                name = "deskflow-tls-close-deadlock.patch";
+                url = "https://github.com/deskflow/deskflow/commit/c1b19244a37bd238038ea2bf0ab56d9efc2de5d7.patch";
+                hash = "sha256-5/HlglIxOlPQ9ATmudjKXIrNy4IUy9W5Qlo8x9cPIYo=";
+              })
+            ];
+          })
+        else
+          deskflowBase;
       openssl = lib.getExe pkgs.openssl;
 
       # Every screen a layout names: the links' sources and targets.
@@ -371,7 +389,7 @@
         package = lib.mkOption {
           type = lib.types.package;
           default = deskflowPackage;
-          defaultText = lib.literalExpression "pkgs.deskflow, on Linux built against libportal 0.11.0 while nixpkgs' is older than 0.10.0";
+          defaultText = lib.literalExpression "pkgs.deskflow, up to 1.27.0 with upstream's fix for a deadlock on closing a TLS connection, on Linux built against libportal 0.11.0 while nixpkgs' is older than 0.10.0";
           description = "The Deskflow package whose deskflow-core runs (Linux, and macOS with `darwin.signing`).";
         };
         darwin.signing = {
