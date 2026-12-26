@@ -111,6 +111,8 @@
       credFile = name: "/run/neusis-smb/${name}.cred";
       unitName = name: "neusis-smb-cred-${name}";
 
+      otherLinks = name: map (m: m.mountPoint) (lib.attrValues (removeAttrs cfg.mounts [ name ]));
+
       # Darwin: `mount` (the default) mounts if needed, through macOS's mounter, and points
       # mountPoint at the mount; `umount` unmounts and drops the link; `status` says where.
       darwinMount =
@@ -182,6 +184,15 @@
               dir=$(where)
               [ -n "$dir" ] || { echo "not mounted after: $result" >&2; exit 1; }
             fi
+            # macOS names the directory after the last component of share/path and gives the name to
+            # the next share once this one is gone: a link left by another share would now open ours
+            others=(${lib.escapeShellArgs (otherLinks name)})
+            for other in "''${others[@]}"; do
+              if [ "$(readlink "$other" 2>/dev/null)" = "$dir" ]; then
+                rm -f "$other"
+                echo "dropped $other, left by another share: $dir is this one now"
+              fi
+            done
             if [ "$(readlink "$link" 2>/dev/null)" != "$dir" ]; then
               ln -sfn "$dir" "$link"
               echo "$link -> $dir"
@@ -192,6 +203,7 @@
       # `neusis smb`: the script of each mount, by its name
       command = pkgs.writeShellApplication {
         name = "neusis-smb";
+        passthru.mounts = lib.mapAttrs darwinMount cfg.mounts;
         text = ''
           usage() {
             echo "Mount and unmount this machine's SMB shares."

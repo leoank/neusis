@@ -142,6 +142,41 @@
         };
       };
 
+      # On 2026-12-26 one share mounted at /Volumes/<path>, where another had been, and the other's
+      # old link opened it. Each script knows the links of the others, never its own.
+      test-darwin-a-mount-drops-the-links-other-shares-left = {
+        expr =
+          let
+            d = t.eval.darwin {
+              modules = [
+                self.darwinModules.smb-mount
+                {
+                  neusis.smb-mount.mounts = {
+                    lab = share // {
+                      mountPoint = "/Volumes/lab/cephfs";
+                    };
+                    archive = share // {
+                      share = "archive";
+                      mountPoint = "/Volumes/lab/archive";
+                      onDemand = true;
+                    };
+                  };
+                }
+              ];
+            };
+            command = lib.findFirst (p: lib.getName p == "neusis-smb") null d.environment.systemPackages;
+            drops = name: link: lib.hasInfix "others=(${link})\n" command.passthru.mounts.${name}.text;
+          in
+          {
+            lab = drops "lab" "/Volumes/lab/archive";
+            archive = drops "archive" "/Volumes/lab/cephfs";
+          };
+        expected = {
+          lab = true;
+          archive = true;
+        };
+      };
+
       test-no-mounts-define-nothing = {
         expr =
           let
