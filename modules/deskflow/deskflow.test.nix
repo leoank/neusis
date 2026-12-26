@@ -184,6 +184,18 @@
         };
       };
 
+      # A deskflow up to 1.27.0 carries upstream's fix for the deadlock on closing a TLS
+      # connection (deskflow#10210), which left a server swallowing all input.
+      test-tls-close-deadlock-is-patched = {
+        expr =
+          let
+            package = server.neusis.deskflow.package;
+          in
+          lib.versionOlder "1.27.0" package.version
+          || lib.any (p: (p.name or "") == "deskflow-tls-close-deadlock.patch") (package.patches or [ ]);
+        expected = true;
+      };
+
       # macOS with darwin.signing (ADR-0022): the agent starts a copy of nixpkgs' real
       # deskflow-core (not the Qt wrapper around it) itself, with the wrapper's plugin path:
       # macOS judges Accessibility on the program launchd starts, and through a launcher's
