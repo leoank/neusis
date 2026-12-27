@@ -23,12 +23,14 @@ The second copy is a folder of the Google Drive app. macOS says per file whether
 - What was imported is remembered by content in a file in the library, so a picture that was thrown away
   does not come back. A file imported before the tool is recognised by comparing it with the library's.
 
-**`neusis photos`** (`neusis.photos`, a home capability): `status`, `import`, `backup`.
+**`neusis photos`** (`neusis.photos`, a home capability): `status`, `check`, `import`, `backup`.
 - An event is a folder, `2026-08-28 - Raksha bandhan`, with `raw/`, `jpeg/` and `video/`; a trip has
   `day-NN_YYYY-MM-DD/` between. An existing event of that name and year is continued under its old name.
 - A new file is `20260828_130416_DSC04167.ARW`: the time the camera wrote, then the camera's name.
   Existing files are not renamed. A video's sidecar goes with it.
 - A date far from the rest of the card, in the future or missing is shown as doubtful.
+- `check` compares the library with this layout and changes nothing: a file in the wrong folder or day, one
+  that is there twice, a dead link. Old names and folders like `selected` are allowed, and noted.
 - `backup` clones events into a second folder and never deletes there. A card is safe to format when all
   of it is imported and the copies are there, uploaded where the folder is a cloud's.
 

@@ -22,6 +22,8 @@ var kinds = map[string]string{
 // What a camera makes for itself beside the pictures: previews and small copies.
 var ownDirs = map[string]bool{"THMBNL": true, "SUB": true, "System Volume Information": true}
 
+const noDate = "no date in the file"
+
 // shot is a picture or a video on the card.
 type shot struct {
 	path    string
@@ -78,7 +80,7 @@ func scan(root string, now time.Time) (shots []shot, others []string, err error)
 		}
 		var known bool
 		if s.taken, known = taken(s); !known {
-			s.taken, s.doubt = wall(info.ModTime()), "no date in the file"
+			s.taken, s.doubt = wall(info.ModTime()), noDate
 		}
 		shots = append(shots, s)
 		return nil

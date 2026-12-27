@@ -53,7 +53,7 @@ format, in the camera, once status says that it is safe.`,
 	cmd.PersistentFlags().StringVar(&o.Library, "library", "", "the folder of the events (default: neusis.photos.library)")
 	cmd.PersistentFlags().StringVar(&o.Backup, "backup", "", "the folder of the second copies (default: neusis.photos.backup)")
 	cmd.PersistentFlags().StringVar(&o.from, "from", "", "the card, or a folder (default: the mounted card with a DCIM folder)")
-	cmd.AddCommand(newStatusCmd(&o), newImportCmd(&o), newBackupCmd(&o))
+	cmd.AddCommand(newStatusCmd(&o), newCheckCmd(&o), newImportCmd(&o), newBackupCmd(&o))
 	return cmd
 }
 
