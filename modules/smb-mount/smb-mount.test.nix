@@ -1,5 +1,5 @@
 # Tests for nixosModules/darwinModules.smb-mount (smb-mount/smb-mount.nix): on NixOS a
-# cifs automount fed by a credentials unit; on Darwin a per-user agent that mounts through
+# cifs automount fed by a credentials unit, with `neusis smb` (smb-mount.vm.nix runs it); on Darwin a per-user agent that mounts through
 # macOS's mounter and links the mount point (or, on demand, the same script by `neusis smb`),
 # plus a root daemon for the link's parent.
 { self, ... }:
@@ -59,6 +59,13 @@
             readsSecret = lib.hasInfix "head -1 /run/agenix/lmbPassword" cred.script;
             writesCred = lib.hasInfix "/run/neusis-smb/lab.cred" cred.script;
             cifs = nixos.boot.supportedFilesystems.cifs or false;
+            # `neusis smb lab`, as on a Mac
+            command = lib.any (
+              p:
+              lib.getName p == "neusis-smb"
+              && lib.hasInfix "lab) exec /nix/store/" (builtins.unsafeDiscardStringContext p.text)
+            ) nixos.environment.systemPackages;
+            core = t.hasPkg "neusis" nixos.environment.systemPackages;
             failed = t.failedAssertions nixos;
           };
         expected = {
@@ -85,6 +92,8 @@
           readsSecret = true;
           writesCred = true;
           cifs = true;
+          command = true;
+          core = true;
           failed = [ ];
         };
       };

@@ -10,6 +10,9 @@
 # NixOS: a cifs mount, mounted on first access (systemd automount) and dropped when idle. A
 # oneshot unit writes `username=`/`password=` into a root-only credentials file under /run
 # before each mount, from `passwordFile`; the password is never on a command line.
+# `neusis smb <name> mount|umount|status` does by hand what the automount does by itself, and says
+# why a mount failed; unmounting asks for an administrator, refuses while a file is open, and stops
+# the units that require the mount, all as systemd does.
 #
 # nix-darwin: macOS's `mount_smbfs` takes a password only from a prompt, the URL (visible in
 # `ps`) or the keychain, and does not use a keychain copy with `-N` here
@@ -19,7 +22,7 @@
 # link to it, which the agent keeps current. It runs at login and every `interval` seconds,
 # and remounts when the share is gone or stops answering (a tailnet drop). A root launchd
 # daemon recreates the link's parent at boot, owned by `owner`. With `onDemand` there is no
-# agent: `neusis smb <name> mount|umount|status` runs the same script, so the share is
+# agent, only `neusis smb <name> mount|umount|status`, which runs the same script, so the share is
 # mounted only while needed (macOS notifies on every network change that drops a mount).
 { self, ... }:
 {
@@ -200,10 +203,62 @@
           '';
         };
 
+      # NixOS: the same three on systemd's units. Opening the directory is what mounts it, so `status`
+      # asks systemd and never touches the directory.
+      linuxMount =
+        name: m:
+        pkgs.writeShellApplication {
+          name = "neusis-smb-${name}";
+          runtimeInputs = [
+            pkgs.coreutils
+            config.systemd.package
+          ];
+          text = ''
+            dir=${lib.escapeShellArg m.mountPoint}
+            unit=$(systemd-escape --path --suffix=mount "$dir")
+            mounted() { systemctl is-active --quiet "$unit"; }
+
+            case "''${1:-mount}" in
+              mount)
+                # systemd gives a mount 30 seconds
+                if timeout --kill-after=1 45 ls "$dir" >/dev/null 2>&1 && mounted; then
+                  echo "mounted at $dir"
+                elif mounted; then
+                  echo "$dir is mounted and does not answer: neusis smb ${name} umount" >&2
+                  exit 1
+                else
+                  echo "not mounted:" >&2
+                  journalctl --quiet --no-pager --output=cat --lines=5 --unit="$unit" >&2 || true
+                  exit 1
+                fi
+                ;;
+              umount | unmount)
+                if ! mounted; then
+                  echo "not mounted"
+                elif systemctl stop "$unit" && ! mounted; then
+                  echo "unmounted; opening $dir mounts it again"
+                else
+                  echo "$dir is still mounted: files are open in it, or an administrator has to do this" >&2
+                  exit 1
+                fi
+                ;;
+              status)
+                if mounted; then echo "mounted at $dir"; else echo "not mounted; opening $dir mounts it"; fi
+                ;;
+              *)
+                echo "usage: neusis smb ${name} [mount|umount|status]" >&2
+                exit 2
+                ;;
+            esac
+          '';
+        };
+
+      mountScript = if isDarwin then darwinMount else linuxMount;
+
       # `neusis smb`: the script of each mount, by its name
       command = pkgs.writeShellApplication {
         name = "neusis-smb";
-        passthru.mounts = lib.mapAttrs darwinMount cfg.mounts;
+        passthru.mounts = lib.mapAttrs mountScript cfg.mounts;
         text = ''
           usage() {
             echo "Mount and unmount this machine's SMB shares."
@@ -216,7 +271,7 @@
             "" | -h | --help | help) usage ;;
           ${lib.concatStrings (
             lib.mapAttrsToList (
-              n: m: "  ${lib.escapeShellArg n}) exec ${lib.getExe (darwinMount n m)} \"$@\" ;;\n"
+              n: m: "  ${lib.escapeShellArg n}) exec ${lib.getExe (mountScript n m)} \"$@\" ;;\n"
             ) cfg.mounts
           )}
             *)
@@ -243,10 +298,11 @@
             assertion = isLinux || isDarwin;
             message = "neusis.smb-mount.mounts.${n}: needs systemd (NixOS) or launchd (nix-darwin).";
           }) cfg.mounts;
+          neusis.cli.enable = true;
+          environment.systemPackages = [ command ] ++ lib.optional isLinux pkgs.cifs-utils;
         }
         // lib.optionalAttrs isLinux {
           boot.supportedFilesystems.cifs = true;
-          environment.systemPackages = [ pkgs.cifs-utils ];
 
           systemd.services = lib.mapAttrs' (
             n: m:
@@ -294,9 +350,6 @@
           ) cfg.mounts;
         }
         // lib.optionalAttrs isDarwin {
-          neusis.cli.enable = true;
-          environment.systemPackages = [ command ];
-
           launchd.user.agents = lib.mapAttrs' (
             n: m:
             lib.nameValuePair "neusis-smb-mount-${n}" {
