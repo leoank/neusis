@@ -68,7 +68,6 @@
       flake = false;
     };
     import-tree.url = "github:denful/import-tree";
-    jail-nix.url = "sourcehut:~alexdavid/jail.nix";
     llm-agents = {
       url = "github:numtide/llm-agents.nix";
       inputs.nixpkgs.follows = "nixpkgs-unstable";

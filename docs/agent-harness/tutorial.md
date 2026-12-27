@@ -6,11 +6,8 @@ home-manager bundle for the LLM-CLI ecosystem from
 
 Wires up five CLI agents (Claude Code, Opencode, Gemini CLI, pi,
 hermes) and a set of always-on extras (agent-deck, spec-kit,
-skills, qmd). On Linux every agent CLI is
-**jailed** via
-[`jail-nix`](https://sr.ht/~alexdavid/jail.nix) so it can only
-read/write its own config dir plus the current working tree. On
-Darwin the unwrapped packages are used (no jail support).
+skills, qmd). The agents are the plain packages: the module confines
+none of them (see [Confinement](#confinement)).
 
 Sister module to `supercharged-git` / `supercharged-shell` /
 `terminal-velocity`. No tool overlap — all four umbrellas can be
@@ -93,12 +90,6 @@ neusis.agent-harness.tools.claude.settings = {
 };
 ```
 
-Add extra packages to the Linux jail (no-op on Darwin):
-
-```nix
-neusis.agent-harness.tools.claude.extraPkgs = with pkgs; [ uv nodejs_22 ];
-```
-
 Run `claude` under [saarthi](https://github.com/leoank/saarthi)'s PTY wrapper, so a session
 can be interrupted and killed from the phone, not only watched:
 
@@ -107,8 +98,8 @@ neusis.agent-harness.tools.claude.saarthi.enable = true;
 # saarthi.package defaults to the flake's `saarthi` input
 ```
 
-At a terminal, `claude …` then runs `saarthi run --command <claude> -- …`. On Linux that
-`<claude>` is the jailed one, and every argument passes through. Without a terminal
+At a terminal, `claude …` then runs `saarthi run --command <claude> -- …`,
+and every argument passes through. Without a terminal
 (`claude -p … | jq`, scripts) it runs claude directly, since a PTY would mix stderr into
 the output. The wrapper talks to the saarthi node daemon (`services.saarthi-node`, from the saarthi flake).
 If the daemon isn't running, the session works as usual and only can't be interrupted
@@ -214,10 +205,7 @@ neusis.agent-harness.tools.pi.models = {
 neusis.agent-harness.tools.hermes.enable = true;
 ```
 
-Installs the jailed `hermes-agent` binary; no per-agent config yet.
-The legacy `cli_agents.nix` accidentally passed the `pi` package as
-the source for the hermes jail — this module uses `hermes-agent`
-instead, matching the variable name.
+Installs the `hermes-agent` binary; no per-agent config yet.
 
 ---
 
@@ -240,7 +228,7 @@ A typical session afterwards:
 
 ```sh
 agent-deck                       # browse all configured agents
-claude                           # Claude Code with jailed config
+claude                           # Claude Code
 opencode                         # Opencode
 gemini                           # Gemini CLI in vim mode
 
@@ -249,33 +237,12 @@ qmd update && qmd embed          # re-index notes for retrieval
 
 ---
 
-## Linux jailing
+## Confinement
 
-On Linux, each agent CLI is wrapped via `jail-nix`. The wrapper
-restricts the agent so it can only:
-
-- See `commonPkgs` (bash, curl, wget, jq, git, ripgrep, gnugrep,
-  ps, find, gzip, unzip, tar, diffutils, nh, …) — minimum tooling
-  to actually do something useful.
-- Read/write its **own state dirs**:
-  - claude: `~/.claude`, `~/.claude.json`, `~/.claude.json.backup`
-  - opencode: `~/.config/opencode`, `~/.local/share/opencode`,
-    `~/.local/state/opencode`
-  - gemini: `~/.gemini`
-  - pi: `~/.pi`
-  - hermes: `~/.hermes`
-- Read/write the **current working tree** (`mount-cwd`).
-- Use network + local timezone, and no-new-session for clean
-  process accounting.
-
-Anything outside those paths is opaque to the agent. To grant
-read/write of additional paths, fork the module or use the
-`extraPkgs` knob to add tools that already know how to find their
-own data outside the jail.
-
-On **Darwin**, jail-nix isn't supported — the unwrapped packages
-are used. That means agents have full FS access on macOS hosts;
-keep that in mind when granting them filesystem-level tools.
+None here, on Linux or Darwin: an agent may do what you may, with its own
+prompts as the only brake. To confine a session, start it by
+[saarthi](https://github.com/leoank/saarthi) under a sandboxed launch profile
+(`services.saarthi-node.profiles`).
 
 ---
 

@@ -1,7 +1,7 @@
 # Tests for flake.homeModules.agent-harness: the shared extras bundle and
 # each agent tool's wiring (package, settings, shared AGENTS.md / skills /
-# commands / agents directories). On Linux the agent binaries are jailed
-# (jail.nix); on Darwin they are the plain llm-agents packages.
+# commands / agents directories). The agents are the plain llm-agents packages,
+# on both platforms.
 { self, inputs, ... }:
 {
   tests =
@@ -277,11 +277,27 @@
         };
       };
 
-      # home-manager reads an agent's version off its package, and took a jailed OpenCode 2, which
-      # had none, for OpenCode 1.
-      test-a-jailed-agent-has-its-version = {
-        expr = lib.getVersion (harness { tools.opencode.enable = true; }).programs.opencode.package;
-        expected = lib.getVersion llmPkgs.opencode;
+      # Nothing here confines an agent, on either platform: each is the package as llm-agents has it.
+      test-agents-are-the-plain-packages = {
+        expr =
+          let
+            cfg = harness {
+              tools = lib.genAttrs [ "opencode" "gemini" "antigravity" "pi" "hermes" ] (_: {
+                enable = true;
+              });
+            };
+            has = p: lib.any (q: q.outPath == p.outPath) cfg.home.packages;
+          in
+          {
+            opencode = cfg.programs.opencode.package.outPath == llmPkgs.opencode.outPath;
+            pi = has llmPkgs.pi;
+            hermes = has llmPkgs.hermes-agent;
+          };
+        expected = {
+          opencode = true;
+          pi = true;
+          hermes = true;
+        };
       };
 
       test-gemini-uses-legacy-config-with-shared-dirs = {
@@ -468,26 +484,15 @@
               tools.hermes.enable = true;
             };
             names = t.pkgNames (cfg.home.packages ++ [ cfg.programs.claude-code.package ]);
-            # Darwin: plain llm-agents packages; Linux: jail wrappers named after the agent,
-            # except claude, which is the plain package on both (no jail; mxc to come).
-            expect =
-              if pkgs.stdenv.hostPlatform.isDarwin then
-                map lib.getName (
-                  with llmPkgs;
-                  [
-                    claude-code
-                    antigravity-cli
-                    pi
-                    hermes-agent
-                  ]
-                )
-              else
-                [
-                  (lib.getName llmPkgs.claude-code)
-                  "agy"
-                  "pi"
-                  "hermes"
-                ];
+            expect = map lib.getName (
+              with llmPkgs;
+              [
+                claude-code
+                antigravity-cli
+                pi
+                hermes-agent
+              ]
+            );
           in
           lib.all (n: builtins.elem n names) expect;
         expected = true;

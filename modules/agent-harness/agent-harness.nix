@@ -11,14 +11,11 @@
 #   neusis.agent-harness.tools.<x>.enable
 #                                    → configure a specific agent.
 #
-# On Linux every agent CLI except claude is wrapped via `jail-nix` so it can
-# only read/write its own config dir + the current working tree. On Darwin
-# the unwrapped packages are used (no jail support). claude is unwrapped on
-# both until it moves to mxc confinement (saarthi launch profiles).
+# The agents are the plain packages on both platforms: nothing here confines one. That is saarthi's,
+# whose launch profiles sandbox a session.
 { inputs, ... }:
 {
   flake-file.inputs = {
-    jail-nix.url = "sourcehut:~alexdavid/jail.nix";
     saarthi = {
       url = "github:leoank/saarthi";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
@@ -35,68 +32,10 @@
     let
       cfg = config.neusis.agent-harness;
 
-      # --- per-host helpers (Linux: jail; Darwin: identity) ---
-
-      jail = inputs.jail-nix.lib.init pkgs;
       system = pkgs.stdenv.hostPlatform.system;
 
       llmPkgs = inputs.llm-agents.packages.${system};
 
-      # Common runtime tools every jailed agent gets access to.
-      commonPkgs = with pkgs; [
-        bashInteractive
-        curl
-        wget
-        jq
-        git
-        which
-        ripgrep
-        gnugrep
-        gawkInteractive
-        ps
-        findutils
-        gzip
-        unzip
-        gnutar
-        diffutils
-        nh
-      ];
-
-      commonJailOptions = with jail.combinators; [
-        network
-        time-zone
-        no-new-session
-        mount-cwd
-      ];
-
-      # Wrap `agentPkg` in a jail that can read/write the given
-      # `stateDirs` (paths under $HOME) and gets `commonPkgs +
-      # extraPkgs` available inside. Identity function on Darwin.
-      mkJailed =
-        name: agentPkg: stateDirs: extraPkgs:
-        if pkgs.stdenv.hostPlatform.isDarwin then
-          agentPkg
-        else
-          jail name agentPkg (
-            with jail.combinators;
-            commonJailOptions
-            ++ map (d: readwrite (noescape d)) stateDirs
-            ++ [
-              (add-pkg-deps commonPkgs)
-              (add-pkg-deps extraPkgs)
-            ]
-          )
-          # home-manager decides by the version, and the jail is named after the program alone
-          // {
-            version = lib.getVersion agentPkg;
-          };
-
-      # --- per-agent wrapped packages ---
-
-      # claude is no longer jailed on Linux (2026-11-11): it is to move to mxc confinement
-      # through saarthi's launch profiles, which have no Linux (bubblewrap) backend yet, and
-      # `saarthi run` cannot pick a profile; until then the plain package, as on Darwin. The other
-      # agents keep their jails.
       claudePkg = llmPkgs.claude-code;
 
       # `claude` under `saarthi run` (tools.claude.saarthi): the session gets a
@@ -115,33 +54,6 @@
           exec ${lib.getExe' claudePkg "claude"} "$@"
         '';
       };
-
-      opencodePkg = mkJailed "opencode" llmPkgs.opencode [
-        "~/.config/opencode"
-        "~/.local/share/opencode"
-        "~/.local/state/opencode"
-      ] cfg.tools.opencode.extraPkgs;
-
-      geminiPkg = mkJailed "gemini" llmPkgs.gemini-cli [
-        "~/.gemini"
-      ] cfg.tools.gemini.extraPkgs;
-
-      # Antigravity CLI (`agy`) shares `~/.gemini` with gemini-cli but
-      # keeps its own settings/skills paths under it.
-      antigravityPkg = mkJailed "agy" llmPkgs.antigravity-cli [
-        "~/.gemini"
-      ] cfg.tools.antigravity.extraPkgs;
-
-      piPkg = mkJailed "pi" llmPkgs.pi [
-        "~/.pi"
-      ] cfg.tools.pi.extraPkgs;
-
-      # NOTE: legacy `cli_agents.nix` passed `pi_pkg` as the source
-      # for the hermes jail (likely a typo). We use `hermes-agent`
-      # here, matching the variable name.
-      hermesPkg = mkJailed "hermes" llmPkgs.hermes-agent [
-        "~/.hermes"
-      ] cfg.tools.hermes.extraPkgs;
     in
     {
       options.neusis.agent-harness = {
@@ -240,11 +152,6 @@
 
           opencode = {
             enable = lib.mkEnableOption "Opencode CLI";
-            extraPkgs = lib.mkOption {
-              type = lib.types.listOf lib.types.package;
-              default = [ ];
-              description = "Extra packages added to opencode's jail (Linux only).";
-            };
             settings = lib.mkOption {
               type = lib.types.attrs;
               default = {
@@ -257,11 +164,6 @@
 
           gemini = {
             enable = lib.mkEnableOption "Gemini CLI";
-            extraPkgs = lib.mkOption {
-              type = lib.types.listOf lib.types.package;
-              default = [ ];
-              description = "Extra packages added to gemini's jail (Linux only).";
-            };
             settings = lib.mkOption {
               type = lib.types.attrs;
               default = { };
@@ -271,11 +173,6 @@
 
           antigravity = {
             enable = lib.mkEnableOption "Antigravity CLI (`agy`)";
-            extraPkgs = lib.mkOption {
-              type = lib.types.listOf lib.types.package;
-              default = [ ];
-              description = "Extra packages added to antigravity's jail (Linux only).";
-            };
             settings = lib.mkOption {
               type = lib.types.attrs;
               default = { };
@@ -285,11 +182,6 @@
 
           pi = {
             enable = lib.mkEnableOption "pi agent";
-            extraPkgs = lib.mkOption {
-              type = lib.types.listOf lib.types.package;
-              default = [ ];
-              description = "Extra packages added to pi's jail (Linux only).";
-            };
             settings = lib.mkOption {
               type = lib.types.attrs;
               default = { };
@@ -304,11 +196,6 @@
 
           hermes = {
             enable = lib.mkEnableOption "hermes agent";
-            extraPkgs = lib.mkOption {
-              type = lib.types.listOf lib.types.package;
-              default = [ ];
-              description = "Extra packages added to hermes's jail (Linux only).";
-            };
           };
         };
       };
@@ -389,7 +276,7 @@
         (lib.mkIf cfg.tools.opencode.enable {
           programs.opencode = {
             enable = true;
-            package = opencodePkg;
+            package = llmPkgs.opencode;
             inherit (cfg.tools.opencode) settings;
           };
           xdg.configFile = {
@@ -402,12 +289,11 @@
 
         # gemini-cli. HM 26.05 renamed the module to `antigravity-cli`;
         # the package is still gemini-cli, so keep writing the legacy
-        # `~/.gemini/` layout (the jailed wrapper's name differs from
-        # "gemini-cli", so the auto-detection isn't relied on).
+        # `~/.gemini/` layout.
         (lib.mkIf cfg.tools.gemini.enable {
           programs.antigravity-cli = {
             enable = true;
-            package = geminiPkg;
+            package = llmPkgs.gemini-cli;
             useLegacyGeminiConfig = true;
             context = lib.mkIf (cfg.agentsMd != null) { GEMINI = cfg.agentsMd; };
             inherit (cfg.tools.gemini) settings;
@@ -432,7 +318,7 @@
         # switch. The declared settings are merged into the live file
         # instead, declared keys winning; with none declared it is left alone.
         (lib.mkIf cfg.tools.antigravity.enable {
-          home.packages = [ antigravityPkg ];
+          home.packages = [ llmPkgs.antigravity-cli ];
           home.file = {
             ".gemini/config/skills".source = cfg.skillsDir;
             ".gemini/GEMINI.md" = lib.mkIf (cfg.agentsMd != null && !cfg.tools.gemini.enable) {
@@ -461,9 +347,9 @@
           );
         })
 
-        # pi agent (jailed package + settings.json / models.json).
+        # pi agent (package + settings.json / models.json).
         (lib.mkIf cfg.tools.pi.enable {
-          home.packages = [ piPkg ];
+          home.packages = [ llmPkgs.pi ];
           home.file = {
             ".pi/agent/AGENTS.md" = lib.mkIf (cfg.agentsMd != null) { source = cfg.agentsMd; };
             ".pi/agent/skills".source = cfg.skillsDir;
@@ -474,9 +360,9 @@
           };
         })
 
-        # hermes agent (jailed package only; no per-agent config yet).
+        # hermes agent (package only; no per-agent config yet).
         (lib.mkIf cfg.tools.hermes.enable {
-          home.packages = [ hermesPkg ];
+          home.packages = [ llmPkgs.hermes-agent ];
         })
       ];
     };
