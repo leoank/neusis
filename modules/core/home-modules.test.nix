@@ -22,6 +22,7 @@
           "mail-sync"
           "mpd"
           "nix"
+          "photos"
           "proot-home"
           "qmd-reindex"
           "rmpc"

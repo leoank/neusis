@@ -17,6 +17,7 @@
               config.packages.neusis-builders
               config.packages.neusis-machine
               config.packages.neusis-notify
+              config.packages.neusis-photos
               config.packages.neusis-test
               config.packages.neusis-ts
               config.packages.neusis-update
@@ -26,13 +27,13 @@
           ''
             export HOME=$TMPDIR
             neusis | tee listing
-            for name in access builders machine notify test ts update; do
+            for name in access builders machine notify photos test ts update; do
               grep -E "^  neusis $name +[A-Z]" listing
             done
             if grep "does not answer" listing; then exit 1; fi
 
             neusis --help | tee help
-            for name in access builders machine notify test ts update; do
+            for name in access builders machine notify photos test ts update; do
               grep -E "^ +$name +[A-Z]" help
             done
 
