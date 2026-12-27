@@ -8,9 +8,13 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/leoank/neusis/cli/internal/ext"
 )
+
+// A Mac looks at a new script before it runs it, which takes seconds while other builds run.
+func init() { ext.HelpTimeout = time.Minute }
 
 // script writes an executable that answers --help with help and leaves a mark on any other call.
 func script(t *testing.T, dir, name, help string) string {

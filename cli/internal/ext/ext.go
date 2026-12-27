@@ -23,8 +23,8 @@ var nameRe = regexp.MustCompile(`^[a-z0-9]+$`)
 
 var ansiRe = regexp.MustCompile("\x1b\\[[0-9;?]*[A-Za-z]")
 
-// helpTimeout bounds one extension's --help, so a broken one does not hold the listing.
-const helpTimeout = 3 * time.Second
+// HelpTimeout bounds one extension's --help, so a broken one does not hold the listing.
+var HelpTimeout = 3 * time.Second
 
 // Extension is one executable neusis-<Name>.
 type Extension struct {
@@ -96,7 +96,7 @@ func List(ctx context.Context) []Extension {
 
 // help returns an extension's --help, without colours.
 func help(ctx context.Context, path string) (string, error) {
-	ctx, cancel := context.WithTimeout(ctx, helpTimeout)
+	ctx, cancel := context.WithTimeout(ctx, HelpTimeout)
 	defer cancel()
 	cmd := command(ctx, path, "--help")
 	var out bytes.Buffer
