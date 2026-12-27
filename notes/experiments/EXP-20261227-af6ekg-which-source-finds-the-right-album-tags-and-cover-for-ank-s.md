@@ -4,10 +4,11 @@ type: experiment
 schema_version: 1
 title: "Which source finds the right album, tags and cover for Ank's Hindi film songs: MusicBrainz by fingerprint, Deezer or iTunes, through beets?"
 asks: "Which source finds the right album, tags and cover for Ank's Hindi film songs: MusicBrainz by fingerprint, Deezer or iTunes, through beets?"                # what it asks; with found:, its line in lists
-found: null               # what came of it, written when it is concluded
+found: "Deezer by ISRC for who performs, 89 of 89, and iTunes in India for the album, 73, or either, 87; a catalogue's album is not to be taken blindly"
 project: PRJ-0001
-status: active            # planned | active | paused | concluded | abandoned
-outcome: null             # null | positive | negative | inconclusive | infra
+status: concluded
+outcome: positive
+review: pending
 influenced_by: []
 created: 2026-12-27
 author: agent:claude-neusis-photos-music
@@ -31,6 +32,8 @@ Copies of the five FLAC files. Each source alone, `beet import` as single songs,
 what it would take; then iTunes' search for the covers. What is right is judged by the film in the tags
 the files have.
 
+Second plan, before the run ([[RUN-20261227-pmb637]]): all 89 songs of the player's card have an ISRC. Prediction: Deezer knows at least 80 of them by it, all with the right length; MusicBrainz at most 30; iTunes' search by title and album has at least 80 with the same title and length. If Deezer's answer is exact it comes first, since nothing is guessed.
+
 ## Success criteria
 One source, or two in order, with at least 4 of 5 right and a cover for them.
 
@@ -39,4 +42,14 @@ Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
 results.tsv. Notes on the runs as a whole go here.
 
 ## Conclusion
-Written when status becomes `concluded`; an agent's draft waits for a human to approve it.
+Two sources, in order. The songs carry an ISRC, and by it Deezer has the right recording for all 89, with its
+performers ([[RUN-20261227-pmb637]]). Its album is another than the file's for 20, nearly always a later compilation,
+so its album and cover cannot be taken as they are. iTunes in India, asked with title and album, has the file's
+own album for 73, with a cover of up to 1500 pixels or more and a genre; one of the two has it for 87.
+
+beets is not needed: with MusicBrainz it took none of five songs by itself, with Deezer three
+([[RUN-20261227-af7nkg]]), and MusicBrainz is slow to answer. A fingerprint knew all five and would serve songs
+without an ISRC, of which there are none now.
+
+So `neusis music tag` asks Deezer by ISRC for the performers and iTunes for album, genre and cover, compares
+lengths, and keeps the file's album unless a catalogue has the recording on one of an earlier year.
