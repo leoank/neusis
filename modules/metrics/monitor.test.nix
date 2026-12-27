@@ -44,11 +44,18 @@
       test-darwin = {
         expr = {
           on = darwin.services.anvesana-monitor.enable;
-          args = lib.drop 1 darwin.launchd.daemons.anvesana-monitor.serviceConfig.ProgramArguments;
+          # at boot launchd starts it before the store is mounted
+          wrapper = lib.take 3 darwin.launchd.daemons.anvesana-monitor.serviceConfig.ProgramArguments;
+          args = lib.drop 4 darwin.launchd.daemons.anvesana-monitor.serviceConfig.ProgramArguments;
           user = darwin.launchd.daemons.anvesana-monitor.serviceConfig.UserName;
         };
         expected = {
           on = true;
+          wrapper = [
+            "/bin/sh"
+            "-c"
+            ''/bin/wait4path /nix/store && exec "$0" "$@"''
+          ];
           args = [
             "monitor"
             "--listen"

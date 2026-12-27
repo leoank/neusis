@@ -460,7 +460,13 @@ in
           launchd.daemons.neusis-tailscale-autoconnect = lib.mkIf (cfg.enable && cfg.autoConnect) {
             serviceConfig = {
               Label = "org.neusis.tailscale-autoconnect";
-              ProgramArguments = [ (lib.getExe defaultScript) ];
+              # At boot launchd starts it before the store is mounted, and gives up on it.
+              ProgramArguments = [
+                "/bin/sh"
+                "-c"
+                ''/bin/wait4path /nix/store && exec "$0"''
+                (lib.getExe defaultScript)
+              ];
               RunAtLoad = true;
               KeepAlive = {
                 SuccessfulExit = false;
