@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/charmbracelet/huh"
+	"github.com/leoank/neusis/cli/internal/progress"
 	"github.com/leoank/neusis/cli/internal/run"
 	"github.com/spf13/cobra"
 )
@@ -129,12 +130,9 @@ func (t *tagger) run(ctx context.Context, out io.Writer, paths []string, dryRun,
 	}
 	var changes []change
 	var failed []error
-	said := time.Now()
-	for i, f := range files {
-		if time.Since(said) > 10*time.Second {
-			said = time.Now()
-			fmt.Fprintf(out, "asking the catalogues: %d of %d songs\n", i, len(files))
-		}
+	bar := progress.Start("asking the catalogues", len(files), 0)
+	defer bar.Done()
+	for _, f := range files {
 		s, err := readSong(f)
 		if err == nil {
 			var c change
@@ -148,7 +146,9 @@ func (t *tagger) run(ctx context.Context, out io.Writer, paths []string, dryRun,
 		if err != nil {
 			failed = append(failed, fmt.Errorf("%s: %w", filepath.Base(f), err))
 		}
+		bar.Next()
 	}
+	bar.Done()
 	agree(changes, t.refresh)
 
 	unknown := 0
@@ -176,6 +176,8 @@ func (t *tagger) run(ctx context.Context, out io.Writer, paths []string, dryRun,
 		}
 		if ok {
 			n := 0
+			bar := progress.Start("writing tags", len(changes), 0)
+			defer bar.Done()
 			for _, c := range changes {
 				if err := ctx.Err(); err != nil {
 					return err
@@ -185,7 +187,9 @@ func (t *tagger) run(ctx context.Context, out io.Writer, paths []string, dryRun,
 					continue
 				}
 				n++
+				bar.Next()
 			}
+			bar.Done()
 			fmt.Fprintf(out, "%d songs are changed\n", n)
 			told(ctx)
 		}

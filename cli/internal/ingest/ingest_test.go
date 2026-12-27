@@ -28,7 +28,7 @@ func TestCopyKeepsTheTimeAndNeverReplaces(t *testing.T) {
 	if err := os.Chtimes(src, when, when); err != nil {
 		t.Fatal(err)
 	}
-	hash, err := Copy(src, dest)
+	hash, err := Copy(src, dest, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -39,7 +39,7 @@ func TestCopyKeepsTheTimeAndNeverReplaces(t *testing.T) {
 		t.Errorf("time %s, want %s", info.ModTime(), when)
 	}
 	write(t, src, "another")
-	if _, err := Copy(src, dest); !errors.Is(err, fs.ErrExist) {
+	if _, err := Copy(src, dest, nil); !errors.Is(err, fs.ErrExist) {
 		t.Errorf("a copy over a file: %v, want ErrExist", err)
 	}
 	if text, _ := os.ReadFile(dest); string(text) != "picture" {
@@ -104,13 +104,13 @@ func TestReplaceTakesTheFilesPlace(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if _, err := Replace(filepath.Join(dir, "none"), dest); err == nil {
+	if _, err := Replace(filepath.Join(dir, "none"), dest, nil); err == nil {
 		t.Error("nothing was copied and no error came")
 	}
 	if b, _ := os.ReadFile(dest); string(b) != "old" {
 		t.Errorf("a failed copy left %q", b)
 	}
-	if _, err := Replace(src, dest); err != nil {
+	if _, err := Replace(src, dest, nil); err != nil {
 		t.Fatal(err)
 	}
 	if b, _ := os.ReadFile(dest); string(b) != "new" {
@@ -118,5 +118,21 @@ func TestReplaceTakesTheFilesPlace(t *testing.T) {
 	}
 	if left, _ := os.ReadDir(filepath.Dir(dest)); len(left) != 1 {
 		t.Errorf("%d files are left", len(left))
+	}
+}
+
+func TestCopyTellsOfEachByteOnce(t *testing.T) {
+	dir := t.TempDir()
+	src := filepath.Join(dir, "src")
+	if err := os.WriteFile(src, make([]byte, 9<<20+1), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var sum int64
+	calls := 0
+	if _, err := Copy(src, filepath.Join(dir, "dest"), func(n int64) { sum += n; calls++ }); err != nil {
+		t.Fatal(err)
+	}
+	if sum != 9<<20+1 || calls < 4 {
+		t.Errorf("told of %d bytes in %d calls", sum, calls)
 	}
 }

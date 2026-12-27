@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/leoank/neusis/cli/internal/ingest"
+	"github.com/leoank/neusis/cli/internal/progress"
 	"github.com/spf13/cobra"
 )
 
@@ -293,6 +294,8 @@ func visible(dir string) ([]fs.DirEntry, error) {
 
 // readDates reads what the camera wrote in each file, several at once.
 func (c *checker) readDates() {
+	bar := progress.Start("reading dates", len(c.shots), 0)
+	defer bar.Done()
 	next := make(chan int)
 	var wg sync.WaitGroup
 	for range min(runtime.NumCPU(), 8) {
@@ -305,6 +308,7 @@ func (c *checker) readDates() {
 				if s.taken, ok = taken(s.shot); !ok {
 					s.doubt = noDate
 				}
+				bar.Next()
 			}
 		}()
 	}

@@ -80,7 +80,7 @@ func (s song) write(tags map[string][]string, cover []byte) error {
 	}
 	defer os.RemoveAll(dir)
 	tmp := filepath.Join(dir, filepath.Base(s.path))
-	if _, err := ingest.Copy(s.path, tmp); err != nil {
+	if _, err := ingest.Copy(s.path, tmp, nil); err != nil {
 		return err
 	}
 	if err := taglib.WriteTags(tmp, tags, 0); err != nil {

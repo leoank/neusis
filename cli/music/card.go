@@ -10,9 +10,9 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
-	"time"
 
 	"github.com/leoank/neusis/cli/internal/ingest"
+	"github.com/leoank/neusis/cli/internal/progress"
 	"github.com/spf13/cobra"
 )
 
@@ -59,7 +59,7 @@ func (o *options) cardRoot() (string, error) {
 	return filepath.Join(root, "Music"), err
 }
 
-func (o *options) both(out io.Writer) (*both, error) {
+func (o *options) both() (*both, error) {
 	card, err := o.cardRoot()
 	if err != nil {
 		return nil, err
@@ -71,15 +71,15 @@ func (o *options) both(out io.Writer) (*both, error) {
 	if b.ledger, err = ingest.OpenLedger(filepath.Join(o.Library, ledgerName)); err != nil {
 		return nil, err
 	}
-	if b.library, err = listen(out, o.Library, nil); err != nil {
+	if b.library, err = listen("library", o.Library, nil); err != nil {
 		return nil, err
 	}
-	b.card, err = listen(out, card, b.ledger)
+	b.card, err = listen("card", card, b.ledger)
 	return b, err
 }
 
 // listen finds the songs under root. A song of the card that the ledger knows is not read again.
-func listen(out io.Writer, root string, known *ingest.Ledger) (place, error) {
+func listen(what, root string, known *ingest.Ledger) (place, error) {
 	p := place{root: root, at: map[string]string{}}
 	// a card just formatted has no folder of songs yet
 	if _, err := os.Stat(root); errors.Is(err, fs.ErrNotExist) {
@@ -89,12 +89,9 @@ func listen(out io.Writer, root string, known *ingest.Ledger) (place, error) {
 	if err != nil {
 		return p, err
 	}
-	said := time.Now()
-	for i, f := range files {
-		if time.Since(said) > 10*time.Second {
-			said = time.Now()
-			fmt.Fprintf(out, "reading %s: %d of %d songs\n", root, i, len(files))
-		}
+	bar := progress.Start("reading the "+what, len(files), 0)
+	defer bar.Done()
+	for _, f := range files {
 		rel, err := filepath.Rel(root, f)
 		if err != nil {
 			return p, err
@@ -114,6 +111,7 @@ func listen(out io.Writer, root string, known *ingest.Ledger) (place, error) {
 				return p, err
 			}
 		}
+		bar.Next()
 		// of two files with one sound the first stands for both
 		if _, twice := p.at[hash]; !twice {
 			p.at[hash] = rel
@@ -132,6 +130,18 @@ func (b *both) toExport() (fresh, gone []string) {
 		return lacks, nil
 	}
 	return b.removed(lacks)
+}
+
+// bytes is how large songs of p are together.
+func (p place) bytes(hashes []string) int64 {
+	var n int64
+	for _, h := range hashes {
+		// one that is gone is noticed when it is copied
+		if info, err := os.Stat(p.path(h)); err == nil {
+			n += info.Size()
+		}
+	}
+	return n
 }
 
 // lacks are the songs of p that other has not, in the order of their paths.
@@ -160,7 +170,10 @@ func (b *both) removed(hashes []string) (fresh, gone []string) {
 // retagged are the songs that both sides have, with other tags or another cover.
 func (b *both) retagged() ([]string, error) {
 	var out []string
+	bar := progress.Start("comparing tags", len(b.library.at), 0)
+	defer bar.Done()
 	for h := range b.library.at {
+		bar.Next()
 		if _, ok := b.card.at[h]; !ok {
 			continue
 		}
@@ -206,7 +219,7 @@ func newStatusCmd(o *options) *cobra.Command {
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			out := cmd.OutOrStdout()
-			b, err := o.both(out)
+			b, err := o.both()
 			if err != nil {
 				return err
 			}
@@ -238,7 +251,7 @@ then removed from the library does not come back.`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			out := cmd.OutOrStdout()
-			b, err := o.both(out)
+			b, err := o.both()
 			if err != nil {
 				return err
 			}
@@ -250,18 +263,22 @@ then removed from the library does not come back.`,
 			if err := room(b.library.root, b.card, fresh); err != nil {
 				return err
 			}
+			bar := progress.Start("importing", len(fresh), b.card.bytes(fresh))
+			defer bar.Done()
 			for _, h := range fresh {
 				if err := cmd.Context().Err(); err != nil {
 					return err
 				}
 				dest := ingest.Free(filepath.Join(b.library.root, b.card.at[h]), nil)
-				if _, err := ingest.Copy(b.card.path(h), dest); err != nil {
+				if _, err := ingest.Copy(b.card.path(h), dest, bar.Add); err != nil {
 					return err
 				}
 				if b.library.at[h], err = filepath.Rel(b.library.root, dest); err != nil {
 					return err
 				}
+				bar.Next()
 			}
+			bar.Done()
 			// those that were on both sides before are remembered too
 			for h, rel := range b.card.at {
 				if _, here := b.library.at[h]; here {
@@ -299,7 +316,7 @@ read back and found right. Nothing else on the card is touched, and nothing is d
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			out := cmd.OutOrStdout()
-			b, err := o.both(out)
+			b, err := o.both()
 			if err != nil {
 				return err
 			}
@@ -323,7 +340,10 @@ read back and found right. Nothing else on the card is touched, and nothing is d
 					return err
 				}
 			}
-			for i, h := range append(fresh, differ...) {
+			all := append(fresh, differ...)
+			bar := progress.Start("writing to the card", n, b.library.bytes(all))
+			defer bar.Done()
+			for i, h := range all {
 				if err := cmd.Context().Err(); err != nil {
 					return err
 				}
@@ -335,13 +355,15 @@ read back and found right. Nothing else on the card is touched, and nothing is d
 						return err
 					}
 				}
-				if _, err := write(b.library.path(h), filepath.Join(b.card.root, rel)); err != nil {
+				if _, err := write(b.library.path(h), filepath.Join(b.card.root, rel), bar.Add); err != nil {
 					return err
 				}
 				if err := b.remember(h, rel); err != nil {
 					return err
 				}
+				bar.Next()
 			}
+			bar.Done()
 			fmt.Fprintf(out, "%d songs written and checked; eject the card before you take it out\n", n)
 			return nil
 		},
@@ -353,14 +375,7 @@ read back and found right. Nothing else on the card is touched, and nothing is d
 
 // room fails when the songs do not fit where they go.
 func room(to string, from place, hashes []string) error {
-	var need int64
-	for _, h := range hashes {
-		info, err := os.Stat(from.path(h))
-		if err != nil {
-			return err
-		}
-		need += info.Size()
-	}
+	need := from.bytes(hashes)
 	free, err := ingest.Space(to)
 	// a little over, for a song that is replaced is there twice for a moment
 	if err == nil && need+(100<<20) > free {

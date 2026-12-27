@@ -17,6 +17,7 @@ import (
 
 	"github.com/charmbracelet/huh"
 	"github.com/leoank/neusis/cli/internal/ingest"
+	"github.com/leoank/neusis/cli/internal/progress"
 	"github.com/leoank/neusis/cli/internal/run"
 	"github.com/spf13/cobra"
 )
@@ -105,14 +106,12 @@ func (o *options) card() (string, error) {
 
 // split parts a card's shots in those to import and those that are known. at has where each
 // known one is in the library, "" for one that is not there any more.
-func split(out io.Writer, l *library, shots []shot) (fresh []shot, at []string, err error) {
-	said := time.Now()
-	for i, s := range shots {
-		if time.Since(said) > 5*time.Second {
-			said = time.Now()
-			fmt.Fprintf(out, "comparing the card with the library, once: %d of %d files\n", i, len(shots))
-		}
+func split(l *library, shots []shot) (fresh []shot, at []string, err error) {
+	bar := progress.Start("comparing the card with the library", len(shots), 0)
+	defer bar.Done()
+	for _, s := range shots {
 		rel, ok, err := l.known(s)
+		bar.Next()
 		if err != nil {
 			return nil, nil, err
 		}
@@ -162,7 +161,7 @@ func cardStatus(ctx context.Context, out io.Writer, l *library, b *second, card 
 	if err != nil {
 		return err
 	}
-	fresh, at, err := split(out, l, shots)
+	fresh, at, err := split(l, shots)
 	if err != nil {
 		return err
 	}
@@ -282,7 +281,7 @@ them on the card. --event or --trip puts everything into one, and --days says wh
 			if shots, err = within(shots, days); err != nil {
 				return err
 			}
-			fresh, at, err := split(out, l, shots)
+			fresh, at, err := split(l, shots)
 			if err != nil {
 				return err
 			}
@@ -490,7 +489,9 @@ func (p *planner) room() error {
 
 func (p *planner) run(ctx context.Context, out io.Writer) error {
 	var done int64
-	started, said := time.Now(), time.Now()
+	started := time.Now()
+	bar := progress.Start("importing", len(p.copies), p.bytes)
+	defer bar.Done()
 	for i, c := range p.copies {
 		if err := ctx.Err(); err != nil {
 			return err
@@ -502,7 +503,7 @@ func (p *planner) run(ctx context.Context, out io.Writer) error {
 				return err
 			}
 		}
-		hash, err := ingest.Copy(c.shot.path, full)
+		hash, err := ingest.Copy(c.shot.path, full, bar.Add)
 		if err != nil {
 			return fmt.Errorf("%w (%d of %d files are imported; run it again for the rest)", err, i, len(p.copies))
 		}
@@ -510,11 +511,9 @@ func (p *planner) run(ctx context.Context, out io.Writer) error {
 			return err
 		}
 		done += c.shot.size
-		if time.Since(said) > 5*time.Second {
-			said = time.Now()
-			fmt.Fprintf(out, "%d of %d files, %s of %s\n", i+1, len(p.copies), size(done), size(p.bytes))
-		}
+		bar.Next()
 	}
+	bar.Done()
 	fmt.Fprintf(out, "%d files imported and checked, %s in %s\n", len(p.copies), size(done), time.Since(started).Round(time.Second))
 	return nil
 }
@@ -524,7 +523,7 @@ func (p *planner) run(ctx context.Context, out io.Writer) error {
 func copySidecar(s shot, video string) error {
 	stem := strings.TrimSuffix(s.name(), filepath.Ext(s.name()))
 	end := strings.TrimPrefix(filepath.Base(s.sidecar), stem)
-	_, err := ingest.Copy(s.sidecar, strings.TrimSuffix(video, filepath.Ext(video))+end)
+	_, err := ingest.Copy(s.sidecar, strings.TrimSuffix(video, filepath.Ext(video))+end, nil)
 	if errors.Is(err, fs.ErrExist) {
 		return nil
 	}
@@ -538,7 +537,7 @@ func newBackupCmd(o *options) *cobra.Command {
 		Short: "Make the second copy of what has none",
 		Long: `Copy the events' files that have no second copy into the backup folder; all events, or those
 named. Nothing is deleted or replaced there. In a cloud's folder the app uploads them
-afterwards, and status says how far it is.`,
+afterwards: a terminal shows how far it is, which you may leave, and status says it later.`,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			out := cmd.OutOrStdout()
 			if o.Backup == "" {
@@ -565,7 +564,7 @@ afterwards, and status says how far it is.`,
 			if err != nil {
 				return err
 			}
-			copied := 0
+			var paths []string
 			for _, e := range events {
 				t := tallies[e]
 				if len(t.missing) > 0 {
@@ -577,18 +576,25 @@ afterwards, and status says how far it is.`,
 				if dryRun {
 					continue
 				}
+				bar := progress.Start("copying "+e, len(t.missing), t.missingBytes)
+				defer bar.Done()
 				for _, rel := range t.missing {
 					if err := cmd.Context().Err(); err != nil {
 						return err
 					}
 					path, _ := b.find(rel, 0)
-					if err := b.add(cmd.Context(), filepath.Join(l.root, rel), path); err != nil {
+					if err := b.add(cmd.Context(), filepath.Join(l.root, rel), path, bar.Add); err != nil {
 						return err
 					}
-					copied++
+					paths = append(paths, path)
+					bar.Next()
 				}
+				bar.Done()
 			}
-			fmt.Fprintf(out, "%d files copied to %s\n", copied, o.Backup)
+			fmt.Fprintf(out, "%d files copied to %s\n", len(paths), o.Backup)
+			if progress.Terminal() {
+				return watch(cmd.Context(), out, paths)
+			}
 			return nil
 		},
 	}
@@ -645,12 +651,7 @@ func amount(files int, bytes int64) string {
 	return fmt.Sprintf("%d files (%s)", files, size(bytes))
 }
 
-func size(bytes int64) string {
-	if bytes < 1e9 {
-		return fmt.Sprintf("%.1f MB", float64(bytes)/1e6)
-	}
-	return fmt.Sprintf("%.1f GB", float64(bytes)/1e9)
-}
+func size(n int64) string { return progress.Size(n) }
 
 func some(root string, paths []string) string {
 	var names []string
