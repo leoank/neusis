@@ -39,9 +39,16 @@ The second copy is a folder of the Google Drive app. macOS says per file whether
   `status` lists what only one side has.
 - Folders are by album, since a film's songs have an artist each. A track is the same when its audio is,
   so correcting a tag makes no second copy.
-- `tag` fills in and refreshes tags and covers. It asks iTunes' catalogue of India first, which had the right
-  film for five songs of five ([[EXP-20261227-af6ekg]]), and beets with a fingerprint for a file whose tags say too little.
-  It shows what would change and asks before it writes; what a source does not have stays as it was.
+- `tag` fills in tags and covers, and with `--refresh` replaces the artists, the album artist, the genre and
+  the cover. A song is found by its ISRC at Deezer, which had the right recording for 89 songs of 89 but a
+  compilation as its album for a fifth of them, and by title and album in iTunes' catalogue of India, which
+  had the file's album for 73 ([[EXP-20261227-af6ekg]]). So a recording says who performs, and an album's cover and
+  names are taken only from the album the file is on, or from an earlier one when the file's is a compilation.
+- A cover becomes a baseline JPEG of at most 1500 pixels: small players show no progressive one, and 33 of
+  the 89 were.
+- `tag` shows what would change and asks before it writes, into a copy that takes the file's place when its
+  sound is the same. TagLib writes the tags, built into the program; beets and a fingerprint would be for
+  songs without an ISRC and without a title, and there are none.
 
 ## Consequences
 - Formatting stays a step by hand, in the camera.

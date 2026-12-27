@@ -21,6 +21,7 @@
           "mac-app-util"
           "mail-sync"
           "mpd"
+          "music"
           "nix"
           "photos"
           "proot-home"
