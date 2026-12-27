@@ -18,7 +18,7 @@ pkgs.buildGoModule rec {
   pname = name;
   version = "0.2.0";
   src = ../../cli;
-  vendorHash = "sha256-oVSN372HPLva84f+OdptJiUeKhE7EigbCJJfpnOnCnA=";
+  vendorHash = "sha256-ECX6xnBs7rRer6AoA9SrhBldbMB6jyQFGnIMGd0XB1g=";
   subPackages = [ program ];
   ldflags = [
     "-s"

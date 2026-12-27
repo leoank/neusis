@@ -40,7 +40,7 @@ func Complete(ctx context.Context, e Extension, args []string, word string) ([]s
 
 // ask runs a cobra program's __complete: a candidate a line, then `:<directive>`.
 func ask(ctx context.Context, path string, args []string, word string) ([]string, cobra.ShellCompDirective) {
-	ctx, cancel := context.WithTimeout(ctx, helpTimeout)
+	ctx, cancel := context.WithTimeout(ctx, HelpTimeout)
 	defer cancel()
 	cmd := command(ctx, path, slices.Concat([]string{cobra.ShellCompRequestCmd}, args, []string{word})...)
 	var out bytes.Buffer

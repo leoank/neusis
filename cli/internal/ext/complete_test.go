@@ -6,9 +6,13 @@ import (
 	"path/filepath"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/spf13/cobra"
 )
+
+// A Mac looks at a new script before it runs it, which takes seconds while other builds run.
+func init() { HelpTimeout = time.Minute }
 
 const tsHelp = `Switch this machine's tailnet, and administer tailnets.
 
