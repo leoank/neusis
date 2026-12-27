@@ -8,7 +8,7 @@ harness: claude-code
 session_id: e14b3376-8f32-4dd9-9b95-762b19305847
 host: rogue
 started: 2026-12-27T09:04+00:00
-active: 2026-12-27T09:16+00:00
+active: 2026-12-27T17:30+00:00
 finished: null
 created_entities: ["[[EXP-20261227-9yt04c]]", "[[RUN-20261227-9z4dvw]]", "[[EXP-20261227-af6ekg]]", "[[RUN-20261227-af7nkg]]"]
 edited_entities: []
