@@ -99,6 +99,8 @@
           retryUntilSuccess =
             darwin.launchd.daemons.neusis-tailscale-autoconnect.serviceConfig.KeepAlive.SuccessfulExit;
           runAtLoad = darwin.launchd.daemons.neusis-tailscale-autoconnect.serviceConfig.RunAtLoad;
+          # at boot launchd starts it before the store is mounted
+          wrapper = lib.take 3 darwin.launchd.daemons.neusis-tailscale-autoconnect.serviceConfig.ProgramArguments;
           noSystemd = !(darwin ? systemd);
           cli = t.hasPkg "tailscale" darwin.environment.systemPackages;
           scripts = scriptNames darwin;
@@ -110,6 +112,11 @@
           label = "org.neusis.tailscale-autoconnect";
           retryUntilSuccess = false;
           runAtLoad = true;
+          wrapper = [
+            "/bin/sh"
+            "-c"
+            ''/bin/wait4path /nix/store && exec "$0"''
+          ];
           noSystemd = true;
           cli = true;
           scripts = [

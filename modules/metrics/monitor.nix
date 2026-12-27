@@ -32,6 +32,15 @@
             9479
           ];
         }
+        # anvesana's daemon starts straight from the store, which at boot is not mounted yet:
+        # launchd fails the job with EX_CONFIG and does not try again. Wait for the store first.
+        // lib.optionalAttrs (_class == "darwin") {
+          launchd.daemons.anvesana-monitor.serviceConfig.ProgramArguments = lib.mkBefore [
+            "/bin/sh"
+            "-c"
+            ''/bin/wait4path /nix/store && exec "$0" "$@"''
+          ];
+        }
       );
     };
 }
