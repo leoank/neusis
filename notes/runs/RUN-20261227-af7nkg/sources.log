@@ -1,0 +1,41 @@
+== as they are
+Anuv Jain - Mishri.flac | album Mishri | date 2020-11-27 | cover none
+Atif Aslam - Aadat.flac | album Kalyug | date 2005-12-09 | cover none
+Sameer - Dil Tu Hi Bataa.flac | album Krrish 3 | date 2013-09-18 | cover none
+Sameer - Mora Piya.flac | album Raajneeti | date 2010-05-10 | cover none
+Siddharth-Garima - Laal Ishq.flac | album Goliyon Ki Raasleela Ram-Leela | date 2013-04-01 | cover none
+== musicbrainz
+      1 ** (gst-plugin-scanner:40940): CRITICAL **: 09:32:45.428: pygobject initialization failed: could not import gobject (error was: ModuleNotFoundError("No module named 'gi'"
+      3 chroma: acoustid item candidates: 1
+      1 chroma: acoustid item candidates: 2
+      1 chroma: acoustid item candidates: 5
+      1 chroma: chroma: fingerprinted b'/tmp/tmp.VD6gBvuAIk/musicbrainz/in/Anuv Jain - Mishri.flac'
+      1 chroma: chroma: fingerprinted b'/tmp/tmp.VD6gBvuAIk/musicbrainz/in/Atif Aslam - Aadat.flac'
+      1 chroma: chroma: fingerprinted b'/tmp/tmp.VD6gBvuAIk/musicbrainz/in/Sameer - Dil Tu Hi Bataa.flac'
+      1 chroma: chroma: fingerprinted b'/tmp/tmp.VD6gBvuAIk/musicbrainz/in/Sameer - Mora Piya.flac'
+      1 chroma: chroma: fingerprinted b'/tmp/tmp.VD6gBvuAIk/musicbrainz/in/Siddharth-Garima - Laal Ishq.flac'
+      1 chroma: matched recordings ['10a30879-ca59-48be-afe8-521b954f7a1f', 'd7a70f21-62a6-494a-a4d8-d73c09d95103'] on releases ['aaff8a46-1ff4-4325-a01a-84958e42f253', 'b61df2a5
+      1 chroma: matched recordings ['5d447894-8629-4115-bd07-251be1e2c7b4'] on releases ['77d28c0b-80fd-4144-ba2c-e97811f0826f']
+      1 chroma: matched recordings ['7900eb41-089e-4418-86e5-764e54d3b303', '81f901b6-fbe9-4775-925b-deebce63a489', '9ca33ba6-399e-451d-a4d0-d7d62f8e71cb', 'b999dbd3-dc51-435e-b3
+      1 chroma: matched recordings ['bfdb989d-92a2-411a-84fb-dff8f7d586aa'] on releases ['15126317-d749-45a9-a341-29762a2ef8fc', 'd4778f91-8772-492f-bed8-c12554a587d9', 'edb07671
+      1 chroma: matched recordings ['d49fa771-3e76-4f3f-a380-baa169152835'] on releases ['aa89caf2-613d-4f3c-9c5f-4514142d867f']
+== deezer
+  took: Mishri | Anuv Jain | album Mishri | Deezer
+  took: Aadat | Jal, Mithoon, Atif Aslam | album Kalyug | Deezer
+  took: Laal Ishq | Sanjay Leela Bhansali, Arijit Singh, Siddharth-Garima | album Goliyon Ki Raasleela Ram-Leela | Deezer
+== iTunes, India
+  Anuv Jain - Mishri.flac: Mishri | Anuv Jain | Mishri - Single | 2020 | track 1
+      Mishri | Hardev Mahinangal | Mishri | 2006 | track 3
+      Mishri | Surjit Khan | Headlines | 2009 | track 6
+  Atif Aslam - Aadat.flac: Aadat | Jal, Mithoon & Atif Aslam | Kalyug (Original Motion Picture Soundtrack) | 2004 | track 1
+      Jiya Dhadak Dhadak Jaye | Rohail Hyatt, Faisal Rafi & Rahat Fateh Ali Khan | Kalyug (Original Motion Picture Soundtrack) | 2005 | track 2
+      Kalyug | Raj Mawer & Manisha Sharma | Kalyug - Single | 2021 | track 1
+  Sameer - Dil Tu Hi Bataa.flac: Dil Tu Hi Bataa | Alisha Chinai & Zubeen Garg | Krrish 3 (Original Motion Picture Soundtrack) | 2013 | track 3
+      Dil Tu Hi Bataa (Remix) | Alisha Chinai, Zubeen Garg & Dj Shiva | Krrish 3 (Original Motion Picture Soundtrack) | 2013 | track 7
+      Dil Tu Hi Bataa (From "Krrish 3") | Alisha Chinai & Zubeen Garg | Best of Hrithik | 2013 | track 11
+  Sameer - Mora Piya.flac: Mora Piya | Aadesh Shrivastava, Shashi & Rosalie Nicholson | Raajneeti (Original Motion Picture Soundtrack) | 2010 | track 2
+      Mora Piya (From "Raajneeti") | Aadesh Shrivastava, Shashi & Rosalie Nicholson | Jee Ve Sohaneya | 2010 | track 5
+      Mora Piya (Twilight Mix by Deep & DJ Chantz) | Aadesh Shrivastava | Raajneeti (Original Motion Picture Soundtrack) | 2010 | track 7
+  Siddharth-Garima - Laal Ishq.flac: Laal Ishq | Sanjay Leela Bhansali, Arijit Singh & Siddharth - Garima | Goliyon Ki Raasleela Ram-Leela (Original Motion Picture Soundtrack) | 2013 | track 6
+      Tattad Tattad | Sanjay Leela Bhansali, Aditya Narayan & Siddharth - Garima | Goliyon Ki Raasleela Ram-Leela (Original Motion Picture Soundtrack) | 2013 | track 10
+      Nagada Sang Dhol | Sanjay Leela Bhansali, Shreya Ghoshal, Osman Mir & Siddharth - Garima | Goliyon Ki Raasleela Ram-Leela (Original Motion Picture Soundtrack) | 2013 | track 5

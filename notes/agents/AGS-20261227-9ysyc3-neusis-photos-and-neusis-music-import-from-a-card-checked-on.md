@@ -10,7 +10,7 @@ host: rogue
 started: 2026-12-27T09:04+00:00
 active: 2026-12-27T09:16+00:00
 finished: null
-created_entities: ["[[EXP-20261227-9yt04c]]", "[[RUN-20261227-9z4dvw]]"]
+created_entities: ["[[EXP-20261227-9yt04c]]", "[[RUN-20261227-9z4dvw]]", "[[EXP-20261227-af6ekg]]", "[[RUN-20261227-af7nkg]]"]
 edited_entities: []
 outcome: pending          # done | failed | aborted | pending
 created: 2026-12-27
@@ -28,6 +28,7 @@ player. Decided with Ank: one way, the layout of ADR-0055, and Google Drive for 
   pictures and a clip, into a library of its own; not on a real card.
 - Of Ank's events only the Japan trip was in Drive. The seven others (45 GB) and the videos in `Movies`
   (87 GB) were not.
-- Clips that were put in `Movies` are not in an event, so `import` takes them for new.
+- Ank's clips in `Movies` were moved into their events, with a link at each old place for Resolve's projects
+  and a log to undo it (`~/.local/state/neusis/move-movies.jsonl`). Two were in an event already.
 - To do: `neusis music`, once the player's card has been seen; the module enabled in rebelfleet; the first
   real backup, with step 4 of [[EXP-20261227-9yt04c]].

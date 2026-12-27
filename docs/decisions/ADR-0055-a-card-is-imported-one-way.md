@@ -37,10 +37,14 @@ The second copy is a folder of the Google Drive app. macOS says per file whether
   `status` lists what only one side has.
 - Folders are by album, since a film's songs have an artist each. A track is the same when its audio is,
   so correcting a tag makes no second copy.
+- `tag` fills in and refreshes tags and covers. It asks iTunes' catalogue of India first, which had the right
+  film for five songs of five ([[EXP-20261227-af6ekg]]), and beets with a fingerprint for a file whose tags say too little.
+  It shows what would change and asks before it writes; what a source does not have stays as it was.
 
 ## Consequences
 - Formatting stays a step by hand, in the camera.
 - A picture edited in place is not copied to the second folder again; `backup` lists it.
 - Whether the backup holds a file is judged by event, path and size, as its content is not on the Mac.
-- Albums in Google Photos are not part of this. Its API takes uploads and makes albums, but only of what
-  the same program uploaded, and it cannot import from Drive.
+- Albums in Google Photos are not part of this yet. An album is always of copies there, by the website's
+  import from Drive too, and they count against the storage in both. The API cannot import from Drive; it
+  takes uploads, and makes albums only of what the same program uploaded.
