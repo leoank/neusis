@@ -92,3 +92,31 @@ func TestTakenOfWhatIsNoPicture(t *testing.T) {
 		}
 	}
 }
+
+func TestReplaceTakesTheFilesPlace(t *testing.T) {
+	dir := t.TempDir()
+	src, dest := filepath.Join(dir, "new"), filepath.Join(dir, "card", "song")
+	if err := os.MkdirAll(filepath.Dir(dest), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for path, text := range map[string]string{src: "new", dest: "old"} {
+		if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := Replace(filepath.Join(dir, "none"), dest); err == nil {
+		t.Error("nothing was copied and no error came")
+	}
+	if b, _ := os.ReadFile(dest); string(b) != "old" {
+		t.Errorf("a failed copy left %q", b)
+	}
+	if _, err := Replace(src, dest); err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := os.ReadFile(dest); string(b) != "new" {
+		t.Errorf("the file is %q", b)
+	}
+	if left, _ := os.ReadDir(filepath.Dir(dest)); len(left) != 1 {
+		t.Errorf("%d files are left", len(left))
+	}
+}

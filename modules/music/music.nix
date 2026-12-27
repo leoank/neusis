@@ -1,4 +1,5 @@
-# `neusis music`: the tags and covers of a library of songs, filled in and refreshed (ADR-0055).
+# `neusis music`: a library of songs and the card of a music player, one way per command, and their
+# tags and covers (ADR-0055).
 { self, ... }:
 {
   perSystem =
@@ -7,7 +8,7 @@
       packages.neusis-music = import ../cli/_package.nix { inherit pkgs; } {
         program = "music";
         name = "neusis-music";
-        description = "Look after a library of songs: tags and covers";
+        description = "A library of songs, and the card of a music player";
       };
     };
 
@@ -25,7 +26,7 @@
       imports = [ self.homeModules.cli ];
 
       options.neusis.music = {
-        enable = lib.mkEnableOption "`neusis music`, which looks after a library of songs";
+        enable = lib.mkEnableOption "`neusis music`, which looks after a library of songs and a player's card";
 
         library = lib.mkOption {
           type = lib.types.str;

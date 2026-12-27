@@ -1,4 +1,4 @@
-// Command neusis-music looks after the songs of a music player's card; the neusis core runs it as
+// Command neusis-music looks after a library of songs and a music player's card; the neusis core runs it as
 // `neusis music` (ADR-0055).
 package main
 
@@ -32,18 +32,25 @@ var (
 
 type options struct {
 	Library string `json:"library"`
+	card    string
 }
 
 func newRootCmd() *cobra.Command {
 	var o options
 	cmd := &cobra.Command{
-		Use:               "neusis-music",
-		Annotations:       map[string]string{cobra.CommandDisplayNameAnnotation: "neusis music"},
-		Short:             "Look after a library of songs",
+		Use:         "neusis-music",
+		Annotations: map[string]string{cobra.CommandDisplayNameAnnotation: "neusis music"},
+		Short:       "A library of songs, and the card of a music player",
+		Long: `Look after a library of songs, and copy between it and the card of a music player.
+
+import adds what only the card has, export what only the library has, and nothing is ever deleted.
+A song is known by its sound, so one with better tags is the same song: export brings it to the
+card in the old one's place.`,
 		PersistentPreRunE: func(*cobra.Command, []string) error { return o.load() },
 	}
 	cmd.PersistentFlags().StringVar(&o.Library, "library", "", "the folder of the songs (default: neusis.music.library)")
-	cmd.AddCommand(newTagCmd(&o))
+	cmd.PersistentFlags().StringVar(&o.card, "card", "", "the player's card, or a folder (default: the mounted card with songs in Music)")
+	cmd.AddCommand(newStatusCmd(&o), newImportCmd(&o), newTagCmd(&o), newExportCmd(&o))
 	return cmd
 }
 
@@ -108,7 +115,7 @@ no catalogue has stay, and a file is only replaced once its sound is seen to be 
 		},
 	}
 	cmd.Flags().BoolVar(&t.refresh, "refresh", false, "replace artists, album artist, genre and cover too")
-	cmd.Flags().IntVar(&t.size, "cover-size", 1500, "the largest cover, in pixels a side")
+	cmd.Flags().IntVar(&t.size, "cover-size", 1000, "the largest cover, in pixels a side")
 	cmd.Flags().StringVar(&country, "country", "IN", "the country whose iTunes catalogue is asked")
 	cmd.Flags().BoolVar(&dryRun, "dry-run", false, "say what would change")
 	cmd.Flags().BoolVar(&yes, "yes", false, "write without asking")
@@ -188,7 +195,7 @@ func (t *tagger) run(ctx context.Context, out io.Writer, paths []string, dryRun,
 
 func askWrite(n int) (bool, error) {
 	var ok bool
-	err := huh.NewConfirm().Title(fmt.Sprintf("Write this to %d songs?", n)).Value(&ok).Run()
+	err := huh.NewConfirm().Title(fmt.Sprintf("Write this for %d songs?", n)).Value(&ok).Run()
 	return ok, err
 }
 

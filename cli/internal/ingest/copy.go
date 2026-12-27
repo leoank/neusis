@@ -41,6 +41,26 @@ type onlyReader struct{ io.Reader }
 // compared before it gets its name; dest must not exist, and is never replaced. It keeps src's
 // modification time.
 func Copy(src, dest string) (hash string, err error) {
+	return copyAs(src, dest, func(tmp string) error {
+		// a link fails when the name is taken, where a rename would replace the file
+		err := os.Link(tmp, dest)
+		if err == nil || errors.Is(err, fs.ErrExist) {
+			return err
+		}
+		// a card's file system has no links
+		if _, err := os.Lstat(dest); !errors.Is(err, fs.ErrNotExist) {
+			return fmt.Errorf("%s: %w", dest, fs.ErrExist)
+		}
+		return os.Rename(tmp, dest)
+	})
+}
+
+// Replace is Copy over a file that may be there: it stays whole until the copy is checked.
+func Replace(src, dest string) (hash string, err error) {
+	return copyAs(src, dest, func(tmp string) error { return os.Rename(tmp, dest) })
+}
+
+func copyAs(src, dest string, place func(tmp string) error) (hash string, err error) {
 	in, err := os.Open(src)
 	if err != nil {
 		return "", err
@@ -88,11 +108,7 @@ func Copy(src, dest string) (hash string, err error) {
 	if err := os.Chtimes(tmp.Name(), info.ModTime(), info.ModTime()); err != nil {
 		return "", err
 	}
-	// a link fails when the name is taken, where a rename would replace the file
-	if err := os.Link(tmp.Name(), dest); err != nil {
-		return "", err
-	}
-	return hash, nil
+	return hash, place(tmp.Name())
 }
 
 type onlyWriter struct{ io.Writer }

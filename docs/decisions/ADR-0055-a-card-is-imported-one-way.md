@@ -18,7 +18,8 @@ The second copy is a folder of the Google Drive app. macOS says per file whether
 
 ## Decision
 **Both**
-- One way per command, and nothing is ever deleted or changed on the card, nor overwritten in the library.
+- One way per command. Nothing is ever deleted on a card, nor overwritten in the library by an import, and
+  nothing on a camera's card is changed.
 - A copy is read back from the disk and compared by SHA-256 before it gets its name.
 - What was imported is remembered by content in a file in the library, so a picture that was thrown away
   does not come back. A file imported before the tool is recognised by comparing it with the library's.
@@ -35,17 +36,20 @@ The second copy is a folder of the Google Drive app. macOS says per file whether
   of it is imported and the copies are there, uploaded where the folder is a cloud's.
 
 **`neusis music`** (`neusis.music`): `status`, `import` from the player's card, `export` to it.
-- They are two commands, each adding only. A track removed on one side is not removed on the other;
-  `status` lists what only one side has.
-- Folders are by album, since a film's songs have an artist each. A track is the same when its audio is,
-  so correcting a tag makes no second copy.
+- They are two commands, each adding only. A track removed on one side is not removed on the other, nor
+  brought back; `status` lists what only one side has.
+- A track is the same when its sound is, whatever its tags, its name and its folder are, so correcting a tag
+  makes no second copy. It keeps the path it has on the other side: a player sorts by tags, not by folders.
+- `export` puts a track with other tags or another cover in the place of the card's. This is the one thing a
+  command replaces: only by the same sound, after a yes, and once the new file is read back and found right.
+  Tags are corrected in the library, never on the card, so there are always two copies.
 - `tag` fills in tags and covers, and with `--refresh` replaces the artists, the album artist, the genre and
   the cover. A song is found by its ISRC at Deezer, which had the right recording for 89 songs of 89 but a
   compilation as its album for a fifth of them, and by title and album in iTunes' catalogue of India, which
   had the file's album for 73 ([[EXP-20261227-af6ekg]]). So a recording says who performs, and an album's cover and
   names are taken only from the album the file is on, or from an earlier one when the file's is a compilation.
-- A cover becomes a baseline JPEG of at most 1500 pixels: small players show no progressive one, and 33 of
-  the 89 were.
+- A cover becomes a baseline JPEG of at most 1000 pixels: small players show no progressive one, and 33 of
+  the 89 were. The screen of Ank's player has 360; the library is looked at on a computer too.
 - `tag` shows what would change and asks before it writes, into a copy that takes the file's place when its
   sound is the same. TagLib writes the tags, built into the program; beets and a fingerprint would be for
   songs without an ISRC and without a title, and there are none.

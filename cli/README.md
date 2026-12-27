@@ -50,7 +50,7 @@ installed and needed by none but `doctor`, which evaluates the fleet.
 core/       the dispatcher and the repo group    -> neusis
 machine/    install, bootstrap, deploy           -> neusis-machine
 builders/   a machine's remote builders          -> neusis-builders
-music/      tags and covers of songs            -> neusis-music
+music/      a player's card, tags and covers     -> neusis-music
 photos/     a camera's card into events          -> neusis-photos
 internal/   shared; ext/ finds the extensions, tmpl/ and schema/ are what repo writes and says
 ```
