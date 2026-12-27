@@ -4,10 +4,11 @@ type: experiment
 schema_version: 1
 title: Can neusis photos know, without downloading or an account key, that a file in the Google Drive app's folder is uploaded, for thousands of files?
 asks: Can neusis photos know, without downloading or an account key, that a file in the Google Drive app's folder is uploaded, for thousands of files?                # what it asks; with found:, its line in lists
-found: null               # what came of it, written when it is concluded
+found: "yes: macOS says it per file, 7337 files in 15.6 s, nothing downloaded, and never before Google has the file"
 project: PRJ-0001
-status: active            # planned | active | paused | concluded | abandoned
-outcome: null             # null | positive | negative | inconclusive | infra
+status: concluded
+outcome: positive
+review: pending
 influenced_by: []
 created: 2026-12-27
 author: agent:claude-neusis-photos-music
@@ -48,4 +49,12 @@ Listed from each run's `asks:` and `found:` (ADR-0056); metric runs also land in
 results.tsv. Notes on the runs as a whole go here.
 
 ## Conclusion
-Written when status becomes `concluded`; an agent's draft waits for a human to approve it.
+Yes. `NSURLUbiquitousItemIsUploadedKey` tells an uploaded file from a waiting one, without a download and
+without a Google login. All 7337 files of a backup months old were said to be uploaded, in 15.6 s and with no
+block more on the disk ([[RUN-20261227-9z4dvw]]). Files just copied were said to be waiting, then uploaded, and
+in a sample of 2690 taken during the upload the ones said to be uploaded were exactly the ones with an ID from
+Google ([[RUN-20261227-nzngkf]]).
+
+So `neusis photos status` counts a file in Drive's folder as backed up only when macOS says it is uploaded,
+and needs neither rclone nor a login. This was seen with the Google Drive app on one Mac; another cloud's app
+should answer the same key but was not tried.
