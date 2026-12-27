@@ -139,3 +139,17 @@ func TestIsPlayer(t *testing.T) {
 		t.Error("a player's card is not told from another")
 	}
 }
+
+func TestAFormattedCardGetsAllSongs(t *testing.T) {
+	library, card := sides(t)
+	must(t, library, card, "1 songs imported", "import")
+	if err := os.RemoveAll(filepath.Join(card, "Music")); err != nil {
+		t.Fatal(err)
+	}
+	must(t, library, card, "only in the library, for export: 2", "status")
+	must(t, library, card, "2 songs written and checked", "export", "--yes")
+	must(t, library, card, "nothing was written; 0 songs", "export", "--yes")
+	if files, _ := findSongs([]string{filepath.Join(card, "Music")}); len(files) != 2 {
+		t.Errorf("the card has %v", files)
+	}
+}

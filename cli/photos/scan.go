@@ -22,6 +22,9 @@ var kinds = map[string]string{
 // What a camera makes for itself beside the pictures: previews and small copies.
 var ownDirs = map[string]bool{"THMBNL": true, "SUB": true, "System Volume Information": true}
 
+// Where the songs are on a card that a music player uses too.
+const musicDir = "Music"
+
 const noDate = "no date in the file"
 
 // shot is a picture or a video on the card.
@@ -56,6 +59,10 @@ func scan(root string, now time.Time) (shots []shot, others []string, err error)
 		}
 		if d.IsDir() {
 			if path != root && (strings.HasPrefix(d.Name(), ".") || ownDirs[d.Name()]) {
+				return fs.SkipDir
+			}
+			// albums' covers are no pictures of the camera
+			if path == filepath.Join(root, musicDir) && isCamera(root) {
 				return fs.SkipDir
 			}
 			return nil

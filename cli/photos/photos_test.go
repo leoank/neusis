@@ -288,3 +288,18 @@ func TestABadNameIsRefused(t *testing.T) {
 	}
 	w.expect(w.library)
 }
+
+func TestAnAlbumsCoverIsNoPicture(t *testing.T) {
+	w := newWorld(t)
+	w.write(filepath.Join(w.card, "Music", "Album", "cover.jpg"), "a cover")
+	shots, _, err := scan(w.card, now())
+	if err != nil || len(shots) != 0 {
+		t.Errorf("found %v (%v)", shots, err)
+	}
+	// a folder that is no card may be called so
+	other := t.TempDir()
+	w.write(filepath.Join(other, "Music", "stage.jpg"), "a picture")
+	if shots, _, err = scan(other, now()); err != nil || len(shots) != 1 {
+		t.Errorf("found %v (%v)", shots, err)
+	}
+}

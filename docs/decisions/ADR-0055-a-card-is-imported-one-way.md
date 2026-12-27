@@ -29,17 +29,21 @@ The second copy is a folder of the Google Drive app. macOS says per file whether
   `day-NN_YYYY-MM-DD/` between. An existing event of that name and year is continued under its old name.
 - A new file is `20260828_130416_DSC04167.ARW`: the time the camera wrote, then the camera's name.
   Existing files are not renamed. A video's sidecar goes with it.
+- A `Music` folder beside the camera's is not looked at: the covers in it are no pictures.
 - A date far from the rest of the card, in the future or missing is shown as doubtful.
 - `check` compares the library with this layout and changes nothing: a file in the wrong folder or day, one
   that is there twice, a dead link. Old names and folders like `selected` are allowed, and noted.
 - `backup` clones events into a second folder and never deletes there. A card is safe to format when all
   of it is imported and the copies are there, uploaded where the folder is a cloud's.
 
-**`neusis music`** (`neusis.music`): `status`, `import` from the player's card, `export` to it.
+**`neusis music`** (`neusis.music`): `status`, `import` from the player's card, `export` to it, `tag`, `organize`.
 - They are two commands, each adding only. A track removed on one side is not removed on the other, nor
   brought back; `status` lists what only one side has.
 - A track is the same when its sound is, whatever its tags, its name and its folder are, so correcting a tag
-  makes no second copy. It keeps the path it has on the other side: a player sorts by tags, not by folders.
+  makes no second copy, and it keeps the path it has on the other side.
+- `organize` names the library's files after their tags: `Rockstar (2011)/04. Kun Faya Kun.flac`, by album, since
+  a film's songs have a singer each, and `Singles/Anuv Jain - Inaam.flac` for one that is an album of its own.
+- A card without any song was formatted, or is another: `export` gives it all of them, those removed before too.
 - `export` puts a track with other tags or another cover in the place of the card's. This is the one thing a
   command replaces: only by the same sound, after a yes, and once the new file is read back and found right.
   Tags are corrected in the library, never on the card, so there are always two copies.

@@ -49,8 +49,8 @@ card in the old one's place.`,
 		PersistentPreRunE: func(*cobra.Command, []string) error { return o.load() },
 	}
 	cmd.PersistentFlags().StringVar(&o.Library, "library", "", "the folder of the songs (default: neusis.music.library)")
-	cmd.PersistentFlags().StringVar(&o.card, "card", "", "the player's card, or a folder (default: the mounted card with songs in Music)")
-	cmd.AddCommand(newStatusCmd(&o), newImportCmd(&o), newTagCmd(&o), newExportCmd(&o))
+	cmd.PersistentFlags().StringVar(&o.card, "card", "", "the player's card, with its songs in Music (default: the mounted card that has some)")
+	cmd.AddCommand(newStatusCmd(&o), newImportCmd(&o), newTagCmd(&o), newOrganizeCmd(&o), newExportCmd(&o))
 	return cmd
 }
 

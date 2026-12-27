@@ -211,6 +211,9 @@ func cardStatus(ctx context.Context, out io.Writer, l *library, b *second, card 
 			not = append(not, fmt.Sprintf("%d second copies are not uploaded yet", waiting))
 		}
 	}
+	if _, err := os.Stat(filepath.Join(card, musicDir)); err == nil {
+		fmt.Fprintln(out, "its Music folder is not looked at: neusis music status")
+	}
 	if len(not) > 0 {
 		fmt.Fprintf(out, "NOT safe to format: %s\n", strings.Join(not, "; "))
 		return nil

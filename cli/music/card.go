@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"maps"
 	"os"
 	"path/filepath"
@@ -47,18 +48,15 @@ func (o *options) cardRoot() (string, error) {
 	if root == "" {
 		switch found := ingest.Volumes(isPlayer); len(found) {
 		case 0:
-			return "", errors.New("no card with songs in Music is mounted; --card takes a folder")
+			return "", errors.New("no card with songs in Music is mounted; say which with --card, as for one just formatted")
 		case 1:
 			root = found[0]
 		default:
 			return "", fmt.Errorf("more than one card is mounted: %s; say which with --card", strings.Join(found, ", "))
 		}
 	}
-	if info, err := os.Stat(filepath.Join(root, "Music")); err == nil && info.IsDir() {
-		return filepath.Join(root, "Music"), nil
-	}
 	_, err := os.Stat(root)
-	return root, err
+	return filepath.Join(root, "Music"), err
 }
 
 func (o *options) both(out io.Writer) (*both, error) {
@@ -83,6 +81,10 @@ func (o *options) both(out io.Writer) (*both, error) {
 // listen finds the songs under root. A song of the card that the ledger knows is not read again.
 func listen(out io.Writer, root string, known *ingest.Ledger) (place, error) {
 	p := place{root: root, at: map[string]string{}}
+	// a card just formatted has no folder of songs yet
+	if _, err := os.Stat(root); errors.Is(err, fs.ErrNotExist) {
+		return p, nil
+	}
 	files, err := findSongs([]string{root})
 	if err != nil {
 		return p, err
@@ -121,6 +123,16 @@ func listen(out io.Writer, root string, known *ingest.Ledger) (place, error) {
 }
 
 func (p place) path(hash string) string { return filepath.Join(p.root, p.at[hash]) }
+
+// toExport are the songs the card lacks, new ones and those it had once. A card without any song
+// was formatted, or is another one, and is to have them all.
+func (b *both) toExport() (fresh, gone []string) {
+	lacks := b.library.lacks(b.card)
+	if len(b.card.at) == 0 {
+		return lacks, nil
+	}
+	return b.removed(lacks)
+}
 
 // lacks are the songs of p that other has not, in the order of their paths.
 func (p place) lacks(other place) []string {
@@ -206,7 +218,7 @@ func newStatusCmd(o *options) *cobra.Command {
 			fresh, gone := b.removed(b.card.lacks(b.library))
 			list(out, "only on the card, for import", b.card, fresh)
 			list(out, "only on the card, removed from the library", b.card, gone)
-			fresh, gone = b.removed(b.library.lacks(b.card))
+			fresh, gone = b.toExport()
 			list(out, "only in the library, for export", b.library, fresh)
 			list(out, "only in the library, removed from the card", b.library, gone)
 			list(out, "with other tags or another cover, for export", b.library, differ)
@@ -295,7 +307,7 @@ read back and found right. Nothing else on the card is touched, and nothing is d
 			if err != nil {
 				return err
 			}
-			fresh, _ := b.removed(b.library.lacks(b.card))
+			fresh, _ := b.toExport()
 			list(out, "new on the card", b.library, fresh)
 			list(out, "in the place of the card's, for its tags or cover", b.card, differ)
 			n := len(fresh) + len(differ)
@@ -303,7 +315,7 @@ read back and found right. Nothing else on the card is touched, and nothing is d
 				fmt.Fprintf(out, "nothing was written; %d songs are to be\n", n)
 				return nil
 			}
-			if err := room(b.card.root, b.library, fresh); err != nil {
+			if err := room(filepath.Dir(b.card.root), b.library, fresh); err != nil {
 				return err
 			}
 			if !yes {
