@@ -4,14 +4,17 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strings"
+	"time"
 
 	"github.com/leoank/neusis/cli/internal/ingest"
+	"github.com/leoank/neusis/cli/internal/progress"
 )
 
 // second is the folder of second copies. It is not asked for a file's content, which may be only
@@ -93,7 +96,7 @@ func (b *second) find(rel string, size int64) (string, copyState) {
 }
 
 // add copies the library's file at src to path, which does not exist.
-func (b *second) add(ctx context.Context, src, path string) error {
+func (b *second) add(ctx context.Context, src, path string, moved func(int64)) error {
 	if _, err := os.Lstat(path); !errors.Is(err, fs.ErrNotExist) {
 		return fmt.Errorf("%s: %w", path, fs.ErrExist)
 	}
@@ -105,13 +108,14 @@ func (b *second) add(ctx context.Context, src, path string) error {
 		if exec.CommandContext(ctx, "/bin/cp", "-c", "-p", "-n", src, path).Run() == nil {
 			if a, err := os.Stat(src); err == nil {
 				if c, err := os.Stat(path); err == nil && a.Size() == c.Size() {
+					moved(a.Size())
 					return nil
 				}
 			}
 			return fmt.Errorf("the copy at %s has another size", path)
 		}
 	}
-	_, err := ingest.Copy(src, path)
+	_, err := ingest.Copy(src, path, moved)
 	return err
 }
 
@@ -156,7 +160,9 @@ func (l *library) compare(ctx context.Context, b *second, events []string, rels 
 			}
 		}
 	}
-	waiting, err := ingest.Waiting(ctx, paths)
+	bar := progress.Start("asking what is uploaded", len(paths), 0)
+	defer bar.Done()
+	waiting, err := ingest.Waiting(ctx, paths, bar.Next)
 	if err != nil {
 		return nil, err
 	}
@@ -169,4 +175,43 @@ func (l *library) compare(ctx context.Context, b *second, events []string, rels 
 		}
 	}
 	return out, nil
+}
+
+// watch shows a cloud's app uploading paths, until all of them are up.
+func watch(ctx context.Context, out io.Writer, paths []string) error {
+	waiting, err := ingest.Waiting(ctx, paths, nil)
+	if err != nil || len(waiting) == 0 {
+		return err
+	}
+	sizes := map[string]int64{}
+	var total int64
+	for _, p := range paths {
+		info, err := os.Stat(p)
+		if err != nil {
+			return err
+		}
+		sizes[p] = info.Size()
+		total += info.Size()
+	}
+	fmt.Fprintln(out, "the cloud's app uploads them now; Ctrl-C stops watching, not the upload")
+	bar := progress.Start("uploading", len(paths), total)
+	defer bar.Done()
+	for len(waiting) > 0 {
+		left := int64(0)
+		for p := range waiting {
+			left += sizes[p]
+		}
+		bar.Set(len(paths)-len(waiting), total-left)
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(3 * time.Second):
+		}
+		if waiting, err = ingest.Waiting(ctx, paths, nil); err != nil {
+			return err
+		}
+	}
+	bar.Done()
+	fmt.Fprintf(out, "all %d are uploaded\n", len(paths))
+	return nil
 }

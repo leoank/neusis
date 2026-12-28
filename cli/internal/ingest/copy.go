@@ -39,9 +39,9 @@ type onlyReader struct{ io.Reader }
 
 // Copy copies src to dest and returns the content's hash. The copy is read back from the disk and
 // compared before it gets its name; dest must not exist, and is never replaced. It keeps src's
-// modification time.
-func Copy(src, dest string) (hash string, err error) {
-	return copyAs(src, dest, func(tmp string) error {
+// modification time. moved, when not nil, hears how many more of its bytes are done.
+func Copy(src, dest string, moved func(int64)) (hash string, err error) {
+	return copyAs(src, dest, moved, func(tmp string) error {
 		// a link fails when the name is taken, where a rename would replace the file
 		err := os.Link(tmp, dest)
 		if err == nil || errors.Is(err, fs.ErrExist) {
@@ -56,11 +56,11 @@ func Copy(src, dest string) (hash string, err error) {
 }
 
 // Replace is Copy over a file that may be there: it stays whole until the copy is checked.
-func Replace(src, dest string) (hash string, err error) {
-	return copyAs(src, dest, func(tmp string) error { return os.Rename(tmp, dest) })
+func Replace(src, dest string, moved func(int64)) (hash string, err error) {
+	return copyAs(src, dest, moved, func(tmp string) error { return os.Rename(tmp, dest) })
 }
 
-func copyAs(src, dest string, place func(tmp string) error) (hash string, err error) {
+func copyAs(src, dest string, moved func(int64), place func(tmp string) error) (hash string, err error) {
 	in, err := os.Open(src)
 	if err != nil {
 		return "", err
@@ -80,8 +80,9 @@ func copyAs(src, dest string, place func(tmp string) error) (hash string, err er
 	defer os.Remove(tmp.Name())
 	defer tmp.Close()
 
+	halves := &half{moved: moved}
 	h := sha256.New()
-	if _, err := io.CopyBuffer(io.MultiWriter(onlyWriter{tmp}, h), onlyReader{in}, make([]byte, bufferSize)); err != nil {
+	if _, err := io.CopyBuffer(io.MultiWriter(onlyWriter{tmp}, h, halves), onlyReader{in}, make([]byte, bufferSize)); err != nil {
 		return "", fmt.Errorf("copy %s: %w", src, err)
 	}
 	if err := tmp.Sync(); err != nil {
@@ -95,7 +96,7 @@ func copyAs(src, dest string, place func(tmp string) error) (hash string, err er
 	}
 	defer back.Close()
 	uncached(back)
-	written, err := hashOf(back)
+	written, err := hashOf(io.TeeReader(back, halves))
 	if err != nil {
 		return "", err
 	}
@@ -112,6 +113,22 @@ func copyAs(src, dest string, place func(tmp string) error) (hash string, err er
 }
 
 type onlyWriter struct{ io.Writer }
+
+// half hears a file's bytes twice, as they are written and as they are read back, and tells of
+// each once.
+type half struct {
+	moved      func(int64)
+	seen, told int64
+}
+
+func (h *half) Write(p []byte) (int, error) {
+	h.seen += int64(len(p))
+	if n := h.seen/2 - h.told; n > 0 && h.moved != nil {
+		h.told += n
+		h.moved(n)
+	}
+	return len(p), nil
+}
 
 // Free returns path, or path with -2, -3 … before its extension, whichever does not exist and
 // is not in taken, whose paths are in lower case, as a Mac's disk does not tell cases apart.
