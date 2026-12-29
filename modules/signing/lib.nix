@@ -25,11 +25,21 @@
 let
   inherit (config.flake.neusis.lib.darwinSigning) mkSignScript;
   # bootout, then bootstrap from its plist: unlike `kickstart -k`, this does not hang when
-  # launchd parked the job waiting for a copy that did not exist yet (kanata, 2026-11-27)
+  # launchd parked the job waiting for a copy that did not exist yet (kanata, 2026-11-27).
+  # bootout can return while the old job still stops, and until it has, launchd refuses the
+  # bootstrap (5: Input/output error); a job not loaded stays down, as comin did (2026-12-28).
+  # So it is tried again, for longer than the 20 s launchd gives a job to stop.
   reload = pkgs: domain: plistDir: label: ''
     ${pkgs.coreutils}/bin/timeout 20 /bin/launchctl bootout "${domain}/${label}" || true
-    ${pkgs.coreutils}/bin/timeout 20 /bin/launchctl bootstrap "${domain}" ${pkgs.lib.escapeShellArg "${plistDir}/${label}.plist"} \
-      || warn "could not reload ${label}"
+    n=1
+    until ${pkgs.coreutils}/bin/timeout 20 /bin/launchctl bootstrap "${domain}" ${pkgs.lib.escapeShellArg "${plistDir}/${label}.plist"}; do
+      if [ "$n" -ge 45 ]; then
+        warn "could not reload ${label}"
+        break
+      fi
+      n=$((n + 1))
+      sleep 1
+    done
   '';
 in
 {

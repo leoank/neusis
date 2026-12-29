@@ -100,7 +100,9 @@
 
       # A new copy reloads only its own program's daemons, by bootout and bootstrap from the
       # plist, bounded: a kickstart hangs on a daemon launchd parked before its copy existed
-      # (kanata, 2026-11-27).
+      # (kanata, 2026-11-27). The bootstrap is tried again, a bounded number of times: launchd
+      # can refuse it while it still stops the old daemon, which then stays down (comin,
+      # 2026-12-28).
       test-darwin-reloads-only-the-programs-own-daemons = {
         expr = {
           tool =
@@ -108,11 +110,14 @@
             && lib.hasInfix "/bin/launchctl bootstrap \"system\" /Library/LaunchDaemons/org.example.tool.plist" (
               part "tool"
             );
+          retries =
+            lib.hasInfix "until /nix/store" (part "tool") && lib.hasInfix "[ \"$n\" -ge 45 ]" (part "tool");
           other = lib.hasInfix "launchctl" (part "other");
           kickstart = has "kickstart";
         };
         expected = {
           tool = true;
+          retries = true;
           other = false;
           kickstart = false;
         };
