@@ -10,6 +10,7 @@
       ...
     }:
     let
+      inherit (pkgs.stdenv.hostPlatform) isDarwin;
       brave =
         extra:
         t.eval.home {
@@ -27,6 +28,7 @@
         id = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
       };
       home = brave { extensions = [ extension ]; };
+      withSettings = brave { settings.brave.tabs.vertical_tabs_enabled = true; };
       ids = cfg: map (e: e.id) cfg.programs.chromium.extensions;
     in
     {
@@ -71,6 +73,36 @@
           # Darwin: the cask provides the binary; Linux: flag is ignored
           stillBrave = !pkgs.stdenv.hostPlatform.isDarwin;
           extensionsKept = [ extension.id ];
+        };
+      };
+
+      # Darwin: a job at login and when Brave quits, which removes the lock it watches. Linux:
+      # Brave's own wrapper, so no job.
+      test-settings-are-merged-while-brave-is-closed = {
+        expr =
+          let
+            package = withSettings.programs.chromium.finalPackage;
+            job = withSettings.launchd.agents.neusis-brave-settings.config;
+          in
+          {
+            isBrave = lib.getName package;
+            wraps = lib.hasInfix "neusis-brave-settings" (package.buildCommand or "");
+            job = lib.optionals (withSettings.launchd.agents ? neusis-brave-settings) [
+              job.RunAtLoad
+              job.WatchPaths
+            ];
+            withoutSettings = home.launchd.agents ? neusis-brave-settings;
+          };
+        expected = {
+          isBrave = "brave";
+          wraps = !isDarwin;
+          job = lib.optionals isDarwin [
+            true
+            [
+              "${home.home.homeDirectory}/Library/Application Support/BraveSoftware/Brave-Browser/SingletonLock"
+            ]
+          ];
+          withoutSettings = false;
         };
       };
 
