@@ -1,0 +1,5 @@
+== policy
+{"ntp":{"background":{"random":false,"selected_value":"#000000","type":"color"},"clock_format":"24","show_background_image":true,"show_brave_news":false,"show_brave_vpn":false,"show_clock":true,"show_rewards":false,"show_stats":false,"show_together":false},"tabs":{"vertical_tabs_collapsed":true,"vertical_tabs_enabled":true,"vertical_tabs_on_right":true,"vertical_tabs_show_scrollbar":false,"vertical_tabs_show_title_on_window":false},"wallet":false,"leo":false,"theme":"faeadnfmdfamenfhaipofoffijhlnkif"}
+["brave-shields-page-info@1"]
+[["Dark Reader",7,[]],["Into The Black Hole - True Amoled Black Theme",7,[]]]
+[]
